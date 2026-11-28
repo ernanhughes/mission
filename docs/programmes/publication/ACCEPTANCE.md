@@ -98,6 +98,45 @@ pending/blocked state, never a silent pass.
 
 ## 4. Review and handover rules
 
+### 4.1 Chapter Knowledge discovery gate
+
+CK-01 research/design is ready for review only when source claims are tied to
+current owning-repository contracts, external research is cited with scope
+limitations, current Distillation source identity/count and worktree caveats are
+recorded, the intended/observed distinction and reuse boundaries are explicit,
+no code or manuscript mutation is implied, and the exact next stage and its
+gates are recorded. CK-01 is not accepted until an independent review of this
+scope is recorded. The independent CK-01 review was completed conditionally on
+2026-11-27; its findings and workflow correction are recorded in
+`CHAPTER-KNOWLEDGE-01/CK-02Q-REVIEW-AND-ACCEPTANCE.md`. CK-02 must pin the
+chapter, metadata and evidence baseline before assessment and must retain
+missing/unknown inputs as such.
+
+The author-directed CK design amendment specifies a workflow-driven Chapter
+Editor in Mission Control, prompt-first execution, Hydra configuration
+composition only, and reuse of existing process/runtime and owner-system
+capabilities. CK-02 qualification must include exact Ch03 source hashes,
+existing Writer deterministic outputs, real Capsule prompt packages for
+metadata and research, exact prompt/config/template/attachment identities,
+no-dispatch evidence, disposable dependency-change fixtures, and explicit
+unknown states for unjoined Evidence/knowledge-state/Workbench inputs. An MRI
+run that reports `embed_runtime_used=true` does not satisfy the no-model gate;
+source inspection shows this field is not call-level provenance, so the
+historical result remains unknown/blocked. Workflow dependencies distinguish
+source/configuration inputs from required execution, validation, independent
+review and author-acceptance results. A frozen source identity is not a
+comprehensive integrity verdict; it must not be used to gate unrelated
+qualified read-only work. Unresolved operation references remain
+non-executable. CK-03 user-facing implementation required explicit author
+acceptance of the CK-02 component matrix. The author accepted the matrix with
+limits on 2026-11-27; see
+`CHAPTER-KNOWLEDGE-01/CK-02Q-REVIEW-AND-ACCEPTANCE.md`. Implementation is
+confined to those accepted components. It does not qualify MRI, joined
+Evidence/knowledge-state/Workbench projections, model inference, external
+submission, manuscript changes, response import, repair, release, or production
+FABRIC. CK-03 runtime activation and operational acceptance still require
+evidence from a controlled Mission instance.
+
 Every implementation stage ends with: scope-done vs verified-done split,
 incomplete items, risks, changed repos, and the exact next action with its owning
 agent type (defaults: Muse design/docs, DeepSeek testing/regression, Codex

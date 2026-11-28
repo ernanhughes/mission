@@ -6,6 +6,7 @@ import { ToastProvider } from "../components/Toast";
 
 export type ApiCall = {
   path: string;
+  query: URLSearchParams;
   method: string;
   body: unknown;
 };
@@ -29,7 +30,8 @@ export function mockFetch(handler: Handler): ApiCall[] {
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const rawUrl = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
-      const path = new URL(rawUrl, "http://mission-control.local").pathname;
+      const parsedUrl = new URL(rawUrl, "http://mission-control.local");
+      const path = parsedUrl.pathname;
       let body: unknown = undefined;
       if (typeof init?.body === "string") {
         try {
@@ -38,7 +40,7 @@ export function mockFetch(handler: Handler): ApiCall[] {
           body = init.body;
         }
       }
-      const call: ApiCall = { path, method: (init?.method ?? "GET").toUpperCase(), body };
+      const call: ApiCall = { path, query: parsedUrl.searchParams, method: (init?.method ?? "GET").toUpperCase(), body };
       calls.push(call);
       return handler(call);
     }),

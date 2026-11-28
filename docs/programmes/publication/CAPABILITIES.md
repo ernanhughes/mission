@@ -1058,3 +1058,24 @@ re-confirm + DeepSeek delta re-verify)
   (355 lines, 20,239 bytes, LF, chain after==candidate asserted;
   `pub07/ch02-rerun/`; `pub07/ch02/` on disk still holds the run-1
   bytes `50e1ef2e…` 338 lines pending the author's promotion decision).
+
+## CHAPTER-KNOWLEDGE-01 cross-system inventory
+
+Read-only discovery on 2026-11-27 confirmed reusable Writer intent/Argument,
+MRI observation, Evidence, append-only knowledge-state, deterministic
+cruft/complexity/pedagogy findings, and manuscript spans; Workbench's bounded
+`workbench.knowledge/1.4` graph importer and author-decision surface; Mission's
+revision-bound publication read model; Capsule chapter processes; Worker-owned
+model execution; ALIVE/FABRIC references; and Praxis effectiveness mechanisms.
+The major gap is their integration around a selected chapter, not the lack of a
+graph framework. Workbench currently imports explicit Writer technical
+declarations but not MRI, knowledge-state, Evidence verdicts, or editorial
+assessments. See the [CK-01 source audit](CHAPTER-KNOWLEDGE-01/DISCOVERY-AND-RESEARCH.md),
+[integration design](CHAPTER-KNOWLEDGE-01/INTEGRATION-DESIGN.md), and
+[machine-readable evidence](CHAPTER-KNOWLEDGE-01/EVIDENCE.json). CK-02 then
+qualified frozen Ch03 metadata validation, deterministic pattern/cruft/
+complexity outputs, two real no-dispatch Capsule prompt packages, and a
+disposable changed-attachment digest fixture. MRI remains unqualified for a
+no-model claim because its report states `embed_runtime_used=true`. Details and
+exact digests are in [CK-02-QUALIFICATION.md](CHAPTER-KNOWLEDGE-01/CK-02-QUALIFICATION.md).
+CK-01 independent review and CK-02 contract acceptance remain pending.

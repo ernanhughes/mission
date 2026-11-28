@@ -1,3 +1,4 @@
+// @vitest-long: the complete publishing page suite exceeds the 2s routine-loop budget.
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -7,6 +8,7 @@ import { BookPublishingPage } from "../pages/BookPublishingPage";
 import { PublishingWorkbenchPage } from "../pages/PublishingWorkbenchPage";
 import { apiError, json, mockFetch, renderRoute } from "./helpers";
 import { ToastProvider } from "../components/Toast";
+import { StephaniePanelProvider } from "../features/stephanie/StephaniePanel";
 
 const summary = {
   project_id: "math",
@@ -155,14 +157,16 @@ describe("PublishingWorkbenchPage", () => {
 });
 
 describe("BookPublishingPage", () => {
-  function renderBookPage() {
+  function renderBookPage(path = "/projects/math/publishing") {
     return render(
       <ToastProvider>
-        <MemoryRouter initialEntries={["/projects/math/publishing"]}>
-          <Routes>
-            <Route path="/projects/:projectId/publishing" element={<BookPublishingPage />} />
-          </Routes>
-        </MemoryRouter>
+        <StephaniePanelProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route path="/projects/:projectId/publishing" element={<BookPublishingPage />} />
+            </Routes>
+          </MemoryRouter>
+        </StephaniePanelProvider>
       </ToastProvider>,
     );
   }
@@ -204,6 +208,72 @@ describe("BookPublishingPage", () => {
     expect(await screen.findByText(/unassessed-or-unknown/)).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Candidates" }));
     expect(await screen.findByText("No retained candidates")).toBeInTheDocument();
+  });
+
+  it("shows source-bound Chapter Knowledge observations and opens the selected Stephanie process", async () => {
+    const calls = mockPublishing((call) => {
+      if (call.path === "/api/publication/chapter-editor/distillation/03-chapter.md/source-identities" && call.method === "GET") return json({
+        state: "AVAILABLE", writer_state: "AVAILABLE", unsaved_editor_state: "UNOBSERVED",
+        repository_state: { state: "WORKING_TREE_CHANGED", head_commit: "abc123" },
+        writer: { chapter: { sha256: "sha256:" + "c".repeat(64) }, metadata: { sha256: "sha256:" + "d".repeat(64) } },
+        mission_context: { source_ref: "mission://context", sha256: "sha256:" + "e".repeat(64) },
+      });
+      if (call.path === "/api/publication/chapter-editor/distillation/03-chapter.md" && call.method === "GET") return json({
+        project_id: "math", book_title: "Math", chapter_id: "03-chapter.md", chapter_title: "A chapter",
+        chapter_path: "C:/books/math/03-chapter.md", chapter_sha256: "a".repeat(64), metadata_path: "metadata/03-chapter.yaml",
+        metadata_sha256: "b".repeat(64), source_revision: "host-attested",
+        observations: { metadata_validation: { state: "VALIDATED", outcome: "valid", declaration_counts: { concepts: 18, definitions: 9, questions: 6, koans: 3, arguments: 5, evidence: 13 }, inherited_concepts: 7, introduced_concepts: 9 },
+          writing_patterns: { state: "OBSERVED", count: 42 }, cruft: { state: "OBSERVED", count: 0 },
+          complexity: { state: "OBSERVED", count: 59 }, mri: { state: "UNKNOWN/BLOCKED" },
+          evidence_join: { state: "NOT_ASSESSED" }, knowledge_state: { state: "NOT_ASSESSED" } },
+        capsule: { metadata_process: "chapter.metadata.generate", research_process: "chapter.research.discover", state: "available", dispatch: "not dispatched" },
+        workbench: { state: "partial declaration graph", url: "http://127.0.0.1:7420" },
+        workflow: { id: "technical_chapter_editor", version: "1.1", state: "DESIGN_ONLY", execution_enabled: false,
+          reason: "Mission does not execute this YAML.", groups: [{ name: "Understand", stages: [{ id: "metadata", title: "Chapter metadata", qualification: "qualified", operations: [{ id: "metadata_validate", owner: "Writer", reference: "writer-cli:metadata-validate", resolution: "registered", mission_actionable: false }] }] }] }, limitations: ["No inference."] });
+      if (call.path.startsWith("/api/publication/chapter-editor/distillation/03-chapter.md/handoff")) return json({
+        schema_version: "stephanie.context.v1", event_type: "stephanie.open", event_id: "event-1", correlation_id: "corr-1",
+        application: "mission", context_type: "book.technical", subject: "math-03", revision: null, view: "chapter-editor",
+        document_id: "math-03", document_revision: "sha256:" + "a".repeat(64), chapter_id: "03-chapter", scope: "chapter",
+        document_type: "technical_book", content_fingerprint: "sha256:" + "a".repeat(64), document_state: "saved",
+        requested_mode: "generate_prompt", selected_operation: "chapter.research.discover", document_context: { schema_version: "stephanie.document-context.v1", content: "chapter" } });
+      return undefined;
+    });
+    const user = userEvent.setup();
+    renderBookPage("/projects/distillation/publishing?tab=chapter-editor");
+    expect(await screen.findByText("42 signals or matches")).toBeInTheDocument();
+    expect(await screen.findByText("Authoritative source identity")).toBeInTheDocument();
+    expect(await screen.findByText("AVAILABLE")).toBeInTheDocument();
+    expect(screen.getByText(/Unsaved editor state: UNOBSERVED/)).toBeInTheDocument();
+    expect(screen.getByText("UNKNOWN/BLOCKED")).toBeInTheDocument();
+    expect(screen.getByText("18 authored concept declarations")).toBeInTheDocument();
+    expect(screen.getByText(/Configured workflow · DESIGN_ONLY/)).toBeInTheDocument();
+    expect(screen.getByText(/not executable from workflow config/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Prepare research discovery prompt" }));
+    expect(await screen.findByLabelText("Stephanie contextual assistant")).toBeInTheDocument();
+    expect(calls.some((call) => call.path.endsWith("/handoff") && call.query.get("operation") === "chapter.research.discover")).toBe(true);
+  });
+
+  it("renders Writer unavailability without presenting an empty successful count", async () => {
+    mockPublishing((call) => {
+      if (call.path === "/api/publication/chapter-editor/distillation/03-chapter.md" && call.method === "GET") return json({
+        project_id: "distillation", book_title: "Distillation", chapter_id: "03-chapter.md", chapter_title: "A chapter",
+        chapter_path: "C:/books/distillation/03-chapter.md", chapter_sha256: "a".repeat(64),
+        metadata_path: "metadata/03-chapter.yaml", metadata_sha256: "b".repeat(64), source_revision: "host-attested",
+        observations: { metadata_validation: { state: "UNAVAILABLE", authority: "Writer", reason: "injected Writer outage" },
+          writing_patterns: { state: "UNAVAILABLE", authority: "Writer", reason: "injected Writer outage" },
+          cruft: { state: "UNAVAILABLE", authority: "Writer", reason: "injected Writer outage" },
+          complexity: { state: "UNAVAILABLE", authority: "Writer", reason: "injected Writer outage" },
+          mri: { state: "UNKNOWN/BLOCKED" }, evidence_join: { state: "NOT_ASSESSED" }, knowledge_state: { state: "NOT_ASSESSED" } },
+        capsule: { metadata_process: "chapter.metadata.generate", research_process: "chapter.research.discover", state: "available", dispatch: "not dispatched" },
+        workbench: { state: "partial declaration graph", url: "http://127.0.0.1:7420" }, limitations: [],
+      });
+      return undefined;
+    });
+    renderBookPage("/projects/distillation/publishing?tab=chapter-editor");
+    const card = (await screen.findByText("Writer metadata validation")).closest(".panel") as HTMLElement;
+    expect(within(card).getByText("UNAVAILABLE")).toBeInTheDocument();
+    expect(within(card).getByText("injected Writer outage")).toBeInTheDocument();
+    expect(within(card).queryByText(/signals or matches/)).not.toBeInTheDocument();
   });
 
   it("requires a human reviewer before recording approval", async () => {

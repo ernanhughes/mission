@@ -633,8 +633,10 @@ class GitActivityService:
                 repo.git_dir = item.get("git_dir", repo.git_dir) or repo.git_dir
                 repo.repo_uid = item.get("repo_uid", repo.repo_uid) or repo.repo_uid
             repo_id = repo.id
-        identity = resolve_identity(path)
-        if identity is None:
+        # Discovery resolved this path seconds earlier in the same scan, so its
+        # identity is reused here instead of spawning 4 more git processes per
+        # unchanged repo. Only a missing directory still needs handling.
+        if not Path(path).is_dir() or (item.get("git_dir") and not Path(item["git_dir"]).exists()):
             with self._locked_session() as session:
                 repo = session.get(GitRepository, repo_id)
                 if repo is not None:
@@ -712,59 +714,85 @@ class GitActivityService:
         return added
 
     def _backfill_page(self, repo_id: str, path: str, config: dict[str, Any]) -> None:
+        """Catch-up loop: pages backwards through history until it is complete.
+
+        Previously a scan advanced each pending repo by a single page, so a
+        repo with a few thousand commits needed one manual Refresh per page
+        (each a ~60 s full scan) before "backfill pending" cleared. Paging to
+        completion inside one scan costs a few extra seconds once, and every
+        later scan then takes the unchanged-repo fast path. Reads never wait
+        for this: the timeline and daily views are pure indexed-DB queries.
+        """
         from mission_control.git.history import _FIELD_SEP, _RECORD_SEP, _parse_log_output  # noqa: SLF001
 
         page = int(config["backfill_page"])
-        with self._locked_session() as session:
-            stored = session.get(GitRepository, repo_id)
-            before = stored.backfill_before if stored else None
-            if before is None:
-                oldest = session.scalar(select(func.min(GitCommit.committer_ts)).where(GitCommit.repo_id == repo_id)) or 0
-                if not oldest:
-                    # No commits indexed yet (e.g. no recent history): start the
-                    # cursor at now so older history is picked up below.
-                    before = datetime.now(timezone.utc).isoformat()
-                else:
-                    before = datetime.fromtimestamp(oldest, tz=timezone.utc).isoformat()
-        fmt = _FIELD_SEP.join(["%H", "%P", "%aN", "%aE", "%at", "%ct", "%aI", "%cI", "%s"]) + _RECORD_SEP
-        proc = run_git(path, ["log", "--all", "--date-order", f"--pretty=format:{fmt}", f"--before={before}", "--max-count", str(page)], timeout=30.0)
-        if proc is None or proc.returncode != 0:
-            return
-        metas = _parse_log_output(proc.stdout or "")
-        with self._locked_session() as session:
-            existing = set(session.scalars(select(GitCommit.sha).where(GitCommit.repo_id == repo_id)).all())
-        fresh = [meta for meta in metas if meta.sha not in existing]
-        if fresh:
-            bodies = commit_bodies(path, [meta.sha for meta in fresh])
-            stats = commit_stats(path, [meta.sha for meta in fresh])
-            branch_map = branches_for(path, {meta.sha for meta in fresh})
-            with self._locked_session() as session:
-                for meta in fresh:
-                    files, ins, dels, is_merge, is_root = stats.get(meta.sha, (0, 0, 0, len(meta.parents) > 1, len(meta.parents) == 0))
-                    session.add(GitCommit(
-                        repo_id=repo_id, sha=meta.sha, short_sha=meta.sha[:8],
-                        subject=meta.subject, body=bodies.get(meta.sha, "")[:20000],
-                        author_name=meta.author_name, author_email=meta.author_email,
-                        author_ts=meta.author_ts, author_tz=meta.author_tz,
-                        committer_ts=meta.committer_ts or meta.author_ts, committer_tz=meta.committer_tz,
-                        parents=meta.parents, branches=branch_map.get(meta.sha, [])[:20],
-                        files_changed=files, insertions=ins, deletions=dels,
-                        is_merge=is_merge, is_root=is_root, reachable=True,
-                        first_seen_at=now_iso(), observed_at=now_iso(),
-                    ))
-        with self._locked_session() as session:
-            stored = session.get(GitRepository, repo_id)
-            if stored is None:
+        # Safety bound per repo per scan: 20 pages x up to 2000 commits covers
+        # far more than the largest observed backlog; anything beyond that is
+        # picked up by the next scan instead of stalling this one.
+        for _ in range(20):
+            if self._cancel.is_set():
                 return
-            if len(metas) < page:
-                stored.backfill_complete = True
-                stored.backfill_before = None
-            else:
-                oldest_ts = min([meta.committer_ts or meta.author_ts for meta in metas] or [0])
-                if oldest_ts:
-                    stored.backfill_before = datetime.fromtimestamp(oldest_ts, tz=timezone.utc).isoformat()
-                else:
+            with self._locked_session() as session:
+                stored = session.get(GitRepository, repo_id)
+                if stored is None or stored.backfill_complete:
+                    return
+                before = stored.backfill_before
+                if before is None:
+                    oldest = session.scalar(select(func.min(GitCommit.committer_ts)).where(GitCommit.repo_id == repo_id)) or 0
+                    if not oldest:
+                        # No commits indexed yet (e.g. no recent history): start the
+                        # cursor at now so older history is picked up below.
+                        before = datetime.now(timezone.utc).isoformat()
+                    else:
+                        before = datetime.fromtimestamp(oldest, tz=timezone.utc).isoformat()
+            fmt = _FIELD_SEP.join(["%H", "%P", "%aN", "%aE", "%at", "%ct", "%aI", "%cI", "%s"]) + _RECORD_SEP
+            proc = run_git(path, ["log", "--all", "--date-order", f"--pretty=format:{fmt}", f"--before={before}", "--max-count", str(page)], timeout=30.0)
+            if proc is None or proc.returncode != 0:
+                return
+            metas = _parse_log_output(proc.stdout or "")
+            with self._locked_session() as session:
+                existing = set(session.scalars(select(GitCommit.sha).where(GitCommit.repo_id == repo_id)).all())
+            fresh = [meta for meta in metas if meta.sha not in existing]
+            if fresh:
+                bodies = commit_bodies(path, [meta.sha for meta in fresh])
+                stats = commit_stats(path, [meta.sha for meta in fresh])
+                branch_map = branches_for(path, {meta.sha for meta in fresh})
+                with self._locked_session() as session:
+                    for meta in fresh:
+                        files, ins, dels, is_merge, is_root = stats.get(meta.sha, (0, 0, 0, len(meta.parents) > 1, len(meta.parents) == 0))
+                        session.add(GitCommit(
+                            repo_id=repo_id, sha=meta.sha, short_sha=meta.sha[:8],
+                            subject=meta.subject, body=bodies.get(meta.sha, "")[:20000],
+                            author_name=meta.author_name, author_email=meta.author_email,
+                            author_ts=meta.author_ts, author_tz=meta.author_tz,
+                            committer_ts=meta.committer_ts or meta.author_ts, committer_tz=meta.committer_tz,
+                            parents=meta.parents, branches=branch_map.get(meta.sha, [])[:20],
+                            files_changed=files, insertions=ins, deletions=dels,
+                            is_merge=is_merge, is_root=is_root, reachable=True,
+                            first_seen_at=now_iso(), observed_at=now_iso(),
+                        ))
+            with self._locked_session() as session:
+                stored = session.get(GitRepository, repo_id)
+                if stored is None:
+                    return
+                if len(metas) < page:
                     stored.backfill_complete = True
+                    stored.backfill_before = None
+                else:
+                    oldest_ts = min([meta.committer_ts or meta.author_ts for meta in metas] or [0])
+                    if oldest_ts:
+                        stored.backfill_before = datetime.fromtimestamp(oldest_ts, tz=timezone.utc).isoformat()
+                    else:
+                        stored.backfill_complete = True
+                        stored.backfill_before = None
+            if len(metas) < page:
+                break
+        # Backfilled rows never updated the cached counter, so refresh it once
+        # the loop settles and the project list shows true totals.
+        with self._locked_session() as session:
+            stored = session.get(GitRepository, repo_id)
+            if stored is not None:
+                stored.total_commits = int(session.scalar(select(func.count()).select_from(GitCommit).where(GitCommit.repo_id == repo_id)) or 0)
 
     def _refresh_context_flags(self, path: str, repo: GitRepository) -> None:
         top = Path(path)
@@ -948,20 +976,25 @@ class GitActivityService:
             cov = review.evidence_coverage or {}
             if cov.get("daily_date") == validated_day and (cov.get("timezone") or DUBLIN_TZ) == validated_tz:
                 by_repo_reviews.setdefault(review.repo_id, []).append(review)
+        # One manifest query for every active repo (ordered so each repo's
+        # SHAs stay in day order), grouped in Python: switching days stays a
+        # single round-trip no matter how many projects were active.
+        per_repo_shas: dict[str, list[str]] = {repo_id: [] for repo_id in repo_ids}
+        for manifest_repo_id, sha in session.execute(
+            select(GitCommit.repo_id, GitCommit.sha)
+            .where(GitCommit.repo_id.in_(repo_ids),
+                   GitCommit.committer_ts >= start_ts,
+                   GitCommit.committer_ts < end_ts)
+            .order_by(GitCommit.repo_id.asc(), GitCommit.committer_ts.asc(), GitCommit.sha.asc())
+        ).all():
+            per_repo_shas.setdefault(manifest_repo_id, []).append(sha)
         projects: list[dict[str, Any]] = []
         for row in agg:
             repo_id = row[0]
             repo = repos.get(repo_id)
             if repo is None:
                 continue
-            manifest = session.scalars(
-                select(GitCommit.sha)
-                .where(GitCommit.repo_id == repo_id,
-                       GitCommit.committer_ts >= start_ts,
-                       GitCommit.committer_ts < end_ts)
-                .order_by(GitCommit.committer_ts.asc(), GitCommit.sha.asc())
-            ).all()
-            manifest_list = list(manifest)
+            manifest_list = per_repo_shas.get(repo_id, [])
             snapshot = _snapshot_fingerprint(manifest_list)
             reviews = by_repo_reviews.get(repo_id, [])
             latest = reviews[0] if reviews else None

@@ -1,0 +1,143 @@
+{
+  "schema_version": "publication.chapter-knowledge-evidence.v1",
+  "programme": "PUBLICATION/CHAPTER-KNOWLEDGE-01",
+  "observed_at": "2026-11-27",
+  "scope": "CK-01 discovery/design, CK-02 Ch03 qualification, and CK-02Q review",
+  "mutations": {
+    "application_code": false,
+    "manuscripts": false,
+    "metadata": false,
+    "experiments": false,
+    "evaluation_records": false,
+    "model_calls": "Worker review attempts retain unknown inference/usage; a separate Codex source review was performed with usage/billing unavailable; no Capsule prompt-package inference was requested",
+    "database_or_account_queries": false,
+    "fabric_activation": false,
+    "commit_or_push": false
+  },
+  "mutation_scope_note": "The mutation flags above describe CK-01 discovery/design only; CK-02 Capsule code/config/test changes, CK-02Q documentation/config correction, and review attempts are recorded below.",
+  "canonical_distillation_candidate": {
+    "path": "C:/books/distillation",
+    "branch": "main",
+    "head": "f46bc8aae958c7892d5db3c70bead10e3f5ceb6c",
+    "chapter_markdown_count": 42,
+    "chapter_metadata_count": 42,
+    "tracked_chapter_or_metadata_diff_at_inspection": false,
+    "untracked_project_artifacts_present": true,
+    "owner_brief_chapter_count": 45,
+    "count_discrepancy": "Current repository has chapters 01-42; clarify whether 45 is planned scope or another edition/path before coverage claims."
+  },
+  "candidate_pilot_chapters": [
+    {"chapter": "03", "title": "The Teacher and the Student", "role": "introductory/simple; provisional, not assessed"},
+    {"chapter": "20", "title": "On-Policy Distillation", "role": "dense technical; provisional, not assessed"},
+    {"chapter": "41", "title": "Four Controlled Distillation Experiments", "role": "experiment/evidence-intensive; provisional, not assessed"}
+  ],
+  "existing_capabilities": {
+    "writer": ["technical chapter metadata/intent", "Argument graph and lifecycle", "MRI observed alignment", "append-only knowledge-state propositions/reviews/relations/threads/evidence refs", "Evidence checks", "deterministic cruft/complexity/pedagogy", "source fingerprints and spans"],
+    "workbench": ["versioned workbench.knowledge/1.4 graph", "explicit Writer declaration import", "bounded graph/subgraph API", "freshness and source bindings", "separate explicit author decisions", "chapter context tray and proposal/Apply workflow"],
+    "mission_control": ["fingerprinted publication assessments", "chapter inventory and freshness", "read-only Writer evidence projection", "Chapter Editor is design-only; no live renderer"],
+    "capsule": ["chapter review and readability improvement process definitions", "bounded context compilation", "Worker adapter", "Hydra-configured metadata and research prompt preparation; bounded fingerprinted host attachments"],
+    "worker": ["Worker-owned model execution, usage, pricing and provider policy"],
+    "alive_fabric": ["versioned event and evidence-reference contracts; production remains restricted"],
+    "praxis": ["governed effectiveness/evaluation mechanisms"],
+    "inkling": ["candidate local model qualification artifacts; chapter operation not qualified"]
+  },
+  "primary_gap": "No authoritative, revision-bound chapter projection currently combines Writer intent, MRI/knowledge-state observations, evidence and editorial assessments for Mission's proposed Chapter Editor and Workbench's selected-chapter Knowledge view.",
+  "research": [
+    "PREAP textbook prerequisite graph annotation protocol (Springer, 2023/2024): https://link.springer.com/article/10.1007/s10758-023-09682-6",
+    "Unified representation for argument mining (ACL, 2022): https://aclanthology.org/2022.argmining-1.6/",
+    "RULERS evidence-grounded rubric evaluation (EMNLP 2026): https://aclanthology.org/2026.emnlp-main.566/",
+    "Position bias in LLM judges (IJCNLP 2025): https://aclanthology.org/2025.ijcnlp-long.18/",
+    "Adapton incremental computation (PLDI 2014): https://matthewhammer.org/adapton/",
+    "Bazel dependency model: https://docs.bazel.build/versions/main/build-ref.html"
+  ],
+  "worker_economics_crosswalk": {
+    "E0": "discovery complete",
+    "E1": "incomplete-counter handling qualified by deterministic fixtures; cross-source semantics not qualified",
+    "E2": "immutable execution-strategy identity and reproducible estimate basis",
+    "E3": "source-specific receipt semantics",
+    "E4": "authoritative billing and outcome reconciliation",
+    "E5": "frozen task evaluation",
+    "E6": "separately authorized report-only shadow policy"
+  },
+  "review": {
+    "worker_attempts": "Preferred and explicit DeepSeek routes failed authentication; Worker inference, usage, and billing remain unknown. These attempts returned no review disposition.",
+    "independent_codex_review": {
+      "reviewer": "/root/ck01_independent_review",
+      "scope": "Mission CK-01/02 documents and workflow; Capsule process catalog/config/attachment handling; Writer MRI provenance source",
+      "method": "read-only; no tests, source edits, provider dispatch, or CK-02 output reproduction",
+      "verdict": "conditionally_acceptable_after_workflow_dependency_correction",
+      "findings": 5,
+      "dispositions": "CK-02Q-REVIEW-AND-ACCEPTANCE.md"
+    },
+    "usage_and_billing": "not available for the Codex review"
+  },
+  "next_stage": "Activate CK-03 in a controlled Mission instance and complete live UI, Stephanie, Workbench navigation, and stale-source acceptance checks",
+  "ck02_qualification": {
+    "report": "CK-02-QUALIFICATION.md",
+    "status": "component_matrix_accepted_with_limits",
+    "workflow_contract": {
+      "definition": "workflow/technical_chapter_v1.yaml",
+      "schema": "workflow/technical_chapter_v1.schema.json",
+      "status": "design_only_not_loaded_by_mission",
+      "version": "1.1",
+      "stage_count": 20,
+      "schema_validation": "valid",
+      "typed_prerequisites": ["inputs", "execution", "validation", "review", "author_acceptance"],
+      "dependency_graph": "all_references_resolve_acyclic",
+      "metadata_operations": ["writer_metadata_validation", "capsule_metadata_prompt_preparation"],
+      "mission_actions_enabled": false
+    },
+    "source": {
+      "repo": "C:/books/distillation",
+      "branch": "main",
+      "head": "f46bc8aae958c7892d5db3c70bead10e3f5ceb6c",
+      "chapter": "content/books/distillation/03-chapter.md",
+      "chapter_sha256": "04681e7525cd275c57a1b26453b1a28752be130de420b78bed4c7362b7c10bab",
+      "metadata": "metadata/03-chapter.yaml",
+      "metadata_sha256": "d3ab7fbc8598b2c21d91775cb905c158011d4e3f0c5a1cc498b7ddbcff90af1e"
+    },
+    "checks": {
+      "metadata_validation": "42/42 valid; Ch03 uses writer.metadata.technical_chapter.v1",
+      "pattern_scan": "42 deterministic pattern matches; no model, embedding, cache or write",
+      "cruft": "0 candidate findings; 2 preserved; 7 needs evidence",
+      "complexity": "59 deterministic signals; not accepted defects",
+      "mri": "no-model state unknown/blocked: source inspection confirms embed_runtime_used is not a call-level receipt; historical report unchanged",
+      "capsule_prompt_packages": [
+        "data/chapter-knowledge/ck02/ch03-metadata-prompt-package.json",
+        "data/chapter-knowledge/ck02/ch03-research-prompt-package.json"
+      ],
+      "dependency_fixture": "metadata attachment change altered Capsule, prompt and package digests while chapter and configuration identity stayed fixed",
+      "capsule_inference_dispatch": false,
+      "manuscript_mutation": false
+    },
+    "ck01_review_attempt": {
+      "status": "blocked_no_disposition",
+      "preferred_model": "opencode-go/deepseek-v4.1-flash",
+      "worker_request_ids": [
+        "wrq_1d037d6d878cbeef53eb1519db78ce7b",
+        "wrq_528121c68083f1b65cc5af67fc6513db",
+        "wrq_c0d812fd2c3812c6dede1f2db5459aa7",
+        "wrq_b3c6d8349c16a78d93799a9df68a69dc"
+      ],
+      "inference_executed": "unknown",
+      "usage_and_billing": "unknown",
+      "report": "CK-01-REVIEW-STATUS.md"
+    },
+    "ck02q": {
+      "report": "CK-02Q-REVIEW-AND-ACCEPTANCE.md",
+      "acceptance_matrix": "accepted_by_author_2026-11-27_with_component_limits",
+      "implementation_plan": "CK-03-IMPLEMENTATION-PLAN.md",
+      "implementation_record": "CK-03-IMPLEMENTATION-AND-ACCEPTANCE.md",
+      "ck03_status": "implemented_pending_operational_activation",
+      "source_provenance_note": "Capsule verifies attached content digest; source URI/revision are host-attested and are not upstream-resolved"
+    },
+  "acceptance_gaps": [
+    "Activate and verify the Chapter Editor in a controlled Mission instance",
+    "Exercise changed-source freshness with a disposable on-disk chapter fixture",
+      "MRI no-model status remains unknown/blocked unless call-level provenance is qualified",
+      "Define unknown/current state for unjoined Evidence, knowledge-state and Workbench graph inputs",
+      "Qualify persistent/transitive workflow invalidation before claiming it",
+      "Label Capsule source URI/revision as host-attested in live integration"
+    ]
+  }
+}

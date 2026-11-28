@@ -1,6 +1,66 @@
 # PUBLICATION State
 
-**Updated:** 2026-11-26 (PUB-09 ACCEPTED 10/12; PUB-08 ACCEPTED 9/12 within demonstrated machine-evaluation scope, D-PUB-87; human blinded assessment DEFERRED to PUB-10 as author-side obligation, not passed/failed/unnecessary; PUB-09 ACCEPTED 10/12 with two independent-review rounds (round 1 BLOCKED, round 2 ACCEPTED); 4 blockers fixed with tests. PUB-10 next. No PUB-08 paid inference beyond the $1.00 cap actuals; no replicate 2.)
+**Updated:** 2026-11-27 (PUB-09 ACCEPTED 10/12; PUB-08 ACCEPTED 9/12 within demonstrated machine-evaluation scope, D-PUB-87; human blinded assessment DEFERRED to PUB-10 as author-side obligation, not passed/failed/unnecessary. CK-01 independent review conditionally complete after workflow v1.1 correction. CK-02 component matrix accepted by author with limits. CK-03 bounded operational qualification complete. CK-05 bounded live qualification recorded; operational acceptance BLOCKED by Writer PostgreSQL schema mismatch and missing Capsule-origin Workbench proposal path. No manuscript changes, inference, external submission, commit, or push.)
+
+## Current principal direction — CHAPTER-KNOWLEDGE-01
+
+The author has set a workflow-driven **Chapter Editor in Mission Control’s
+Books/publication area** as the principal practical workstream. Writer owns
+chapter meaning and assessment; Workbench owns detailed knowledge inspection
+and governed changes; Capsule prepares bounded prompt packages; Worker owns
+model execution. Hydra composes configuration; existing runtimes execute it.
+Mission presents configured stages and evidence, but does not duplicate
+analysis. See
+[`CHAPTER-KNOWLEDGE-01/FINAL-REPORT.md`](CHAPTER-KNOWLEDGE-01/FINAL-REPORT.md),
+[`CHAPTER-KNOWLEDGE-01/CHAPTER-EDITOR-DIRECTION.md`](CHAPTER-KNOWLEDGE-01/CHAPTER-EDITOR-DIRECTION.md),
+[`CHAPTER-KNOWLEDGE-01/CK-02-QUALIFICATION.md`](CHAPTER-KNOWLEDGE-01/CK-02-QUALIFICATION.md),
+[`CHAPTER-KNOWLEDGE-01/CK-02Q-REVIEW-AND-ACCEPTANCE.md`](CHAPTER-KNOWLEDGE-01/CK-02Q-REVIEW-AND-ACCEPTANCE.md),
+[`CHAPTER-KNOWLEDGE-01/CK-03-IMPLEMENTATION-PLAN.md`](CHAPTER-KNOWLEDGE-01/CK-03-IMPLEMENTATION-PLAN.md),
+and the CK stages in ROADMAP.md.
+
+CK-05 bounded implementation and live qualification are recorded in
+[`CHAPTER-KNOWLEDGE-01/CK-05-IMPLEMENTATION-AND-ACCEPTANCE.md`](CHAPTER-KNOWLEDGE-01/CK-05-IMPLEMENTATION-AND-ACCEPTANCE.md).
+Writer source identity, response freshness, and a raw/unverified Evidence
+adapter are implemented with focused tests. Nine retained Ch03 responses
+were live-assessed against Writer and Mission owner identities through a
+read-only qualification bridge; a dedicated UI on port 5174 displayed the
+result. Writer metadata validation was exercised against the live route.
+Candidate Evidence intake to the operational PostgreSQL Writer is blocked by
+the missing `evidence_records.source_path_hash` column; a partial claim row
+from that attempt is preserved. An earlier adapter version succeeded only
+against isolated SQLite. The current route fails closed because Writer has no
+Capsule-owned package/response verifier, and the existing Evidence ORM does not
+persist the imported `meta` provenance fields. Workbench's current proposal
+contract exposes no Capsule-origin route; actual Worker record-chain loading
+also remains unqualified. Neither production service was restarted, and no
+real research was submitted or accepted.
+
+**Current gate:** The author accepted CK-02's qualified components with
+component-level limits; the full workflow is not accepted. The CK-03 code
+projects current Ch03 metadata, pattern, cruft and complexity observations,
+prepares both no-dispatch Capsule prompts, and attaches source-bound context for
+Stephanie. MRI remains unknown/blocked; Evidence, knowledge-state and
+Workbench graph joins remain unqualified. The independent Codex review
+conditionally accepted CK-01 after the workflow prerequisite correction; prior
+Worker authentication failures and their unknown inference status are
+preserved. CK-03Q bounded UI and stale-state qualifications are complete as
+recorded in their acceptance report; production Mission on port 8790 was not
+restarted. CK-05 has its own qualification UI and bridge on isolated ports,
+with the remaining operational blockers listed in its report. See
+[`CHAPTER-KNOWLEDGE-01/CK-02Q-REVIEW-AND-ACCEPTANCE.md`](CHAPTER-KNOWLEDGE-01/CK-02Q-REVIEW-AND-ACCEPTANCE.md)
+and [`CHAPTER-KNOWLEDGE-01/CK-01-REVIEW-STATUS.md`](CHAPTER-KNOWLEDGE-01/CK-01-REVIEW-STATUS.md).
+
+### Cross-programme economics numbering
+
+Worker E1's final qualification supersedes earlier draft sequencing. PUBLICATION
+ROADMAP.md now records one cross-programme E0–E6 order: E0 discovery; E1
+incomplete-counter handling; E2 strategy identity/reproducible estimate basis;
+E3 source-specific receipt semantics; E4 billing/outcome reconciliation; E5
+frozen task evaluation; E6 separately authorized report-only shadow policy.
+Provider/cache equivalence and actual billed economics remain unqualified.
+
+Historical PUB state below is retained; CK status does not rewrite or imply
+completion of PUB-10 or the human-assessment obligation.
 
 ## 1. Current position
 
@@ -803,7 +863,7 @@ characterization or modified in PUB-01.
 book id in the Writer registry). Review format `Current Text / Recommended
 Change` verified in `C:\books\jev\scripts\apply_edits.py`.
 
-## 6. Exact next action — PUB-08 active: reuse research + experimental design ($1.00 inference cap)
+## 6. PUB-08 planning record (historical snapshot, 2026-11-25; superseded by §8f)
 
 **PUB-08 authorized 2026-11-25 (author direction; primary implementation
 agent Muse; 8/12 accepted). Reuse-matrix first pass recorded

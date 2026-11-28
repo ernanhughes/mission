@@ -1,0 +1,68 @@
+2026-11-28 15:41:38,780 INFO mission_control.main: Database ready backend=postgresql schema_applied=[] url=postgresql+psycopg://mc:***@localhost:5432/mc
+2026-11-28 15:41:40,005 INFO mission_control.main: Synced 1 blog source(s) on startup
+2026-11-28 15:41:40,007 INFO mission_control.main: Mission Control 0.1.0 ready on http://127.0.0.1:8792
+2026-11-28 15:42:18,808 INFO mission_control.persistence.migrations: Applying database migration 001_initial.sql
+2026-11-28 15:42:18,884 INFO mission_control.persistence.migrations: Applying database migration 002_integration_foundation.sql
+2026-11-28 15:42:18,886 INFO mission_control.persistence.migrations: Applying database migration 003_experiment_workflows.sql
+2026-11-28 15:42:18,887 INFO mission_control.persistence.migrations: Applying database migration 004_execution_integrity.sql
+2026-11-28 15:42:18,888 INFO mission_control.persistence.migrations: Applying database migration 005_writer_editing_integration.sql
+2026-11-28 15:42:18,888 INFO mission_control.persistence.migrations: Applying database migration 006_research_chat.sql
+2026-11-28 15:42:18,889 INFO mission_control.persistence.migrations: Applying database migration 007_activity_git.sql
+2026-11-28 15:42:18,892 INFO mission_control.persistence.migrations: Applying database migration 008_cultivation.sql
+2026-11-28 15:42:18,894 INFO mission_control.persistence.migrations: Applying database migration 009_cultivation_skills_sources_cycles.sql
+2026-11-28 15:42:18,895 INFO mission_control.persistence.migrations: Applying database migration 010_cultivation_projects.sql
+2026-11-28 15:42:18,896 INFO mission_control.persistence.migrations: Applying database migration 011_cultivation_recurring_mode.sql
+2026-11-28 15:42:18,897 INFO mission_control.persistence.migrations: Applying database migration 012_quality_evaluations.sql
+2026-11-28 15:42:18,897 INFO mission_control.persistence.migrations: Applying database migration 013_quality_sections.sql
+2026-11-28 15:42:18,900 INFO mission_control.persistence.migrations: Applying database migration 014_quality_nullable_overall.sql
+2026-11-28 15:42:18,902 INFO mission_control.persistence.migrations: Applying database migration 015_quality_campaigns.sql
+2026-11-28 15:42:18,903 INFO mission_control.persistence.migrations: Applying database migration 016_quality_eval_campaign.sql
+2026-11-28 15:42:18,904 INFO mission_control.persistence.migrations: Applying database migration 017_artifact_load.sql
+2026-11-28 15:42:18,905 INFO mission_control.persistence.migrations: Applying database migration 018_script_registry.sql
+2026-11-28 15:42:18,906 INFO mission_control.persistence.migrations: Applying database migration 019_script_library_key.sql
+2026-11-28 15:42:18,907 INFO mission_control.persistence.migrations: Applying database migration 020_script_organisation.sql
+2026-11-28 15:42:18,909 INFO mission_control.persistence.migrations: Applying database migration 021_script_intelligence.sql
+2026-11-28 15:42:18,913 INFO mission_control.persistence.migrations: Applying database migration 022_script_e2_intelligence.sql
+2026-11-28 15:42:18,913 INFO mission_control.persistence.migrations: Applying database migration 023_script_candidates.sql
+2026-11-28 15:42:18,914 INFO mission_control.persistence.migrations: Applying database migration 024_quality_strategy.sql
+2026-11-28 15:42:18,916 INFO mission_control.persistence.migrations: Applying database migration 025_quality_reviews.sql
+2026-11-28 15:42:18,916 INFO mission_control.persistence.migrations: Applying database migration 026_technical_confidence.sql
+2026-11-28 15:42:18,918 INFO mission_control.persistence.migrations: Applying database migration 027_quality_campaign_budget.sql
+2026-11-28 15:42:18,919 INFO mission_control.persistence.migrations: Applying database migration 028_technical_completeness.sql
+2026-11-28 15:42:18,921 INFO mission_control.persistence.migrations: Applying database migration 029_publication_readiness.sql
+2026-11-28 15:42:18,923 INFO mission_control.persistence.migrations: Applying database migration 030_extraction_runs.sql
+2026-11-28 15:42:18,926 INFO mission_control.persistence.migrations: Applying database migration 031_run_linkage.sql
+2026-11-28 15:42:18,929 INFO mission_control.persistence.migrations: Applying database migration 032_github_inventory.sql
+2026-11-28 15:42:18,929 INFO mission_control.persistence.migrations: Applying database migration 033_praxis_proposals.sql
+2026-11-28 15:42:18,930 INFO mission_control.persistence.migrations: Applying database migration 034_praxis_preflight.sql
+2026-11-28 15:42:18,935 INFO mission_control.persistence.migrations: Applying database migration 035_website_post_evaluations.sql
+2026-11-28 15:42:18,936 INFO mission_control.persistence.migrations: Applying database migration 036_software_project_identity.sql
+2026-11-28 15:42:18,938 INFO mission_control.persistence.migrations: Applying database migration 037_publication_followups.sql
+2026-11-28 15:42:18,939 INFO mission_control.persistence.migrations: Applying database migration 038_software_quality.sql
+2026-11-28 15:42:18,940 INFO mission_control.persistence.migrations: Applying database migration 039_website_post_writer_observations.sql
+2026-11-28 15:42:18,941 INFO mission_control.persistence.migrations: Applying database migration 041_work_observation.sql
+2026-11-28 15:42:18,942 INFO mission_control.persistence.migrations: Applying database migration 042_work_episodes.sql
+2026-11-28 15:42:18,943 INFO mission_control.persistence.migrations: Applying database migration 043_work_intent.sql
+2026-11-28 15:42:18,944 INFO mission_control.persistence.migrations: Applying database migration 044_work_evaluation.sql
+2026-11-28 15:42:18,945 INFO mission_control.persistence.migrations: Applying database migration 045_work_eval_digests.sql
+2026-11-28 15:42:18,948 INFO mission_control.persistence.migrations: Applying database migration 046_aitest_testing.sql
+2026-11-28 15:42:18,949 INFO mission_control.persistence.migrations: Applying database migration 047_work_continuous.sql
+2026-11-28 15:42:18,950 INFO mission_control.persistence.migrations: Applying database migration 048_work_corrective.sql
+2026-11-28 15:42:18,951 INFO mission_control.persistence.migrations: Applying database migration 049_aitest_runs.sql
+2026-11-28 15:42:18,952 INFO mission_control.persistence.migrations: Applying database migration 050_work_envelope.sql
+2026-11-28 15:42:18,957 INFO mission_control.persistence.migrations: Applying database migration 051_work_linkage.sql
+2026-11-28 15:42:18,959 INFO mission_control.persistence.migrations: Applying database migration 052_aitest_quality.sql
+2026-11-28 15:42:18,960 INFO mission_control.persistence.migrations: Applying database migration 053_inspect_runs.sql
+2026-11-28 15:42:18,960 INFO mission_control.persistence.migrations: Applying database migration 054_aitest_quality_evidence.sql
+2026-11-28 15:42:18,969 INFO mission_control.main: Database ready backend=sqlite schema_applied=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54] url=sqlite:///C%3A/Projects/mission/.codex/ck05c-runtime/mission.db
+2026-11-28 15:42:19,193 INFO mission_control.main: Detected 30 book workspaces
+2026-11-28 15:42:19,226 INFO mission_control.main: Detected 11 fiction book workspaces
+2026-11-28 15:42:19,263 INFO mission_control.main: Mission Control 0.1.0 ready on http://127.0.0.1:8792
+2026-11-28 15:50:45,651 INFO httpx: HTTP Request: GET http://127.0.0.1:8000/api/v1/living-books?manuscript_root=c%3A%5Cbooks%5Cdistillation%5Ccontent%5Cbooks%5Cdistillation "HTTP/1.1 404 Not Found"
+2026-11-28 15:50:45,652 INFO httpx: HTTP Request: GET http://127.0.0.1:8000/api/v1/living-books?manuscript_root=c%3A%5Cbooks%5Cdistillation%5Ccontent%5Cbooks%5Cdistillation "HTTP/1.1 404 Not Found"
+2026-11-28 15:51:22,995 INFO httpx: HTTP Request: GET http://127.0.0.1:8000/api/v1/living-books?manuscript_root=c%3A%5Cbooks%5Cdistillation%5Ccontent%5Cbooks%5Cdistillation "HTTP/1.1 404 Not Found"
+2026-11-28 15:51:22,996 INFO httpx: HTTP Request: GET http://127.0.0.1:8000/api/v1/living-books?manuscript_root=c%3A%5Cbooks%5Cdistillation%5Ccontent%5Cbooks%5Cdistillation "HTTP/1.1 404 Not Found"
+2026-11-28 15:51:35,281 INFO httpx: HTTP Request: GET http://127.0.0.1:8000/api/v1/living-books?manuscript_root=c%3A%5Cbooks%5Cdistillation%5Ccontent%5Cbooks%5Cdistillation "HTTP/1.1 404 Not Found"
+2026-11-28 15:51:35,289 INFO httpx: HTTP Request: GET http://127.0.0.1:8000/api/v1/living-books?manuscript_root=c%3A%5Cbooks%5Cdistillation%5Ccontent%5Cbooks%5Cdistillation "HTTP/1.1 404 Not Found"
+2026-11-28 16:05:25,513 INFO httpx: HTTP Request: GET http://127.0.0.1:8000/api/v1/living-books?manuscript_root=c%3A%5Cbooks%5Cdistillation%5Ccontent%5Cbooks%5Cdistillation "HTTP/1.1 404 Not Found"
+2026-11-28 16:05:25,532 INFO httpx: HTTP Request: GET http://127.0.0.1:8000/api/v1/living-books?manuscript_root=c%3A%5Cbooks%5Cdistillation%5Ccontent%5Cbooks%5Cdistillation "HTTP/1.1 404 Not Found"

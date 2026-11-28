@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Activity, Bot, Copy, Eye, Filter, Plus, RefreshCw, Settings2, Sparkles } from "lucide-react";
 import { api, apiPath, errorMessage } from "../api/client";
 import { useApi } from "../api/useApi";
@@ -137,11 +137,27 @@ export function ActivityPage() {
     return apiPath("/api/git-activity/timeline", params);
   }, [preset, page, repoId, root, category, author, reviewStatus, appliedSearch, customFrom, customTo]);
 
-  const timeline = useApi<GitTimeline>(tab === "commits" ? query : null, { pollMs: 60000 });
+  const timeline = useApi<GitTimeline>(tab === "commits" ? query : null, { pollMs: 60000, keepPreviousData: true });
   const summary = useApi<GitSummary>(tab === "commits" ? "/api/git-activity/summary" : null, { pollMs: 60000 });
   const repos = useApi<GitRepo[]>(tab === "commits" ? "/api/git-activity/repos?limit=500" : null);
   const roots = useApi<GitActivityRoot[]>(tab === "commits" ? "/api/git-activity/roots" : null);
   const scan = useApi<GitScanStatus>(tab === "commits" ? "/api/git-activity/scan" : null, { pollMs: 5000 });
+
+  // A scan only picks up brand-new commits — browsing any date reads the
+  // already-indexed database and never waits for a scan. When a scan
+  // finishes, reload the views once so fresh commits appear immediately
+  // instead of waiting for the next poll.
+  const wasScanning = useRef(false);
+  const [scanDone, setScanDone] = useState(0);
+  useEffect(() => {
+    const running = Boolean(scan.data?.running);
+    if (wasScanning.current && !running) {
+      timeline.reload();
+      summary.reload();
+      setScanDone((value) => value + 1);
+    }
+    wasScanning.current = running;
+  }, [scan.data?.running, timeline.reload, summary.reload]);
 
   // ---- selection & modals
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -198,8 +214,13 @@ export function ActivityPage() {
               <button className="button button-secondary button-small" onClick={() => setRootsOpen(true)}>
                 <Settings2 size={14} /> Configure
               </button>
-              <button className="button button-primary button-small" onClick={() => void refresh()}>
-                <RefreshCw size={14} /> Refresh
+              <button
+                className="button button-primary button-small"
+                onClick={() => void refresh()}
+                disabled={scan.data?.running}
+                title="Index newly changed repositories. Browsing any date reads the saved index and never needs a rescan."
+              >
+                <RefreshCw size={14} /> {scan.data?.running ? "Scanning…" : "Refresh"}
               </button>
             </>
           ) : undefined
@@ -235,6 +256,7 @@ export function ActivityPage() {
 
       {tab === "commits" ? (
         <CommitsView
+          refreshToken={scanDone}
           timeline={timeline}
           summary={summary}
           repos={repos}
@@ -360,6 +382,7 @@ export function ActivityPage() {
 
 // ------------------------------------------------------------------ commits
 function CommitsView(props: {
+  refreshToken: number;
   timeline: ReturnType<typeof useApi<GitTimeline>>;
   summary: ReturnType<typeof useApi<GitSummary>>;
   repos: ReturnType<typeof useApi<GitRepo[]>>;
@@ -448,7 +471,7 @@ function CommitsView(props: {
         </div>
       ) : null}
 
-      <DailyProjectPanel />
+      <DailyProjectPanel refreshToken={props.refreshToken} />
 
       <div className="toolbar">
         {(["today", "yesterday", "7d", "30d", "custom"] as Preset[]).map((item) => (
@@ -690,7 +713,7 @@ function CommitsView(props: {
 }
 
 // ------------------------------------------------- daily project review
-function DailyProjectPanel() {
+function DailyProjectPanel(props: { refreshToken: number }) {
   const toast = useToast();
   const [date, setDate] = useState<string>(() => dublinToday());
   const timezone = "Europe/Dublin";
@@ -698,7 +721,15 @@ function DailyProjectPanel() {
   const [promptFor, setPromptFor] = useState<{ repoId: string; mode: "explain" | "review" } | null>(null);
   const [reviewFor, setReviewFor] = useState<{ repoId: string; mode: "explain" | "review" } | null>(null);
 
-  const daily = useApi<GitDailyProjects>(apiPath("/api/git-activity/daily/projects", { date, timezone }));
+  const daily = useApi<GitDailyProjects>(apiPath("/api/git-activity/daily/projects", { date, timezone }), {
+    keepPreviousData: true,
+  });
+
+  // A finished background scan may have indexed new commits for this day.
+  useEffect(() => {
+    if (props.refreshToken > 0) daily.reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.refreshToken]);
 
   useEffect(() => {
     if (selectedRepo && daily.data && !daily.data.projects.some((p) => p.repo_id === selectedRepo)) {
@@ -728,7 +759,7 @@ function DailyProjectPanel() {
           Today
         </button>
         <span className="toolbar-count">
-          {daily.loading && !daily.data ? "Loading…" : `${daily.data?.total_repos ?? 0} projects · ${totalCommits} commits`}
+          {daily.loading && !daily.data ? "Loading…" : `${daily.data?.total_repos ?? 0} projects · ${totalCommits} commits${daily.loading ? " · updating…" : ""}`}
         </span>
         {daily.data?.partial ? <Tag>Partial index — backfill pending</Tag> : null}
       </div>

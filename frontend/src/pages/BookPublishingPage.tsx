@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, FileText, Play, Plus, RefreshCw } from "lucide-react";
 import { api, errorMessage } from "../api/client";
 import { useApi } from "../api/useApi";
 import { useToast } from "../components/Toast";
+import { useStephaniePanel, type StephanieHostContext } from "../features/stephanie/StephaniePanel";
 import {
   EmptyState,
   ErrorState,
@@ -278,7 +279,7 @@ type RetainedCandidate = {
 };
 type CandidatesData = { project_id: string; candidates: RetainedCandidate[]; count: number; observed_at: string };
 
-const PUBLISH_TABS = ["Overview", "Chapters", "Evidence", "Editorial", "Candidates", "Review", "Publish"] as const;
+const PUBLISH_TABS = ["Overview", "Chapter Editor", "Chapters", "Evidence", "Editorial", "Candidates", "Review", "Publish"] as const;
 type PublishTab = (typeof PUBLISH_TABS)[number];
 
 const ISSUE_DECISIONS = ["ACCEPT FINDING", "REJECT FINDING", "DEFER", "ACCEPT LIMITATION", "REQUEST RECHECK"];
@@ -734,7 +735,17 @@ function ApprovalForm({ projectId, onChanged }: { projectId: string; onChanged: 
 export function BookPublishingPage() {
   const { projectId = "" } = useParams();
   const toast = useToast();
-  const [tab, setTab] = useState<PublishTab>("Overview");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [tab, setTab] = useState<PublishTab>(() => searchParams.get("tab") === "chapter-editor" ? "Chapter Editor" : "Overview");
+  function selectTab(name: PublishTab) {
+    setTab(name);
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      if (name === "Chapter Editor") next.set("tab", "chapter-editor");
+      else next.delete("tab");
+      return next;
+    }, { replace: true });
+  }
   const [candidateFocus, setCandidateFocus] = useState<string | null>(null);
   const openCandidate = (recordId: string) => { setCandidateFocus(recordId); setTab("Candidates"); };
   const summary = useApi<PublishingSummary>(`/api/publication/publishing?project_id=${projectId}`);
@@ -771,8 +782,8 @@ export function BookPublishingPage() {
         }
       />
       <div className="harness-tabs" role="tablist" aria-label="Publication sections">
-        {PUBLISH_TABS.map((name) => (
-          <button key={name} role="tab" aria-selected={tab === name} className={`button button-small ${tab === name ? "button-secondary" : "button-ghost"}`} onClick={() => setTab(name)}>
+        {PUBLISH_TABS.filter((name) => name !== "Chapter Editor" || projectId === "distillation").map((name) => (
+          <button key={name} role="tab" aria-selected={tab === name} className={`button button-small ${tab === name ? "button-secondary" : "button-ghost"}`} onClick={() => selectTab(name)}>
             {name}
           </button>
         ))}
@@ -795,6 +806,8 @@ export function BookPublishingPage() {
               <AssessmentSection projectId={projectId} bookId={summary.data.book_id} onChanged={summary.reload} />
             </>
           ) : null}
+          {tab === "Chapter Editor" && projectId === "distillation" ? <ChapterEditorTab projectId={projectId} /> : null}
+          {tab === "Chapter Editor" && projectId !== "distillation" ? <EmptyState title="Chapter Editor pilot is not configured for this book" description="CK-03 currently covers only the frozen Distillation Chapter 03 snapshot." /> : null}
           {tab === "Chapters" ? <ChaptersTab projectId={projectId} onOpenCandidate={openCandidate} /> : null}
           {tab === "Evidence" ? (
             <>
@@ -855,6 +868,138 @@ export function BookPublishingPage() {
       ) : null}
     </div>
   );
+}
+
+type ChapterEditorObservation = { state: string; reason?: string; outcome?: string; headline?: string; chapter_title?: string; declared_title?: string; count?: number; findings?: unknown[]; report?: unknown; source_sha256?: string; source_sha256_verified?: boolean; note?: string; declaration_counts?: Record<string, number>; inherited_concepts?: number; introduced_concepts?: number };
+type ChapterEditorSnapshot = {
+  project_id: string; book_title: string; chapter_id: string; chapter_title: string;
+  chapter_path: string; chapter_sha256: string; metadata_path: string; metadata_sha256: string;
+  source_revision: string; observations: Record<string, ChapterEditorObservation>;
+  capsule: { metadata_process: string; research_process: string; state: string; dispatch: string };
+  workbench: { state: string; url: string }; limitations: string[];
+  workflow?: { id?: string; version?: string; state: string; execution_enabled?: boolean; reason?: string;
+    groups: { name: string; stages: { id: string; title: string; qualification: string; disabled_reason?: string | null;
+      prerequisites?: Record<string, string[]>; operations: { id: string; owner?: string; reference?: string; resolution?: string; mission_actionable: boolean }[] }[] }[] };
+};
+type ChapterEditorSourceIdentity = {
+  state: string; writer_state: string; writer_reason?: string; unsaved_editor_state?: string;
+  repository_state?: { state?: string; head_commit?: string | null; working_tree?: string };
+  writer?: { chapter?: { sha256?: string }; metadata?: { sha256?: string }; repository?: Record<string, unknown> };
+  mission_context?: { source_ref?: string; sha256?: string } | null;
+};
+
+function ChapterEditorTab({ projectId }: { projectId: string }) {
+  const snapshot = useApi<ChapterEditorSnapshot>(`/api/publication/chapter-editor/${encodeURIComponent(projectId)}/03-chapter.md`);
+  const sourceIdentity = useApi<ChapterEditorSourceIdentity>(`/api/publication/chapter-editor/${encodeURIComponent(projectId)}/03-chapter.md/source-identities`);
+  const { openStephanie } = useStephaniePanel();
+  const toast = useToast();
+  const [opening, setOpening] = useState<string | null>(null);
+  async function prepare(operation: "chapter.metadata.generate" | "chapter.research.discover") {
+    if (!snapshot.data) return;
+    setOpening(operation);
+    try {
+      const context = await api.get<StephanieHostContext>(`/api/publication/chapter-editor/${encodeURIComponent(projectId)}/03-chapter.md/handoff?operation=${encodeURIComponent(operation)}`);
+      openStephanie(context);
+    } catch (caught) {
+      // A failed host handoff must remain visible and must not fall back to a different process.
+      toast.push("error", "Stephanie handoff unavailable", errorMessage(caught));
+    } finally { setOpening(null); }
+  }
+  if (snapshot.loading && !snapshot.data) return <LoadingBlock label="Reading the current chapter and Writer observations" />;
+  if (snapshot.error) return <ErrorState message={snapshot.error.message} onRetry={snapshot.reload} />;
+  const data = snapshot.data;
+  if (!data) return null;
+  const observations = data.observations;
+  const declarationCounts = observations.metadata_validation?.declaration_counts ?? {};
+  const cards: [string, ChapterEditorObservation][] = [
+    ["Writer metadata validation", observations.metadata_validation],
+    ["Writing pattern observations", observations.writing_patterns],
+    ["Cruft observations", observations.cruft],
+    ["Cognitive complexity observations", observations.complexity],
+    ["MRI alignment", observations.mri],
+    ["Evidence join", observations.evidence_join],
+    ["Knowledge state", observations.knowledge_state],
+  ].filter((row): row is [string, ChapterEditorObservation] => Boolean(row[1]));
+  return <>
+    <Section title={`${data.book_title} · ${data.chapter_id.replace("-chapter.md", "")}: ${data.chapter_title}`}
+      description="Current source-bound observations from their owner systems. Signals are not confirmed defects; no combined quality score is calculated.">
+      <p className="row-line">Chapter SHA-256 <code>{data.chapter_sha256}</code></p>
+      <p className="row-line">Metadata SHA-256 <code>{data.metadata_sha256}</code></p>
+      <p className="muted small">Source revision is host-attested; the content digest is verified. Revision: {data.source_revision}.</p>
+      <button className="button button-ghost button-small" onClick={() => snapshot.reload()}>Refresh current observations</button>
+    </Section>
+    <Section title="Authoritative source identity" description="Current saved bytes come from Writer's registered project paths; repository and unsaved-editor state are reported separately. A matching identity does not establish research or claim support.">
+      {sourceIdentity.loading && !sourceIdentity.data ? <p role="status" className="muted small">Reading current Writer source identities…</p> : null}
+      {sourceIdentity.error ? <p role="status" className="muted small">UNKNOWN · {sourceIdentity.error.message}</p> : null}
+      {sourceIdentity.data ? <>
+        <div className="activity-head"><strong>Owner comparison</strong><Tag>{sourceIdentity.data.state}</Tag></div>
+        {sourceIdentity.data.writer_reason ? <p className="muted small">{sourceIdentity.data.writer_reason}</p> : null}
+        <p className="row-line">Writer chapter <code>{sourceIdentity.data.writer?.chapter?.sha256 ?? "UNKNOWN"}</code></p>
+        <p className="row-line">Writer metadata <code>{sourceIdentity.data.writer?.metadata?.sha256 ?? "UNKNOWN"}</code></p>
+        {sourceIdentity.data.mission_context ? <p className="row-line">Mission context <code>{sourceIdentity.data.mission_context.sha256 ?? "UNKNOWN"}</code></p> : null}
+        <p className="muted small">Repository: {sourceIdentity.data.repository_state?.state ?? "UNKNOWN"} · Unsaved editor state: {sourceIdentity.data.unsaved_editor_state ?? "UNKNOWN"}</p>
+        <button className="button button-ghost button-small" onClick={() => sourceIdentity.reload()}>Refresh owner identities</button>
+      </> : null}
+    </Section>
+    <div className="stat-strip">
+      {cards.map(([title, observation]) => <div className="panel review-card" key={title}>
+        <div className="activity-head"><strong>{title}</strong><Tag>{observation.state}</Tag></div>
+        {observation.outcome ? <p>{observation.outcome}</p> : null}
+        {observation.declared_title ? <p>Declared metadata title: {observation.declared_title}</p> : null}
+        {observation.count !== undefined ? <p>{observation.count} signals or matches</p> : null}
+        {observation.headline ? <p>{observation.headline}</p> : null}
+        {observation.source_sha256_verified === true ? <p className="muted small">Writer input fingerprint matches the normalized metadata file.</p> : null}
+        {observation.note ? <p className="muted small">{observation.note}</p> : null}
+        {observation.reason ? <p className="muted small">{observation.reason}</p> : null}
+        {observation.report ? <details><summary>Writer report</summary><pre className="small">{JSON.stringify(observation.report, null, 2)}</pre></details> : null}
+      </div>)}
+    </div>
+    <Section title={`Chapter knowledge profile · declaration source ${observations.metadata_validation?.state ?? "UNKNOWN"}`} description="Writer-authored declarations are shown separately from observations. Evidence declarations are not verified claims; counts inherit the metadata source freshness state.">
+      <div className="stat-strip">
+        <div className="panel review-card"><strong>Concept</strong><p>{declarationCounts.concepts ?? "Unknown"} authored concept declarations</p>
+          {observations.metadata_validation?.inherited_concepts !== undefined ? <p className="muted small">{observations.metadata_validation.inherited_concepts} inherited · {observations.metadata_validation.introduced_concepts ?? "?"} introduced</p> : null}</div>
+        <div className="panel review-card"><strong>Pedagogy</strong><p>{declarationCounts.definitions ?? "Unknown"} definitions · {declarationCounts.questions ?? "Unknown"} questions · {declarationCounts.koans ?? "Unknown"} koans</p>
+          <p className="muted small">Authored instructional declarations; no pedagogy quality judgment.</p></div>
+        <div className="panel review-card"><strong>Argument</strong><p>{declarationCounts.arguments ?? "Unknown"} authored argument declarations</p></div>
+        <div className="panel review-card"><strong>Evidence</strong><p>{declarationCounts.evidence ?? "Unknown"} authored evidence declarations</p>
+          <p className="muted small">Evidence-owner verification is not joined.</p></div>
+      </div>
+    </Section>
+    {data.workflow ? <Section title={`Configured workflow · ${data.workflow.state}`} description={`${data.workflow.id ?? "technical_chapter_editor"} v${data.workflow.version ?? "?"}. ${data.workflow.reason ?? ""}`}>
+      <details>
+        <summary>Show configured stages and prerequisites</summary>
+        <p className="muted small">This is a presentation of the trusted design contract, not a workflow runtime. Mission does not persist execution, review, acceptance, or stage freshness state; source-bound current Writer results are shown above.</p>
+        {data.workflow.groups.map((group) => <div key={group.name} className="review-card">
+          <h3>{group.name}</h3>
+          {group.stages.map((stage) => <div key={stage.id} className="row-line">
+            <strong>{stage.title}</strong> <Tag>{stage.qualification}</Tag> <code>{stage.id}</code>
+            {stage.operations.map((operation) => <p className="muted small" key={operation.id}>
+              {operation.owner}: <code>{operation.reference}</code> · {operation.resolution} · {operation.mission_actionable ? "registered action" : "not executable from workflow config"}
+            </p>)}
+            {stage.disabled_reason ? <p className="muted small">{stage.disabled_reason}</p> : null}
+          </div>)}
+        </div>)}
+      </details>
+    </Section> : null}
+    <Section title="Capsule response workflow with Stephanie" description="Prepare a prompt from this exact chapter snapshot, then return to the same contextual panel to import and inspect one or more responses against the retained package.">
+      <div className="button-row">
+        <button className="button button-secondary" disabled={opening !== null} onClick={() => void prepare("chapter.metadata.generate")}>
+          {opening === "chapter.metadata.generate" ? "Opening…" : "Prepare metadata prompt"}
+        </button>
+        <button className="button button-secondary" disabled={opening !== null} onClick={() => void prepare("chapter.research.discover")}>
+          {opening === "chapter.research.discover" ? "Opening…" : "Prepare research discovery prompt"}
+        </button>
+      </div>
+      <p className="muted small">Prompt preparation does not run a model or submit externally. Returned text is retained as an untrusted candidate with independent validation and freshness; nothing is automatically accepted or applied. Processes: {data.capsule.metadata_process} · {data.capsule.research_process}.</p>
+    </Section>
+    <Section title="Workbench Knowledge" description={data.workbench.state}>
+      <a className="button button-ghost button-small" href={data.workbench.url} target="_blank" rel="noreferrer">Open the general Workbench Design workspace</a>
+      <p className="muted small">This opens Workbench's general Design workspace; it is not filtered to this chapter. The declaration graph is partial, and Evidence and knowledge-state joins remain unqualified.</p>
+    </Section>
+    <Section title="Qualification boundaries">
+      {data.limitations.map((line) => <p className="muted small" key={line}>{line}</p>)}
+    </Section>
+  </>;
 }
 
 function EditorialTab({ projectId }: { projectId: string }) {

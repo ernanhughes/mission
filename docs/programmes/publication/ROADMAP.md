@@ -4,7 +4,54 @@ Stable IDs. Sequence reflects verified dependencies; rationale recorded per stag
 A stage is complete only under ACCEPTANCE.md evidence rules — never for
 "doc/implementation exists".
 
-## PUB-00 — Foundation, discovery, documentation ✅ (this stage, under review)
+## Principal practical workstream — CHAPTER-KNOWLEDGE (CK-01…CK-08)
+
+The author has directed that the programme's principal practical focus is a
+workflow-driven Chapter Editor in Mission Control, supported by Writer and
+Workbench knowledge capabilities. This cross-cutting workstream
+uses PUBLICATION's existing ownership, acceptance and review rules; it does not
+replace the PUB-00…PUB-11 publication-readiness stages or turn Mission into a
+Writer analysis engine. Current programme record: PUB-09 is accepted per
+STATE.md; CK-02 components are accepted, and CK-03 implementation and bounded
+CK-03Q operational qualification are complete with controlled browser,
+freshness, deterministic failure-injection, and read-only Git comparison
+evidence recorded. Live service outages were not induced. PUB-10 publication
+release gates remain in force.
+
+| Stage | Scope | Dependency / gate |
+|---|---|---|
+| CK-01 — Discovery, research, and architecture | Capability/ownership audit, workflow-driven Chapter Editor amendment, research, integration design, Distillation source check. **Independent review conditionally complete; workflow v1.1 correction recorded.** | CK-01 limitations retained in the accepted matrix. |
+| CK-02 — Ch03 deterministic slice and workflow contract | Freeze Ch03; qualify metadata, pattern, cruft, complexity, MRI provenance, Argument/Evidence/Workbench inputs; generate metadata and research prompt packages; exercise dependency digest changes; record exact missing joins. **Executed; component matrix accepted by author.** | No manuscript mutation, inference or external submission. MRI no-model status stays unknown/blocked; other qualified read-only operations remain usable. |
+| CK-02Q — Review and convergence | Independent read-only review, separate input/execution/validation/review/author-acceptance dependencies, split metadata validation from prompt preparation, resolve MRI provenance semantics, prepare CK-03 plan. **Accepted with limits; implementation released.** | No inference, manuscript changes, response import, repair, release, production FABRIC, commit or push. |
+| CK-03 — Mission Chapter Editor + Workbench Knowledge view | Distillation Ch03 editor with Writer owner observations; Capsule metadata/research prompt preparation; source-bound Stephanie context; Workbench Knowledge navigation. **CK-03Q bounded operational qualification complete: live controlled browser and disposable-source freshness demonstrated; Writer/Capsule/Stephanie unavailable states and missing Git identity covered with deterministic injected fixtures; current Ch03 and metadata blobs independently matched to local HEAD. Stephanie outage was not re-created in the live browser, and Mission continues to label revision host-attested.** | Keep unqualified joins, MRI, inference/submission, manuscript changes, release, and production FABRIC out of scope. |
+| CK-04 — Capsule response lifecycle and targeted correction | Capsule package-bound response retention, Stephanie import/inspection, deterministic metadata/research assessment and generic process reuse. **Implemented and deterministically qualified with limits; genuine external response, source verification, Workbench proposal and author acceptance remain pending.** | CK-03 accepted; no automatic application; preserve unknown provenance; no inference or manuscript writes; Worker identity and separate inference authorization before any live call. |
+| CK-05 — Revision-aware workflow status | **CK-05A/B remain qualified only in isolation; overall CK-05 remains BLOCKED.** The owner restored a production snapshot into canonical `writer_test`; archive, identity, 738-relation inventory, representative row counts and original Evidence-row digests were checked (restore process exit code unavailable). Additive Evidence migrations v1/v2 are applied and replay-safe on `writer_test` only; original records and the orphan claim remain preserved. Qualification config pins `WRITER_TEST_DSN`/`writer_test`, rejects direct URL and injected persistence overrides, and disables bus workers. A guarded local Writer test service is running at `:8013`; its health is HTTP 200/degraded only for a missing artifact report. Mission/Stephanie retained-response selection and Writer Evidence intake were demonstrated against test services and a Capsule test copy, and a synthetic `chapter.improve_readability` response was retained and projected as a source-bound exact edit. The initial independent Workbench review rejected the proposal bridge. CK-05C-WB-R1 now contains bounded owner-resolved Capsule-to-Workbench single-paragraph admission; the former caller-asserted Worker bridge fails closed. Independent gpt-6-luna code review accepted the blocked pending-candidate path with limitations; it found and delta-closed an Accept replacement-override bug. This is not governed Apply, milestone, or operational acceptance, so the Workbench gate remains closed. A positive retained synthetic Capsule response has now been admitted by Workbench through its actual candidate API into a pending ordinary proposal for canonical paragraph P5 in a disposable source copy; valid-candidate browser display, Writer validation, semantic review, approval, and candidate-specific Apply/Undo remain NOT DEMONSTRATED. Writer validation, independent semantic review, actual candidate inspection and candidate-specific Apply/Undo remain NOT DEMONSTRATED; Worker owner-backed resolution and genuine history remain NOT QUALIFIED. The Workbench fast suite timed out after 18 tests passed and is incomplete. No candidate was applied. No operational migration, orphan repair, evidence promotion, external research, inference or manuscript mutation occurred. See `CHAPTER-KNOWLEDGE-01/CK-05-IMPLEMENTATION-AND-ACCEPTANCE.md`, the dated overall status and Workbench R1 results/review/closure records. | CK-04 accepted; keep operational Writer untouched; no orphan repair, evidence promotion, external research, inference or manuscript mutation. |
+| CK-06 — Practical Distillation acceptance | Demonstrate one accepted improvement and affected reassessment; expand to the three representative chapters after the single-chapter journey passes. | CK-04/05 plus independent semantic/evidence review and author acceptance. |
+| CK-07 — Priority book pilot | Apply the accepted workflow to the seven owner-identified priority books with bounded sequencing. | CK-06 repeatability and per-book source/authority checks. |
+| CK-08 — Portfolio reuse | Extend across the wider catalogue and other intellectual domains only after repeated success. | Second-book/domain replication and independent evaluation. |
+
+Stages may be combined where the verified dependency permits, but the accepted
+review gate and evidence criteria remain. Prefer a working one-chapter
+experience over speculative graph infrastructure.
+
+### Worker economics crosswalk
+
+Keep the `E` numbering distinct from `CK` and `PUB`; the Worker E1 final report
+supersedes the earlier E0 draft ordering. The single cross-programme sequence
+is: E0 discovery complete; E1 incomplete-counter handling qualified by short
+fixtures (cross-source provider/cache semantics remain unqualified); E2
+immutable execution-strategy identity and reproducible estimate basis; E3
+source-specific receipt qualification; E4 authoritative billing/outcome
+reconciliation; E5 frozen task evaluation; E6 separately authorized
+report-only shadow policy. CK-02 can proceed deterministically; model cost or
+cross-provider comparisons must wait for the relevant E stages.
+
+Detailed CK-01/02 deliverables live in
+`docs/programmes/publication/CHAPTER-KNOWLEDGE-01/`; this file remains the
+single stage/dependency ledger. Worker retains its E1 technical report as
+evidence, not as a competing CK/PUB roadmap.
+
+## PUB-00 — Foundation, discovery, documentation ✅ (accepted 2026-11-24)
 
 Research + documentation only. Done: objectives, architecture from live
 implementation, Writer catalog read (165 runtimes; 8 relevant domains absent —

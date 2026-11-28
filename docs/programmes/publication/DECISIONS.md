@@ -1213,3 +1213,34 @@ recorded by coordinator, pending Codex delta verdict)
   new campaign scheduler, new contract schema, new model gateway, `ai.assessment`
   primitive, Mission rescoring lane, diagram quotas, score-before-evaluation.
   Each has a recorded owner decision or a PUB-00 verification behind it.
+
+## CHAPTER-KNOWLEDGE-01 direction (author instruction, 2026-11-27)
+
+- **D-PUB-91 — Make a practical chapter knowledge experience the principal
+  workstream.** Build on existing Writer intent/observation/evidence/editorial
+  mechanisms and Workbench's versioned knowledge graph; do not start with a new
+  graph platform or another quality score. The immediate next stage is a
+  deterministic, one-chapter vertical slice before implementation of the
+  integrated Workbench experience. Mission remains a reference-only projection
+  of Writer results. Model execution remains Worker-owned; no automatic
+  manuscript changes or production FABRIC activation. Rationale: the current
+  gap is a coherent author workflow across existing capabilities.
+- **D-PUB-92 — Make the first practical deliverable a workflow-driven Chapter
+  Editor in Mission Control.** Retain CK-01…CK-08 and PUB-00…PUB-11 numbering.
+  Hydra composes trusted stage/process configuration only; an existing runtime
+  executes registered capabilities. Mission renders stage controls and
+  authoritative evidence references. Start with deterministic operations and
+  real Capsule prompt packages for human-directed metadata/research work; do
+  not claim prompt preparation is execution or acceptance. Detailed graph
+  inspection and governed manuscript changes remain in Workbench. CK-02 has
+  qualified Ch03 metadata, deterministic pattern/cruft/complexity outputs,
+  two real no-dispatch prompt packages, and a changed-dependency digest fixture.
+  Its MRI run remains unqualified because `embed_runtime_used=true`; current
+  Evidence/knowledge-state/Workbench joins remain unknown. CK-01 independent
+  review and CK-02 contract acceptance are outstanding gates before CK-03 UI
+  work is accepted. Rationale: make the existing capabilities operable one
+  chapter at a time without building a second analysis or workflow engine.
+- **Roadmap reconciliation:** Worker economics retains E0–E6 labels, and
+  Chapter Knowledge retains CK-01–CK-08. `ROADMAP.md` is the single PUBLICATION
+  dependency ledger and records the current Worker crosswalk. Worker E1's final
+  report, not the earlier E0 draft, is the technical evidence source.

@@ -8,12 +8,20 @@ export type StephanieHostContext = {
   event_id: string;
   correlation_id: string;
   application: "mission";
-  context_type: "repository";
+  context_type: "repository" | "book.technical";
   subject: string;
   revision: string | null;
   view: string;
-  document_state: "not_applicable";
+  document_state: "not_applicable" | "saved";
   requested_mode: "generate_prompt";
+  document_id?: string;
+  document_revision?: string;
+  chapter_id?: string;
+  scope?: "chapter";
+  document_type?: "technical_book";
+  content_fingerprint?: string;
+  document_context?: Record<string, unknown>;
+  selected_operation?: "chapter.metadata.generate" | "chapter.research.discover";
 };
 
 type StephaniePanelApi = {
@@ -49,6 +57,8 @@ export function StephaniePanelProvider({ children }: { children: ReactNode }) {
   const [context, setContext] = useState<StephanieHostContext | null>(null);
   const [frameReady, setFrameReady] = useState(false);
   const [frameLoadCount, setFrameLoadCount] = useState(0);
+  const [hostReachable, setHostReachable] = useState<boolean | null>(null);
+  const [probeAttempt, setProbeAttempt] = useState(0);
   const frame = useRef<HTMLIFrameElement>(null);
   const openStephanie = useCallback((next?: StephanieHostContext | null) => {
     setContext(next ?? null);
@@ -59,7 +69,22 @@ export function StephaniePanelProvider({ children }: { children: ReactNode }) {
     setIsOpen(false);
     setContext(null);
     setFrameReady(false);
+    setHostReachable(null);
   }, []);
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 4000);
+    setHostReachable(null);
+    // An opaque no-cors response proves only that the local host is reachable;
+    // the iframe remains responsible for showing Stephanie's own readiness state.
+    void fetch(`${SIS_URL}/health`, { mode: "no-cors", cache: "no-store", signal: controller.signal })
+      .then(() => { if (active) setHostReachable(true); })
+      .catch(() => { if (active) setHostReachable(false); })
+      .finally(() => window.clearTimeout(timeout));
+    return () => { active = false; controller.abort(); window.clearTimeout(timeout); };
+  }, [isOpen, probeAttempt]);
   useEffect(() => {
     if (!isOpen || !frameReady || !context) return;
     frame.current?.contentWindow?.postMessage(context, new URL(SIS_URL).origin);
@@ -73,10 +98,14 @@ export function StephaniePanelProvider({ children }: { children: ReactNode }) {
       <aside className="stephanie-panel" aria-label="Stephanie contextual assistant">
         <header className="stephanie-panel-header"><div><Bot size={19} /><strong>Stephanie</strong><span>Generate prompt</span></div>
           <button className="icon-button" aria-label="Close Stephanie" onClick={closeStephanie}><X size={18} /></button></header>
-        <iframe ref={frame} title="Stephanie prompt generator" allow="clipboard-write" src={`${SIS_URL}/stephanie`} onLoad={() => {
+        {hostReachable === false ? <div role="alert" className="empty-state">
+          <strong>Stephanie is unavailable</strong>
+          <p>Mission could not reach the local Stephanie host. Check that it is running, then retry.</p>
+          <button className="button button-secondary" onClick={() => setProbeAttempt((attempt) => attempt + 1)}>Retry connection</button>
+        </div> : hostReachable === null ? <p role="status" className="empty-state">Connecting to Stephanie…</p> : <iframe ref={frame} title="Stephanie prompt generator" allow="clipboard-write" src={`${SIS_URL}/stephanie`} onLoad={() => {
           setFrameReady(true);
           setFrameLoadCount((count) => count + 1);
-        }} />
+        }} />}
       </aside>
     </> : null}
   </StephaniePanelContext.Provider>;

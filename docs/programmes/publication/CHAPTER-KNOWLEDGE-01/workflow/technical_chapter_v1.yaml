@@ -1,0 +1,546 @@
+schema: mission.chapter-workflow.v1
+id: technical_chapter_editor
+version: '1.1'
+status: design_only
+title: Technical chapter workflow
+description: Proposed technical-book workflow for a Mission Control Chapter Editor. This definition is not loaded
+  by Mission and is not executable.
+render_policy: render_qualified_actions_only
+configuration_composition:
+  composer: Hydra/OmegaConf
+  role: compose trusted registered configuration only
+  execution_owner: existing registered process/capability runtimes
+  mission_loader_status: not_implemented
+execution_modes:
+- deterministic
+- prompt
+- manual
+- assisted
+- automatic
+stages:
+- id: chapter_integrity
+  title: Chapter integrity and standard format
+  modes: []
+  invalidated_by:
+  - chapter_content
+  qualification: not_qualified
+  disabled_reason: No unified chapter-integrity capability is registered; source identity is not a content-integrity
+    verdict.
+  acceptance: Current Writer structural validation with exact source revision and explicit unknowns.
+  prerequisites:
+    inputs:
+    - chapter_snapshot
+    execution: []
+    validation: []
+    review: []
+    author_acceptance: []
+  operations: []
+- id: metadata
+  title: Chapter metadata
+  modes:
+  - prompt
+  - deterministic
+  invalidated_by:
+  - chapter_content
+  - chapter_metadata
+  - metadata_schema
+  qualification: qualified
+  disabled_reason: null
+  acceptance: Prompt package is current; returned candidate must pass Writer validation and author review before
+    acceptance.
+  prerequisites:
+    inputs:
+    - chapter_snapshot
+    - chapter_metadata_snapshot
+    execution: []
+    validation: []
+    review: []
+    author_acceptance: []
+  operations:
+  - id: metadata_validate
+    owner: Writer
+    kind: owner_capability
+    reference: writer-cli:metadata-validate
+    mode: deterministic
+    resolution: writer_cli_available_mission_adapter_unresolved
+    mission_actionable: false
+    qualification: qualified
+    result_type: metadata_validation_result
+  - id: metadata_prompt_prepare
+    owner: Capsule
+    kind: capsule_process
+    reference: chapter.metadata.generate
+    mode: prompt
+    resolution: capsule_process_registered_mission_adapter_pending
+    mission_actionable: false
+    qualification: qualified
+    result_type: metadata_candidate_prompt_package
+- id: mri
+  title: MRI alignment
+  modes: []
+  invalidated_by:
+  - chapter_content
+  - chapter_metadata
+  - mri_evaluator
+  qualification: blocked
+  disabled_reason: Ch03 run reports embed_runtime_used=true; no-model behavior is not yet proven.
+  acceptance: Owner-confirmed no-model deterministic result or explicit unavailable/model-required state.
+  prerequisites:
+    inputs:
+    - chapter_snapshot
+    - chapter_metadata_snapshot
+    execution: []
+    validation: []
+    review: []
+    author_acceptance: []
+  operations:
+  - id: mri_chapter
+    owner: Writer
+    kind: owner_capability
+    reference: writer-cli:mri-chapter
+    mode: null
+    resolution: owner_reference_not_mission_registered
+    mission_actionable: false
+    qualification: blocked
+    result_type: owner_result
+- id: patterns
+  title: AI writing-pattern detection
+  modes:
+  - deterministic
+  invalidated_by:
+  - chapter_content
+  - pattern_profile
+  qualification: qualified
+  disabled_reason: null
+  acceptance: Findings retain source spans and remain labeled as signals, not defects.
+  prerequisites:
+    inputs:
+    - chapter_snapshot
+    execution: []
+    validation: []
+    review: []
+    author_acceptance: []
+  operations:
+  - id: post__api_artifacts_observe
+    owner: Writer
+    kind: owner_capability
+    reference: writer-api:POST-/api/artifacts/observe
+    mode: deterministic
+    resolution: owner_reference_not_mission_registered
+    mission_actionable: false
+    qualification: qualified
+    result_type: owner_result
+- id: research
+  title: Research discovery
+  modes:
+  - prompt
+  invalidated_by:
+  - chapter_content
+  - chapter_metadata
+  - research_process
+  - research_sources
+  qualification: qualified
+  disabled_reason: null
+  acceptance: Current prompt package is prepared; sources remain unverified until evidence is returned and reviewed.
+  prerequisites:
+    inputs:
+    - chapter_snapshot
+    - chapter_metadata_snapshot
+    execution: []
+    validation: []
+    review: []
+    author_acceptance: []
+  operations:
+  - id: chapter_research_discover
+    owner: Capsule
+    kind: capsule_process
+    reference: chapter.research.discover
+    mode: prompt
+    resolution: capsule_process_registered_mission_adapter_pending
+    mission_actionable: false
+    qualification: qualified
+    result_type: capsule_process_result
+- id: research_verification
+  title: Research verification
+  modes: []
+  invalidated_by:
+  - research_sources
+  - chapter_content
+  qualification: not_qualified
+  disabled_reason: No joined source-verification result was qualified for Ch03.
+  acceptance: Each cited source and claim has an inspectable source record and independent verification state.
+  prerequisites:
+    inputs: []
+    execution:
+    - research
+    validation: []
+    review:
+    - research
+    author_acceptance: []
+  operations: []
+- id: strengthening
+  title: Strengthen chapter
+  modes: []
+  invalidated_by:
+  - chapter_content
+  - research_sources
+  - chapter_metadata
+  qualification: not_qualified
+  disabled_reason: Existing readability improvement is narrower than research-aware technical strengthening.
+  acceptance: Candidate maps changes to verified findings, preserves limitations, and remains unapplied pending
+    Workbench review.
+  prerequisites:
+    inputs: []
+    execution:
+    - research_verification
+    validation: []
+    review: []
+    author_acceptance:
+    - research_verification
+  operations:
+  - id: chapter_improve_readability
+    owner: Capsule
+    kind: capsule_process
+    reference: chapter.improve_readability
+    mode: null
+    resolution: capsule_process_registered_mission_adapter_pending
+    mission_actionable: false
+    qualification: not_qualified
+    result_type: capsule_process_result
+- id: post_strengthening_evaluation
+  title: Post-strengthening evaluation
+  modes: []
+  invalidated_by:
+  - chapter_content
+  - evaluation_rubric
+  - evaluator_version
+  qualification: not_qualified
+  disabled_reason: No integrated post-strengthening evaluation stage is qualified.
+  acceptance: Assessment binds exact candidate revision, evaluator identity, source evidence, and review state.
+  prerequisites:
+    inputs: []
+    execution:
+    - strengthening
+    validation: []
+    review: []
+    author_acceptance: []
+  operations:
+  - id: chapter_review
+    owner: Capsule
+    kind: capsule_process
+    reference: chapter.review
+    mode: null
+    resolution: capsule_process_registered_mission_adapter_pending
+    mission_actionable: false
+    qualification: not_qualified
+    result_type: capsule_process_result
+- id: chapter_knowledge_graph
+  title: Chapter knowledge graph
+  modes: []
+  invalidated_by:
+  - chapter_content
+  - chapter_metadata
+  - argument_revision
+  - evidence_revision
+  - knowledge_state_revision
+  qualification: partial
+  disabled_reason: Workbench declaration graph exists; no joined Ch03 Writer/MRI/Evidence projection is qualified.
+  acceptance: Intended and observed identities remain distinct; exact passage/evidence references and freshness
+    are visible.
+  prerequisites:
+    inputs:
+    - chapter_metadata_snapshot
+    - workbench_graph_snapshot
+    execution: []
+    validation: []
+    review: []
+    author_acceptance: []
+  operations:
+  - id: workbench_knowledge_1_4
+    owner: Workbench
+    kind: owner_capability
+    reference: workbench:workbench.knowledge/1.4
+    mode: null
+    resolution: owner_reference_not_mission_registered
+    mission_actionable: false
+    qualification: partial
+    result_type: owner_result
+- id: knowledge_gap_assessment
+  title: Knowledge gap assessment
+  modes: []
+  invalidated_by:
+  - chapter_content
+  - chapter_metadata
+  - knowledge_projection
+  - assessor_version
+  qualification: not_qualified
+  disabled_reason: Requires the joined, revision-bound Writer projection.
+  acceptance: Gaps cite declared intent, observations, evidence and uncertainty without fuzzy identity merging.
+  prerequisites:
+    inputs: []
+    execution:
+    - chapter_knowledge_graph
+    validation: []
+    review: []
+    author_acceptance: []
+  operations: []
+- id: argument_prerequisite
+  title: Argument and prerequisite assessment
+  modes: []
+  invalidated_by:
+  - chapter_content
+  - chapter_metadata
+  - argument_rules
+  qualification: partial
+  disabled_reason: Writer exposes authored declarations; a joined chapter-level assessment is not qualified.
+  acceptance: Declared argument/prerequisite identities and observed support are reported separately.
+  prerequisites:
+    inputs:
+    - chapter_metadata_snapshot
+    execution: []
+    validation: []
+    review: []
+    author_acceptance: []
+  operations:
+  - id: argument_metadata
+    owner: Writer
+    kind: owner_capability
+    reference: writer-cli:argument-metadata
+    mode: null
+    resolution: owner_reference_not_mission_registered
+    mission_actionable: false
+    qualification: partial
+    result_type: owner_result
+- id: evidence_claim_verification
+  title: Evidence and claim verification
+  modes: []
+  invalidated_by:
+  - chapter_content
+  - evidence_revision
+  - referenced_artifacts
+  qualification: not_qualified
+  disabled_reason: Metadata contains evidence declarations; current Evidence-owned verdicts were not joined into
+    CK-02.
+  acceptance: Each claim links to current authoritative evidence or remains explicitly unknown/unverified.
+  prerequisites:
+    inputs:
+    - writer_evidence_projection
+    execution:
+    - argument_prerequisite
+    validation: []
+    review: []
+    author_acceptance: []
+  operations: []
+- id: cruft
+  title: Cruft detection
+  modes:
+  - deterministic
+  invalidated_by:
+  - chapter_content
+  - cruft_profile
+  qualification: qualified
+  disabled_reason: null
+  acceptance: Findings retain spans/evidence roles; preserved uncertainty and needs-evidence states are not converted
+    to success.
+  prerequisites:
+    inputs:
+    - chapter_snapshot
+    execution: []
+    validation: []
+    review: []
+    author_acceptance: []
+  operations:
+  - id: cruft_review
+    owner: Writer
+    kind: owner_capability
+    reference: writer-cli:cruft-review
+    mode: deterministic
+    resolution: owner_reference_not_mission_registered
+    mission_actionable: false
+    qualification: qualified
+    result_type: owner_result
+- id: cognitive_complexity
+  title: Cognitive complexity
+  modes:
+  - deterministic
+  invalidated_by:
+  - chapter_content
+  - complexity_profile
+  - reader_context
+  qualification: qualified
+  disabled_reason: null
+  acceptance: Measurements/candidates remain signals, not confirmed defects or reader-comprehension claims.
+  prerequisites:
+    inputs:
+    - chapter_snapshot
+    execution: []
+    validation: []
+    review: []
+    author_acceptance: []
+  operations:
+  - id: complex_review
+    owner: Writer
+    kind: owner_capability
+    reference: writer-cli:complex-review
+    mode: deterministic
+    resolution: owner_reference_not_mission_registered
+    mission_actionable: false
+    qualification: qualified
+    result_type: owner_result
+- id: diagram_example_effectiveness
+  title: Diagram and example effectiveness
+  modes: []
+  invalidated_by:
+  - chapter_content
+  - referenced_artifacts
+  - evaluation_rubric
+  qualification: not_qualified
+  disabled_reason: No joined stage qualified for Ch03.
+  acceptance: Recommendations cite exact examples/figures and a calibrated audience-specific criterion.
+  prerequisites:
+    inputs: []
+    execution:
+    - argument_prerequisite
+    - evidence_claim_verification
+    validation: []
+    review: []
+    author_acceptance: []
+  operations: []
+- id: targeted_corrections
+  title: Targeted editorial corrections
+  modes: []
+  invalidated_by:
+  - chapter_content
+  - accepted_findings
+  - correction_process
+  qualification: not_qualified
+  disabled_reason: No correction is qualified in CK-02; all manuscript changes must use Workbench governance.
+  acceptance: Candidate is scoped to selected findings, validated, reviewed and applied only by the author.
+  prerequisites:
+    inputs: []
+    execution:
+    - post_strengthening_evaluation
+    - knowledge_gap_assessment
+    - cruft
+    - cognitive_complexity
+    validation: []
+    review: []
+    author_acceptance:
+    - knowledge_gap_assessment
+    - post_strengthening_evaluation
+  operations:
+  - id: proposal_apply_undo
+    owner: Workbench
+    kind: owner_capability
+    reference: workbench:proposal-apply-undo
+    mode: null
+    resolution: owner_reference_not_mission_registered
+    mission_actionable: false
+    qualification: not_qualified
+    result_type: owner_result
+- id: semantic_preservation
+  title: Semantic preservation
+  modes: []
+  invalidated_by:
+  - before_revision
+  - candidate_revision
+  - semantic_evaluator
+  qualification: not_qualified
+  disabled_reason: No candidate transformation exists in CK-02.
+  acceptance: Independent forward-preservation and backward-grounding checks bind exact before/after revisions.
+  prerequisites:
+    inputs: []
+    execution:
+    - targeted_corrections
+    validation: []
+    review: []
+    author_acceptance: []
+  operations: []
+- id: technical_validation
+  title: Technical and executable validation
+  modes: []
+  invalidated_by:
+  - candidate_revision
+  - code_artifacts
+  - test_runner_version
+  qualification: not_qualified
+  disabled_reason: No chapter-wide technical validation adapter qualified in CK-02.
+  acceptance: Applicable executable checks and technical evidence resolve against the candidate revision.
+  prerequisites:
+    inputs: []
+    execution:
+    - targeted_corrections
+    validation: []
+    review: []
+    author_acceptance: []
+  operations: []
+- id: independent_final_editorial
+  title: Independent final editorial assessment
+  modes: []
+  invalidated_by:
+  - candidate_revision
+  - editorial_rubric
+  - reviewer_identity
+  qualification: not_qualified
+  disabled_reason: No independent final assessment was run; a generating model cannot be its only reviewer.
+  acceptance: Independent review records source-bound findings, reviewer identity, and disposition.
+  prerequisites:
+    inputs: []
+    execution:
+    - semantic_preservation
+    - technical_validation
+    validation:
+    - semantic_preservation
+    - technical_validation
+    review: []
+    author_acceptance: []
+  operations:
+  - id: chapter_review
+    owner: Capsule
+    kind: capsule_process
+    reference: chapter.review
+    mode: null
+    resolution: capsule_process_registered_mission_adapter_pending
+    mission_actionable: false
+    qualification: not_qualified
+    result_type: capsule_process_result
+- id: author_acceptance
+  title: Author acceptance
+  modes:
+  - manual
+  invalidated_by:
+  - candidate_revision
+  - accepted_findings
+  qualification: partial
+  disabled_reason: No candidate is ready for author acceptance in CK-02.
+  acceptance: Explicit author decision is retained; acceptance never implies publication approval.
+  prerequisites:
+    inputs: []
+    execution: []
+    validation: []
+    review:
+    - independent_final_editorial
+    author_acceptance: []
+  operations: []
+dependency_semantics:
+  rule: A stage is actionable only when its required inputs are available, its capability is resolved, and every
+    typed prerequisite is satisfied.
+  input: Required source/configuration identity is present; this does not imply another operation ran.
+  execution: A prerequisite operation produced an output for the exact current dependency identities.
+  validation: The prerequisite output passed its owner-system validation contract.
+  review: An independent review disposition exists for the prerequisite output.
+  author_acceptance: An explicit author acceptance exists for the prerequisite output.
+  unknown: Unknown input or prerequisite blocks only stages that explicitly require it; it is never treated as empty
+    or successful.
+inputs:
+- id: chapter_snapshot
+  description: Canonical chapter bytes and SHA-256 for the selected revision.
+- id: chapter_metadata_snapshot
+  description: Canonical chapter metadata bytes and SHA-256 for the selected revision.
+- id: workbench_graph_snapshot
+  description: Current Workbench graph identity and source bindings, when available.
+- id: writer_evidence_projection
+  description: Writer-owned current evidence records and source identities, when available.
+- id: writer_knowledge_state_revision
+  description: Writer-owned knowledge-state ledger revision, when available.
+capability_resolution_policy: Unresolved capability references are display-only and never executable.

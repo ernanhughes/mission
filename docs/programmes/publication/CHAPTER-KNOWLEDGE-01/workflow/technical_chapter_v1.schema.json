@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mission.chapter-workflow.v1.schema.json",
+  "title": "Mission chapter workflow definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "id", "version", "status", "title", "render_policy",
+    "configuration_composition", "dependency_semantics", "capability_resolution_policy",
+    "inputs", "execution_modes", "stages"
+  ],
+  "properties": {
+    "schema": {"const": "mission.chapter-workflow.v1"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,79}$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "status": {"enum": ["design_only", "qualified", "active", "retired"]},
+    "title": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "render_policy": {"enum": ["render_qualified_actions_only"]},
+    "configuration_composition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["composer", "role", "execution_owner", "mission_loader_status"],
+      "properties": {
+        "composer": {"const": "Hydra/OmegaConf"},
+        "role": {"const": "compose trusted registered configuration only"},
+        "execution_owner": {"type": "string", "minLength": 1},
+        "mission_loader_status": {"enum": ["not_implemented", "implemented"]}
+      }
+    },
+    "dependency_semantics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rule", "input", "execution", "validation", "review", "author_acceptance", "unknown"],
+      "properties": {
+        "rule": {"type": "string", "minLength": 1},
+        "input": {"type": "string", "minLength": 1},
+        "execution": {"type": "string", "minLength": 1},
+        "validation": {"type": "string", "minLength": 1},
+        "review": {"type": "string", "minLength": 1},
+        "author_acceptance": {"type": "string", "minLength": 1},
+        "unknown": {"type": "string", "minLength": 1}
+      }
+    },
+    "capability_resolution_policy": {"const": "Unresolved capability references are display-only and never executable."},
+    "inputs": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "description"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,79}$"},
+          "description": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "execution_modes": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"enum": ["deterministic", "prompt", "manual", "assisted", "automatic"]}
+    },
+    "stages": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/stage"}}
+  },
+  "$defs": {
+    "stage": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "id", "title", "modes", "invalidated_by", "qualification", "disabled_reason",
+        "acceptance", "prerequisites", "operations"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,79}$"},
+        "title": {"type": "string", "minLength": 1},
+        "modes": {
+          "type": "array", "uniqueItems": true,
+          "items": {"enum": ["deterministic", "prompt", "manual", "assisted", "automatic"]}
+        },
+        "invalidated_by": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "qualification": {"enum": ["qualified", "partial", "blocked", "not_qualified"]},
+        "disabled_reason": {"type": ["string", "null"]},
+        "acceptance": {"type": "string", "minLength": 1},
+        "operations": {"type": "array", "items": {"$ref": "#/$defs/operation"}},
+        "prerequisites": {
+          "type": "object", "additionalProperties": false,
+          "required": ["inputs", "execution", "validation", "review", "author_acceptance"],
+          "properties": {
+            "inputs": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+            "execution": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+            "validation": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+            "review": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+            "author_acceptance": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+          }
+        },
+        "operations": {"type": "array", "items": {"$ref": "#/$defs/operation"}}
+      }
+    },
+    "operation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "owner", "kind", "reference", "mode", "resolution", "mission_actionable", "qualification", "result_type"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,100}$"},
+        "owner": {"enum": ["Writer", "Capsule", "Workbench", "Mission"]},
+        "kind": {"enum": ["owner_capability", "capsule_process", "workbench_surface", "manual_decision"]},
+        "reference": {"type": "string", "minLength": 1},
+        "mode": {"type": ["string", "null"], "enum": ["deterministic", "prompt", "manual", "assisted", "automatic", null]},
+        "resolution": {"enum": ["writer_cli_available_mission_adapter_unresolved", "capsule_process_registered_mission_adapter_pending", "owner_reference_not_mission_registered", "unresolved"]},
+        "mission_actionable": {"type": "boolean", "const": false},
+        "qualification": {"enum": ["qualified", "partial", "blocked", "not_qualified"]},
+        "result_type": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

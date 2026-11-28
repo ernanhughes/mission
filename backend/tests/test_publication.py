@@ -13,6 +13,8 @@ from mission_control.persistence.db import Database
 from mission_control.publication import policy
 from mission_control.publication import service as pub
 
+pytestmark = pytest.mark.long
+
 
 def _book(tmp_path, chapters: dict[str, str], index: str = "") -> str:
     root = tmp_path / "book"

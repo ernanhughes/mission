@@ -79,6 +79,35 @@ Unresolved ownership (explicitly not decided in PUB-00):
   engine (not manuscript); Next has no manuscript role observed. No new
   responsibilities assigned.
 
+## 5. Chapter Knowledge workstream (CK-01…CK-08)
+
+The chapter knowledge view is a cross-cutting, read-only composition of
+Writer-owned intent, MRI/knowledge-state observations, evidence and editorial
+assessments. Writer remains the only authority for those semantics and
+assessment results. Mission presents and coordinates the configured chapter
+workflow, exposes status/evidence links by reference, and deep-links to
+Workbench; it must not parse, assess, or score the chapter. Workbench projects
+the records for author inspection and routes selected, bounded context through
+its existing tray and governed proposal/Apply path. Capsule composes context,
+Worker executes model operations under D-PUB-08, and Praxis evaluates interventions
+from referenced outcomes. ALIVE/FABRIC may retain meaningful lifecycle events
+and evidence references only under its existing contracts and activation
+gates.
+
+Workbench's `workbench.knowledge/1.4` graph is a useful current viewer and
+explicit author-decision surface, not a mandate for a new canonical store. Its
+current Writer import is limited to supported technical metadata declarations
+and source identities; it does not import MRI, knowledge-state, Evidence, or
+publication assessments. CK stages must specify whether each item is a
+canonical Writer record or a derived presentation, and preserve exact source,
+producer, evaluator and freshness identity.
+
+The detailed capability findings, research, workflow-driven Chapter Editor
+direction, and CK-02 qualification are in
+`CHAPTER-KNOWLEDGE-01/`. Cross-workstream dependencies and gates live in
+ROADMAP.md. No model router, graph database, parallel score, or alternative
+manuscript mutation path is authorized by CK-01.
+
 ## 3. Cross-repo contracts (existing — extend, do not fork)
 
 - `writer-editing-report-v1` (versioned, fingerprinted, stale-checked) → Mission,

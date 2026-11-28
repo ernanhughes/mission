@@ -35,6 +35,45 @@ from mission_control.schemas import (
 router = APIRouter(prefix="/api/publication", tags=["publication"])
 
 
+@router.get("/chapter-editor/{project_id}/{chapter_id}")
+def chapter_editor_snapshot(project_id: str, chapter_id: str, request: Request,
+                            session: Session = Depends(get_session)) -> dict:
+    """Current read-only chapter identity and owner-system observations."""
+    from fastapi import HTTPException
+    from mission_control.publication.chapter_editor import build_snapshot
+
+    try:
+        return build_snapshot(session, request.app.state.settings, project_id, chapter_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/chapter-editor/{project_id}/{chapter_id}/handoff")
+def chapter_editor_handoff(project_id: str, chapter_id: str, operation: str,
+                           request: Request, session: Session = Depends(get_session)) -> dict:
+    """Bounded source context for the existing Stephanie Capsule interface."""
+    from fastapi import HTTPException
+    from mission_control.publication.chapter_editor import build_handoff
+
+    try:
+        return build_handoff(session, request.app.state.settings, project_id, chapter_id, operation)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.get("/chapter-editor/{project_id}/{chapter_id}/source-identities")
+def chapter_editor_source_identities(project_id: str, chapter_id: str,
+                                     request: Request, session: Session = Depends(get_session)) -> dict:
+    """Current owner identities for the CK-03 source set; request context is not an authority."""
+    from fastapi import HTTPException
+    from mission_control.publication.chapter_editor import build_source_identities
+
+    try:
+        return build_source_identities(session, request.app.state.settings, project_id, chapter_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 def _read(session: Session, record) -> dict:
     return pub.to_read(session, record)
 

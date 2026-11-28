@@ -1,9 +1,21 @@
 # Programme PUBLICATION
 
 **Stage:** PUB-00 — Foundation, Discovery and Documentation (research and documentation only).
-**Status:** PUB-00 executed 2026-11-24. Under review — no implementation authorized yet.
+**Status:** PUB-00 executed 2026-11-24. CK-03 implementation is authorized within its accepted limits; controlled runtime activation remains pending.
 **Rule:** Ultimate success is a genuinely readable, technically faithful published book
 (Jev first), not the existence of detectors, APIs, workflows or UIs.
+
+**Current practical priority:** the author has directed the programme toward a
+knowledge-centred chapter editing experience. See the cross-cutting
+[CHAPTER-KNOWLEDGE workstream](ROADMAP.md).
+The current user-facing target is a workflow-driven Chapter Editor in Mission
+Control; the design and CK-02 Ch03 qualification are linked from the programme
+state and roadmap. CK-01's independent review is conditionally complete after
+the workflow contract correction. The author accepted CK-02's qualified
+components with explicit limits; CK-03 code and deterministic evidence are
+implemented. Activation in the running Mission service remains pending.
+PUBLICATION remains responsible for publication-quality outcomes and release
+gates; Writer remains authoritative for chapter assessment.
 
 ## 1. Objective
 
