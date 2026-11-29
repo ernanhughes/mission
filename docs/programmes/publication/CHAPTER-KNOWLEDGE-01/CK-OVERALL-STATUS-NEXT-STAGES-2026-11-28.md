@@ -11,15 +11,20 @@ demonstrated the complete practical outcome: a source-bound AI improvement
 moving through independent review, Writer validation, a governed Workbench
 proposal, and an author-controlled application/reassessment.
 
-**Current milestone: CK-05C convergence; overall CK-05 remains blocked.** The
-owner has restored a production snapshot into `writer_test` and authorized its
+**Current milestone: CK-05C convergence; overall CK-05 remains blocked.** On
+2026-11-29, Writer's source-bound candidate receipt and the Capsule-specific
+Workbench resolver were implemented; the bounded code scope passed independent
+review after corrective findings were closed. The
+receipt migration was applied/replayed only on `writer_test`. The owner has
+restored a production snapshot into `writer_test` and authorized its
 use for qualification. The restore process later ended, but its exit code was
 not captured. Archive and database checks establish matching schema/relation
 inventories, representative row counts, and exact pre-migration Evidence
 record/claim content for the inspected tables. The qualification-only Evidence
 migration was applied and replayed on `writer_test`; operational `writer` was
-not migrated. The remaining work is the controlled application/UI intake and
-owner-backed Capsule, Worker and Workbench provenance convergence.
+not migrated. The remaining work is semantic-review authority, end-to-end
+governed Apply/Undo, other origin resolvers, UI inspection and complete
+verification.
 
 ## Current database evidence
 
@@ -99,6 +104,15 @@ far.
 - **Workbench focused checks:** existing focused suites passed (23), but they
   establish builder/check compatibility only, not source authority or an
   applied proposal.
+- **CK-05C-WB-R3 candidate receipt implementation (2026-11-29):** Writer now
+  issues immutable source-bound candidate-validation receipts; Workbench
+  re-resolves Capsule and the Writer receipt at its existing Apply boundary.
+  Focused Writer direct tests passed 13/13, Workbench AITEST tests passed
+  13/13. The migration was applied/replayed on `writer_test` only, and its
+  PostgreSQL trigger blocked UPDATE/DELETE in rolled-back fixtures. The
+  Workbench adjacent proposal/apply run timed out after 37 passes; fast suite
+  timed out after 15 passes. Independent review and full verification remain
+  pending; see the CK-05C-WB-R3 convergence report and Workbench results.
 
 The Mission worktree is dirty with prior publication/Chapter Editor changes;
 the Writer and Workbench changes are on their named `codex/` branches. Preserve
@@ -122,9 +136,12 @@ all existing changes. No commit or push was performed in this work.
    registered response projection inspected so far is a research dossier,
    not a source-bound current-text/replacement transformation. Do not turn a
    research response into an editorial edit.
-5. **Workbench governance and semantic review:** no real source-bound CK-05C
-   candidate, independent semantic review, Apply/Undo, or affected-chapter
-   reassessment has been qualified.
+5. **Workbench governance and semantic review:** the structural receipt and
+   Capsule re-resolution are implemented, but no independently reviewed
+   semantic assessment, candidate-specific Apply/Undo, valid-candidate browser
+   inspection or affected-chapter reassessment has been qualified. Writer
+   app-wide startup and PostgreSQL committed-session receipt round-trip also
+   remain unqualified. Worker and non-Capsule origins remain unresolved.
 6. **CK-06:** no practical author-accepted Distillation improvement has been
    demonstrated through the complete workflow.
 
@@ -285,3 +302,77 @@ The R1 remediation addendum above supersedes that earlier continuation's stateme
 The retained synthetic Capsule exact-edit response `rsp_c73b15ef36694b338107cb73ad3d954b` (package `sha256:d4f8ae2d693b8981c62cddf6df4920e95d7300f7fee52a28dde291e919764520`) was resolved and admitted by Workbench's actual candidate route in an isolated environment. It became pending proposal `capsule.1fad4deca42b126bf8a5c86eb4d21789`, bound to canonical paragraph `P5`, with Writer validation `NOT_RUN`, independent semantic review `PENDING`, author approval `PENDING`, and application `eligible: false`. The source was a disposable copy whose digest matched the Capsule source revision. No manuscript was edited. Capsule resolution used only `capsule_ck05c_test_20261128` and may have registered its consumer there. The response metadata says “Synthetic CK-05C fixture” and “Not a real model.”
 
 The proposal record was inspected through the Workbench API; valid-candidate browser navigation/display was not demonstrated. An attempt to start a disposable UI instance from that file-backed state was rejected by automatic tool review before process launch, so no server was started and no workaround was attempted. Worker owner-backed resolution and genuine history remain unqualified. Writer validation, independent semantic review, author approval, and candidate-specific Apply/Undo remain outstanding. The fast Workbench suite remains incomplete (AITEST 30-second timeout after 18 selected tests passed). The milestone and CK-05 remain blocked; CK-06 has not started. No inference, production state, real manuscript mutation, external submission, commit, merge, or push occurred. Exact IDs, state and the first failed harness assertion are detailed in Workbench `docs/reviews/CK-05C-WB-R1-RESULTS.md`. This evidence-only continuation changed no code after the independent review.
+
+## Latest handoff — CK-05C-WB-R2 P5 candidate validation
+
+R2 reused the exact retained synthetic candidate and now provides its actual
+Current Text and Recommended Change, adjacent chapter context, declared purpose
+and argument/Evidence mappings, exact fingerprints, Writer findings, and a
+prepared but undispatched semantic-review request in
+`C:/Projects/workbench/docs/reviews/CK-05C-WB-R2-P5-REVIEW-DOSSIER.md`.
+
+Writer deterministic preflight ran on paired disposable full-book inputs and
+persisted two reports to the explicitly qualified `writer_test` database.
+Before and after both returned `WARN / REVIEW` with the same Medium
+`SUSPICIOUS_FENCE_CAPTURE` finding at lines 438–475, outside P5. Legacy argument
+checks were identical. These results do not satisfy Writer's missing
+owner-owned exact-candidate validation contract; the Workbench candidate
+remains `NOT_RUN` / NOT QUALIFIED. No technical, Evidence-grounding, semantic,
+or readability conclusion follows from structural checks. The retained
+candidate's Accept request safely refused all three pending gates without
+changing proposal/source hashes. Candidate-specific Apply/Undo was not run.
+
+Independent read-only gpt-6-luna review confirmed that the existing Apply path
+also expects an ordinary Writer finding link absent from this external
+candidate and recommended keeping CK-05 blocked. The P5 semantic dossier has
+not been submitted: model route/data eligibility and cost are unresolved, and
+the current commission does not authorize inference or external submission.
+Valid-candidate browser inspection remains unqualified because the prior UI
+startup was rejected by automatic tool review; no alternate path was attempted.
+Author approval remains pending, Worker origin remains unqualified, and the
+fast Workbench suite remains incomplete (earlier timeout after 18 selected
+tests). Focused R2 tests passed (2 + 2); no long suite ran. CK-05C-WB-R2 and
+CK-05 remain BLOCKED; CK-06 is NOT STARTED.
+
+## Latest handoff — CK-05C-WB-R3 convergence and Chapter 03 prompt
+
+R3 preserves P5 as a synthetic regression fixture and documents the missing
+Writer-owned source-bound candidate receipt/Workbench resolver contract; no
+implementation or gate bypass occurred. The author-identified five-condition
+overview at Ch03 lines 40–44 is the selected editorial question. Its medium
+expository-overload observation is a lead only. Other reviewed signals (42
+patterns, 59 complexity observations and seven needs-evidence records) remain
+unconfirmed diagnostics or missing joins. Six of seven high complexity signals
+are short references and the seventh is a formula introduction, so none is a
+confirmed defect. The frozen manuscript and metadata fingerprints are recorded
+in `CK-05C-WB-R3-CONVERGENCE-REPORT.md`.
+
+Capsule `chapter.improve_readability` v1.1 prepared a local prompt and JSON
+package under the CK-01 `prompts/` directory. It contains the exact selected
+sentence, bounded chapter context, identity digests and limitations. It is
+internal, not persisted to Capsule, not dispatched and not externally submitted.
+No response, edit, model result or acceptance was created. Writer validation,
+independent semantic review, author approval, valid-candidate browser
+inspection, receipt-backed Apply/Undo, Worker origin resolution and verified
+knowledge/Evidence joins remain outstanding. The Workbench fast suite remains
+incomplete from its AITest deadline; no long suite ran. CK-05 remains BLOCKED;
+CK-06 is NOT STARTED.
+
+## 2026-11-29 implementation and verification update
+
+The Writer receipt / Capsule resolver implementation is recorded in the CK-05
+ledger and the CK-05C-WB-R3 convergence report. Independent review accepted the
+bounded code scope after the implementation closed the initial findings. The
+final Workbench fast-suite attempt selected and passed 19 tests before the
+30-second AITest deadline; the 2,002-test suite remains incomplete. The
+focused candidate suite passed 15/15, the focused Writer receipt tests passed
+13/13, and the `writer_test` PostgreSQL migration-refusal test passed 1/1.
+No long suite ran. CK-05 remains blocked: no semantic-review owner is
+configured, so candidate Apply/Undo and author approval have not been
+demonstrated. Committed-session PostgreSQL receipt readback, Writer app startup
+in a complete environment, valid-candidate browser inspection, Worker origin
+resolution, and verified chapter knowledge/Evidence joins remain open. The
+P5 inversion remains synthetic; Ch03's five-condition passage remains the
+selected real editorial question, with a local prompt prepared but not sent to
+a model. No manuscript or operational database was changed; no inference,
+external handoff, commit, merge, or push occurred.
