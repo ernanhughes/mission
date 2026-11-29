@@ -23,6 +23,7 @@ from mission_control.api import (
     artifact_load as artifact_load_api,
     briefing,
     cost as cost_api,
+    rein as rein_api,
     cultivation,
     dashboard,
     discovery,
@@ -435,6 +436,7 @@ def create_app(runtime: RuntimeSettings | None = None) -> FastAPI:
     app.include_router(cultivation.router)
     app.include_router(git_activity.router)
     app.include_router(cost_api.router)
+    app.include_router(rein_api.router)
     app.include_router(adapters.router)
     app.include_router(integrations_api.router)
     app.include_router(inspect_api.router)

@@ -82,6 +82,7 @@ const navigation = [
       { to: "/applications", label: "Applications", icon: AppWindow },
       { to: "/integrations", label: "Integrations", icon: PlugZap },
       { to: "/cost", label: "Cost", icon: Wallet },
+      { to: "/rein", label: "REIN", icon: ShieldCheck },
       { to: "/settings", label: "Settings", icon: Settings },
     ],
   },
