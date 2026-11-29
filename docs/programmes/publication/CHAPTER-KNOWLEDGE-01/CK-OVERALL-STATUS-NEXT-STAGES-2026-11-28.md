@@ -376,3 +376,480 @@ P5 inversion remains synthetic; Ch03's five-condition passage remains the
 selected real editorial question, with a local prompt prepared but not sent to
 a model. No manuscript or operational database was changed; no inference,
 external handoff, commit, merge, or push occurred.
+
+## 2026-11-29 R4 semantic-review owner update
+
+R4 implemented Writer as the authoritative manuscript semantic-review owner,
+Capsule's bounded manual `chapter.review_transformation` process, and Workbench
+review preparation/import controls with owner re-resolution at Apply. The six
+review dimensions remain separate. Deterministic identity, schema, source and
+quotation checks do not establish semantic truth. Writer's additive semantic
+review migration v1 was applied only to `writer_test`; no operational
+database was migrated. Capsule test-database persistence was not exercised
+because Workbench's expected Capsule test DB pin is not configured.
+
+Focused verification passed: Writer 7/7, Workbench candidate admission 16/16,
+targeted slow UI review-controls test 1/1 (127 deselected; ~20 s), Capsule
+prompt/response tests 24/24, and the Capsule process definition validates.
+Independent read-only review closed two identity/linkage findings only and ran
+no tests. The narrow viewport screenshot timed out, so responsive visual
+qualification remains open. No full suite ran; unrelated slow tests were
+deliberately skipped. No inference, external submission, real manuscript or
+metadata mutation, operational migration, commit, merge or push occurred.
+
+This does not complete the workflow: no configured Capsule DB response was
+retained, no owner-verified independent reviewer identity exists, no author
+decision or candidate Apply/Undo was demonstrated, and no genuine intellectual
+improvement was assessed. P5 remains synthetic; the Ch03 five-condition
+passage remains the real editorial question. CK-05 remains BLOCKED and CK-06
+is NOT STARTED. The next qualification is isolated Capsule request/response
+persistence followed by owner-resolved disposable Apply/Undo and reassessment;
+real Ch03 review requires separate authorization and author judgment. Full
+evidence is in `CK-05C-WB-R4-SEMANTIC-REVIEW-REPORT.md` and Workbench
+`docs/reviews/CK-05C-WB-R4-RESULTS.md`.
+
+## 2026-11-29 — R4Q-01 database inventory and protection
+
+**Result: PARTIAL. No database was created, cloned, restored, migrated, or
+modified.** Read-only inspection found no active PostgreSQL process or listener
+on ports 5432–5434. Windows services `postgresql-x64-16`, `-17`, and `-18`
+are stopped; Docker's Linux engine was unavailable. The configured Windows
+service `postgresql-x64-16` targets
+`E:\Program Files\PostgreSQL\16\data`; its installed server binary is
+PostgreSQL 16.8 and that cluster reports major version 16. An E: PostgreSQL 17
+cluster directory also exists, but its service is stopped. With no server
+running, database existence, live schema/migration state, current sizes and
+session counts could not be verified. Windows PostgreSQL events report startup
+timeouts; the five latest E: attempt logs are zero bytes and do not expose the
+underlying cause. No direct database queries were possible.
+
+| Database | Purpose/config observed | Last recorded qualification evidence | Current size/state |
+|---|---|---|---|
+| `writer` | Operational DSN configured; protect | Historical inventory only | Size last reported 17.868 GB; current DB state unavailable |
+| `writer_test` | Qualification DSN configured; reuse | Candidate receipt migrations v1/v2 and semantic-review migration v1 applied; prior trigger checks passed | Size last reported 15 GB; current existence/schema not rechecked |
+| `capsule` | Operational DSN configured; protect | No R4 test operation | Current DB state unavailable |
+| `capsule_ck05c_test_20261128` | Prior Capsule qualification target | Last recorded: 6 base tables versus 6 on `capsule`; synthetic P5 response was resolvable and may have written consumer registration | Current existence/schema/size unavailable |
+| `capsule_test` | Existing test DB, no current test DSN configured | Earlier record says left untouched | Current existence/schema/size unavailable |
+| `ai_test`, `alive_test` | Test DSNs configured; outside R4 needs | Earlier identity/connectivity and table-count checks passed | Current existence/schema/size unavailable; leave untouched |
+
+The process environment has `WRITER_TEST_DSN`, `WRITER_DSN`, `CAPSULE_DSN`,
+`AI_TEST_DSN`, and `ALIVE_TEST_DSN`. Their parsed targets are local port 5432;
+credentials were not displayed. `CAPSULE_DSN` currently targets operational
+`capsule`. `CAPSULE_DATABASE_NAME` and
+`WORKBENCH_CAPSULE_EXPECTED_DATABASE` are absent at Process, User and Machine
+scopes; `CAPSULE_TEST_DSN` and `CAPSULE_TEST_DATABASE_NAME` are also absent.
+Workbench's `CapsuleOwnerClient` reads `CAPSULE_DSN`,
+`CAPSULE_DATABASE_NAME`, and `WORKBENCH_CAPSULE_EXPECTED_DATABASE` and refuses
+an unpinned database or `capsule`. Capsule persistence itself reads
+`CAPSULE_DSN` and checks `CAPSULE_DATABASE_NAME` (defaulting to `capsule`).
+Capsule integration tests use `CAPSULE_TEST_DSN` and
+`CAPSULE_TEST_DATABASE_NAME` (default `capsule_test`).
+
+After the instance is available and the qualification DB is confirmed,
+Workbench can be launched from a PowerShell session with process-scoped
+overrides (replace the DSN locally; do not share it):
+
+```powershell
+$env:CAPSULE_DSN = '<credential-bearing DSN for the confirmed Capsule test database>'
+$env:CAPSULE_DATABASE_NAME = '<confirmed Capsule test database name>'
+$env:WORKBENCH_CAPSULE_EXPECTED_DATABASE = '<same confirmed Capsule test database name>'
+```
+
+These are process-only settings; launch Workbench from that shell so it
+inherits them. Do not set only the expected-name pin while retaining the
+current DSN for operational `capsule`: Workbench will correctly reject that
+mismatch.
+
+No cleanup candidate is declared safe. Keep `writer_test` and
+`capsule_ck05c_test_20261128` because they contain prior qualification evidence;
+keep `capsule_test`, `ai_test`, and `alive_test` until their current contents,
+owners and dependencies can be inventoried. Current storage reclaim is not
+measurable with the server stopped. No migration or database creation was
+needed or run for this inventory; whether Capsule's current schema needs a
+migration remains unverified. **R4Q-02 cannot begin yet**: R4Q-01's exit condition
+requires confirming a reusable Capsule qualification database, and the local
+server is unavailable. Resume at this exact point when PostgreSQL is running;
+do not repeat the prior clone or migrations.
+
+### R4Q-01A completion — PostgreSQL availability and verified inventory
+
+**Result: PASS for database availability and R4Q-01 inventory. R4Q-02 may
+begin; it was not started here.** No service was started or restarted because
+PostgreSQL was already accepting connections when checked. No Docker action,
+database write, migration, copy, restore or deletion occurred.
+
+The active server answered `pg_isready` on `localhost:5432`; a read-only
+connection reported PostgreSQL 16.8 and data directory
+`E:/Program Files/PostgreSQL/16/data`. `postmaster.pid`, TCP listener PID
+23936, the data directory, and `pg_controldata` (cluster major 16; state
+`in production`) agree. The current Windows service state is still `Stopped`,
+and `pg_ctl status` says no server, despite the live listener and successful
+database connections. The latest service-start log explains why a service
+retry is unsafe: PostgreSQL was already active under PID 23936 and rejected a
+second start because `postmaster.pid` existed. Do not restart or remove that
+file while the listener is serving connections. The process/service-control
+discrepancy remains an operational note; it does not prevent read-only database
+qualification.
+
+The startup log identifies the delay. PostgreSQL recorded that the system had
+been interrupted and spent **530 seconds** synchronizing the data directory
+with `fsync`; automatic WAL redo then took about **0.03 seconds** and the
+end-of-recovery checkpoint completed. `pg_ctl` had already timed out after
+about 60 seconds, while PostgreSQL continued startup. This explains the
+timeouts and eventual live-but-service-stopped state. The reason for the
+original interruption and the underlying storage/fsync latency are not
+established. Free space was about **1.63 TiB on C:** and **5.45 TiB on E:**,
+so disk capacity was not the constraint.
+
+Read-only `pg_database_size` and catalog inspection verified the requested
+databases on this instance:
+
+| Database | PostgreSQL owner | Current size | R4 purpose / status |
+|---|---|---:|---|
+| `writer` | `writer` | 17.869 GB | Operational; protect |
+| `writer_test` | `writer` | 16.221 GB (15.107 GiB) | Qualification; reusable |
+| `capsule` | `capsule` | 13.03 MB | Operational; protect |
+| `capsule_ck05c_test_20261128` | `writer` | 13.45 MB | Preferred qualification DB; reusable |
+| `capsule_test` | `capsule` | 26.49 MB | Exists; prior record says left untouched |
+| `ai_test` | `ai` | 65.13 MB | Outside R4; left untouched |
+| `alive_test` | `alive` | 789.32 MB | Outside R4; left untouched |
+
+`writer_test` contains the candidate receipt ledger at v2 and semantic-review
+ledger at v1. The corresponding receipt/event tables exist; both row-mutation
+and truncate guard triggers are enabled. No migration was rerun. On
+`capsule_ck05c_test_20261128`, all six expected Capsule tables exist,
+`capsule.schema_migrations` is at v5, and the configured Capsule role can
+read the database. It contains 7 prompt packages, 12 responses and 120
+response events. The previously retained synthetic response
+`rsp_c73b15ef36694b338107cb73ad3d954b` remains linked to package digest
+`sha256:d4f8ae2d693b8981c62cddf6df4920e95d7300f7fee52a28dde291e919764520`.
+Only metadata and counts were read; response text was not inspected. No other
+active connection to the requested Writer/Capsule databases was observed in
+the read-only session snapshot.
+
+Current Workbench configuration remains incomplete: `CAPSULE_DSN` targets
+operational `capsule`; `CAPSULE_DATABASE_NAME` and
+`WORKBENCH_CAPSULE_EXPECTED_DATABASE` are absent. `CAPSULE_TEST_DSN` and
+`CAPSULE_TEST_DATABASE_NAME` are absent as well. No environment setting was
+changed. Step 02 can use process-scoped PowerShell overrides to point all three
+Workbench values (`CAPSULE_DSN`, `CAPSULE_DATABASE_NAME`,
+`WORKBENCH_CAPSULE_EXPECTED_DATABASE`) at the verified existing
+`capsule_ck05c_test_20261128` database; never point the Workbench test flow at
+`capsule`.
+
+### Storage review candidates — inventory only, no cleanup authorization
+
+The active `pg_wal` directory contains 62 files totaling about **1.04 GB**;
+PostgreSQL owns these live WAL files and they must not be manually removed.
+The following R4-adjacent qualification databases merit a later owner/evidence
+dependency check, but none is known safe to delete:
+
+| Database | PostgreSQL owner | Size | Evidence/dependency status |
+|---|---|---:|---|
+| `capsule_ck05_qual_20261127` | `capsule` | 8.38 MB | Older qualification name; records/dependencies not checked |
+| `capsule_qualification` | `capsule` | 8.47 MB | Qualification name; records/dependencies not checked |
+| `writer_ck05ab_integrated_20261127` | `capsule` | 10.04 MB | Stage-named DB; dependencies not checked |
+| `writer_ck05ab_migration_20261127` | `capsule` | 7.98 MB | Stage-named DB; dependencies not checked |
+| `writer_ck05ab_restore_20261127` | `capsule` | 10.03 MB | Stage-named DB; dependencies not checked |
+| `writer_ck05ab_runtime_20261127` | `capsule` | 10.00 MB | Stage-named DB; dependencies not checked |
+
+Those six total about **52.4 MiB**; this is a review shortlist, not a safe
+reclaim estimate. Keep `writer_test`, `capsule_ck05c_test_20261128`, and
+`capsule_test` for their existing qualification role/evidence. `ai_test` and
+`alive_test` have exactly the same database sizes as `ai` and `alive`,
+respectively; equal size does not prove duplicate content, and both remain
+outside this cleanup scope. Other unrelated test/qualification DBs were not
+examined. `F:\backups` also contains a `writer_backup_20261128_125215.sql`
+archive (3.66 GB, used for the `writer_test` restore), `co_backup.sql`
+(86.62 GB), and several older Stephanie backup archives around 26–27 GB each.
+Their contents, retention requirements and restore dependencies were not
+checked; retain them pending a separate backup-retention review. PostgreSQL 17
+and 18 services are stopped; no installation or cluster was removed.
+
+**No extra database copy or migration is needed.** R4Q-01A verifies existing
+Writer and Capsule qualification targets and completes the outstanding R4Q-01
+availability/inventory exit conditions. Start R4Q-02 as a separate commission;
+do not perform its configuration or writes as part of this step.
+
+### R4Q-02 completion — Capsule qualification pin and owner resolution
+
+**Result: PASS. R4Q-03 may begin.** PostgreSQL remained running; this step did
+not restart it, create or modify a database, run a migration, or write to
+Capsule. All qualification overrides were process-scoped.
+
+The existing `CAPSULE_DSN` was parsed with SQLAlchemy's URL parser and its
+database component was set to `capsule_ck05c_test_20261128`. In the verified
+process, `CAPSULE_DATABASE_NAME`,
+`WORKBENCH_CAPSULE_EXPECTED_DATABASE`, `CAPSULE_TEST_DATABASE_NAME`, and
+`CAPSULE_TEST_DSN` all named that same database. `WORKBENCH_CAPSULE_PYTHON`
+selected the verified Python 3.13 interpreter used by the Capsule owner CLI.
+No User or Machine environment values were changed, and no credential-bearing
+DSN was printed.
+
+A read-only connection reported database
+`capsule_ck05c_test_20261128`, role `capsule`, server `::1:5432`
+(localhost loopback),
+PostgreSQL 16.8 and Capsule schema version 5. The existing Workbench owner
+projection succeeded for retained response
+`rsp_c73b15ef36694b338107cb73ad3d954b` and package digest
+`sha256:d4f8ae2d693b8981c62cddf6df4920e95d7300f7fee52a28dde291e919764520`.
+It returned `VERIFIED` / `PROJECTED` under
+`chapter.improve_readability` v1.1. Provenance remains explicitly
+`author_reported`, with provider execution identity `UNKNOWN`; this does not
+establish a genuine external model execution. Response content was not
+reported. Missing and mismatched Workbench database pins both failed closed.
+Inspection of the resolver confirmed it is a read-only owner operation and
+does not register a consumer event.
+
+The runtime role has CONNECT and Capsule-schema USAGE. Read-only catalog checks
+reported SELECT and INSERT on all required Capsule tables, including prompt
+packages, responses, process runs, materialized Capsules and response events;
+required sequence USAGE/SELECT are present. UPDATE/DELETE are also currently
+available to this role, but no privilege changes were made. The checks used
+PostgreSQL catalog privilege functions and did not attempt test writes.
+
+Added `C:\Projects\workbench\scripts\enter_capsule_qualification.ps1` as the
+reusable initializer. Dot-source it in each PowerShell session before running
+Workbench (`. C:\Projects\workbench\scripts\enter_capsule_qualification.ps1`).
+It derives the approved test DSN from existing local `CAPSULE_DSN` using a
+supported URL parser, applies process-only pins, selects the verified Python
+interpreter, and checks database identity read-only. It rejects other target
+database names, contains no credentials, and makes no database changes.
+
+Verification was limited to the read-only connectivity/identity query, role
+privilege queries, Workbench owner projection, pin-guard refusal checks, and
+the initializer invocation. No test suites were run; long suites were
+deliberately deferred. No model inference, application architecture change,
+real manuscript edit, commit, merge or push occurred. Stop here at R4Q-02.
+
+### R4Q-03 completion — committed Writer structural receipt
+
+**Result: PASS for Writer domain persistence and independent retrieval. R4Q-04
+may begin.** No migration, database creation, operational database access,
+PostgreSQL restart, inference, semantic review, author approval, Apply/Undo,
+or authoritative manuscript edit occurred.
+
+The Writer process guard was enabled with expected database `writer_test` and
+`WRITER_TEST_DSN`; both the guard and a direct identity query resolved database
+`writer_test`, role `writer`, PostgreSQL 16.8 at `::1:5432`. Receipt schema
+migrations v1/v2 and semantic-review migration v1 were already present. The
+existing P5 Workbench conversation resolved the retained Capsule response,
+package and transformation through the owner boundary. Its source is the
+existing disposable copy
+`C:\Temp\ck05c-wb-r1-positive-20261128\books\distillation\03-chapter.md`,
+not the authoritative book. The exact span remains Unicode code points
+2151–2185, `The short answer is compatibility.` →
+`Compatibility is the short answer.` Source fingerprint:
+`sha256:04681e7525cd275c57a1b26453b1a28752be130de420b78bed4c7362b7c10bab`.
+Transformation identity:
+`sha256:1fad4deca42b126bf8a5c86eb4d217891b6635a15e89ec21d553672ac954eaaf`.
+Provenance remains synthetic/`author_reported`; provider execution identity is
+`UNKNOWN`.
+
+Workbench's existing `validate_capsule_candidate` flow called Writer's
+existing validation route and domain in-process, using a temporary
+`WRITER_PROJECTS_FILE` registration of that disposable source. Writer itself
+read the registered file, verified source fingerprint and exact span, derived
+the candidate document fingerprint, and ran `preflight` v9bb2bfbf1699 on both
+versions. It committed one receipt through the insert-only PostgreSQL store:
+
+| Receipt field | Value |
+|---|---|
+| Receipt ID | `wcv_926f190ffbff4986862f6cc3ef0d5c40` |
+| Schema | `writer.editorial-candidate-validation/1` |
+| Receipt digest | `sha256:33ecbf83598422f2bea133953f248d26ae9738741bb8f2de364f86023220b305` |
+| Candidate identity | `sha256:d61a10d288db9d411a6cfeb4fe613c0c7eb6c8547230db3cf8cda2f59164c1e3` |
+| Proposed document fingerprint | `sha256:8bb968a378b451761e5a0d2e5f1a4df348ffe32436bdc6b76b8cf098a7a8fce5` |
+| Structural report | `WARN / REVIEW` before and after |
+| Candidate delta gate | `PASS`; zero introduced findings |
+| Inherited finding | `SUSPICIOUS_FENCE_CAPTURE`, MEDIUM/WARN, lines 438–475; visible before and after |
+| Transaction | Committed; no direct SQL insert |
+
+After the creating Python process exited, a new process and database session
+retrieved the receipt through Writer's existing retrieval route. Receipt ID,
+digest, transformation, source and proposed-document fingerprints matched the
+Workbench proposal; Writer freshness was `CURRENT`. A deliberately altered
+temporary copy returned `STALE`, and Workbench refused it. A missing receipt
+returned 404; mismatched transformation identity was refused; repeating the
+existing Workbench validation request reused the retained receipt, leaving
+exactly one record for the transformation.
+
+Technical correctness, semantic preservation, Evidence grounding, reader
+benefit and editorial value remain `UNKNOWN`; Writer origin resolution remains
+`NOT_RESOLVED_BY_WRITER`, semantic review remains
+`NOT_RESOLVED_BY_WORKBENCH`, and application eligibility remains false. This
+receipt demonstrates structural validation and durable persistence only; it
+does not establish that the synthetic edit improves the chapter.
+
+Focused operational verification covered Writer database identity and schema,
+the Workbench-to-Capsule-to-Writer owner path, receipt commit/readback in a new
+process/session, freshness, missing/mismatched identity refusal and duplicate
+reuse. No pytest suite or HTTP server startup was run; this is domain/route
+qualification, not application-wide Writer startup or HTTP-service
+qualification. Long suites were deliberately deferred. The disposable
+Workbench state now retains the receipt pointer for R4Q-04. Stop here at
+R4Q-03.
+
+### R4Q-04 completion — source-bound semantic-review package
+
+**R4Q operational progress: 4 of 10 complete. Result: PASS; R4Q-05 may begin.** This qualifies preparation and durable
+retention only; it does not qualify semantic review, response import, approval,
+or application.
+
+The pinned connections were verified before and after the owner operations:
+`writer_test` / role `writer` and `capsule_ck05c_test_20261128` / role
+`capsule`, PostgreSQL 16.8 at `::1:5432`. Capsule remained at schema v5;
+Writer's existing semantic-review schema v1 was used. No migration, database
+copy, service restart, global configuration change, or repository application
+code change was made.
+
+Workbench's existing `prepare_capsule_semantic_review` flow re-resolved the
+Capsule transformation and current Writer receipt through their owners. It
+created one Writer request through the existing semantic-review route and one
+Capsule package through `chapter.review_transformation` v1.0. Both are retained
+in their respective PostgreSQL qualification databases:
+
+| Artifact | Identity |
+|---|---|
+| Writer request | `wsr_47c6dd3351a64450b36d52df096162c5` |
+| Writer request digest | `sha256:60bb8b143f364c2b9fb345c5a116423413f880e62b5552de9f452c16530f03f3` |
+| Structural receipt | `wcv_926f190ffbff4986862f6cc3ef0d5c40` / `sha256:33ecbf83598422f2bea133953f248d26ae9738741bb8f2de364f86023220b305` |
+| Candidate identity | `sha256:d61a10d288db9d411a6cfeb4fe613c0c7eb6c8547230db3cf8cda2f59164c1e3` |
+| Transformation | `sha256:1fad4deca42b126bf8a5c86eb4d217891b6635a15e89ec21d553672ac954eaaf` |
+| Capsule package ID and digest | `sha256:1771a6bc27ff917bb378dd64407e02fae51b2337e747e801907dd4cd4f7435c9` |
+| Rendered prompt digest | `sha256:2094cc9a760c467bc13d2d1e5a4c3a1997f078d8c5be5583586eca69ee6c8061` |
+| Output contract | `writer.semantic-review-response.v1` |
+
+A fresh Writer runtime retrieved the immutable request from Writer's semantic
+review store and revalidated its contract digest. The separate Capsule owner
+CLI retrieved the retained package by digest. The retained Capsule request
+attachment was compared byte-for-byte with the Writer request; its attachment
+content digest matched the Capsule source-input manifest. A read-only database
+check found exactly one package row and zero response rows for this package.
+
+The package includes the exact source and candidate excerpts, request/receipt
+bindings, policy, response contract, and all six review dimensions. The context
+projection is complete for its configured inputs: 12,941 UTF-8 bytes, estimated
+3,914 tokens, under the existing 8,000-token budget; the rendered prompt is
+estimated at 5,139 tokens. This is a context-size measure, not Evidence or
+semantic sufficiency. Evidence and knowledge references are unverified;
+chapter intention is not supplied as a separate owner-resolved record. The
+request and prompt preserve the synthetic P5 classification, `author_reported`
+provenance and unknown provider execution. No editorial benefit, reviewer
+independence, or application eligibility is established.
+
+The package state is `persisted`; dispatch is `not_dispatched`, and no
+response exists. The author-facing generated prompt is retained at
+`C:\Temp\ck05c-wb-r1-positive-20261128\semantic-review-prompt-r4q04.md`;
+its package and attachment manifest is
+`C:\Temp\ck05c-wb-r1-positive-20261128\semantic-review-package-r4q04-manifest.json`.
+The full Capsule artifact remains in Capsule's local handoff directory and is
+referenced in that manifest. Negative controls reused the accepted R4Q-02
+wrong-database-pin refusal and R4Q-03 missing/mismatched/stale receipt refusal
+evidence. Existing Capsule response-projection code/tests bind a response to
+the retained Writer request; no synthetic response was created or imported.
+
+Verification was limited to owner-route/domain preparation, read-only identity
+queries, separate-process request/package retrieval, digest and exact
+attachment checks, prompt-content checks, and response absence. No test suites
+were run; long suites were deliberately deferred. Writer HTTP service startup
+and browser integration remain unqualified. No model inference, external
+submission, semantic verdict, author approval, Apply/Undo, or manuscript edit
+occurred. Stop here at R4Q-04.
+
+### R4Q-05 completion — response retention (**PARTIAL**)
+
+The Capsule response-import and owner-readback path is demonstrated, but this
+was not a clean single-record qualification. Use only the explicitly selected
+response below if this sequence resumes; do not choose a response by listing or
+by latest timestamp.
+
+Pinned identities remained `writer_test` / role `writer` and
+`capsule_ck05c_test_20261128` / role `capsule`, PostgreSQL 16.8 at
+`::1:5432`. The retained R4Q-04 request, receipt and package identities were
+resolved. The selected response is:
+
+| Artifact | Identity |
+|---|---|
+| Selected Capsule response | `rsp_99ebb3a5b1dc4c0bae94413bab2c4992` |
+| Response digest | `sha256:7a29b37c8ea7c95e112697791cacc1e4096b5e8bdb9d0c84fbf557839ada9dfa` |
+| Package | `sha256:1771a6bc27ff917bb378dd64407e02fae51b2337e747e801907dd4cd4f7435c9` |
+| Writer request | `wsr_47c6dd3351a64450b36d52df096162c5` / `sha256:60bb8b143f364c2b9fb345c5a116423413f880e62b5552de9f452c16530f03f3` |
+| Writer receipt | `wcv_926f190ffbff4986862f6cc3ef0d5c40` / `sha256:33ecbf83598422f2bea133953f248d26ae9738741bb8f2de364f86023220b305` |
+| Candidate / transformation | `sha256:d61a10d288db9d411a6cfeb4fe613c0c7eb6c8547230db3cf8cda2f59164c1e3` / `sha256:1fad4deca42b126bf8a5c86eb4d217891b6635a15e89ec21d553672ac954eaaf` |
+
+A separate Capsule owner process retrieved this response; raw bytes and digest
+matched, Writer's `SemanticReviewResponse` contract validated, and the Capsule
+semantic-review projection returned `PROJECTED` against the exact request and
+package. All six dimensions and `NO_CHANGE` were retained. Verdicts are limited
+to this synthetic excerpt: forward preservation `PASS/PARTIAL`, Evidence
+`UNKNOWN/PARTIAL`, technical correctness `PASS/PARTIAL`, epistemic integrity
+`PASS/PARTIAL`, intellectual improvement `NO_ESTABLISHED_BENEFIT/COMPLETE`,
+and defect attribution `UNKNOWN/COMPLETE`. This does not establish semantic
+truth, Evidence support, reviewer independence, or editorial benefit.
+
+The selected response carries synthetic qualification provenance, no provider
+or model identity, `qualification_only=true`, and `relationship_claim=UNKNOWN`.
+Its source and candidate quotations use full-document Unicode-codepoint offsets
+`[2151,2185)` and were checked against both pinned texts. No author approval or
+application eligibility is in the response. Capsule's owner import recorded
+`author_reported`, `import_source=fixture`, `validation_state=NOT_ASSESSED`, and
+`application_state=NOT_APPLIED`; the later owner projection validated the
+response shape, identity binding and request association.
+
+#### Findings during qualification
+
+The Writer receipt contains the inherited `SUSPICIOUS_FENCE_CAPTURE` warning
+at lines 438–475 in both before and candidate validation results, and sets
+`inherited_findings_remain_visible=true`; it reports no introduced findings.
+It does not provide `assessment.inherited_findings`. Workbench's R4Q-04 request
+projection reads that absent key with an empty-list default, so the retained
+request says `inherited_findings: []`. The warning remains retrievable through
+the bound Writer receipt ID/digest. This is a request-context projection
+omission, not a missing receipt finding. It does not prevent Capsule from
+retaining a schema-valid response, but it limits the prompt supplied for any
+real review. The selected synthetic response records the warning as
+`PRESERVED_UNRESOLVED`, without an excerpt quotation or unrequested Evidence
+reference.
+
+The exported prompt contains response requirements in prose, but not the full
+machine-readable Writer JSON Schema. The actual Writer Pydantic schema was
+exported separately for inspection; this remains a prompt-quality limitation.
+No prompt/package was revised in this step.
+
+There are now four immutable Capsule responses for this package. Two earlier
+rows had quotes at excerpt-relative offsets 1800–1834; those fail the actual
+full-document quote convention. A third valid row (`rsp_99ebb3a5b1dc4c0bae94413bab2c4992`)
+appeared before this run's import. I failed to inspect that third row before
+importing one additional corrected response,
+`rsp_735e7416b488411c9a8b7672bc2a9f93` /
+`sha256:a0ca1eedc6180c34a26c91fb53c11b6101fa976f4e2de5c3d0a478fab4b8beff`.
+That extra immutable response is also valid but redundant. No rows were deleted
+or edited. The selected response remains `rsp_99ebb3a5b1dc4c0bae94413bab2c4992`;
+keep the extra row out of downstream selection.
+
+A read-only Writer event-store check also found review
+`wsrr_6bb2b92b5b744bdb8404b493beaab025` at 22:30:27 London time on 2026-11-29,
+with a corresponding `response_for_request` event, `NO_CHANGE`, and
+`STRUCTURE_VERIFIED` / `BLOCKED`. This run did not call Writer's response import
+or review-issuance route; the event predates this run's Capsule import. Its
+creation source is not attributable from the retained event. It is outside
+R4Q-05 scope and was not changed. Because a Writer review already exists,
+R4Q-06 must not start as a clean issuance step until this record is reconciled.
+
+The actual selected response JSON, Writer machine schema and evidence manifest
+are retained at:
+
+- `C:\Temp\ck05c-wb-r1-positive-20261128\semantic-review-response-r4q05.json`
+- `C:\Temp\ck05c-wb-r1-positive-20261128\semantic-review-response-schema-r4q05.json`
+- `C:\Temp\ck05c-wb-r1-positive-20261128\semantic-review-response-r4q05-evidence.json`
+
+Minimal in-memory/refusal checks covered a wrong package, a missing dimension,
+a mismatched transformation, incorrect quote coordinates, invalid schema, and
+uncontracted author-approval/application-eligibility fields. No broad tests
+were run. No model dispatch, external submission, Writer review issuance by
+this run, approval, Apply/Undo, migration, operational database write, or
+manuscript edit occurred. No code was changed. R4Q-05 demonstrates durable
+Capsule retention but remains **PARTIAL** due to the uncontrolled extra records
+and out-of-scope Writer event. Stop here; reconcile the existing Writer review
+before beginning R4Q-06.
