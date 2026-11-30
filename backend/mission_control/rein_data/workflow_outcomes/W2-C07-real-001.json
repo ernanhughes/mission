@@ -1,0 +1,55 @@
+{
+ "contract": "mission.workflow-outcome.v1",
+ "workflow_id": "W2-C07-real-001",
+ "objective": "Determine whether TIMA-style experience internalization should change Stephanie's memory capability, and propose the smallest falsifiable next step.",
+ "research": {
+  "canonical_id": "arxiv:2611.35707v1",
+  "title": "TIMA: Test-Time Internalization for Agentic Memory"
+ },
+ "target": {
+  "system": "stephanie",
+  "capability": "Experience-driven reusable memory for Stephanie"
+ },
+ "stages": [
+  {
+   "system": "research",
+   "state": "completed",
+   "evidence": "arxiv:2611.35707v1"
+  },
+  {
+   "system": "profiles",
+   "state": "completed",
+   "evidence": "stephanie.current / target / ecosystem reconciled"
+  },
+  {
+   "system": "stephanie",
+   "state": "proposal_only",
+   "evidence": "W2-C07-real-001"
+  },
+  {
+   "system": "workbench",
+   "state": "not_invoked",
+   "evidence": "no implementation requested"
+  },
+  {
+   "system": "mission",
+   "state": "recorded",
+   "evidence": "this outcome"
+  }
+ ],
+ "state_transitions": [
+  "INTENT_RECORDED",
+  "EXECUTION_COMPLETED:research",
+  "EXECUTION_COMPLETED:profiles",
+  "PROPOSAL_PENDING"
+ ],
+ "approval_state": "pending",
+ "final_disposition": "PENDING_CAPABILITY_APPROVAL",
+ "blocker": "Author approval and independent verification required; no implementation authorised.",
+ "execution_cost_usd": 0.0,
+ "self_modification": false,
+ "evidence_refs": [
+  "C:\\Projects\\rein\\evidence-local\\w2-c07-proposal.json"
+ ],
+ "observed_at": "2026-11-30T03:35:59.320045+00:00"
+}

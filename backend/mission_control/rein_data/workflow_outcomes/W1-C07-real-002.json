@@ -1,0 +1,75 @@
+{
+ "contract": "mission.workflow-outcome.v1",
+ "workflow_id": "W1-C07-real-002",
+ "objective": "Investigate whether test-time internalization of agentic memory (TIMA) should change the Memory book's treatment of reusable procedures derived from experience.",
+ "research": {
+  "paper_json": "C:\\Projects\\rein\\evidence-local\\real-research-c07.json",
+  "title": "TIMA: Test-Time Internalization for Agentic Memory (arXiv 2611.35707)"
+ },
+ "target": {
+  "book_id": "memory",
+  "chapter_id": "16-chapter",
+  "chapter_path": "C:\\books\\memory\\content\\books\\memory\\16-chapter.md",
+  "revision": "fdcbe34e7fbf532ff49c9712c337509451bdd6a3"
+ },
+ "stages": [
+  {
+   "system": "next",
+   "state": "completed",
+   "evidence": "kd-73c615d7dd50",
+   "detail": {
+    "relationship": "CONNECTS",
+    "disposition": "INVESTIGATION_CANDIDATE"
+   }
+  },
+  {
+   "system": "improve",
+   "state": "completed",
+   "evidence": "report-impact-20261130-033454-45d0",
+   "detail": {
+    "summary": {
+     "HIGH": 1,
+     "MEDIUM": 13,
+     "LOW": 1,
+     "NO_ACTION": 0,
+     "UNKNOWN": 0
+    },
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "system": "writer",
+   "state": "completed",
+   "evidence": "wcv_1f02b2a36e5f4d41b460d785ff0b6cf1",
+   "detail": {
+    "approval": "NOT_DECIDED_BY_WRITER"
+   }
+  }
+ ],
+ "state_transitions": [
+  "INTENT_RECORDED",
+  "DISPATCH_REQUESTED:next",
+  "DISPATCH_ACCEPTED:next",
+  "EXECUTION_COMPLETED:next",
+  "DISPATCH_REQUESTED:improve.impact",
+  "DISPATCH_ACCEPTED:improve.impact",
+  "EXECUTION_COMPLETED:improve",
+  "DISPATCH_REQUESTED:writer.handoff",
+  "DISPATCH_ACCEPTED:writer.handoff",
+  "DISPATCH_REQUESTED:writer.admit",
+  "DISPATCH_ACCEPTED:writer.admit",
+  "EXECUTION_COMPLETED:writer",
+  "APPROVAL_PENDING"
+ ],
+ "approval_state": "pending",
+ "final_disposition": "APPROVAL_PENDING",
+ "blocker": "Pending author approval; no production application.",
+ "execution_cost_usd": 0.0,
+ "evidence_refs": [
+  "C:\\Projects\\rein\\evidence-local\\stephanie-c07-state\\W1-C07-real-002\\next-assessment.json",
+  "C:\\Projects\\rein\\evidence-local\\stephanie-c07-state\\W1-C07-real-002\\improve-impact.json",
+  "C:\\Projects\\rein\\evidence-local\\stephanie-c07-state\\W1-C07-real-002\\handoff.json",
+  "C:\\Projects\\rein\\evidence-local\\stephanie-c07-state\\W1-C07-real-002\\writer-receipt.json"
+ ],
+ "observed_at": "2026-11-30T03:38:33.056890+00:00"
+}

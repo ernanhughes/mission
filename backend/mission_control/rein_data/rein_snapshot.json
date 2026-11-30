@@ -1,27 +1,33 @@
 {
  "contract": "rein-mc-readonly-v1",
  "observed_at": "2026-11-30",
- "source": "REIN-C05 operational capability convergence 2026-11-30; actual retained records; portfolio retained from OPS-01",
+ "source": "REIN-C09 memory utility and research intelligence activation 2026-11-30; Worker-only inference; retained C06-C08 history",
  "counts": {
   "repos_inventoried": 43,
   "repos_profiled": 43,
   "confirmed_defects": 3,
-  "integration_limitations": 3,
+  "integration_limitations": 2,
   "repairs_pending": 0,
   "corrected_evidence": 2,
   "deferred_opportunities": 3,
   "improvement_records": 26,
   "underutilised_capabilities": 393,
-  "workflows_attempted": 6,
+  "workflows_attempted": 12,
   "workflows_component_demonstrated": 1,
-  "workflows_cross_system_executed": 1,
-  "workflows_complete": 0
+  "workflows_cross_system_executed": 2,
+  "workflows_test_qualified": 2,
+  "workflows_production_complete": 0,
+  "workflows_w2_proposals": 1,
+  "research_discoveries": 9,
+  "w2_experiments": 2,
+  "research_outcomes": 12,
+  "retrieval_eval_queries": 32
  },
  "attention": [
   {
    "id": "W1-cross-system",
-   "state": "partial",
-   "note": "Next->Improve executed on the real Context book (4 MEDIUM + 9 LOW); conservative disposition; Writer origin contract missing next/improve; Capsule/Workbench retained fixture"
+   "state": "test_qualified_pending_production_approval",
+   "note": "Real arXiv 2611.30130v1 -> Context ch11; Next CONNECTS/INVESTIGATION_CANDIDATE; Improve report-impact-20261130-013330-05f9 (8 MEDIUM + 1 LOW); Writer receipt wcv_0a51fe093e774359ab84a3c497039e24 PASS; Capsule continuity verified; Workbench test-only apply/undo byte-identical; REIN builder-verified; production approval pending"
   },
   {
    "id": "worker-executors",
@@ -30,8 +36,8 @@
   },
   {
    "id": "R4Q-08",
-   "state": "qualified_partial",
-   "note": "test-approval + gitops apply/undo byte-identical; operator runtime + Writer gates not executed"
+   "state": "test_qualified_real_candidate",
+   "note": "Real Writer receipt applied in disposable git copy; post-apply fingerprint verified; undo byte-identical"
   },
   {
    "id": "INT-01/02/03",
@@ -71,12 +77,122 @@
   {
    "id": "v3-candidate",
    "state": "blocked",
-   "note": "leak-checked package; no independent author/no-cost mechanism"
+   "note": "No independent author/no-cost mechanism; independent assessment remains blocked"
   },
   {
    "id": "capability-maturity",
    "state": "partial",
    "note": "6-workflow L0-L7 reconciliation; 1 component + 1 cross-system partial"
+  },
+  {
+   "id": "writer-origin-contract",
+   "state": "resolved",
+   "note": "Next/Improve origins accepted as provenance_only; approval/application authority unchanged"
+  },
+  {
+   "id": "improve-writer-handoff",
+   "state": "implemented_qualified",
+   "note": "writer.improve-handoff/1 direct handoff; Mission not used as transport; 13 contract tests pass"
+  },
+  {
+   "id": "worker-executable",
+   "state": "fixed_and_requalified",
+   "note": "PE/POSIX/cmd classification; WinGet PE selected without env workaround; 8 tests; model/opencode/opencode-work live-requalified; opencode-work ACCEPTED"
+  },
+  {
+   "id": "W1-C07-second-workflow",
+   "state": "approval_pending",
+   "note": "W1-C07-real-002; stages next, improve, writer; Pending author approval; no production application."
+  },
+  {
+   "id": "W2-C07-first-proposal",
+   "state": "experiment_completed_regression",
+   "note": "Pending capability proposal W2-C07-real-001; bounded pilot executed and returned REGRESSION; no adoption."
+  },
+  {
+   "id": "W1-RET-001",
+   "state": "reproduced_and_improved",
+   "note": "References chunk ranked 1 and cost section 7 on the real Improve corpus; purpose-aware reranker moved the editorial target to rank 1 and held-out 2 to 1 while lineage References stayed rank 1"
+  },
+  {
+   "id": "workbench-operator-runtime",
+   "state": "test_only_runtime_qualified",
+   "note": "Real FastAPI runtime, journal, chapter lock, commit, receipt and undo passed; normal semantic gate/author approval/production eligibility remain blocked"
+  },
+  {
+   "id": "capsule-lifecycle",
+   "state": "applicable_contract_verified",
+   "note": "Deterministic W1 contract documented and verified; no invented prompt/response lifecycle"
+  },
+  {
+   "id": "independent-review",
+   "state": "blocked",
+   "note": "Reviewer packet prepared; no independent reviewer available; no self-evaluation substituted"
+  },
+  {
+   "id": "nxt09-terminology",
+   "state": "reconciled",
+   "note": "Full-cohort, frontier-excluded, combined retention and relative recovery named separately; 21/27 and 27/43 set intersections verified; historical report preserved"
+  },
+  {
+   "id": "worker-pe-validation",
+   "state": "structurally_validated",
+   "note": "MZ-only rejected; complete PE header/section table checked; 9 tests; detached restart health and single-listener verified"
+  },
+  {
+   "id": "W1-RET-002",
+   "state": "manual_target_required",
+   "note": "TIMA/Memory ch16 target section ranked 8 under the opt-in purpose-aware query; direct reading was required, so automatic editorial targeting is not generalised"
+  },
+  {
+   "id": "W2-C08-experiment",
+   "state": "regression",
+   "note": "W2-C08-real-001: 20 tasks, local qwen2.5:1.5b, $0. A 15/20; B 9/20; D 11/20. Arm C (TIMA reproduction) blocked. Negative result retained; independent verification blocked."
+  },
+  {
+   "id": "DISC-C08",
+   "state": "7_admitted",
+   "note": "Existing Next Research Frontier run c08b-20261130113546: 11 requests, 31 candidates, 7 admitted; 5 query empties and missing programmer_ie root retained; no manual paper IDs."
+  },
+  {
+   "id": "RET-EVAL-C08",
+   "state": "regression",
+   "note": "Frozen 32-query/7-book evaluation: A MRR 0.582 vs C 0.5483; recall@3 0.625 vs 0.7188; held-out MRR delta -0.0121. Default retrieval unchanged."
+  },
+  {
+   "id": "REPORT-C08",
+   "state": "published_read_only",
+   "note": "Targeted Books/Stephanie research report: C:\\Projects\\next\\reports\\c08-research-report.md"
+  },
+  {
+   "id": "W1-governance",
+   "state": "blocked",
+   "note": "Writer semantic review/author approval and independent review remain blocked; no production manuscript change."
+  },
+  {
+   "id": "research-outcomes",
+   "state": "append_only_records",
+   "note": "C09 appended W2-C09-real-001 + DISC-C09-A/B; C08 records preserved."
+  },
+  {
+   "id": "W2-C09-experiment",
+   "state": "benefit_marginal_ceiling",
+   "note": "Worker default_deepseek_go, 138 calls, accounting \\.0139 (subscription, no out-of-pocket). A19 B18 C20 D19 E15 F20; heldout 6/6/6. Stale memory regresses (-4); irrelevant does not (19=19); gate 20/20 with 2 stale admissions overridden. C08 tiny-model regression substantially a capability artifact."
+  },
+  {
+   "id": "DISC-C09",
+   "state": "8_and_9_admitted",
+   "note": "Two operator-triggered runs, offsets 6/12, 11 requests each, no manual IDs, no inference. Overlapping C08 set re-admitted + AliceAI-Foundation (both) + quantum microscopy (B). programmer_ie root still missing."
+  },
+  {
+   "id": "REPORT-C09",
+   "state": "published_read_only",
+   "note": "Targeted Books/Stephanie report: C:/Projects/next/reports/c09-research-report.md"
+  },
+  {
+   "id": "RET-COV-C09",
+   "state": "candidate_generator_only",
+   "note": "Purpose-aware helps top-3 (+3/-0) but hurts top-1 (-4/+1) on retained ranks; no new embeddings; default unchanged."
   }
  ],
  "portfolio": [
@@ -382,7 +498,7 @@
    "depth": "survey"
   }
  ],
- "digest": "2d8a46fbbca5426f",
+ "digest": "0a894b00e3798b18",
  "lanes": {
   "historical_deterministic": "active",
   "read_only_scheduling": "active",
@@ -393,38 +509,39 @@
  "workflows": [
   {
    "id": "W1",
-   "name": "Research discovery -> pending book improvement",
-   "status": "partial",
+   "name": "Research discovery -> governed book improvement",
+   "status": "test_qualified",
+   "workflow_id": "W1-C06-real-001",
    "steps": [
     {
      "system": "next",
      "state": "executed",
-     "evidence": "knowledge delta REFINES; disposition INVESTIGATION_CANDIDATE; no book action (conservative abstention)"
-    },
-    {
-     "system": "rein",
-     "state": "not_applicable",
-     "evidence": "no quantitative claim in the synthetic research lead"
+     "evidence": "arXiv 2611.30130v1; kd-52cf57947148; CONNECTS; INVESTIGATION_CANDIDATE; Context ch11 cost-section fingerprint sha256:82b4c644\u2026"
     },
     {
      "system": "improve",
      "state": "executed",
-     "evidence": "report-impact-20261130-005532-32e6; Context book; 4 MEDIUM + 9 LOW; local qwen2.5; source src_1459093047015246e3cd30eb; first report 004645 superseded by corrected disposition"
+     "evidence": "report-impact-20261130-013330-05f9; 8 MEDIUM + 1 LOW; qwen2.5 local; 18 calls / 25,715 input / 4,310 output; $0"
     },
     {
      "system": "writer",
-     "state": "blocked",
-     "evidence": "origin contract accepts writer/workbench/capsule/worker/mission, not next/improve"
+     "state": "executed",
+     "evidence": "receipt wcv_0a51fe093e774359ab84a3c497039e24; preflight PASS; origin improve/impact_assessment provenance_only; application eligibility NOT_DECIDED_BY_WRITER"
     },
     {
      "system": "capsule",
-     "state": "retained_fixture",
-     "evidence": "R4Q-05/06 review package/response; not connected to this research lead"
+     "state": "executed",
+     "evidence": "cap_250246ed71004dd6968285b17aa61dd7; content digest sha256:36c675\u2026; revision 4431fe0\u2026; catalogue/guard/stale/tamper checks pass"
     },
     {
      "system": "workbench",
-     "state": "retained_fixture",
-     "evidence": "R4Q-07 convergence BLOCKED (correct)"
+     "state": "executed_test_only",
+     "evidence": "test approval tap-c06-ceb144807eef; apply 93e435a\u2026; undo a0c4690\u2026; byte-identical restore; production manuscript unchanged"
+    },
+    {
+     "system": "rein",
+     "state": "executed_builder",
+     "evidence": "BUILDER_VERIFIED; claim/source, evidence binding, uncertainty, exact span, applied-match, authority checks pass; independent review false"
     },
     {
      "system": "mission",
@@ -432,7 +549,200 @@
      "evidence": "this workflow record"
     }
    ],
-   "blocker": "missing Writer origin kind for next/improve; full cross-system chain not executed"
+   "blocker": "Production approval and independent semantic review not executed; test-only approval path used."
+  },
+  {
+   "id": "W1-C07-002",
+   "name": "Research discovery -> governed book improvement (second workflow)",
+   "status": "approval_pending",
+   "workflow_id": "W1-C07-real-002",
+   "steps": [
+    {
+     "system": "next",
+     "state": "completed",
+     "evidence": "kd-73c615d7dd50"
+    },
+    {
+     "system": "improve",
+     "state": "completed",
+     "evidence": "report-impact-20261130-033454-45d0"
+    },
+    {
+     "system": "writer",
+     "state": "completed",
+     "evidence": "wcv_1f02b2a36e5f4d41b460d785ff0b6cf1"
+    }
+   ],
+   "blocker": "Pending author approval; no production application."
+  },
+  {
+   "id": "W2-C07-001",
+   "name": "Research -> pending Stephanie capability proposal",
+   "status": "pending_capability_approval",
+   "workflow_id": "W2-C07-real-001",
+   "steps": [
+    {
+     "system": "research",
+     "state": "completed",
+     "evidence": "arxiv:2611.35707v1"
+    },
+    {
+     "system": "profiles",
+     "state": "completed",
+     "evidence": "stephanie.current / target / ecosystem reconciled"
+    },
+    {
+     "system": "stephanie",
+     "state": "proposal_only",
+     "evidence": "W2-C07-real-001"
+    },
+    {
+     "system": "workbench",
+     "state": "not_invoked",
+     "evidence": "no implementation requested"
+    },
+    {
+     "system": "mission",
+     "state": "recorded",
+     "evidence": "this outcome"
+    }
+   ],
+   "blocker": "Author approval and independent verification required; no implementation authorised."
+  },
+  {
+   "id": "W2-C08-experiment",
+   "name": "Research -> bounded W2 experiment",
+   "status": "regression",
+   "workflow_id": "W2-C08-real-001",
+   "steps": [
+    {
+     "system": "research",
+     "state": "completed",
+     "evidence": "TIMA arXiv 2611.35707v1; full PDF inspected"
+    },
+    {
+     "system": "protocol",
+     "state": "completed",
+     "evidence": "20 tasks; A/B/D; Arm C blocked; protocol cec4175d..."
+    },
+    {
+     "system": "experiment",
+     "state": "completed",
+     "evidence": "A 15/20, B 9/20, D 11/20; $0"
+    },
+    {
+     "system": "outcome",
+     "state": "regression",
+     "evidence": "REGRESSION; memory arms worse; retained"
+    },
+    {
+     "system": "mission",
+     "state": "recorded",
+     "evidence": "this outcome"
+    }
+   ],
+   "blocker": "Independent verification blocked; Arm C not reproduced."
+  },
+  {
+   "id": "DISC-C08-discovery",
+   "name": "Autonomous public research discovery",
+   "status": "7_admitted",
+   "workflow_id": "DISC-C08-001",
+   "steps": [
+    {
+     "system": "sources",
+     "state": "accessed",
+     "evidence": "Hugging Face and arXiv live providers; 11 requests"
+    },
+    {
+     "system": "candidates",
+     "state": "31_independent",
+     "evidence": "phrase-quoted arXiv queries"
+    },
+    {
+     "system": "admission",
+     "state": "7_admitted",
+     "evidence": "existing Next Research Frontier pipeline"
+    },
+    {
+     "system": "assessment",
+     "state": "completed",
+     "evidence": "1 experiment, 1 investigate, 5 no-change"
+    },
+    {
+     "system": "report",
+     "state": "published",
+     "evidence": "C:\\Projects\\next\\reports\\c08-research-report.md"
+    }
+   ],
+   "blocker": "Abstract/teaser-level evidence; no independent review."
+  },
+  {
+   "id": "W2-C09-experiment",
+   "name": "Oracle-memory experiment (Worker only)",
+   "status": "benefit_marginal_ceiling",
+   "workflow_id": "W2-C09-real-001",
+   "steps": [
+    {
+     "system": "research",
+     "state": "completed",
+     "evidence": "TIMA mechanism reference; integration hypotheses only"
+    },
+    {
+     "system": "protocol",
+     "state": "frozen",
+     "evidence": "b2ea7c53; 20 tasks + 6 heldout"
+    },
+    {
+     "system": "experiment",
+     "state": "completed",
+     "evidence": "A19 B18 C20 D19 E15 F20; heldout 6/6/6; 138 Worker calls"
+    },
+    {
+     "system": "outcome",
+     "state": "benefit_qualified",
+     "evidence": "F>=A,B<A per rule; E -4 stale regression; D no pollution"
+    }
+   ],
+   "blocker": "Independent verification blocked; ceiling effects; gate admitted 2 stale (model overrode)"
+  },
+  {
+   "id": "DISC-C09-A",
+   "name": "Autonomous discovery repeat A",
+   "status": "8_admitted",
+   "workflow_id": "DISC-C09-A",
+   "steps": [
+    {
+     "system": "sources",
+     "state": "accessed",
+     "evidence": "HF+arXiv live, 11 requests"
+    },
+    {
+     "system": "admission",
+     "state": "8_admitted",
+     "evidence": "offset 6"
+    }
+   ],
+   "blocker": "New IDs pending full assessment"
+  },
+  {
+   "id": "DISC-C09-B",
+   "name": "Autonomous discovery repeat B",
+   "status": "9_admitted",
+   "workflow_id": "DISC-C09-B",
+   "steps": [
+    {
+     "system": "sources",
+     "state": "accessed",
+     "evidence": "HF+arXiv live, 11 requests"
+    },
+    {
+     "system": "admission",
+     "state": "9_admitted",
+     "evidence": "offset 12"
+    }
+   ],
+   "blocker": "New IDs pending full assessment"
   }
  ]
 }
