@@ -19,7 +19,22 @@ type Envelope<T> = {
   counts?: Record<string, number>;
   items?: T[];
   total?: number;
+  lanes?: Record<string, string>;
 };
+
+const LANE_LABELS: Record<string, string> = {
+  historical_deterministic: "Historical deterministic",
+  read_only_scheduling: "Read-only scheduling",
+  protected_execution: "Protected execution",
+  hosted_investigation: "Hosted investigation",
+  v3_promotion: "v3 promotion",
+};
+
+function laneText(lanes: Record<string, string> | undefined, key: string): string {
+  const value = lanes?.[key];
+  if (!value) return "unknown";
+  return value;
+}
 
 type Profile = {
   repo: string;
@@ -107,11 +122,22 @@ export function ReinPage() {
           ))}
       </Block>
       <Block title="Operations">
-        <p>
-          Lanes: historical deterministic active; read-only scheduling active;
-          protected execution disabled; hosted investigation blocked; v3
-          promotion blocked. See REIN activation matrix.
-        </p>
+        {operations.data && !operations.data.available && (
+          <ErrorState message={`Operational lane state unavailable: ${operations.data.reason}`} />
+        )}
+        {operations.data?.available && (
+          <>
+            {Object.entries(LANE_LABELS).map(([key, label]) => (
+              <p key={key}>
+                <strong>{label}</strong> — {laneText(operations.data?.lanes, key)}
+              </p>
+            ))}
+            {(operations.data?.lanes && Object.keys(operations.data.lanes).length > 0) ? null : (
+              <p><strong>Lane state</strong> — unknown (API returned no lane data)</p>
+            )}
+            <p style={{ opacity: 0.7 }}>See the REIN activation matrix.</p>
+          </>
+        )}
       </Block>
     </div>
   );

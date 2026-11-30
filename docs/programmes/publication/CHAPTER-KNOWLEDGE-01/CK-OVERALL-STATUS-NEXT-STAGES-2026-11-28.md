@@ -853,3 +853,312 @@ manuscript edit occurred. No code was changed. R4Q-05 demonstrates durable
 Capsule retention but remains **PARTIAL** due to the uncontrolled extra records
 and out-of-scope Writer event. Stop here; reconcile the existing Writer review
 before beginning R4Q-06.
+
+### R4Q-05A reconciliation — retained response and Writer event (**PASS**)
+
+This read-only reconciliation resolves the unexpected Writer review event and
+corrects the operational handoff. It made no database or application-record
+writes, created no response/request/package/review receipt, ran no tests, and
+changed no application code. The four immutable Capsule responses remain
+untouched. R4Q-05's response-retention capability is accepted; its execution
+discipline remains **PARTIAL** because four rows exist and an additional
+Writer event was created outside the intended controlled sequence. This does
+not reopen prior qualification or invalidate the selected response.
+
+The canonical response remains
+`rsp_99ebb3a5b1dc4c0bae94413bab2c4992` with digest
+`sha256:7a29b37c8ea7c95e112697791cacc1e4096b5e8bdb9d0c84fbf557839ada9dfa`.
+Independent owner readback and projection matched the exact package, request,
+structural receipt, candidate and transformation identities documented above.
+The payload validates against Writer's response contract. Its quotes resolve
+to full-document Unicode-codepoint offsets `[2151,2185)`. It remains a
+synthetic, qualification-only `NO_CHANGE` assessment; no semantic truth,
+reviewer independence, author approval or application eligibility is implied.
+
+The Writer event `wsrr_6bb2b92b5b744bdb8404b493beaab025` has a valid digest and
+record integrity. Writer's owner resolver returns `STRUCTURE_VERIFIED` and
+`BLOCKED`, with `application_eligible=false`. The event is bound to the exact
+R4Q-04 package, request, structural receipt and candidate identities, and its
+six dimensions match the selected response. However, both
+`capsule_response_id` and `capsule_response_digest` are null. A matching
+package digest and dimensions cannot establish which of the four immutable
+response rows was its origin. Although the selected response predates this
+event, temporal proximity is not proof. The event's creator/process origin is
+**UNKNOWN**: retained event and Capsule import data contain no actor identity,
+and no matching Workbench operation record or local handoff artifact was
+found. Do not infer misconduct or invalidate the integrity-valid event.
+
+The associated `response_for_request` event names this Writer review but does
+not add a Capsule-response binding. Therefore this review is not reusable as
+the exact R4Q-06 receipt. Preserve it as an unbound, blocked historical record.
+R4Q-06 can proceed as a targeted completion using only the pinned response
+`rsp_99ebb3a5b1dc4c0bae94413bab2c4992` and the existing Writer request. Before
+any new receipt is issued, the owner-bound flow must explicitly bind that
+response ID and digest, must not select by latest timestamp, and must inspect
+and handle the existing `response_for_request` relation so it does not create
+an ambiguous or duplicate linkage. Retain `qualification_only=true`; the
+result must remain blocked from application. This is a next-stage operation,
+not performed by R4Q-05A.
+
+#### Bounded findings for a future correction
+
+- **QF-01 — inherited findings projection:** The authoritative receipt exposes
+  `inherited_findings_remain_visible=true`, no introduced findings, and the
+  warning in both `validation.before.findings` and
+  `validation.candidate.findings`; it has no `assessment.inherited_findings`
+  field. The qualification projection read that absent field and produced an
+  empty list. This establishes a defect in that qualification projection, not
+  a production Writer or Workbench defect. A future owner-level mapping should
+  derive the inherited set from the before/candidate finding sets and the
+  introduced-findings field. The warning itself remained available from the
+  receipt and the response marked it `PRESERVED_UNRESOLVED`.
+- **QF-02 — prompt schema:** The generated prompt describes the response shape
+  in prose but does not include the full versioned machine schema. The
+  authoritative Writer `SemanticReviewResponse` schema and exported sidecar
+  remain available. No package or prompt was edited here.
+- **QF-03 — quote resolution:** Writer verifies supplied quote coordinates by
+  slicing the full normalized source or recomputed candidate; the response
+  uses absolute Unicode-codepoint offsets. The narrow Writer semantic-review
+  and Workbench bridge search found no suitable deterministic exact-quote
+  resolver. Future work should resolve exact quotations deterministically,
+  require unique matches or context disambiguation, and store resolved
+  coordinates as derived verification without rewriting the immutable raw
+  response.
+- **Verdict precision:** `technical_correctness=PASS` coexists with partial
+  coverage and a limitation that independent correctness is not established.
+  Preserve the raw response; treat this as a policy-precision example for a
+  future distinction between claims being unchanged/preserved and claims being
+  independently verified.
+
+Qualification status after reconciliation: R4Q-05A **PASS** for read-only
+reconciliation; R4Q-05 remains functionally accepted with execution discipline
+**PARTIAL**; R4Q-06 has a bounded exact-response completion path and has not
+been performed in this step. No tests were run; the requested action was a
+read-only evidence reconciliation and ledger update.
+
+### R4Q-06 completion — exact response-bound Writer receipt (**PASS**)
+
+R4Q-06 completed against the guarded test databases. The qualification script
+pinned Capsule to `capsule_ck05c_test_20261128` (role `capsule`, schema v5);
+Writer's explicit guard verified `writer_test` (role `writer`) before any
+Writer persistence. The selected Capsule response was retrieved through its
+owner projection as `VERIFIED` / `PROJECTED` and matched response ID
+`rsp_99ebb3a5b1dc4c0bae94413bab2c4992`, digest
+`sha256:7a29b37c8ea7c95e112697791cacc1e4096b5e8bdb9d0c84fbf557839ada9dfa`,
+package digest, Writer request and structural receipt, and all candidate,
+transformation and source identities. No Capsule response was created.
+
+Before this step, Writer held one review and one `response_for_request` event
+for the target request. The link referenced only historical unbound review
+`wsrr_6bb2b92b5b744bdb8404b493beaab025` /
+`sha256:8d240d90e65f6890ae804508369ce92860ccdc6c86588c514367882d6fc3ec59`.
+That immutable record was preserved. Its response ID/digest remain null.
+
+The first owner import correctly validated the selected response and committed
+one exact-bound review, then raised `DetachedInstanceError` while returning the
+committed ORM event: `SemanticReviewStore.append()` accessed expired attributes
+after its session closed. The review was verified durable before retrying; no
+second review was issued. A narrowly scoped fix snapshots immutable event
+fields before transaction/session closure. With the fixed store, the matching
+append-only `response_for_request` event was added for the new review. There are
+now two review rows and two request-link events: one unchanged historical
+unbound pair and one exact-bound pair. Both link payloads identify their review
+ID and digest, so the relationship is explicit rather than silently replaced.
+
+The new authoritative Writer receipt is:
+
+| Artifact | Identity / state |
+|---|---|
+| Review | `wsrr_f6bef2a6397f4c01a0679dd8cb5d2a84` |
+| Review digest | `sha256:4256cec62ad445efe316ae80c58f5486bc4c16521030eb5c3eb3d7ec6916fe05` |
+| Exact Capsule response binding | `rsp_99ebb3a5b1dc4c0bae94413bab2c4992` / `sha256:7a29b37c8ea7c95e112697791cacc1e4096b5e8bdb9d0c84fbf557839ada9dfa` |
+| Package / Writer request | `sha256:1771a6bc27ff917bb378dd64407e02fae51b2337e747e801907dd4cd4f7435c9` / `wsr_47c6dd3351a64450b36d52df096162c5` |
+| Integrity / state / policy | `PASS` / `STRUCTURE_VERIFIED` / `BLOCKED` |
+| Independence / recommendation | `UNVERIFIED` / `NO_CHANGE` |
+| Qualification / application | `qualification_only=true` / application ineligible |
+
+All six dimensions are present; intellectual improvement is
+`NO_ESTABLISHED_BENEFIT`. Evidence remains limited and unverified. Reviewer
+independence remains unknown. There is no author approval. This is the
+expected successful negative policy outcome, not an authorization to edit.
+
+A separate fresh Python process connected under the same Writer test guard,
+loaded the receipt from Writer's owner store, verified its digest and exact
+Capsule response ID/digest, resolved the linked Capsule projection again, and
+resolved the Writer candidate/request bindings. It re-read the registered
+`distillation/03-chapter.md` source and recomputed the exact request source
+fingerprint; freshness was `CURRENT`. It confirmed the old review digest and
+null response binding were unchanged. Counts after independent retrieval:
+**2 reviews, 2 target-request links** (1 historical unbound; 1 exact-bound).
+
+The append-return correction and focused regression test are on the uncommitted
+Writer branch `codex/r4q06-owner-append-return` at `C:\Projects\writer-r4q06`.
+Focused short verification ran
+`tests/runtime/test_semantic_review_store.py` and
+`tests/runtime/test_semantic_review.py`: **4 passed**, 2.16 seconds total;
+the new regression case took 0.73 seconds. One existing AnyIO/Pytest deprecation
+warning appeared. The ten slowest durations were reported; no individual test
+exceeded two seconds. Long, integration, model and broad suites were not run.
+No paid inference, author approval, Apply/Undo, manuscript edit, operational
+database write, commit, merge or push occurred. The Writer code change remains
+uncommitted as directed.
+
+R4Q-06 is **PASS** for durable exact-response-bound receipt creation and
+independent retrieval. R4Q-07 may begin using this receipt and the explicit
+historical/current link pair; it must continue to respect the blocked policy
+outcome. The append-return fix is available on the isolated Writer branch and
+has not been promoted to `main`.
+
+### R4Q-07 execution update — Fixture B not yet admissible (**PARTIAL**)
+
+Fixture A's exact-bound negative outcome remains **BLOCKED**, as required:
+Writer receipt `wsrr_f6bef2a6397f4c01a0679dd8cb5d2a84` is integrity-valid but
+qualification-only, independence is unverified, recommendation is
+`NO_CHANGE`, and no author approval exists. The earlier Workbench result
+document is not relied on for this finding because it resolved the historical
+unbound receipt instead of the R4Q-06 receipt.
+
+The R4Q-07 disposable source and exact-edit response are retained in the
+Capsule test database. Capsule package `sha256:63dc2ac666de491780c32643c8fa4659432dd494a27bf1280dd80810f8230859`
+and response `rsp_8f0ae722287c4b0fa5986165eecc057d` (digest
+`sha256:45bf310e037bdbfb20cf5b9f7b9ce236100349e1bb55872818b8d5c13de51b5b`)
+were independently re-read. Source fingerprint before/after is
+`sha256:4305ed9e22a40f257efc1eaf678cc0b892ca7f90b945767ef3ba20e1ba23a9e3`;
+the 102-byte disposable file is unchanged. No model was called.
+
+The attempt to admit that candidate through the actual Workbench path failed
+closed before creating a proposal or Writer record. Workbench's canonical
+chapter catalogue accepts only filenames matching `^\\d+-chapter\\.md$`,
+while the Capsule candidate is bound to document ID
+`distillation-r4q07-fixture-b` and source subject `distillation-r4q07-fixture-b`.
+Its current path `r4q07-fixture-b.md` is not a canonical Workbench chapter;
+renaming it alone would break the immutable document identity. This is a
+fixture-identity mismatch, not a production gate failure. No workaround,
+identity override, fake reviewer independence, or eligibility override was
+used. The empty Workbench conversation shell remains under the disposable
+fixture state directory.
+
+Therefore Fixture B has **not** demonstrated owner-backed Workbench admission,
+structural validation, semantic-review package/response, Writer review
+receipt, or positive test-boundary eligibility. No Apply/Undo is qualified.
+No product code was changed and no tests were run. The Workbench repository
+was not modified; its three pre-existing untracked R4Q-08 documents remain
+untouched. The Writer append-return fix remains uncommitted and independently
+unreviewed on `C:\\Projects\\writer-r4q06` at
+`codex/r4q06-owner-append-return` (`a41683b4198c5de23294483e9ebe83bb7b8ac0ec`).
+
+To continue R4Q-07 safely, Fixture B needs to be recreated with a canonical
+Workbench chapter filename (for example `03-chapter.md`) and a Capsule
+document identity that exactly matches Workbench's `project_id + '-' +
+chapter_stem` rule. Then repeat the owner-backed chain using fresh, exact-bound
+records. R4Q-08 **cannot begin** until that chain and the isolated test-authority
+pre-mutation check are demonstrated. No commit, merge or push occurred.
+
+### R4Q-07A correction — canonical Fixture B and isolated pre-mutation gate (**PASS, test scope only**)
+
+The failed first Fixture B artifacts remain untouched as historical identity-
+mismatch evidence: Capsule package
+`sha256:63dc2ac666de491780c32643c8fa4659432dd494a27bf1280dd80810f8230859`,
+response `rsp_8f0ae722287c4b0fa5986165eecc057d`, and the original disposable
+source/conversation. The old response was not rebound or reused.
+
+Before creating the corrected Capsule package, read-only preflight confirmed
+that Workbench discovers one canonical chapter, pins the actual disposable
+path in the tray, and Writer's project registry resolves that same path. The
+isolated project is `r4q07-positive`; its chapter is
+`C:\Temp\ck05c-r4q07-positive-canonical\content\03-chapter.md`; the canonical
+Capsule document ID is `r4q07-positive-03-chapter`. Writer's temporary project
+registry and Workbench settings agree on project and chapter identity. No
+authoritative manuscript is registered or involved.
+
+The 102-byte fixture remains unchanged. Its logical source fingerprint is
+`sha256:4305ed9e22a40f257efc1eaf678cc0b892ca7f90b945767ef3ba20e1ba23a9e3`.
+The exact Unicode-codepoint span is `[45, 101)`, replacing “The student
+receives receives the teacher's predictions.” with “The student receives the
+teacher's predictions.” The proposed document fingerprint is
+`sha256:1eb514a5d36c287d73d73121346ab874fdc4812f14c17d045714583446d0b907`.
+
+The corrected owner-backed chain is:
+
+| Record | Exact identity and observed result |
+|---|---|
+| Capsule exact-edit run | `run_0c2e46456c75434a917b985b4ceb634b` |
+| Capsule exact-edit package | `sha256:3ae69be204543a5c84666ac0425942e0757a3638ebe46e31a2f99ec008c425cf` |
+| Synthetic exact-edit response | `rsp_377c9b08eb8142f7b2f77861d9e4596a` / `sha256:45bf310e037bdbfb20cf5b9f7b9ce236100349e1bb55872818b8d5c13de51b5b`; Capsule owner projection `VERIFIED/PROJECTED` |
+| Workbench conversation / proposal | `20261130-002347-8120` / `capsule.24e94dc30a498b161a5c674717c57d4e`; proposal `pending`, operation `null` |
+| Writer structural receipt | `wcv_6ae5523869e64027ba4b72c7fb7c46e4` / `sha256:d4b61ceb3d3195352f2743dff578c7b189ba001156fa5e5d311d013a7a8bff76`; current, `candidate_delta_gate=PASS` |
+| Writer review request | `wsr_efd8f1c349144d2f8276369ffdfff7a4` / `sha256:8284c038ca7317b2a0d6d723ec8d70cb24e0d78b52e882bee3d8931a184fa48c` |
+| Capsule semantic-review run / package | `run_0d0a72721a974f829ad3b9042ffeedc2` / `sha256:39317bf544d4b6b8e6887d8931ac9b54741e29bfbeeddcfeb90344ee9cd89fbd`; manual package, inference not dispatched |
+| Synthetic semantic response | `rsp_f22d215025a048ffb1fdd48ad4e91b5d` / `sha256:2f578e9bf7f4443d17b839fabe8f1458643859abd219c8797de9bfdd8d8a8473` |
+| Writer semantic-review receipt | `wsrr_0067fd5243c242c49737e0287ab8839a` / `sha256:29b7cb2e78dd9e0e94241f48b082307e812f0fb5e9f06f1e50ccd7d0cd70ef06`; `STRUCTURE_VERIFIED`, `BLOCKED`, `UNVERIFIED`, `qualification_only=true`, `NO_CHANGE` |
+
+The real Workbench owner path independently re-resolved the Capsule candidate,
+current Writer receipt, exact request, Capsule response/package and Writer
+review. Its production canonical gate correctly refused the candidate:
+“independent semantic review does not verify and bind this candidate; nothing
+was applied.” The five Writer blockers remain: independence is not owner-
+verified; required dimensions are unresolved; the response did not recommend
+this exact candidate; the six-dimension policy is not satisfied; and a
+qualification-only assessment cannot authorize an operational candidate.
+The existing P5 Fixture A was not repeated.
+
+For the separate test-only path, the existing untracked
+`workbench.test-approval.v1` contract was used without modifying its files. A
+single-use `qualification_test` approval (`tap-r4q07a-b515111844a6`) is scoped
+to the exact disposable path and raw-byte SHA-256
+`4305ed9e22a40f257efc1eaf678cc0b892ca7f90b945767ef3ba20e1ba23a9e3`; it is
+not manuscript approval and does not authorize operational Apply/Undo. The
+separate test-decision binding at
+`C:\Temp\ck05c-r4q07-positive-canonical\test-decision-binding.json` binds the
+approval to the proposal, transformation, source/proposed fingerprints, both
+Capsule responses/packages, and both Writer receipts/requests.
+
+With that exact-scope approval, a one-call in-memory test dependency injection
+ran Workbench's canonical eligibility method and returned a **test-boundary
+pre-mutation PASS**. The synthetic overlay was not persisted. It makes no
+semantic-truth, reviewer-independence or author-approval claim. The actual
+Writer review and normal production owner remain BLOCKED. No cached
+`application_eligible` value was set or trusted. No author approval was
+recorded; no Apply or Undo method was called; proposal operation remains null;
+the source fingerprint is unchanged. This qualifies test-only gate mechanics,
+not production eligibility or a transaction.
+
+Focused checks run:
+
+- Six selected tests in `tests/test_capsule_candidate_admission.py` passed
+  (1.03 s): canonical blocked admission, wrong document/projection identity,
+  stale/altered/ambiguous source, reviewed-replacement refusal, forged review
+  refusal, and owner-resolved review binding.
+- `tests/test_test_approval.py`: **4 passed** (0.36 s foreground), covering
+  exact path/content scope, expired/reused approvals, and refusal of
+  manuscript-approval masquerade.
+- The AnyIO/Pytest deprecation warning and Pytest collection warnings for the
+  imported `TestApproval`/`TestApprovalError` names appeared in the existing
+  test-authority suite. No tests or repository code were changed. Broad suites
+  and long tests were deliberately not run.
+
+The actual Writer implementation was imported from
+`C:\Projects\writer-r4q06\packages` (runtime, core, contracts and web), branch
+`codex/r4q06-owner-append-return`, base `a41683b4198c5de23294483e9ebe83bb7b8ac0ec`.
+The append-return correction remains uncommitted and independently
+unreviewed. Qualification databases were `writer_test` and
+`capsule_ck05c_test_20261128`; no operational database was used. No code,
+commit, merge or push was performed in this continuation. Existing untracked
+Workbench/Capsule files and Mission's other pre-existing edits were preserved.
+
+R4Q-07A is **PASS for the explicitly isolated pre-mutation test-boundary
+qualification**. The production application gate remains correctly BLOCKED.
+R4Q-08 was not started. Its exact Fixture B inputs are project
+`r4q07-positive`, chapter `03-chapter.md`, Workbench proposal
+`capsule.24e94dc30a498b161a5c674717c57d4e`, source fingerprint
+`sha256:4305ed9e22a40f257efc1eaf678cc0b892ca7f90b945767ef3ba20e1ba23a9e3`,
+proposed fingerprint
+`sha256:1eb514a5d36c287d73d73121346ab874fdc4812f14c17d045714583446d0b907`,
+Writer structural receipt `wcv_6ae5523869e64027ba4b72c7fb7c46e4`, semantic
+receipt `wsrr_0067fd5243c242c49737e0287ab8839a`, and test approval
+`tap-r4q07a-b515111844a6`. Re-resolve each before use. The local Workbench
+milestone gate requires independent review before the next milestone begins;
+that review is still pending, so R4Q-08 must not start yet. The existing
+untracked R4Q-08 script performs gitops Apply/Undo and explicitly does not run
+the Workbench UI/Writer apply-gate path; it was not executed and is not
+evidence for R4Q-08.

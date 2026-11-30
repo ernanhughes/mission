@@ -77,10 +77,9 @@ def rein_operations() -> dict:
     if snap.get("unavailable"):
         return {"available": False, "reason": "rein snapshot unavailable",
                 "error": snap.get("error"), "items": [], "total": 0}
+    lanes = snap.get("lanes")
+    if not isinstance(lanes, dict):
+        lanes = {}
     return _envelope({"items": snap.get("attention", []),
                       "total": len(snap.get("attention", [])),
-                      "lanes": {"historical_deterministic": "active",
-                                "read_only_scheduling": "active",
-                                "protected_execution": "disabled",
-                                "hosted_investigation": "blocked",
-                                "v3_promotion": "blocked"}})
+                      "lanes": lanes})

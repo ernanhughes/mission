@@ -1,45 +1,89 @@
 {
  "contract": "rein-mc-readonly-v1",
- "observed_at": "2026-11-29",
- "source": "REIN OPS-01 campaign, commit 091cd2c (actual records)",
+ "observed_at": "2026-11-30",
+ "source": "REIN-C04 disposable correction campaign 2026-11-30; actual retained records; portfolio retained from OPS-01",
  "counts": {
   "repos_inventoried": 43,
   "repos_profiled": 43,
-  "confirmed_defects": 1,
-  "repairs_pending": 1,
+  "confirmed_defects": 3,
+  "integration_limitations": 3,
+  "repairs_pending": 0,
+  "corrected_evidence": 2,
   "deferred_opportunities": 3,
-  "improvement_records": 26
+  "improvement_records": 26,
+  "underutilised_capabilities": 393,
+  "workflows_demonstrated": 1
  },
  "attention": [
   {
    "id": "INV-001",
    "state": "approval_pending",
-   "note": "D 21/43 correction candidate"
+   "note": "D 21/43 correction candidate; repair-specific approval outstanding"
   },
   {
    "id": "NXT09-01/32/47",
-   "state": "open",
-   "note": "substantive investigation outstanding"
+   "state": "reconciled",
+   "note": "HEAD/local difference is exactly 3 items moved to frontier; retention 27/43 unchanged"
   },
   {
    "id": "worker-gateway",
-   "state": "blocked",
-   "note": ":7317 closed, no auth"
+   "state": "available",
+   "note": "health 200 v0.2.0; opencode executor restored via WinGet binary (config-only)"
   },
   {
    "id": "docker-exec",
-   "state": "disabled",
-   "note": "engine down, live qual debt"
+   "state": "qualified",
+   "note": "engine up; isolation 11/11; protected execution active for qualified fixtures"
   },
   {
    "id": "v3-candidate",
-   "state": "candidate",
-   "note": "blind set pending"
+   "state": "blocked",
+   "note": "package leak-checked; no independent author/no-cost mechanism"
   },
   {
    "id": "C03-cocoder",
-   "state": "unresolved",
-   "note": "single-rule dominance, audit verification queued"
+   "state": "verified",
+   "note": "1410 rows -> 3 groups -> 1 finding under current threshold policy"
+  },
+  {
+   "id": "R4Q-08",
+   "state": "qualified_partial",
+   "note": "test-approval contract + gitops apply/undo byte-identical; operator runtime + Writer gates not executed"
+  },
+  {
+   "id": "INT-01/02/03",
+   "state": "repaired",
+   "note": "excerpt coordinate space, inherited findings, import evidence guard; tests pass"
+  },
+  {
+   "id": "INV-005-B",
+   "state": "corrected",
+   "note": "B recall computed from ledger (19/43); Docker replay retained"
+  },
+  {
+   "id": "mission-lanes",
+   "state": "fixed",
+   "note": "UI renders API lanes; screenshot verified, no console errors"
+  },
+  {
+   "id": "stephanie-profiles",
+   "state": "resolved",
+   "note": "current/target/ecosystem profiles v1 + target contract amendment"
+  },
+  {
+   "id": "research-graph",
+   "state": "qualified_opt_in",
+   "note": "in-memory provenance qualification; graph_enabled default false; no production activation"
+  },
+  {
+   "id": "capability-demo",
+   "state": "partial",
+   "note": "W1 component-level demonstrated; W3/W6 blocked; 5/6 workflows not executed"
+  },
+  {
+   "id": "new-book-conservatism",
+   "state": "finding",
+   "note": "single NOVEL_DIRECTION can produce NEW_BOOK; require accumulated evidence"
   }
  ],
  "portfolio": [
@@ -345,5 +389,12 @@
    "depth": "survey"
   }
  ],
- "digest": "7362069678da26fb"
+ "digest": "996b494c442cd7aa",
+ "lanes": {
+  "historical_deterministic": "active",
+  "read_only_scheduling": "active",
+  "protected_execution": "qualified",
+  "hosted_investigation": "blocked",
+  "v3_promotion": "blocked"
+ }
 }
