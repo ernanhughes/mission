@@ -4,6 +4,7 @@ import { ArrowLeft, FileText, Play, Plus, RefreshCw } from "lucide-react";
 import { api, errorMessage } from "../api/client";
 import { useApi } from "../api/useApi";
 import { useToast } from "../components/Toast";
+import { ensureWorkbenchOpen } from "../features/applications/ensureWorkbenchOpen";
 import { useStephaniePanel, type StephanieHostContext } from "../features/stephanie/StephaniePanel";
 import {
   EmptyState,
@@ -894,6 +895,7 @@ function ChapterEditorTab({ projectId }: { projectId: string }) {
   const { openStephanie } = useStephaniePanel();
   const toast = useToast();
   const [opening, setOpening] = useState<string | null>(null);
+  const [openingWorkbench, setOpeningWorkbench] = useState(false);
   async function prepare(operation: "chapter.metadata.generate" | "chapter.research.discover") {
     if (!snapshot.data) return;
     setOpening(operation);
@@ -904,6 +906,18 @@ function ChapterEditorTab({ projectId }: { projectId: string }) {
       // A failed host handoff must remain visible and must not fall back to a different process.
       toast.push("error", "Stephanie handoff unavailable", errorMessage(caught));
     } finally { setOpening(null); }
+  }
+  async function openWorkbench() {
+    if (openingWorkbench) return;
+    setOpeningWorkbench(true);
+    try {
+      const url = await ensureWorkbenchOpen("chapter=03-chapter.md", "same-tab");
+      toast.push("success", "Workbench opened at Chapter 03", url);
+    } catch (caught) {
+      toast.push("error", "Workbench could not open", errorMessage(caught));
+    } finally {
+      setOpeningWorkbench(false);
+    }
   }
   if (snapshot.loading && !snapshot.data) return <LoadingBlock label="Reading the current chapter and Writer observations" />;
   if (snapshot.error) return <ErrorState message={snapshot.error.message} onRetry={snapshot.reload} />;
@@ -992,9 +1006,12 @@ function ChapterEditorTab({ projectId }: { projectId: string }) {
       </div>
       <p className="muted small">Prompt preparation does not run a model or submit externally. Returned text is retained as an untrusted candidate with independent validation and freshness; nothing is automatically accepted or applied. Processes: {data.capsule.metadata_process} · {data.capsule.research_process}.</p>
     </Section>
-    <Section title="Workbench Knowledge" description={data.workbench.state}>
-      <a className="button button-ghost button-small" href={data.workbench.url} target="_blank" rel="noreferrer">Open the general Workbench Design workspace</a>
-      <p className="muted small">This opens Workbench's general Design workspace; it is not filtered to this chapter. The declaration graph is partial, and Evidence and knowledge-state joins remain unqualified.</p>
+    <Section title="Open this chapter in Workbench" description="Continue from this read-only Chapter Editor into the paragraph editor for the same book.">
+      <button className="button button-ghost button-small" type="button" onClick={() => void openWorkbench()} disabled={openingWorkbench}>
+        {openingWorkbench ? "Opening Workbench…" : "Open Chapter 03 in Workbench"}
+      </button>
+      <p className="muted small">Mission starts Workbench if needed and opens its normal writing view at <code>03-chapter.md</code>. Opening the editor does not run a model. {data.workbench.state}</p>
+      <p className="muted small">The declaration graph is partial; Evidence and knowledge-state joins remain unqualified.</p>
     </Section>
     <Section title="Qualification boundaries">
       {data.limitations.map((line) => <p className="muted small" key={line}>{line}</p>)}
