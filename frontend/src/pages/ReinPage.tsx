@@ -20,6 +20,7 @@ type Envelope<T> = {
   items?: T[];
   total?: number;
   lanes?: Record<string, string>;
+  workflows?: Workflow[];
 };
 
 const LANE_LABELS: Record<string, string> = {
@@ -45,6 +46,15 @@ type Profile = {
 };
 
 type Attention = { id: string; state: string; note: string };
+
+type WorkflowStep = { system: string; state: string; evidence: string };
+type Workflow = {
+  id: string;
+  name: string;
+  status: string;
+  steps: WorkflowStep[];
+  blocker?: string;
+};
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -95,6 +105,25 @@ export function ReinPage() {
               <strong>{a.id}</strong> [{a.state}] — {a.note}
             </p>
           ))}
+      </Block>
+      <Block title="Workflow executions">
+        {operations.data?.available &&
+          (operations.data.workflows ?? []).map((w) => (
+            <div key={w.id}>
+              <p>
+                <strong>{w.id} — {w.name}</strong> [{w.status}]
+              </p>
+              {w.steps.map((s) => (
+                <p key={s.system}>
+                  &nbsp;&nbsp;{s.system} — {s.state}: {s.evidence}
+                </p>
+              ))}
+              {w.blocker && <p><em>Blocker: {w.blocker}</em></p>}
+            </div>
+          ))}
+        {operations.data?.available && (operations.data.workflows ?? []).length === 0 && (
+          <p>No workflow executions recorded.</p>
+        )}
       </Block>
       <Block title="Investigations (verified findings)">
         {investigations.loading && <LoadingBlock />}

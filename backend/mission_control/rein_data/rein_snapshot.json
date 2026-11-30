@@ -1,7 +1,7 @@
 {
  "contract": "rein-mc-readonly-v1",
  "observed_at": "2026-11-30",
- "source": "REIN-C04 disposable correction campaign 2026-11-30; actual retained records; portfolio retained from OPS-01",
+ "source": "REIN-C05 operational capability convergence 2026-11-30; actual retained records; portfolio retained from OPS-01",
  "counts": {
   "repos_inventoried": 43,
   "repos_profiled": 43,
@@ -12,78 +12,71 @@
   "deferred_opportunities": 3,
   "improvement_records": 26,
   "underutilised_capabilities": 393,
-  "workflows_demonstrated": 1
+  "workflows_attempted": 6,
+  "workflows_component_demonstrated": 1,
+  "workflows_cross_system_executed": 1,
+  "workflows_complete": 0
  },
  "attention": [
   {
-   "id": "INV-001",
-   "state": "approval_pending",
-   "note": "D 21/43 correction candidate; repair-specific approval outstanding"
+   "id": "W1-cross-system",
+   "state": "partial",
+   "note": "Next->Improve executed on the real Context book (4 MEDIUM + 9 LOW); conservative disposition; Writer origin contract missing next/improve; Capsule/Workbench retained fixture"
   },
   {
-   "id": "NXT09-01/32/47",
-   "state": "reconciled",
-   "note": "HEAD/local difference is exactly 3 items moved to frontier; retention 27/43 unchanged"
-  },
-  {
-   "id": "worker-gateway",
-   "state": "available",
-   "note": "health 200 v0.2.0; opencode executor restored via WinGet binary (config-only)"
-  },
-  {
-   "id": "docker-exec",
+   "id": "worker-executors",
    "state": "qualified",
-   "note": "engine up; isolation 11/11; protected execution active for qualified fixtures"
-  },
-  {
-   "id": "v3-candidate",
-   "state": "blocked",
-   "note": "package leak-checked; no independent author/no-cost mechanism"
-  },
-  {
-   "id": "C03-cocoder",
-   "state": "verified",
-   "note": "1410 rows -> 3 groups -> 1 finding under current threshold policy"
+   "note": "model/opencode/opencode-work executed; qwen2.5:0.5b + free mimo; no paid inference"
   },
   {
    "id": "R4Q-08",
    "state": "qualified_partial",
-   "note": "test-approval contract + gitops apply/undo byte-identical; operator runtime + Writer gates not executed"
+   "note": "test-approval + gitops apply/undo byte-identical; operator runtime + Writer gates not executed"
   },
   {
    "id": "INT-01/02/03",
-   "state": "repaired",
-   "note": "excerpt coordinate space, inherited findings, import evidence guard; tests pass"
+   "state": "repaired_verified_adversarially",
+   "note": "12-case adversarial harness passed; independent reviewer not available"
   },
   {
    "id": "INV-005-B",
    "state": "corrected",
-   "note": "B recall computed from ledger (19/43); Docker replay retained"
+   "note": "B 19/43 from ledger; 20/43 retained as corrected historical artifact"
   },
   {
-   "id": "mission-lanes",
-   "state": "fixed",
-   "note": "UI renders API lanes; screenshot verified, no console errors"
+   "id": "NXT09-drift",
+   "state": "reconciled",
+   "note": "HEAD/local = 3 items promoted->frontier; retention 27/43 unchanged"
+  },
+  {
+   "id": "new-book-policy",
+   "state": "implemented",
+   "note": "graduated dispositions; single NOVEL_DIRECTION = research lead, not NEW_BOOK"
   },
   {
    "id": "stephanie-profiles",
    "state": "resolved",
-   "note": "current/target/ecosystem profiles v1 + target contract amendment"
+   "note": "current/target/ecosystem v1; ecosystem integration not operational"
   },
   {
    "id": "research-graph",
    "state": "qualified_opt_in",
-   "note": "in-memory provenance qualification; graph_enabled default false; no production activation"
+   "note": "provenance qualification; graph_enabled false; no production activation"
   },
   {
-   "id": "capability-demo",
+   "id": "mission-lanes",
+   "state": "fixed",
+   "note": "UI renders API lanes; screenshot verified"
+  },
+  {
+   "id": "v3-candidate",
+   "state": "blocked",
+   "note": "leak-checked package; no independent author/no-cost mechanism"
+  },
+  {
+   "id": "capability-maturity",
    "state": "partial",
-   "note": "W1 component-level demonstrated; W3/W6 blocked; 5/6 workflows not executed"
-  },
-  {
-   "id": "new-book-conservatism",
-   "state": "finding",
-   "note": "single NOVEL_DIRECTION can produce NEW_BOOK; require accumulated evidence"
+   "note": "6-workflow L0-L7 reconciliation; 1 component + 1 cross-system partial"
   }
  ],
  "portfolio": [
@@ -389,12 +382,57 @@
    "depth": "survey"
   }
  ],
- "digest": "996b494c442cd7aa",
+ "digest": "2d8a46fbbca5426f",
  "lanes": {
   "historical_deterministic": "active",
   "read_only_scheduling": "active",
   "protected_execution": "qualified",
   "hosted_investigation": "blocked",
   "v3_promotion": "blocked"
- }
+ },
+ "workflows": [
+  {
+   "id": "W1",
+   "name": "Research discovery -> pending book improvement",
+   "status": "partial",
+   "steps": [
+    {
+     "system": "next",
+     "state": "executed",
+     "evidence": "knowledge delta REFINES; disposition INVESTIGATION_CANDIDATE; no book action (conservative abstention)"
+    },
+    {
+     "system": "rein",
+     "state": "not_applicable",
+     "evidence": "no quantitative claim in the synthetic research lead"
+    },
+    {
+     "system": "improve",
+     "state": "executed",
+     "evidence": "report-impact-20261130-005532-32e6; Context book; 4 MEDIUM + 9 LOW; local qwen2.5; source src_1459093047015246e3cd30eb; first report 004645 superseded by corrected disposition"
+    },
+    {
+     "system": "writer",
+     "state": "blocked",
+     "evidence": "origin contract accepts writer/workbench/capsule/worker/mission, not next/improve"
+    },
+    {
+     "system": "capsule",
+     "state": "retained_fixture",
+     "evidence": "R4Q-05/06 review package/response; not connected to this research lead"
+    },
+    {
+     "system": "workbench",
+     "state": "retained_fixture",
+     "evidence": "R4Q-07 convergence BLOCKED (correct)"
+    },
+    {
+     "system": "mission",
+     "state": "recorded",
+     "evidence": "this workflow record"
+    }
+   ],
+   "blocker": "missing Writer origin kind for next/improve; full cross-system chain not executed"
+  }
+ ]
 }

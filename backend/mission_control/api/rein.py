@@ -80,6 +80,10 @@ def rein_operations() -> dict:
     lanes = snap.get("lanes")
     if not isinstance(lanes, dict):
         lanes = {}
+    workflows = snap.get("workflows", [])
+    if not isinstance(workflows, list):
+        workflows = []
     return _envelope({"items": snap.get("attention", []),
                       "total": len(snap.get("attention", [])),
-                      "lanes": lanes})
+                      "lanes": lanes,
+                      "workflows": workflows})

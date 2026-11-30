@@ -1158,7 +1158,58 @@ Writer structural receipt `wcv_6ae5523869e64027ba4b72c7fb7c46e4`, semantic
 receipt `wsrr_0067fd5243c242c49737e0287ab8839a`, and test approval
 `tap-r4q07a-b515111844a6`. Re-resolve each before use. The local Workbench
 milestone gate requires independent review before the next milestone begins;
-that review is still pending, so R4Q-08 must not start yet. The existing
+R4Q-07R has now completed that review, but the gate remains open because the
+qualification-authority changes are not closed; R4Q-08 must not start yet. The existing
 untracked R4Q-08 script performs gitops Apply/Undo and explicitly does not run
 the Workbench UI/Writer apply-gate path; it was not executed and is not
 evidence for R4Q-08.
+
+### R4Q-07R — independent review and transaction readiness (2026-11-30)
+
+Independent reviewer `/root/r4q07r_independent_review` completed the bounded
+review recorded in Workbench's
+`docs/reviews/CK-05C-WB-R4Q-07-INDEPENDENT-REVIEW.md`; closure is recorded in
+`CK-05C-WB-R4Q-07-REVIEW-CLOSURE.md`. **The review is complete; the milestone
+gate is OPEN / NOT PASSED and R4Q-08 is NOT AUTHORIZED.**
+
+- **Writer R4Q-06 append-return:** ACCEPT WITH LIMITATIONS. The explicit event
+  fields are captured before session close and returned after commit; the
+  regression covers default ORM expiration. Separate review/link commits and
+  ambiguous-ack retry idempotency remain outside the demonstrated behavior.
+- **Workbench test authority:** ACCEPT WITH CHANGES. The contract validates
+  test authority, source path/hash, expiry and a used marker, but it is not
+  integrated with ordinary Workbench Apply/Undo; `mark_used` is in-memory,
+  candidate binding is only in a separate unused JSON, and path comparison is
+  case-sensitive. A supported test-only mutation seam and durable exact-bound
+  single-use consumption are required.
+- **Fixture B owner records:** current at read-only re-resolution. Capsule
+  exact-edit and semantic response projections are `VERIFIED / PROJECTED` in
+  `capsule_ck05c_test_20261128`. Writer's structural receipt digest verifies
+  in `writer_test`; its semantic review resolves to
+  `STRUCTURE_VERIFIED / BLOCKED`, qualification-only, independence
+  unverified. Source file remains 102 bytes with raw SHA-256
+  `4305ed9e22a40f257efc1eaf678cc0b892ca7f90b945767ef3ba20e1ba23a9e3`.
+  Proposal `capsule.24e94dc30a498b161a5c674717c57d4e` remains pending, commit
+  and operation null.
+- **Transaction path:** normal Workbench accept is
+  `/api/conversations/{cid}/proposals/{pid}/accept` through
+  `Conversation.accept` → `_canonical_editorial` → journaled `_transact`;
+  undo uses the ordinary undo route and conflict-aware journal path. The
+  production gate correctly refuses the retained synthetic review. R4Q-07A's
+  one-call in-memory gate injection did not qualify this mutation path.
+- **Approval:** `tap-r4q07a-b515111844a6` had `used_at=null` and remained
+  within its expiry when observed at 2026-11-30 01:00 UTC, but is scoped only
+  to R4Q-07A's pre-mutation gate evaluation. It cannot authorize R4Q-08; do
+  not reuse it. A fresh approval is needed after the supported seam exists.
+- **Production isolation:** ACCEPT. Production Apply does not consult the
+  test approval and remains fail-closed.
+
+The existing direct-GitOps R4Q-08 script is not sufficient. Before R4Q-08,
+close the Workbench test-authority integration and durable-consumption
+findings, then issue a fresh approval bound to the exact fixture, proposal,
+candidate/transformation and source bytes. No tests were run by the independent
+reviewer; earlier short checks (Writer semantic-review tests 4/4, candidate
+admission checks 6/6, test-approval checks 4/4) are prior evidence only. Root
+performed read-only Capsule/Writer owner resolution and in-memory byte-hash
+calculation. No Apply/Undo, approval consumption, database write, commit,
+merge or push occurred. Broad and long test suites were deliberately not run.
