@@ -3,7 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BookPublishingPage } from "../pages/BookPublishingPage";
 import { PublishingWorkbenchPage } from "../pages/PublishingWorkbenchPage";
 import { apiError, json, mockFetch, renderRoute } from "./helpers";
@@ -251,6 +251,25 @@ describe("BookPublishingPage", () => {
     await user.click(screen.getByRole("button", { name: "Prepare research discovery prompt" }));
     expect(await screen.findByLabelText("Stephanie contextual assistant")).toBeInTheDocument();
     expect(calls.some((call) => call.path.endsWith("/handoff") && call.query.get("operation") === "chapter.research.discover")).toBe(true);
+  });
+
+  it("opens the same Chapter 03 in Workbench's normal writing view", async () => {
+    const calls = mockPublishing((call) => {
+      if (call.path === "/api/publication/chapter-editor/distillation/03-chapter.md/source-identities") return json({ state: "AVAILABLE", writer_state: "AVAILABLE", unsaved_editor_state: "UNOBSERVED", repository_state: {}, writer: {}, mission_context: {} });
+      if (call.path === "/api/publication/chapter-editor/distillation/03-chapter.md") return json({
+        project_id: "distillation", book_title: "Distillation", chapter_id: "03-chapter.md", chapter_title: "A chapter",
+        chapter_path: "C:/books/distillation/03-chapter.md", chapter_sha256: "a".repeat(64), metadata_path: "metadata/03-chapter.yaml", metadata_sha256: "b".repeat(64), source_revision: "host-attested",
+        observations: { metadata_validation: { state: "UNAVAILABLE" }, writing_patterns: { state: "UNAVAILABLE" }, cruft: { state: "UNAVAILABLE" }, complexity: { state: "UNAVAILABLE" }, mri: { state: "UNKNOWN/BLOCKED" }, evidence_join: { state: "NOT_ASSESSED" }, knowledge_state: { state: "NOT_ASSESSED" } },
+        capsule: { metadata_process: "", research_process: "", state: "available", dispatch: "not dispatched" }, workbench: { state: "available", url: "http://127.0.0.1:7420" }, limitations: [],
+      });
+      if (call.path === "/api/applications/workbench/ensure-open" && call.method === "POST") return json({ url: "http://127.0.0.1:7420/", application_id: "workbench", state: "running", ownership: "external", process_id: null, detail: null });
+      return undefined;
+    });
+    const user = userEvent.setup();
+    renderBookPage("/projects/distillation/publishing?tab=chapter-editor");
+    await user.click(await screen.findByRole("button", { name: "Open Chapter 03 in Workbench" }));
+    await screen.findByText("Workbench opened at Chapter 03");
+    expect(calls.some((call) => call.path === "/api/applications/workbench/ensure-open" && call.method === "POST")).toBe(true);
   });
 
   it("renders Writer unavailability without presenting an empty successful count", async () => {

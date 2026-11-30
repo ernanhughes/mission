@@ -1335,6 +1335,71 @@ general health. The Writer semantic review remains `STRUCTURE_VERIFIED /
 BLOCKED`, qualification-only, independence unverified; it supplied no semantic
 or author endorsement. R4Q-09 has not started.
 
+### R4Q-09 — Practical usability and interoperability (2026-11-30)
+
+R4Q-09 is implemented in three isolated worktrees based on the consolidated
+baselines: Mission `5c0b1c7`, Workbench `149a9f4`, Writer `a72b9d181`.
+Mission's Chapter Editor now opens the current Chapter 03 in Workbench's normal
+writing view in the same browser tab. The user-facing action was clicked and
+the navigation reached `http://127.0.0.1:7420/#chapter=03-chapter.md`.
+Mission's sidebar health badge was stale at that time; its backend health and
+ensure-open request succeeded.
+
+Writer readthrough responses now bind spans to the complete normalized
+chapter digest. Workbench maps to its local paragraph IDs only when the full
+document revision, source span and full text match uniquely. Missing, stale or
+ambiguous identity disables Writer-backed editing. Full-byte cache comparison
+detects same-size changes with preserved timestamps. Normal Workbench History
+loads in the application page and shows the retained Capsule projection,
+source identity, Writer structural receipt, semantic review, author-approval
+state and blockers as distinct records.
+
+The live Mission Chapter Editor reports the source and metadata digests,
+repository CLEAN, unsaved editor state UNOBSERVED, metadata VALIDATED, pattern
+observations 42, cruft observations 0, complexity observations 59,
+MRI UNKNOWN/BLOCKED, Evidence and knowledge-state NOT_ASSESSED, workflow
+DESIGN_ONLY. The normal Workbench Chapter 03 view rendered 67 editable
+Writer paragraphs and reported Writer connected. The read-only Fixture B
+history view showed four records (conversation, proposal, Applied, Undone),
+the exact projected source/replacement and rationale, and its current blocked
+status: semantic review BLOCKED / independence UNVERIFIED, author approval
+PENDING, application ineligible. Its original paragraph bytes remain restored.
+No transaction was repeated.
+
+Limitations are material. Fixture B's retained proposal uses historical ID
+`P1`; it is not rewritten, and Fixture B's project is absent from the Writer
+catalogue. The original raw Capsule response is unavailable; the recorded
+package digest fails Capsule integrity verification. A prior Writer receipt
+report is refused because its retained `workbench.editorial-link/2` record
+does not match Writer's current schema; it was not retried. No controlled
+reassessment, assessment-reuse check, new proposal application, semantic
+endorsement or author approval was performed. Therefore the identity,
+startup/communication and normal browser workflow are demonstrated, while
+assessment freshness/reassessment is NOT QUALIFIED. The editor prepares a
+practical read-only path toward the real question but does not authorize
+R4Q-10.
+
+Focused verification: Mission Publishing/handoff/sidebar tests 17 passed;
+Mission production frontend build passed; Workbench
+`test_writer_source.py` + `test_history.py` 29 passed (one Pytest
+deprecation warning); Writer readthrough/concern tests 11 passed (AITest
+reused verified evidence for this snapshot/plan). Long and broad suites were
+deliberately deferred. Full details and runtime notes:
+`C:\Projects\workbench-r4q09\docs\reviews\CK-05C-WB-R4Q-09-RESULTS.md`.
+
+Independent review completed with recommendation **ACCEPT WITH CHANGES**.
+The reviewer found no code-level blocker in paragraph identity handling,
+history display or Mission handoff. The reviewer left P2 open because the
+requested desktop and narrow screenshots were shown inline but were not saved
+or linked as persistent evidence files. The browser's URL policy blocked the
+proposed local save route, and the local capture receiver could not bind.
+This deliverable remains outstanding; R4Q-09 is not yet accepted. See
+`C:\Projects\workbench-r4q09\docs\reviews\CK-05C-WB-R4Q-09-INDEPENDENT-REVIEW.md`.
+
+No commits, merges, pushes, operational database writes, migrations,
+authoritative manuscript changes, model inference, external submissions, or
+approval bypass occurred. R4Q-10 has not commenced.
+
 Detailed evidence: Workbench `docs/reviews/CK-05C-WB-R4Q-08-RESULTS.md` and
 `CK-05C-WB-R4Q-08-PREFLIGHT-2026-11-30.json`. The initial
 `BLOCKED BEFORE APPROVAL` section above is historical and is superseded by this

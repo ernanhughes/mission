@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ensureApplicationStarted } from "../features/applications/ensureApplicationOpen";
+import { ensureApplicationStarted, navigateSameTab } from "../features/applications/ensureApplicationOpen";
 import { json, mockFetch } from "./helpers";
 
 describe("ensureApplicationStarted", () => {
@@ -29,5 +29,13 @@ describe("ensureApplicationStarted", () => {
     expect(
       calls.filter((call) => call.path === "/api/applications/engine-coalesce/ensure-open"),
     ).toHaveLength(1);
+  });
+});
+
+describe("navigateSameTab", () => {
+  it("preserves a validated application URL and requested chapter hash", () => {
+    const navigate = vi.fn();
+    navigateSameTab("http://127.0.0.1:7420/", "chapter=03-chapter.md", navigate);
+    expect(navigate).toHaveBeenCalledWith("http://127.0.0.1:7420/#chapter=03-chapter.md");
   });
 });

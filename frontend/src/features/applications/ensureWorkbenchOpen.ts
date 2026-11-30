@@ -11,7 +11,7 @@ export const WORKBENCH_APP_ID = "workbench";
  * resolve the authoritative URL. The destination always comes from the
  * stored application definition.
  */
-export async function ensureWorkbenchOpen(): Promise<string> {
-  const result = await ensureApplicationOpen(WORKBENCH_APP_ID, "Workbench");
+export async function ensureWorkbenchOpen(hash?: string, target: "new-tab" | "same-tab" = "new-tab"): Promise<string> {
+  const result = await ensureApplicationOpen(WORKBENCH_APP_ID, "Workbench", hash, target);
   return result.url;
 }

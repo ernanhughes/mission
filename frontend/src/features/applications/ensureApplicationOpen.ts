@@ -54,20 +54,39 @@ function writePlaceholder(popup: Window, label: string) {
 export async function ensureApplicationOpen(
   applicationId: string,
   label = applicationId,
+  hash?: string,
+  target: "new-tab" | "same-tab" = "new-tab",
 ): Promise<EnsureOpenResponse> {
+  if (target === "same-tab") {
+    const result = await ensureApplicationStarted(applicationId);
+    navigateSameTab(result.url, hash);
+    return result;
+  }
+
   const popup = window.open("about:blank", "_blank");
   if (popup) writePlaceholder(popup, label);
   try {
     const result = await ensureApplicationStarted(applicationId);
     if (popup) {
       popup.opener = null;
-      popup.location.replace(result.url);
+      popup.location.replace(urlWithHash(result.url, hash));
     } else {
-      window.location.assign(result.url);
+      window.location.assign(urlWithHash(result.url, hash));
     }
     return result;
   } catch (caught) {
     popup?.close();
     throw caught;
   }
+}
+
+function urlWithHash(url: string, hash?: string): string {
+  if (!hash) return url;
+  const target = new URL(url);
+  target.hash = hash.startsWith("#") ? hash.slice(1) : hash;
+  return target.toString();
+}
+
+export function navigateSameTab(url: string, hash?: string, navigate = (target: string) => window.location.assign(target)) {
+  navigate(urlWithHash(url, hash));
 }
