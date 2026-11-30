@@ -26,6 +26,14 @@ not migrated. The remaining work is semantic-review authority, end-to-end
 governed Apply/Undo, other origin resolvers, UI inspection and complete
 verification.
 
+**R4Q-08 update (2026-11-30):** the reviewed Writer application was repaired
+from existing local ignored source and passed its targeted startup smoke. The
+actual-owner disposable Fixture B Apply/Undo transaction then passed with
+exact byte restoration and journal replay refusal. The full practical
+author-facing outcome remains incomplete: the retained Workbench proposal's
+`P1` paragraph ID differs from Writer readthrough's `S1.P1`, and Writer desk
+health remains degraded. See the final R4Q-08 report and evidence below.
+
 ## Current database evidence
 
 ### Writer
@@ -1213,3 +1221,146 @@ admission checks 6/6, test-approval checks 4/4) are prior evidence only. Root
 performed read-only Capsule/Writer owner resolution and in-memory byte-hash
 calculation. No Apply/Undo, approval consumption, database write, commit,
 merge or push occurred. Broad and long test suites were deliberately not run.
+
+### R4Q-07C corrective integration — accepted with limitations (2026-11-30)
+
+Workbench implemented the missing test-only authority connection in isolated
+worktree `C:\Projects\workbench-r4q07c`, branch
+`codex/r4q07c-test-authority`, based on
+`839521208f18e696715fcf51747794f94cd47d76`. Independent reviewer
+`/root/r4q07r_independent_review` recommends PARTIAL overall but reports no
+remaining code-level blocker for this bounded integration. Findings B, D and E
+are closed for the code-plumbing scope with limitations; R4Q-08 remains
+**NOT AUTHORIZED** pending its own Fixture B preflight and a fresh exact-bound
+approval.
+
+The injected `QualificationTestContext` reaches the ordinary in-process
+Workbench `Conversation.accept()` / `Conversation.undo()` path. Approval
+binding covers project/conversation/proposal, candidate/transformation,
+source/replacement, Capsule responses/packages, and Writer receipts/request.
+Canonical disposable-root checks reject traversal and symlink/junction
+redirection. A deterministic single-use journal claim is reserved under a
+cross-process lock before mutation; expiry is rechecked inside the lock.
+Workbench recovery classifies interrupted operations from recorded before/after
+bytes, and the approval remains consumed after a durable intent. Undo is bound
+to its Apply and must restore the exact prior bytes. Production construction
+does not inject this test context, and the retained semantic review remains
+`STRUCTURE_VERIFIED / BLOCKED`, qualification-only, independence-unverified.
+
+Focused verification in Workbench:
+
+```text
+pytest -q tests/test_test_approval.py tests/test_qualification_transaction.py tests/test_capsule_candidate_admission.py tests/test_service.py
+62 passed, 2 warnings, 8.56s
+```
+
+The transaction test uses a disposable Git-backed fixture and mocked Capsule
+and Writer owner responses with synthetic IDs. It verifies ordinary Apply,
+conflict-checked Undo, journal records, commits and exact byte restoration; it
+does not resolve or transact against retained Fixture B. Concurrency was
+exercised with threads, not separate OS processes; the full Workbench restart
+and recovery of a committed operation was not tested. Two warnings were a
+third-party AnyIO deprecation and a Windows asyncio pipe-transport warning in
+the adjacent service suite. Broad and marked-slow tests were not run. No
+database, retained owner record or operational manuscript was accessed or
+changed. No commits, merges or pushes were made.
+
+The prior `tap-r4q07a-b515111844a6` approval remains historical evidence only;
+it does not authorize Apply/Undo and must not be reused. Issue a fresh approval
+only during authorized R4Q-08 preparation, after re-resolving Fixture B owner
+records and verifying source bytes. Do not run R4Q-08 as part of R4Q-07C.
+
+### R4Q-08 — authorized preflight blocked before transaction (2026-11-30)
+
+The user authorized the bounded actual-owner Apply/Undo commission. Read-only
+preflight re-resolved canonical Fixture B, Capsule projections, and Writer
+receipt/review records in `capsule_ck05c_test_20261128` and `writer_test`.
+The pending proposal remains `capsule.24e94dc30a498b161a5c674717c57d4e`;
+its 102-byte source remains at SHA-256
+`4305ed9e22a40f257efc1eaf678cc0b892ca7f90b945767ef3ba20e1ba23a9e3`.
+
+Execution stopped before issuing a fresh approval because the reviewed Writer
+web application import fails with
+`ModuleNotFoundError: No module named 'writer_runtime.statistics.models'`;
+the requested `statistics/models/model_store.py` is absent from the reviewed
+`writer-r4q06` worktree. This is a code-level blocker under the commission's
+stop condition. No approval was issued or consumed, no Apply/Undo or Git
+initialization occurred, and no database, fixture, or production manuscript
+was changed. R4Q-08 is authorized but blocked before approval; the historical
+“not authorized” text in earlier records is superseded by this status update.
+The detailed result and machine-readable evidence are in Workbench's
+`docs/reviews/CK-05C-WB-R4Q-08-RESULTS.md` and
+`CK-05C-WB-R4Q-08-PREFLIGHT-2026-11-30.json`. R4Q-09 has not started.
+
+### R4Q-08 continuation — bounded transaction completed (2026-11-30)
+
+Following the initial preflight blocker, the user authorized the Writer runtime
+repair and continuation under the same R4Q-08 commission. Root cause was the
+broad `models/` ignore rule excluding source packages still imported by tracked
+Writer code. Seven existing local model source files were recovered into the
+reviewed `writer-r4q06` worktree; five statistics files match both `writer`
+main and `writer-mission01`, and two scoring files match `writer` main. The
+independent reviewer recommended PASS with the limitation that these ignored
+source copies have no tracked historical revision. Existing Writer changes
+were preserved and no Writer commit, merge, or push occurred.
+
+The guarded Writer app imported and started under `writer_test`; targeted
+startup smoke passed, and live read-only project, candidate receipt, and
+semantic-review endpoints resolved the expected owner identities. `/desk/health`
+was degraded for `artifact report missing`; `/jobs/health` was okay with no
+workers started and process-local job/event storage. No inference or mutating
+Writer endpoint was called. A formal migration command was not run; the lazy
+Models domain uses checkfirst ORM table creation, and no pre-start inventory
+exists to prove whether any DDL was issued.
+
+After the fresh actual-owner preflight, the isolated Fixture B repository was
+initialized at `content` on `codex/r4q08-fixture`. One approval
+`tap-r4q08-b08917700ad043da8cc2bb4cc4bb8eec` was bound to 21 exact fields.
+Ordinary Workbench `Conversation.accept()` produced 93 bytes with hash
+`1eb514a5d36c287d73d73121346ab874fdc4812f14c17d045714583446d0b907`; ordinary
+`Conversation.undo()` restored the exact original 102-byte file and hash
+`4305ed9e22a40f257efc1eaf678cc0b892ca7f90b945767ef3ba20e1ba23a9e3`. The
+Apply, Undo, and baseline commits are confined to that disposable fixture
+repository; Git is clean. The two journal entries bind one approval, and a
+replay probe was refused by the durable journal.
+
+Qualification limitation: the retained proposal uses paragraph ID `P1`, but
+the live Writer readthrough adapter emits `S1.P1`, so reloading the saved
+conversation through default `WriterSource` marks it invalid. The bounded
+test harness used Workbench's supported `LocalSource` while Capsule CLI and
+Writer HTTP owner calls remained actual and were repeated at Apply. Therefore
+R4Q-08 **passes for the actual-owner disposable transaction path** but does not
+qualify normal UI readthrough paragraph-ID interoperability or Writer's full
+general health. The Writer semantic review remains `STRUCTURE_VERIFIED /
+BLOCKED`, qualification-only, independence unverified; it supplied no semantic
+or author endorsement. R4Q-09 has not started.
+
+Detailed evidence: Workbench `docs/reviews/CK-05C-WB-R4Q-08-RESULTS.md` and
+`CK-05C-WB-R4Q-08-PREFLIGHT-2026-11-30.json`. The initial
+`BLOCKED BEFORE APPROVAL` section above is historical and is superseded by this
+continuation result.
+
+### Cross-application readiness practice — recorded for future integration work
+
+Component tests alone do not establish that an application can start and
+communicate with its actual owner/store. For future cross-application
+acceptance, record the smallest relevant application-level startup, health,
+store-identity, and owner-interface check. Report degraded health explicitly;
+keep the smoke narrow and avoid enabling background inference or unrelated
+workers.
+
+| Application | Minimum readiness evidence |
+|---|---|
+| Writer | Complete web app import/startup, health, actual database identity, and required owner endpoints |
+| Capsule | Package imports, guarded database identity, and response projection |
+| Workbench | Application construction, project catalogue, and transaction availability |
+| Worker | Health, executor availability, and configured model routes |
+| ALIVE | Journal availability, ingestion, and replay |
+| Next | Application startup, store connectivity, and research interfaces |
+| Improve | Application startup and assessment handoff |
+| Stephanie | Startup, memory connectivity, and supported operation discovery |
+| Mission | Backend availability and actual application connectivity |
+
+This is a recorded acceptance practice, not a claim that these checks have
+already been implemented as AITest/Mission Control automation. R4Q-08 exercised
+the Writer, Capsule, and Workbench portions only.
