@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { NotebookPen } from "lucide-react";
-import { errorMessage } from "../../api/client";
+import { api, errorMessage } from "../../api/client";
 import { useApi } from "../../api/useApi";
 import { useToast } from "../../components/Toast";
 import type { Application } from "../../types/api";
 import { WORKBENCH_APP_ID, ensureWorkbenchOpen } from "./ensureWorkbenchOpen";
 
-type SidebarState = "running" | "stopped" | "starting" | "unavailable";
+type SidebarState = "running" | "stopped" | "starting" | "stale" | "unavailable";
 
 function toSidebarState(app: Application | null, starting: boolean): SidebarState {
   if (starting) return "starting";
@@ -18,6 +18,8 @@ function toSidebarState(app: Application | null, starting: boolean): SidebarStat
     case "stopped":
     case "not_checked":
       return "stopped";
+    case "stale":
+      return app.status.health_state === "healthy" ? "stale" : "unavailable";
     default:
       return "unavailable";
   }
@@ -27,6 +29,7 @@ const STATE_LABEL: Record<SidebarState, string> = {
   running: "Running",
   stopped: "Stopped",
   starting: "Starting",
+  stale: "Last seen healthy",
   unavailable: "Unavailable",
 };
 
@@ -34,6 +37,7 @@ const DOT_CLASS: Record<SidebarState, string> = {
   running: "status-running",
   stopped: "status-stopped",
   starting: "status-in_progress",
+  stale: "status-in_progress",
   unavailable: "status-unavailable",
 };
 
@@ -55,6 +59,15 @@ export function WorkbenchSidebarAction() {
     try {
       const url = await ensureWorkbenchOpen();
       toast.push("success", "Workbench ready", url);
+      // ensure-open has just verified the service, but the sidebar's separate
+      // periodic observation may still be stale. Refresh that observation so
+      // the badge catches up with the successful operation.
+      try {
+        await api.post(`/api/applications/${WORKBENCH_APP_ID}/check-health`, {});
+      } catch {
+        // Opening succeeded; a failed badge refresh must not turn it into a
+        // failed Workbench handoff.
+      }
       workbench.reload();
     } catch (caught) {
       const message = errorMessage(caught);

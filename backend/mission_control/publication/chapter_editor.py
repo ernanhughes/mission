@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from mission_control.quality.service import resolve_book_root
 
 _CHAPTER = re.compile(r"^\d{2}-chapter\.md$")
+_PROJECT = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}$")
 _OPERATIONS = {"chapter.metadata.generate", "chapter.research.discover"}
 _WRITER = Path(r"C:\Projects\writer\venv\Scripts\writer.exe")
 _WORKFLOW_GROUPS = {
@@ -28,11 +29,28 @@ _WORKFLOW_GROUPS = {
 }
 
 
+def configured_chapters(settings: Any) -> dict[str, str]:
+    """Explicit Chapter Editor pilot registrations from the running host."""
+    raw = getattr(settings, "chapter_editor_chapters", "distillation:03-chapter.md")
+    result: dict[str, str] = {}
+    for entry in str(raw).split(","):
+        entry = entry.strip()
+        if not entry:
+            continue
+        project, separator, chapter = entry.partition(":")
+        if not separator or not _PROJECT.fullmatch(project) or not _CHAPTER.fullmatch(chapter):
+            raise ValueError("Invalid Chapter Editor project/chapter registration")
+        if project in result:
+            raise ValueError("Duplicate Chapter Editor project registration")
+        result[project] = chapter
+    return result
+
+
 def _paths(session: Session, settings: Any, project_id: str, chapter_id: str) -> tuple[Path, Path, Path]:
     if not _CHAPTER.fullmatch(chapter_id):
         raise ValueError("Chapter must use the registered NN-chapter.md identifier")
-    if project_id != "distillation" or chapter_id != "03-chapter.md":
-        raise ValueError("CK-03 pilot is limited to Distillation Chapter 03")
+    if configured_chapters(settings).get(project_id) != chapter_id:
+        raise ValueError("Chapter Editor is not registered for this project and chapter")
     content = Path(resolve_book_root(session, project_id)).resolve()
     configured_roots = [Path(root).resolve() for root in (
         getattr(settings, "book_root", None), getattr(settings, "fiction_book_root", None)
@@ -47,6 +65,8 @@ def _paths(session: Session, settings: Any, project_id: str, chapter_id: str) ->
         if (parent / ".git").exists():
             book_root = parent
             break
+    if book_root == content and content.name == "content" and (content.parent / "metadata").is_dir():
+        book_root = content.parent
     metadata = (book_root / "metadata" / f"{chapter.stem}.yaml").resolve()
     if metadata.parent != (book_root / "metadata").resolve() or not metadata.is_file():
         raise ValueError(f"Metadata for {chapter_id!r} is not present in the resolved book")
@@ -292,11 +312,12 @@ def build_source_identities(session: Session, settings: Any, project_id: str, ch
     context_path = (mission_root / "docs" / "programmes" / "publication"
                     / "CHAPTER-KNOWLEDGE-01" / "CK-03-CONTEXT-EVIDENCE.md").resolve()
     context_identity = None
-    if context_path.is_relative_to(mission_root) and context_path.is_file():
+    if project_id == "distillation" and context_path.is_relative_to(mission_root) and context_path.is_file():
         context_identity = {"source_ref": "mission://mission/docs/programmes/publication/CHAPTER-KNOWLEDGE-01/CK-03-CONTEXT-EVIDENCE.md",
                             "sha256": "sha256:" + _sha(context_path.read_bytes()),
                             "authority": "Mission repository working tree"}
-    return {"state": "AVAILABLE" if writer_state == "AVAILABLE" and context_identity else "UNKNOWN",
+    context_required = project_id == "distillation"
+    return {"state": "AVAILABLE" if writer_state == "AVAILABLE" and (context_identity or not context_required) else "UNKNOWN",
             "writer_state": writer_state, "writer_reason": writer_reason,
             "writer": writer,
             "mission_context": context_identity,
@@ -316,10 +337,13 @@ def build_handoff(session: Session, settings: Any, project_id: str, chapter_id: 
     mission_root = Path(getattr(settings, "repo_root", Path(__file__).resolve().parents[3])).resolve()
     qualification_path = (mission_root / "docs" / "programmes" / "publication"
                           / "CHAPTER-KNOWLEDGE-01" / "CK-03-CONTEXT-EVIDENCE.md").resolve()
-    if not qualification_path.is_relative_to(mission_root) or not qualification_path.is_file():
-        raise ValueError("CK-03 qualification context is unavailable inside the Mission repository")
-    qualification_bytes = qualification_path.read_bytes()
-    qualification_text = qualification_bytes.decode("utf-8-sig")
+    qualification_bytes = b""
+    qualification_text = ""
+    if project_id == "distillation":
+        if not qualification_path.is_relative_to(mission_root) or not qualification_path.is_file():
+            raise ValueError("CK-03 qualification context is unavailable inside the Mission repository")
+        qualification_bytes = qualification_path.read_bytes()
+        qualification_text = qualification_bytes.decode("utf-8-sig")
     document_id = f"{project_id}-{chapter.stem}"
     chapter_fingerprint = "sha256:" + _sha(content.encode("utf-8"))
     metadata_fingerprint = "sha256:" + _sha(metadata_text.encode("utf-8"))
@@ -334,13 +358,14 @@ def build_handoff(session: Session, settings: Any, project_id: str, chapter_id: 
                "source_ref": f"mission://{project_id}/metadata/{metadata.name}",
                "source_revision": metadata_fingerprint, "content": metadata_text,
                "content_fingerprint": metadata_fingerprint, "source_sha256": metadata_sha,
-               "classification": "internal"},
-               {"id": "ck03-qualification", "title": "CK-03 contextual evidence and acceptance limits",
+               "classification": "internal"}]}
+    if project_id == "distillation":
+        doc["attachments"].append({"id": "ck03-qualification", "title": "CK-03 contextual evidence and acceptance limits",
                 "source_ref": "mission://mission/docs/programmes/publication/CHAPTER-KNOWLEDGE-01/CK-03-CONTEXT-EVIDENCE.md",
                 "source_revision": "sha256:" + _sha(qualification_text.encode("utf-8")),
                 "content": qualification_text,
                 "content_fingerprint": "sha256:" + _sha(qualification_text.encode("utf-8")),
-                "source_sha256": _sha(qualification_bytes), "classification": "internal"}]}
+                "source_sha256": _sha(qualification_bytes), "classification": "internal"})
     if (len(content) > 1_000_000 or len(metadata_text) > 200_000
             or len(qualification_text) > 200_000):
         raise ValueError("Chapter or metadata exceeds the bounded Capsule attachment size")

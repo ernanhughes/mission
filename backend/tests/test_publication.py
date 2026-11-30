@@ -132,6 +132,74 @@ def test_source_change_marks_assessment_stale(client: TestClient, tmp_path, runt
     assert refreshed["freshness"] == "STALE"
 
 
+def test_restored_source_does_not_reuse_stale_assessment(client: TestClient, tmp_path, runtime) -> None:
+    root = _book(tmp_path, {"01-chapter.md": _chapter_text("One")})
+    _point_project(tmp_path, runtime, root)
+    chapter = tmp_path / "book" / "01-chapter.md"
+    original = chapter.read_bytes()
+    first = _assess(client)
+    chapter.write_text(_chapter_text("One, revised"), encoding="utf-8")
+    stale = client.post(f"/api/publication/assessments/{first['id']}/refresh").json()
+    assert stale["freshness"] == "STALE"
+    changed = _assess(client)
+    assert changed["id"] != first["id"]
+    assert client.get(f"/api/publication/assessments/{first['id']}").json()["freshness"] == "STALE"
+    chapter.write_bytes(original)
+    assert client.post(f"/api/publication/assessments/{first['id']}/refresh").json()["freshness"] == "STALE"
+    restored = _assess(client)
+    assert restored["id"] not in {first["id"], changed["id"]}
+    assert restored["freshness"] == "CURRENT"
+    assert restored["manuscript_fingerprint"] == first["manuscript_fingerprint"]
+
+
+def test_metadata_change_stales_assessment_without_chapter_change(client: TestClient, tmp_path, runtime) -> None:
+    root = _book(tmp_path, {"01-chapter.md": _chapter_text("One")})
+    metadata = tmp_path / "book" / "metadata" / "01-chapter.yaml"
+    metadata.parent.mkdir()
+    metadata.write_text("title: One\n", encoding="utf-8")
+    _point_project(tmp_path, runtime, root)
+    first = _assess(client)
+    assert first["input_manifest_fingerprint"]
+    metadata.write_text("title: One, revised\n", encoding="utf-8")
+    stale = client.post(f"/api/publication/assessments/{first['id']}/refresh").json()
+    assert stale["manuscript_fingerprint"] == first["manuscript_fingerprint"]
+    assert stale["freshness"] == "STALE"
+
+
+def test_preflight_outage_does_not_stale_assessment(client: TestClient, tmp_path, runtime,
+                                                   monkeypatch) -> None:
+    root = _book(tmp_path, {"01-chapter.md": _chapter_text("One")})
+    _point_project(tmp_path, runtime, root)
+    first = _assess(client)
+
+    def unavailable() -> None:
+        raise RuntimeError("temporary Workbench outage")
+
+    monkeypatch.setattr(pub, "_ensure_workbench", unavailable)
+    response = client.post(f"/api/publication/assessments/{first['id']}/refresh")
+    assert response.status_code in (400, 422, 503)
+    assert "freshness could not be verified" in response.text
+    assert client.get(f"/api/publication/assessments/{first['id']}").json()["freshness"] == "CURRENT"
+
+
+def test_missing_source_stales_its_approval_too(client: TestClient, tmp_path, runtime) -> None:
+    root = _book(tmp_path, {"01-chapter.md": _chapter_text("One")})
+    _point_project(tmp_path, runtime, root)
+    first = _assess(client)
+    approval_response = client.post("/api/publication/approvals", json={
+        "assessment_id": first["id"], "decision": "REVOKE_APPROVAL",
+        "rationale": "qualification fixture",
+    })
+    assert approval_response.status_code == 201, approval_response.text
+    approval_id = approval_response.json()["id"]
+    (tmp_path / "book").rename(tmp_path / "book-unavailable")
+    refreshed = client.post(f"/api/publication/assessments/{first['id']}/refresh")
+    assert refreshed.status_code == 200, refreshed.text
+    assert refreshed.json()["freshness"] == "STALE"
+    assert "source unavailable" in refreshed.json()["readiness_detail"]
+    assert next(a for a in refreshed.json()["approvals"] if a["id"] == approval_id)["freshness"] == "STALE"
+
+
 def test_manuscript_untouched_by_assessment(client: TestClient, tmp_path, runtime) -> None:
     root = _book(tmp_path, {"01-chapter.md": _chapter_text("One"),
                             "02-chapter.md": _chapter_text("Two")})

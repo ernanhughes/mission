@@ -214,6 +214,11 @@ class RuntimeSettings:
             "MISSION_CONTROL_WORKBENCH_URL", "http://127.0.0.1:7420"
         )
     )
+    chapter_editor_chapters: str = field(
+        default_factory=lambda: os.environ.get(
+            "MISSION_CONTROL_CHAPTER_EDITOR_CHAPTERS", "distillation:03-chapter.md"
+        )
+    )
     # Worker execution/control plane. Harness adapter fails closed to loopback
     # even if an operator accidentally configures a remote URL.
     worker_base_url: str | None = field(

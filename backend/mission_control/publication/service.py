@@ -649,7 +649,8 @@ def create_assessment(session: Session, settings, *, project_id: str,
     """Build a release-candidate assessment. Read-only against manuscripts.
 
     Idempotent: the same project + snapshot + policy reuses the latest
-    assessment unless force=True.
+    current assessment unless force=True. A stale historical result is
+    retained and a new assessment is created.
     """
     if policy_version != policy.POLICY_VERSION:
         raise ValidationProblem(f"unknown policy version {policy_version!r}")
@@ -666,6 +667,7 @@ def create_assessment(session: Session, settings, *, project_id: str,
             select(PublicationAssessment)
             .where(PublicationAssessment.project_id == project_id,
                    PublicationAssessment.policy_version == policy_version,
+                   PublicationAssessment.freshness == "CURRENT",
                    PublicationAssessment.manuscript_fingerprint == snapshot["manuscript_fingerprint"])
             .order_by(desc(PublicationAssessment.created_at))
             .limit(1)
@@ -730,25 +732,40 @@ def create_assessment(session: Session, settings, *, project_id: str,
 def refresh_freshness(session: Session, settings, assessment_id: str) -> PublicationAssessment:
     """Recompute the snapshot; mark the assessment (and approvals) STALE on change."""
     record = get_assessment(session, assessment_id)
-    try:
-        snapshot = build_snapshot(record.book_root)
-    except ValidationProblem as exc:
+
+    def mark_stale(detail: str) -> None:
         record.freshness = "STALE"
-        record.readiness_detail = f"source unavailable: {exc}"
-        session.flush()
-        return record
-    preflight = session.get(PublicationPreflight, record.preflight_id) if record.preflight_id else None
-    current_input = preflight.input_manifest_fingerprint if preflight else ""
-    if (snapshot["manuscript_fingerprint"] != record.manuscript_fingerprint
-            or (current_input and current_input != record.input_manifest_fingerprint)):
-        record.freshness = "STALE"
-        record.readiness_detail = ("source or evidence changed since assessment; "
-                                   "gate results no longer current")
+        record.readiness_detail = detail
         for approval in session.scalars(
                 select(PublicationApproval)
                 .where(PublicationApproval.assessment_id == record.id)):
             approval.freshness = "STALE"
-    else:
+
+    try:
+        snapshot = build_snapshot(record.book_root)
+    except ValidationProblem as exc:
+        mark_stale(f"source unavailable: {exc}")
+        session.flush()
+        return record
+    source_changed = snapshot["manuscript_fingerprint"] != record.manuscript_fingerprint
+    # Recompute the owner-defined input manifest. Comparing two stored fields
+    # cannot detect a changed metadata, asset, or evidence dependency.
+    current_input: str | None = None
+    if not source_changed:
+        try:
+            _ensure_workbench()
+            from workbench.publication import build_preflight
+            current_report = build_preflight(record.book_root, project_id=record.project_id, scope="book")
+            if current_report.get("snapshot_consistent"):
+                current_input = str(current_report.get("input_manifest_fingerprint") or "")
+        except Exception as exc:  # noqa: BLE001 - dependency failure is not a proven change
+            raise ValidationProblem("freshness could not be verified; preflight unavailable") from exc
+        if not current_input:
+            raise ValidationProblem("freshness could not be verified; preflight incomplete")
+    if source_changed or current_input != record.input_manifest_fingerprint:
+        mark_stale("source or evidence changed since assessment; "
+                   "gate results no longer current")
+    elif record.freshness != "STALE":
         record.freshness = "CURRENT"
     session.flush()
     return record

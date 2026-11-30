@@ -750,6 +750,8 @@ export function BookPublishingPage() {
   const [candidateFocus, setCandidateFocus] = useState<string | null>(null);
   const openCandidate = (recordId: string) => { setCandidateFocus(recordId); setTab("Candidates"); };
   const summary = useApi<PublishingSummary>(`/api/publication/publishing?project_id=${projectId}`);
+  const editorRegistrations = useApi<{ chapters: Record<string, string> }>("/api/publication/chapter-editor/registrations");
+  const editorChapter = editorRegistrations.data?.chapters?.[projectId];
   const [refreshing, setRefreshing] = useState(false);
 
   async function refresh() {
@@ -783,7 +785,7 @@ export function BookPublishingPage() {
         }
       />
       <div className="harness-tabs" role="tablist" aria-label="Publication sections">
-        {PUBLISH_TABS.filter((name) => name !== "Chapter Editor" || projectId === "distillation").map((name) => (
+        {PUBLISH_TABS.filter((name) => name !== "Chapter Editor" || Boolean(editorChapter)).map((name) => (
           <button key={name} role="tab" aria-selected={tab === name} className={`button button-small ${tab === name ? "button-secondary" : "button-ghost"}`} onClick={() => selectTab(name)}>
             {name}
           </button>
@@ -807,8 +809,8 @@ export function BookPublishingPage() {
               <AssessmentSection projectId={projectId} bookId={summary.data.book_id} onChanged={summary.reload} />
             </>
           ) : null}
-          {tab === "Chapter Editor" && projectId === "distillation" ? <ChapterEditorTab projectId={projectId} /> : null}
-          {tab === "Chapter Editor" && projectId !== "distillation" ? <EmptyState title="Chapter Editor pilot is not configured for this book" description="CK-03 currently covers only the frozen Distillation Chapter 03 snapshot." /> : null}
+          {tab === "Chapter Editor" && editorChapter ? <ChapterEditorTab projectId={projectId} chapterId={editorChapter} /> : null}
+          {tab === "Chapter Editor" && !editorChapter ? <EmptyState title="Chapter Editor is not configured for this book" description="The running Mission host has no registered Chapter Editor chapter for this project." /> : null}
           {tab === "Chapters" ? <ChaptersTab projectId={projectId} onOpenCandidate={openCandidate} /> : null}
           {tab === "Evidence" ? (
             <>
@@ -889,9 +891,9 @@ type ChapterEditorSourceIdentity = {
   mission_context?: { source_ref?: string; sha256?: string } | null;
 };
 
-function ChapterEditorTab({ projectId }: { projectId: string }) {
-  const snapshot = useApi<ChapterEditorSnapshot>(`/api/publication/chapter-editor/${encodeURIComponent(projectId)}/03-chapter.md`);
-  const sourceIdentity = useApi<ChapterEditorSourceIdentity>(`/api/publication/chapter-editor/${encodeURIComponent(projectId)}/03-chapter.md/source-identities`);
+function ChapterEditorTab({ projectId, chapterId }: { projectId: string; chapterId: string }) {
+  const snapshot = useApi<ChapterEditorSnapshot>(`/api/publication/chapter-editor/${encodeURIComponent(projectId)}/${encodeURIComponent(chapterId)}`);
+  const sourceIdentity = useApi<ChapterEditorSourceIdentity>(`/api/publication/chapter-editor/${encodeURIComponent(projectId)}/${encodeURIComponent(chapterId)}/source-identities`);
   const { openStephanie } = useStephaniePanel();
   const toast = useToast();
   const [opening, setOpening] = useState<string | null>(null);
@@ -900,7 +902,7 @@ function ChapterEditorTab({ projectId }: { projectId: string }) {
     if (!snapshot.data) return;
     setOpening(operation);
     try {
-      const context = await api.get<StephanieHostContext>(`/api/publication/chapter-editor/${encodeURIComponent(projectId)}/03-chapter.md/handoff?operation=${encodeURIComponent(operation)}`);
+      const context = await api.get<StephanieHostContext>(`/api/publication/chapter-editor/${encodeURIComponent(projectId)}/${encodeURIComponent(chapterId)}/handoff?operation=${encodeURIComponent(operation)}`);
       openStephanie(context);
     } catch (caught) {
       // A failed host handoff must remain visible and must not fall back to a different process.
@@ -911,8 +913,17 @@ function ChapterEditorTab({ projectId }: { projectId: string }) {
     if (openingWorkbench) return;
     setOpeningWorkbench(true);
     try {
-      const url = await ensureWorkbenchOpen("chapter=03-chapter.md", "same-tab");
-      toast.push("success", "Workbench opened at Chapter 03", url);
+      if (projectId !== "distillation" && snapshot.data?.workbench?.url) {
+        const destination = new URL(snapshot.data.workbench.url);
+        if (destination.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(destination.hostname)) {
+          throw new Error("The configured Workbench destination must be a loopback HTTP URL");
+        }
+        destination.hash = `chapter=${chapterId}`;
+        window.location.assign(destination.href);
+        return;
+      }
+      const url = await ensureWorkbenchOpen(`chapter=${chapterId}`, "same-tab");
+      toast.push("success", `Workbench opened at ${chapterId}`, url);
     } catch (caught) {
       toast.push("error", "Workbench could not open", errorMessage(caught));
     } finally {

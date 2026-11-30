@@ -1,38 +1,31 @@
 # Chapter Knowledge — Overall Status and Next Stages
 
-**Snapshot:** 2026-11-28, Europe/London  
+**Snapshot:** 2026-11-30, Europe/London
 **Purpose:** Handoff for the manager AI to resume the programme without
 repeating accepted discovery or treating unverified work as complete.
 
 ## Executive status
 
-The programme has useful foundations and bounded components, but has not yet
-demonstrated the complete practical outcome: a source-bound AI improvement
-moving through independent review, Writer validation, a governed Workbench
-proposal, and an author-controlled application/reassessment.
+The programme has eight earlier stages accepted within their recorded limits.
+R4Q-09 is implemented in part but **not accepted**. Mission → Workbench
+navigation, full-revision paragraph identity, history display and a live
+Workbench health check are demonstrated. This continuation restored owner
+resolution of the retained Capsule exact-edit response using an exact legacy
+digest verifier, added Writer support for Workbench's current editorial-link/2
+receipt, and corrected Mission's misleading stale-health label.
 
-**Current milestone: CK-05C convergence; overall CK-05 remains blocked.** On
-2026-11-29, Writer's source-bound candidate receipt and the Capsule-specific
-Workbench resolver were implemented; the bounded code scope passed independent
-review after corrective findings were closed. The
-receipt migration was applied/replayed only on `writer_test`. The owner has
-restored a production snapshot into `writer_test` and authorized its
-use for qualification. The restore process later ended, but its exit code was
-not captured. Archive and database checks establish matching schema/relation
-inventories, representative row counts, and exact pre-migration Evidence
-record/claim content for the inspected tables. The qualification-only Evidence
-migration was applied and replayed on `writer_test`; operational `writer` was
-not migrated. The remaining work is semantic-review authority, end-to-end
-governed Apply/Undo, other origin resolvers, UI inspection and complete
-verification.
+The remaining R4Q-09 gates are material: persist desktop and narrow screenshots;
+qualify assessment staleness and rerun on a disposable chapter registered in
+both Mission and Writer; and connect an executable exact-edit Capsule prompt
+handoff. Fixture B is not registered in either project catalogue, and the
+registered Distillation source is authoritative, so it was not edited. The
+Mission workflow still says `DESIGN_ONLY`; semantic review remains blocked and
+independence unverified. No inference or Apply occurred. **Do not start R4Q-10.**
 
-**R4Q-08 update (2026-11-30):** the reviewed Writer application was repaired
-from existing local ignored source and passed its targeted startup smoke. The
-actual-owner disposable Fixture B Apply/Undo transaction then passed with
-exact byte restoration and journal replay refusal. The full practical
-author-facing outcome remains incomplete: the retained Workbench proposal's
-`P1` paragraph ID differs from Writer readthrough's `S1.P1`, and Writer desk
-health remains degraded. See the final R4Q-08 report and evidence below.
+See the R4Q-09C continuation in
+`C:\Projects\workbench-r4q09\docs\reviews\CK-05C-WB-R4Q-09-RESULTS.md`.
+The Capsule compatibility code is isolated in
+`C:\Projects\capsule-r4q09`; the original Capsule checkout remains clean.
 
 ## Current database evidence
 
@@ -1405,6 +1398,63 @@ Detailed evidence: Workbench `docs/reviews/CK-05C-WB-R4Q-08-RESULTS.md` and
 `BLOCKED BEFORE APPROVAL` section above is historical and is superseded by this
 continuation result.
 
+### R4Q-09C continuation update (2026-11-30)
+
+The preceding R4Q-09 text records the initial findings and is superseded by
+the following current outcomes:
+
+- **Capsule:** The raw exact-edit response and retained package are intact in
+  `capsule_ck05c_test_20261128`. The stored package digest matches the earlier
+  canonicalization profile that included `local_capsule_artifact` and
+  `retention`. Capsule's later implementation intentionally excludes those
+  host-local envelope fields, which explained the mismatch. A narrow legacy
+  hash verifier was added in `C:\Projects\capsule-r4q09`; owner resolution and
+  exact-edit projection return `VERIFIED / PROJECTED` when the read-only owner
+  adapter is explicitly configured for the test database. The existing
+  Workbench :7420 process still has a DSN naming operational `capsule` while
+  expecting `capsule_ck05c_test_20261128`, so its safety guard refuses the
+  owner call. Its Workbench home also points at Fixture B while its book root
+  is Distillation. That mixed state was not restarted or repointed; live UI
+  integration is not yet repaired. No history was mutated and no migration
+  was run.
+- **Writer:** Current Workbench Capsule candidates emit
+  `workbench.editorial-link/2`, which differed from Writer's supported `/1`
+  finding/evidence chain. Writer now has a separate strict `/2` receipt shape
+  with source freshness and candidate-hash binding. It records actual Capsule
+  and Writer identities without inventing Writer finding fields. Focused
+  receipt and route checks passed; no historical event was replayed.
+- **Mission:** A stale observation with last-known healthy state had been
+  displayed as “Unavailable.” The sidebar now describes it as “Last seen
+  healthy,” and successful Workbench open refreshes the health observation.
+  A live health check returned HTTP 200 and Mission reported
+  `running/healthy`, `stale=false`.
+- **Assessment freshness:** Still NOT QUALIFIED. The known disposable Fixture
+  B is absent from Mission and Writer project catalogues; there is no shared
+  registered disposable chapter. No new project/fixture was fabricated and
+  authoritative Distillation was not edited.
+- **Screenshots:** Still outstanding. No PNGs were persisted. The owner can
+  capture desktop 1440×900 and narrow 390×844 from
+  `http://127.0.0.1:5173/projects/distillation/publishing?tab=chapter-editor`
+  and save them as `CK-05C-WB-R4Q-09-desktop.png` and
+  `CK-05C-WB-R4Q-09-narrow.png` in
+  `C:\Projects\workbench-r4q09\docs\reviews\evidence`.
+- **Author operation:** Chapter 03 revision remains
+  `sha256:04681e7525cd275c57a1b26453b1a28752be130de420b78bed4c7362b7c10bab`.
+  The candidate passage is the opening compatibility paragraph (lines 40–46),
+  covering signal, interface/output compatibility, capacity, budget, and
+  source/artifact permission. Mission can hand off metadata and research
+  prompts; it does not yet expose the exact-edit `chapter.improve_readability`
+  process. Workbench resolves an already-retained response and can prepare a
+  semantic-review package, but the workflow remains `DESIGN_ONLY`.
+
+Independent delta review recommends **ACCEPT WITH CHANGES** for code, with no
+code blocker. Its schema-precision suggestion was incorporated: receipt
+freshness now requires both typed SHA-256 source fingerprints; review status
+fields are bounded. Persistent screenshots, assessment freshness, and the
+exact-edit prompt handoff remain open. **R4Q-09 remains unaccepted; R4Q-10 is
+not authorized to begin.** Focused test/build details and the walkthrough are
+in the linked R4Q-09 results report above.
+
 ### Cross-application readiness practice — recorded for future integration work
 
 Component tests alone do not establish that an application can start and
@@ -1429,3 +1479,66 @@ workers.
 This is a recorded acceptance practice, not a claim that these checks have
 already been implemented as AITest/Mission Control automation. R4Q-08 exercised
 the Writer, Capsule, and Workbench portions only.
+
+### R4Q-MASTER continuation (2026-11-30)
+
+The new commission authorized a shared disposable project and separate
+qualification runtime. `r4q-master-qualification` is registered in Mission's
+existing `mc_qualification` database at schema 54 and in the isolated Writer
+and Workbench configurations. Its chapter is
+`C:\Temp\r4q-master-qualification\book\content\03-chapter.md`, final byte SHA-256
+`35ac86b7dc6cb2f3ff89d5c78029de4bd837adb5e1814fdb5f8ce1bc6dd2f372`.
+The existing operational databases and Distillation manuscript were not edited.
+
+Mission 8791 retained a controlled assessment sequence against that fixture:
+`pubass:eeb614b12659` was current, became stale after a direct disposable edit,
+`pubass:f3acb04b6c4e` bound the changed source, and
+`pubass:6df7d1cb992e` bound the exactly restored source. The changed result
+became stale after restoration. All three assessments are
+`NOT_YET_ASSESSED` for publication readiness; this is freshness evidence, not
+an editorial quality verdict. Evidence is in
+`C:\Projects\workbench-r4q09\docs\reviews\evidence\R4Q-MASTER-assessment-current-revision.json`.
+The older running Mission code reused stale matching records unless `force=true`;
+the corrected implementation retains stale history and creates a new result.
+Its freshness refresh also recomputes Workbench's input manifest, so changed
+metadata or other reported dependencies cannot stay current through comparison
+of two stored fields. Focused lifecycle tests passed, but the corrected version has not run as a
+server because automatic approval review rejected both stopping 8791 and
+launching a replacement process. The review supplied only “blocked by policy.”
+The chosen freshness policy is conservative: once an assessment has been
+observed stale, that record and its approvals remain historical. Restoring the
+same chapter bytes creates a new assessment because other dependencies may have
+changed. Idempotence applies only to a currently verified assessment.
+
+Mission's updated Chapter Editor code resolves the shared fixture and metadata,
+and a direct read-only owner check found Writer chapter and metadata identities
+`AVAILABLE` with matching SHA-256 values. Writer 8011 is live with a temporary
+qualification registry shim. A bounded Writer owner fix in
+`C:\Projects\writer-r4q-master` makes its frozen metadata registry setting honor
+`WRITER_PROJECTS_FILE`; focused tests passed, but this code is not the live
+8011 process. The reusable Writer/Workbench and Mission qualification launchers
+are `C:\Projects\workbench-r4q09\scripts\start_r4q_master_qualification.ps1`
+and `C:\Projects\workbench-r4q09\scripts\start_r4q_master_mission.ps1`.
+They are syntax checked but have not run together with the corrected code.
+
+Workbench now has a selected-paragraph Capsule exact-edit prompt and manual
+response import path. Preparation refuses local fallback paragraphs when
+Writer-backed identity is unavailable. A direct isolated call retained package
+`sha256:d904a89c33f04ad4aab1241a449e2190c292aaa84628ee26412b90b410ded49c`
+for the fixture's P1 and current chapter revision, without inference. The
+corrected HTTP route, import, pending proposal, and browser flow remain unrun:
+automatic approval review rejected restarting isolated Workbench 7422 after
+its old process stopped. The existing 7420/7421 instances were untouched.
+See `C:\Projects\workbench-r4q09\docs\reviews\R4Q-MASTER-WORKBENCH-RESULTS.md`.
+
+The independent review accepts the bounded code changes, including the fix that
+refuses a freshness refresh when Workbench preflight is temporarily unavailable
+instead of falsely and permanently staling the assessment. Four directly
+targeted publication lifecycle tests passed after that correction. The reviewer
+also noted a pre-existing inconsistency when the manuscript snapshot itself is
+unavailable: assessment staleness was recorded without staling its approvals.
+That path now stales the linked approvals too; a targeted test passed and a
+narrow independent review found no new material issue. The desktop and narrow screenshots are still not
+persisted. **R4Q-09 remains operationally unaccepted and R4Q-10 has not begun.**
+No commits, merges, pushes, paid inference, authoritative manuscript edits,
+database recreation, restoration, or migration were made under this commission.
