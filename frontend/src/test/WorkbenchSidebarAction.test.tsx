@@ -27,9 +27,11 @@ function makeWorkbench(state = "stopped") {
     status: {
       ...makeApplication().status,
       state,
-      label: state === "running" ? "Running" : "Stopped",
+      label: state === "running" ? "Running" : state === "stale" ? "Status is stale" : "Stopped",
       detail: state === "running" ? "PID 42 is owned by Mission Control." : "Stopped.",
       ownership: state === "running" ? "managed" : "none",
+      stale: state === "stale",
+      health_state: state === "stale" ? "healthy" : null,
       process_id: state === "running" ? "proc-1" : null,
     },
     actions: {
@@ -55,6 +57,9 @@ function handler(appState = "stopped", ensureImpl?: () => Response) {
         detail: "ready",
       });
     }
+    if (path === "/api/applications/workbench/check-health" && method === "POST") {
+      return json({ id: "health-1", application_id: "workbench", state: "healthy", detail: "HTTP 200", source: "http", observed_at: new Date().toISOString(), stale_after_seconds: 300 });
+    }
     return apiError(404, `Unhandled ${method} ${path}`);
   };
 }
@@ -67,6 +72,12 @@ describe("WorkbenchSidebarAction", () => {
     const button = await screen.findByRole("button", { name: /Open Workbench \(Stopped\)/ });
     expect(button).toBeInTheDocument();
     expect(screen.getByText("Start if needed · Open browser")).toBeInTheDocument();
+  });
+
+  it("describes an old healthy observation as stale instead of unavailable", async () => {
+    mockFetch(handler("stale"));
+    renderRoute(<WorkbenchSidebarAction />, "/");
+    expect(await screen.findByRole("button", { name: /Open Workbench \(Last seen healthy\)/ })).toBeInTheDocument();
   });
 
   it("opens the existing service without a second launch when running", async () => {
@@ -85,6 +96,9 @@ describe("WorkbenchSidebarAction", () => {
           (call) => call.method === "POST" && call.path === "/api/applications/workbench/ensure-open",
         ),
       ).toBe(true);
+    });
+    await waitFor(() => {
+      expect(calls.some((call) => call.method === "POST" && call.path === "/api/applications/workbench/check-health")).toBe(true);
     });
     expect(popup.location.replace).toHaveBeenCalledWith(BROWSER_URL);
     expect(await screen.findByText("Workbench ready")).toBeInTheDocument();

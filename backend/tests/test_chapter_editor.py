@@ -6,8 +6,17 @@ from types import SimpleNamespace
 
 import pytest
 import yaml
+from fastapi.testclient import TestClient
 
 from mission_control.publication import chapter_editor
+
+
+def test_chapter_editor_registration_api_uses_host_configuration(client: TestClient, runtime):
+    runtime.chapter_editor_chapters = "distillation:03-chapter.md,qualification:04-chapter.md"
+    response = client.get("/api/publication/chapter-editor/registrations")
+    assert response.status_code == 200
+    assert response.json() == {"chapters": {
+        "distillation": "03-chapter.md", "qualification": "04-chapter.md"}}
 
 
 @pytest.mark.long
@@ -49,6 +58,40 @@ def test_handoff_rejects_unsupported_process_and_path(tmp_path, monkeypatch):
         assert "registered NN-chapter.md" in str(exc)
     else:
         raise AssertionError("unbounded chapter path was accepted")
+
+
+def test_registered_disposable_chapter_uses_its_own_metadata_without_distillation_context(tmp_path, monkeypatch):
+    book = tmp_path / "book"
+    content = book / "content"
+    metadata_dir = book / "metadata"
+    content.mkdir(parents=True)
+    metadata_dir.mkdir()
+    (content / "03-chapter.md").write_text("# Disposable chapter\n", encoding="utf-8")
+    (metadata_dir / "03-chapter.yaml").write_text("title: Disposable chapter\n", encoding="utf-8")
+    monkeypatch.setattr(chapter_editor, "resolve_book_root", lambda *_: str(content))
+    settings = SimpleNamespace(book_root=tmp_path, fiction_book_root=None, repo_root=tmp_path,
+                               chapter_editor_chapters="distillation:03-chapter.md,r4q-master-qualification:03-chapter.md")
+    handoff = chapter_editor.build_handoff(None, settings, "r4q-master-qualification", "03-chapter.md",
+                                           "chapter.metadata.generate")
+    assert handoff["document_context"]["source_path"] == str(content / "03-chapter.md")
+    assert [item["id"] for item in handoff["document_context"]["attachments"]] == ["chapter-metadata"]
+    monkeypatch.setattr(chapter_editor, "_writer_request", lambda *_: {
+        "outcome": "found",
+        "chapter": {"path": str(content / "03-chapter.md"),
+                    "sha256": "sha256:" + hashlib.sha256((content / "03-chapter.md").read_bytes()).hexdigest()},
+        "metadata": {"path": str(metadata_dir / "03-chapter.yaml"),
+                     "sha256": "sha256:" + hashlib.sha256((metadata_dir / "03-chapter.yaml").read_bytes()).hexdigest()},
+    })
+    identity = chapter_editor.build_source_identities(None, settings, "r4q-master-qualification", "03-chapter.md")
+    assert identity["state"] == "AVAILABLE"
+    assert identity["mission_context"] is None
+
+
+def test_chapter_editor_rejects_unregistered_project(tmp_path, monkeypatch):
+    monkeypatch.setattr(chapter_editor, "resolve_book_root", lambda *_: str(tmp_path))
+    with pytest.raises(ValueError, match="not registered"):
+        chapter_editor._paths(None, SimpleNamespace(chapter_editor_chapters="distillation:03-chapter.md"),
+                              "r4q-master-qualification", "03-chapter.md")
 
 
 def test_owner_source_identity_join_uses_writer_and_mission_authorities(tmp_path, monkeypatch):

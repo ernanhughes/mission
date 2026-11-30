@@ -35,6 +35,13 @@ from mission_control.schemas import (
 router = APIRouter(prefix="/api/publication", tags=["publication"])
 
 
+@router.get("/chapter-editor/registrations")
+def chapter_editor_registrations(request: Request) -> dict:
+    from mission_control.publication.chapter_editor import configured_chapters
+
+    return {"chapters": configured_chapters(request.app.state.settings)}
+
+
 @router.get("/chapter-editor/{project_id}/{chapter_id}")
 def chapter_editor_snapshot(project_id: str, chapter_id: str, request: Request,
                             session: Session = Depends(get_session)) -> dict:
