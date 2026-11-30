@@ -1540,5 +1540,9 @@ unavailable: assessment staleness was recorded without staling its approvals.
 That path now stales the linked approvals too; a targeted test passed and a
 narrow independent review found no new material issue. The desktop and narrow screenshots are still not
 persisted. **R4Q-09 remains operationally unaccepted and R4Q-10 has not begun.**
-No commits, merges, pushes, paid inference, authoritative manuscript edits,
-database recreation, restoration, or migration were made under this commission.
+The R4Q-MASTER code was subsequently merged into the four local `main` branches
+at the owner's request. This does not constitute operational acceptance: the
+normal `mc` processes were already running from their earlier imports, and the
+qualification ports 8011/7422/8792 remain down. No paid inference,
+authoritative manuscript edits, database recreation, restoration, or migration
+were made under this commission.
