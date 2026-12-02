@@ -59,13 +59,30 @@ applications:
       allow_launch: true
       confirmation_required: false
     launch_definitions:
+      - id: cocoder-monitor-dashboard
+        name: CoCoder monitoring dashboard
+        launch_type: server
+        executable: 'C:\Projects\cocoder\venv\Scripts\cocoder.exe'
+        arguments: [monitor, dashboard, --repo, 'C:\Projects\cocoder', --host, 127.0.0.1, --port, '8768']
+        working_directory: 'C:\Projects\cocoder'
+        env_names: []
+        browser_url: 'http://127.0.0.1:8768/'
+        health_type: http
+        health_url: 'http://127.0.0.1:8768/'
+        expected_port: 8768
+        is_primary: true
+        enabled: true
+        verified: true
+        verification_note: >-
+          Verified locally with `cocoder monitor dashboard`; the root page returned HTTP 200.
+        shutdown_behavior: terminate
       - id: cocoder-review-artifact
         name: Review a repository (CLI)
         launch_type: none
         arguments: []
         env_names: []
         health_type: none
-        is_primary: true
+        is_primary: false
         enabled: false
         verified: false
         verification_note: >-
