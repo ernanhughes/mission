@@ -62,16 +62,20 @@ guarantees.
   8000. The Next venv lacks pytest; a retry through Mission's venv could not
   collect `test_web_health.py` because Jinja2 is not installed there. No
   dependencies were installed as part of this port change.
-- The operator subsequently started CoCoder and Work. Both reached `[READY]`
-  and were rechecked as Mission-Control-managed and healthy on ports 8768 and
-  8767. Their initial “unavailable” status was the pre-start observation.
-- Mission Control actions were then exercised individually: `mc stop cocoder`,
-  `mc start cocoder`, `mc restart cocoder`, and the same stop/start/restart
-  sequence for Work. All completed successfully; both ended managed and
-  healthy. The catalogue exposes enabled launch definitions, with stop and
-  restart actions enabled while each service is running.
-- The latest observed optional-service issues are Improve and Stephanie,
-  whose catalogue states remain launch-failed; they were left untouched.
+- After the owner stopped Python processes, the original CoCoder launch
+  definition timed out. Its command generated a walkthrough manifest for a
+  clean, committed Mission repository and exited without binding port 8768.
+  CoCoder's persistent `monitor dashboard` command was verified directly
+  (HTTP 200), installed as the primary Mission Control launch definition, and
+  written to the default application registry. Mission Control then completed
+  `start`, `stop`, `start` and `restart`; CoCoder ended managed and healthy on
+  port 8768.
+- Work was rechecked after the process cleanup and is managed and healthy on
+  port 8767. Improve was also started and is managed and healthy on port 8769.
+- Stephanie remains unresolved. Its status records process exit code
+  `3221225786` after the owner stopped Python processes; a subsequent Mission
+  Control launch attempt returned HTTP 409, and there is no listener on port
+  8001. It is not reported as healthy.
 - Rein, CHECK and Video were checked in their project metadata: each defines a
   console script, and none was present as a persistent server in the Mission
   catalogue. No daemon was created for these CLI tools.
@@ -91,8 +95,9 @@ guarantees.
   deployed. `mc start` then restored all five core services in dependency order
   and verified readiness. PostgreSQL remained listening and untouched.
 - Next, CoCoder, Work, Improve and Stephanie are optional catalogue services.
-  Next is verified on 8002; CoCoder and Work are currently healthy. Improve and
-  Stephanie still need their catalogue launch failures diagnosed.
+  Next (8002), CoCoder (8768), Work (8767) and Improve (8769) are verified
+  healthy; Stephanie (8001) remains a launch failure with the HTTP 409 retry
+  requiring diagnosis.
 - The long Workbench `test_capability_resolution_corpus` was not run; it is
   deliberately deferred under `C:\Projects\writer\AGENTS.md` and is unrelated
   to launcher-only changes.
