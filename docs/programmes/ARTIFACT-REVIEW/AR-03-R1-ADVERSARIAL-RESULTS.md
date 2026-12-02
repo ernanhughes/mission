@@ -1,0 +1,5 @@
+# AR-03-R1 — Adversarial results and limits
+
+Corrective checks now compare actual source markdown digests, require ordered protected-token preservation, reject malformed Worker response/cost envelopes, bind critique to the assessed candidate digest, clear stale critique after edits, lock operation inputs while busy, and map Writer paths to exact ALIVE chapter identities. Focused tests cover these changes and stale generation behavior.
+
+Independent review returned no P1 findings and seven P2 plus one P3 findings. The implementation changes address critique/revision mismatch, mutable in-flight inputs, token preservation, source identity, Writer path mapping, delayed export URL revocation, and malformed envelopes. The P3 concern about bounded 200-entry cost history remains. Out-of-order/timeout and comprehensive async failure matrices, app/browser restart durability, quota-error handling, unsaved-navigation warning, actual browser download inspection, exhaustive repeated-text export cases, and provider invoice verification remain unproven or open. These limits prevent a full unconditional qualification and must not be hidden by this record.

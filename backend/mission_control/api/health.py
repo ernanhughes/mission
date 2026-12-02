@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import ipaddress
 import logging
 import os
 import subprocess
@@ -10,8 +11,10 @@ import sys
 import threading
 import time
 from typing import Any
+from urllib.parse import urlsplit
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Body, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
 from mission_control import __version__
@@ -22,6 +25,39 @@ from mission_control.schemas import HealthRead
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api", tags=["health"])
+
+
+class RestartRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # A restart may rebind the existing supported Workbench URL setting for a
+    # controlled qualification. It is passed only to the replacement process.
+    workbench_url: str | None = Field(default=None, min_length=1, max_length=256)
+
+
+def _validate_workbench_url(value: str) -> str:
+    """Accept only an HTTP URL on loopback for the local Workbench service."""
+    try:
+        parsed = urlsplit(value.strip())
+        host = parsed.hostname
+        port = parsed.port
+        ip = ipaddress.ip_address(host) if host is not None and host != "localhost" else None
+        is_loopback = host == "localhost" or bool(ip and ip.version == 4 and ip.is_loopback)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Workbench URL must use a loopback host and valid port") from exc
+    if (
+        parsed.scheme != "http"
+        or not is_loopback
+        or port is None
+        or not 1 <= port <= 65535
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in ("", "/")
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise HTTPException(status_code=422, detail="Workbench URL must be a plain HTTP loopback origin")
+    return f"http://{host}:{port}"
 
 
 @router.get("/health", response_model=HealthRead)
@@ -232,7 +268,10 @@ def _last_verified_backup() -> dict[str, object]:
 
 
 @router.post("/restart", status_code=202, response_model=dict[str, Any])
-def restart_backend(request: Request) -> dict[str, Any]:
+def restart_backend(
+    request: Request,
+    payload: RestartRequest | None = Body(default=None),
+) -> dict[str, Any]:
     """Restart the Mission Control backend.
 
     Spawns a replacement backend process bound to the same loopback host and
@@ -250,6 +289,9 @@ def restart_backend(request: Request) -> dict[str, Any]:
         "--port",
         str(settings.port),
     ]
+    child_env = os.environ.copy()
+    if payload is not None and payload.workbench_url is not None:
+        child_env["MISSION_CONTROL_WORKBENCH_URL"] = _validate_workbench_url(payload.workbench_url)
     try:
         creation_flags = (
             subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
@@ -264,6 +306,7 @@ def restart_backend(request: Request) -> dict[str, Any]:
             stderr=subprocess.DEVNULL,
             close_fds=True,
             creationflags=creation_flags,
+            env=child_env,
         )
     except OSError:  # pragma: no cover - defensive
         logger.exception("Failed to spawn replacement backend")

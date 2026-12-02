@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, ExternalLink, FileSearch, Gauge, ListChecks, Play, RefreshCw } from "lucide-react";
 import { api, errorMessage } from "../api/client";
 import { useApi } from "../api/useApi";
@@ -499,9 +499,10 @@ function findingRow(finding: WriterFinding) {
 
 export function WriterPage() {
   const workspace = useApi<WriterWorkspace>("/api/writer/books");
+  const [searchParams] = useSearchParams();
   const toast = useToast();
-  const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
-  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
+  const [selectedBookId, setSelectedBookId] = useState<string | null>(() => searchParams.get("project"));
+  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(() => searchParams.get("chapter"));
   const [refreshing, setRefreshing] = useState(false);
   const [running, setRunning] = useState(false);
   const [execution, setExecution] = useState<IntegrationExecution | null>(null);
@@ -974,7 +975,12 @@ export function WriterPage() {
                     {!selectedChapter.current ? <Tag tone="danger">Stale</Tag> : null}
                   </div>
                 </div>
-                <PathText>{selectedChapter.source_path}</PathText>
+                <div className="row">
+                  <PathText>{selectedChapter.source_path}</PathText>
+                  <Link className="button button-secondary button-small" to={`/review-studio?project=${encodeURIComponent(selectedBook.project_id)}&chapter=${encodeURIComponent(selectedChapter.chapter_id)}`}>
+                    <FileSearch size={14} /> Open in Review Studio
+                  </Link>
+                </div>
               </div>
 
               <div className="writer-dimension-detail">

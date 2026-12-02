@@ -1,7 +1,7 @@
 {
  "contract": "rein-mc-readonly-v1",
  "observed_at": "2026-11-30",
- "source": "REIN-C09 memory utility and research intelligence activation 2026-11-30; Worker-only inference; retained C06-C08 history",
+ "source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved",
  "counts": {
   "repos_inventoried": 43,
   "repos_profiled": 43,
@@ -12,15 +12,15 @@
   "deferred_opportunities": 3,
   "improvement_records": 26,
   "underutilised_capabilities": 393,
-  "workflows_attempted": 12,
+  "workflows_attempted": 13,
   "workflows_component_demonstrated": 1,
   "workflows_cross_system_executed": 2,
   "workflows_test_qualified": 2,
   "workflows_production_complete": 0,
   "workflows_w2_proposals": 1,
   "research_discoveries": 9,
-  "w2_experiments": 2,
-  "research_outcomes": 12,
+  "w2_experiments": 4,
+  "research_outcomes": 15,
   "retrieval_eval_queries": 32
  },
  "attention": [
@@ -167,12 +167,12 @@
   {
    "id": "W1-governance",
    "state": "blocked",
-   "note": "Writer semantic review/author approval and independent review remain blocked; no production manuscript change."
+   "note": "Writer semantic review/author approval and independent review remain blocked."
   },
   {
    "id": "research-outcomes",
    "state": "append_only_records",
-   "note": "C09 appended W2-C09-real-001 + DISC-C09-A/B; C08 records preserved."
+   "note": "C10Q outcome appended; history preserved."
   },
   {
    "id": "W2-C09-experiment",
@@ -193,6 +193,66 @@
    "id": "RET-COV-C09",
    "state": "candidate_generator_only",
    "note": "Purpose-aware helps top-3 (+3/-0) but hurts top-1 (-4/+1) on retained ranks; no new embeddings; default unchanged."
+  },
+  {
+   "id": "W2-C10-experiment",
+   "state": "no_benefit_ceiling",
+   "note": "Worker default_deepseek_go, 138 calls, accounting \\.0447 (no out-of-pocket). A19 B18 C20 D18 E20 F18; heldout 6/6/5. E validity filter admits 0 stale; F interpretation backfires on cache scenarios (m08/m14/h04)."
+  },
+  {
+   "id": "RET-COV-C10",
+   "state": "candidate_generator_only",
+   "note": "C09 coverage finding retained: purpose-aware helps top-3 (+3/-0), hurts top-1; defaults unchanged; no new embeddings."
+  },
+  {
+   "id": "DISC-C10",
+   "state": "8_and_9_admitted_repeatable",
+   "note": "Two operator runs offsets 6/12, 11 requests each, no manual IDs. Union 9; new: AliceAI-Foundation (both), quantum-microscopy (B, pending). programmer_ie root still missing."
+  },
+  {
+   "id": "REPORT-C10",
+   "state": "published_read_only",
+   "note": "Delta-based Books/Stephanie report: C:/Projects/next/reports/c09-research-report.md"
+  },
+  {
+   "id": "C10Q-calibration",
+   "state": "qualified",
+   "note": "A/B calibration: A 4/12 B 7/12; dependent A 20.0% B 50.0% sep 30.0pp; abstention A 2/2 B 2/2; unparsed 0"
+  },
+  {
+   "id": "HARNESS-MEM-001",
+   "state": "hypothesis_retained",
+   "note": "E 20/20 vs F 18/20 identical admissions (m08/m14/h04); causality not established; no production change."
+  },
+  {
+   "id": "BENCH-MEM-003",
+   "state": "resolved_oracle_qualified",
+   "note": "C10Q reported existing recall as the oracle test; frozen protocol + raw mem_ids confirm B was retrieval. Oracle arm C run 2026-11-30: 12/12 (100%) vs A 4/12, B 7/12; threshold 80% met. Repair: report gate-5 corrected; no history rewritten."
+  },
+  {
+   "id": "BENCH-MEM-002",
+   "state": "qualified_awaiting_independent_review",
+   "note": "Randomised-identity benchmark discriminates (A 20% vs B 50%; oracle C 100%); leakage audit retained; independent verification blocked."
+  },
+  {
+   "id": "BENCH-MEM-001",
+   "state": "retained",
+   "note": "C09 ceiling effect retained as history."
+  },
+  {
+   "id": "EVID-MEM-001",
+   "state": "corrected_retained",
+   "note": "C10 arm D = stale/conflicting only; irrelevant-pollution evidence is C09 arm alone (tiny-model, confounded)."
+  },
+  {
+   "id": "REVIEW-001",
+   "state": "blocked",
+   "note": "C10Q + R1 review packets prepared; no independent reviewer; v3/W5 sealed."
+  },
+  {
+   "id": "W2-C10Q-calibration",
+   "state": "qualified_oracle_confirmed",
+   "note": "A 4/12 B 7/12 C 12/12; separation A->B +30pp, B->C +5 tasks fixed; abstention 2/2; 0 unparsed; 24+12 Worker calls."
   }
  ],
  "portfolio": [
@@ -498,7 +558,7 @@
    "depth": "survey"
   }
  ],
- "digest": "0a894b00e3798b18",
+ "digest": "81f185647eb167d2",
  "lanes": {
   "historical_deterministic": "active",
   "read_only_scheduling": "active",
@@ -743,6 +803,78 @@
     }
    ],
    "blocker": "New IDs pending full assessment"
+  },
+  {
+   "id": "W2-C10-experiment",
+   "name": "Memory admission experiment (Worker only)",
+   "status": "no_benefit_ceiling",
+   "workflow_id": "W2-C10-real-001",
+   "steps": [
+    {
+     "system": "protocol",
+     "state": "frozen",
+     "evidence": "00aafec7; 20 tasks + 6 heldout"
+    },
+    {
+     "system": "experiment",
+     "state": "completed",
+     "evidence": "A19 B18 C20 D18 E20 F18; heldout 6/6/5; 138 Worker calls"
+    },
+    {
+     "system": "outcome",
+     "state": "no_benefit",
+     "evidence": "best +1 at ceiling; E gate works; cache gate weakness replicates"
+    }
+   ],
+   "blocker": "Independent verification blocked; ceiling effects; gate cache weakness"
+  },
+  {
+   "id": "W2-C10Q-calibration",
+   "name": "Memory benchmark calibration (A/B only)",
+   "status": "qualified_discriminating",
+   "workflow_id": "W2-C10Q-cal-001",
+   "steps": [
+    {
+     "system": "protocol",
+     "state": "frozen",
+     "evidence": "11096705\u2026"
+    },
+    {
+     "system": "experiment",
+     "state": "completed",
+     "evidence": "A 4/12 B 7/12, 24 Worker calls"
+    },
+    {
+     "system": "outcome",
+     "state": "recorded",
+     "evidence": "A_dep 20.0% B_dep 50.0% sep 30.0pp"
+    }
+   ],
+   "blocker": "Independent benchmark verification blocked."
+  },
+  {
+   "id": "W2-C10Q-R1-oracle",
+   "name": "Oracle memory qualification (bounded)",
+   "status": "oracle_qualified_12_of_12",
+   "workflow_id": "W2-C10Q-R1-oracle",
+   "steps": [
+    {
+     "system": "protocol",
+     "state": "frozen",
+     "evidence": "C10Q dev cohort; oracle mapping from frozen tasks"
+    },
+    {
+     "system": "experiment",
+     "state": "completed",
+     "evidence": "C 12/12; A 4/12; B 7/12; 12 Worker calls"
+    },
+    {
+     "system": "outcome",
+     "state": "threshold_met",
+     "evidence": "100% >= 80%; abstention 2/2; 0 unparsed"
+    }
+   ],
+   "blocker": "Independent verification blocked; heldout unexecuted."
   }
  ]
 }

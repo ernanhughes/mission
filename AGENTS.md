@@ -1,5 +1,29 @@
 # Mission Control — agent guidance
 
+## Model routing and investigation budget
+
+- The user authorises up to **$5.00 per investigation**. Treat this as a hard
+  project-level ceiling for that investigation; record Worker usage estimates
+  and reservations persistently where the feature supports it. Do not spend
+  beyond the ceiling without fresh user authorisation.
+- Use the existing **Worker** service for model work. Do not call model
+  providers directly.
+- Prefer cheap, high-quality Worker routes. The current preferred pattern is
+  DeepSeek V4.1 Flash for generation and GPT-6 Luna for an independent review
+  when a second model materially improves quality. Confirm route availability,
+  data policy, and Worker cost estimates before inference; select the cheaper
+  suitable route when alternatives meet the quality bar.
+- Do not use local Ollama models for editorial quality decisions. The user
+  rejected them as too unreliable for this project.
+- Muse Spark 1.3 Contributor is not a qualified editorial default: a synthetic
+  probe returned unrelated content. The user has expressly allowed book
+  passages to that model despite its training-use terms, but prefer a suitable
+  private-data Worker route when quality and cost are acceptable. Requalify
+  Muse synthetically before relying on it again.
+- Treat subscription token rates as allowance-equivalent estimates, not
+  provider invoices or provider-enforced spend caps. Preserve a bounded
+  application-side reservation and report unknown quota or billing state.
+
 ## Test execution policy
 
 - Run focused test files for the code you changed plus their immediate

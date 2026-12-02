@@ -119,11 +119,11 @@ class AliveClient:
     async def health(self) -> dict[str, Any]:
         return await self._request("GET", "/health", timeout=3.0, allow_unavailable=True)
 
-    async def list_books(self, manuscript_root: str) -> dict[str, Any]:
-        return await self._request(
-            "GET",
-            "/living-books?manuscript_root=" + quote(manuscript_root, safe=""),
-        )
+    async def list_books(self, manuscript_root: str | None = None) -> dict[str, Any]:
+        path = "/living-books"
+        if manuscript_root is not None:
+            path += "?manuscript_root=" + quote(manuscript_root, safe="")
+        return await self._request("GET", path)
 
     async def book(self, book_id: str) -> dict[str, Any]:
         return await self._request("GET", f"/living-books/{quote(book_id, safe='')}")
@@ -223,6 +223,12 @@ class AliveClient:
     async def refresh(self, book_id: str) -> dict[str, Any]:
         return await self._request(
             "POST", f"/living-books/{quote(book_id, safe='')}/refresh", timeout=120.0
+        )
+
+    async def set_source_mode(self, binding_id: str, mode: str, capture_ref: str | None = None) -> dict[str, Any]:
+        return await self._request(
+            "POST", f"/sources/bindings/{quote(binding_id, safe='')}/mode",
+            body={"mode": mode, "capture_ref": capture_ref}, timeout=30.0,
         )
 
     async def preview_source(self, path: str) -> dict[str, Any]:

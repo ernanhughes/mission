@@ -160,6 +160,7 @@ export type LivingBookChapterContent = {
   title: string;
   order: number;
   sha256: string;
+  markdown_sha256: string;
   word_count: number;
   markdown: string;
   front_matter: Record<string, string>;

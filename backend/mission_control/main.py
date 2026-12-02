@@ -28,6 +28,7 @@ from mission_control.api import (
     cultivation,
     dashboard,
     discovery,
+    editorial_ai as editorial_ai_api,
     git_activity,
     health,
     harness as harness_api,
@@ -407,10 +408,17 @@ def create_app(runtime: RuntimeSettings | None = None) -> FastAPI:
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error_handler(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
-        message = exc.detail if isinstance(exc.detail, str) else "Request failed"
+        if isinstance(exc.detail, dict):
+            message = exc.detail.get("message", "Request failed")
+            code = exc.detail.get("code", "http_error")
+            detail = {key: value for key, value in exc.detail.items() if key not in {"message", "code"}} or None
+        else:
+            message = exc.detail if isinstance(exc.detail, str) else "Request failed"
+            code = "http_error"
+            detail = None
         return JSONResponse(
             status_code=exc.status_code,
-            content={"error": {"code": "http_error", "message": message, "detail": None}},
+            content={"error": {"code": code, "message": message, "detail": detail}},
         )
 
     @app.exception_handler(Exception)
@@ -446,6 +454,7 @@ def create_app(runtime: RuntimeSettings | None = None) -> FastAPI:
     app.include_router(inspect_ops_api.router)
     app.include_router(praxis_proposals_api.router)
     app.include_router(worker_runtime_api.router)
+    app.include_router(editorial_ai_api.router)
     app.include_router(harness_api.router)
     app.include_router(improvement_api.router)
     app.include_router(research_api.router)

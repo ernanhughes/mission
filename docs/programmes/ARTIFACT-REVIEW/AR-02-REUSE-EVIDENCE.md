@@ -1,0 +1,14 @@
+# AR-02 reuse evidence
+
+| Existing capability | Reuse in this slice | Evidence / boundary |
+|---|---|---|
+| ALIVE source manifest and read-through API | Reused as source owner for chapter ID, path, Markdown body and SHA-256. | Mission Control `GET /api/living-book/projects/{project}` and `/chapters/{chapter_id}`. Live source is Distillation's immutable pin. No UI filesystem read or second content store. |
+| Mission Control `BookMarkdown` renderer | Extended in place to attach source spans to supported prose blocks. `LivingBookPage` keeps its default nonselectable behavior because it does not pass selection props. | `frontend/src/features/living-book/BookMarkdown.tsx`; source-aware selection is enabled only by Review Studio. Existing renderer remains the rendering authority. |
+| Writer report and finding contract | Reused without refresh, rescore or report mutation. Fingerprint equality links evidence at chapter level; mismatch remains stale/unmatched. | `backend/mission_control/api/writer.py`, `writer/service.py`, `types/api.ts`. Persisted report source revision stays distinct from ALIVE capture ID. |
+| Exact SHA-256 mechanisms | Reused as identity; no new digest implementation added to the UI. | Writer and ALIVE hash exact source-file bytes, including line endings/front matter/BOM. Improve has both exact source hashes and separate normalized text hashes; normalized hashes are not interchanged. |
+| Workbench span validation contract | Reused as the contract shape and safety rule: `unicode_codepoint` half-open offsets, exact source slice, immutable document revision, fail stale/ambiguous. | `C:\Projects\workbench\src\workbench\writer\source.py::build_chapter` requires a matching whole-document normalized revision and exact Writer span-to-local-paragraph correspondence; `_ineligible` rejects bad offsets, mismatched text, markup/HTML and mixed line endings. `capsule_candidate_admission.py` rechecks revision, exact slice and uniqueness before a future proposal. |
+| Workbench parser/runtime | Investigated, not called for this selection. | Its spans describe Workbench's active local document and may be normalized or current-tree based; the live ALIVE chapter is a historical pin. Without equal whole-document digest, importing those offsets would be unsafe. This slice maps against the exact ALIVE body within the already shared Mission Control renderer. |
+| Improve apply | Investigated, not integrated. | Improve uses exact-byte before/after hashes and source-bound checks for its own accepted corpus. Inspection did not establish it as the owner of ordinary book-chapter edits. |
+| Existing UI/test framework | Reused. | Direct SPA route, shared command palette/navigation, API client, `useApi`, React Testing Library/Vitest and existing Writer/Living Book adjacent suites. |
+
+No alternate Markdown engine, canonical source store, local annotations database, mutation API, event bus or parallel apply path was added.

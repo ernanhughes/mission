@@ -323,6 +323,16 @@ function workspace(overrides: Partial<WriterWorkspace> = {}): WriterWorkspace {
 }
 
 describe("WriterPage", () => {
+  it("restores the originating book and chapter from Review Studio", async () => {
+    mockFetch(({ path }) => {
+      if (path === "/api/writer/books") return json(workspace());
+      return apiError(404, `Unhandled ${path}`);
+    });
+    renderRoute(<WriterPage />, "/writer?project=stale-book&chapter=chapter%3Alanguage%3A24-chapter");
+    expect(await screen.findByRole("heading", { name: "Stale Book" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Memory can be right and still make the present wrong" })).toBeInTheDocument();
+  });
+
   it("preserves independent subdimensions and shows NOT_RUN separately from a pass", async () => {
     mockFetch(({ path }) => {
       if (path === "/api/writer/books") return json(workspace());

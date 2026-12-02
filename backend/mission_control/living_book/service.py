@@ -295,6 +295,39 @@ async def status(session: Session, settings, project_id: str) -> dict[str, Any]:
         }
 
 
+async def review_artifacts(session: Session, settings) -> dict[str, Any]:
+    """List registered ALIVE chapters for Review Studio without asserting Writer findings."""
+    client = _client(session, settings)
+    alive_books = await client.list_books()
+    by_root = {
+        _norm(item.get("manuscript_root")): item
+        for item in alive_books.get("books", [])
+        if isinstance(item, dict) and isinstance(item.get("manuscript_root"), str)
+    }
+    rows = session.execute(select(Book, Project).join(Project, Project.id == Book.project_id)).all()
+    artifacts: list[dict[str, Any]] = []
+    for book_row, project in rows:
+        registered = next((by_root.get(_norm(path)) for path in book_row.manuscript_paths if by_root.get(_norm(path))), None)
+        if registered is None:
+            continue
+        detail = await client.book(registered["id"])
+        for chapter in detail.get("chapters", []):
+            if not isinstance(chapter, dict) or not isinstance(chapter.get("chapter_id"), str):
+                continue
+            artifacts.append({
+                "project_id": project.id,
+                "project_title": book_row.title,
+                "chapter": {
+                    "chapter_id": chapter["chapter_id"],
+                    "title": chapter.get("title") or chapter["chapter_id"],
+                    "path": chapter.get("path") or chapter["chapter_id"],
+                    "word_count": chapter.get("word_count"),
+                    "sha256": chapter.get("sha256"),
+                },
+            })
+    return {"available": True, "artifacts": artifacts}
+
+
 async def candidates(session: Session, project_id: str) -> dict[str, Any]:
     context = _project_context(session, project_id)
     return {
@@ -579,6 +612,28 @@ async def refresh(session: Session, settings, project_id: str) -> dict[str, Any]
     client = _client(session, settings)
     book = await _book_for(client, context)
     return await client.refresh(book["id"])
+
+
+async def set_source_mode(
+    session: Session, settings, project_id: str, mode: str, capture_ref: str | None = None
+) -> dict[str, Any]:
+    context = _project_context(session, project_id)
+    client = _client(session, settings)
+    registered = await _book_for(client, context)
+    book = await client.book(registered["id"])
+    source = book.get("source") or {}
+    binding_ref = source.get("binding_ref")
+    if not isinstance(binding_ref, str) or not binding_ref:
+        raise LivingBookProblem("ALIVE did not identify this source binding.", state="source_unavailable", status=409)
+    if mode == "pinned" and not capture_ref:
+        capture_ref = source.get("capture_ref")
+    if mode not in {"live", "pinned"}:
+        raise LivingBookProblem("Choose current or historical source mode.", state="invalid_source_mode", status=422)
+    result = await client.set_source_mode(binding_ref, mode, capture_ref)
+    if mode == "live":
+        refreshed = await client.refresh(book["id"])
+        result = {"binding": result, "refresh": refreshed}
+    return result
 
 
 async def revoke_session(

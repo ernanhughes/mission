@@ -28,6 +28,7 @@ import { PublishingWorkbenchPage } from "../pages/PublishingWorkbenchPage";
 import { BookPublishingPage } from "../pages/BookPublishingPage";
 import { HarnessPage } from "../features/harness/HarnessPage";
 import { ImprovementPage } from "../features/improvement/ImprovementPage";
+import { ReviewStudioPage } from "../pages/ReviewStudioPage";
 
 export function App() {
   return (
@@ -43,6 +44,7 @@ export function App() {
         <Route path="workflows" element={<WorkflowsPage />} />
         <Route path="workflows/:workflowId" element={<WorkflowDetailPage />} />
         <Route path="writer" element={<WriterPage />} />
+        <Route path="review-studio" element={<ReviewStudioPage />} />
         <Route path="integrations" element={<IntegrationsPage />} />
         <Route path="inspect" element={<InspectPage />} />
         <Route path="harness" element={<HarnessPage />} />

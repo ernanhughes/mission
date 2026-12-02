@@ -17,6 +17,7 @@ type CommandItem = {
 const commands: CommandItem[] = [
   { id: "today", label: "Today", hint: "Daily workspace", path: "/" },
   { id: "inbox", label: "Unified inbox", hint: "Awaiting attention across engines", path: "/inbox" },
+  { id: "review-studio", label: "Review Studio", hint: "Open real artifacts and inspect source evidence", path: "/review-studio" },
   { id: "search", label: "Search everything", hint: "Research, Work, CoCoder, projects", path: "/search" },
   { id: "next", label: "Next workspace", hint: "Candidates, evidence, recommendations", path: "/next" },
   { id: "work", label: "Work workspace", hint: "Opportunities and qualification", path: "/work" },

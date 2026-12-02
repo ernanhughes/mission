@@ -1,0 +1,5 @@
+# AR-03-R2 — Independent engineering review
+
+Review was performed through Worker `/v1/work` using GPT-6 Luna, request `wrq_b668c9bf213faa6f17fbf4e9d95384ca`. The request included changed implementation source and relevant verification evidence, not only the implementer's summary. Worker reported 28,577 tokens, 78,957 ms, high allowance estimate `$0.0130051` (low `$0.0079678`); actual billing is unknown.
+
+Verdict: conditional pass for a read-only AR-03 workflow; not ready for canonical-write behavior. No P1 findings. Findings comprised seven P2 items and one P3: critique/revision binding, mutable in-flight operation inputs, protected-token preservation, source SHA validation, exact Writer path mapping, export URL lifetime/compatibility, malformed Worker envelope, and P3 cost-history truncation. Corrective implementation and tests address the first seven. Cost history truncation remains. The reviewer also identified unverified async/failure coverage, durable storage, actual billing, and database concurrency behavior. These are retained as limitations, not silently considered passed.

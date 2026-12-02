@@ -7,6 +7,7 @@ import {
   BriefcaseBusiness,
   Crosshair,
   FileSearch,
+  FileStack,
   FlaskConical,
   GitBranch,
   Globe,
@@ -52,6 +53,7 @@ const navigation = [
     items: [
       { to: "/", label: "Today", icon: LayoutDashboard, end: true },
       { to: "/inbox", label: "Inbox", icon: Inbox },
+      { to: "/review-studio", label: "Review Studio", icon: FileStack },
       { to: "/search", label: "Search", icon: Search },
       { to: "/books", label: "Books", icon: BookOpen },
       { to: "/fiction-books", label: "Fiction Books", icon: BookOpen },

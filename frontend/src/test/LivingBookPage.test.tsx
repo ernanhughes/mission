@@ -527,3 +527,4 @@ describe("LivingBookPage", () => {
     expect(screen.getAllByText(/Experience supplied/).length).toBeGreaterThan(0);
     expect(calls.some((call) => call.path.includes("/improvement/comparison"))).toBe(true);
   });
+// @vitest-long: this shared-renderer neighbor takes >2s and should run only at a reader acceptance gate.

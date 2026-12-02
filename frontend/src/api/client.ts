@@ -24,7 +24,10 @@ function detailMessage(detail: unknown): string | null {
       .map((item) => {
         if (typeof item === "string") return item;
         if (item && typeof item === "object" && "message" in item) {
-          return String((item as { message?: unknown }).message ?? "");
+          const value = item as { message?: unknown; location?: unknown };
+          const message = String(value.message ?? "");
+          const location = typeof value.location === "string" ? value.location : "";
+          return location && message ? `${location}: ${message}` : message;
         }
         return "";
       })
@@ -32,6 +35,9 @@ function detailMessage(detail: unknown): string | null {
     return messages.length ? messages.join("; ") : null;
   }
   if (typeof detail === "object") {
+    if ("message" in detail && typeof (detail as { message?: unknown }).message === "string") {
+      return String((detail as { message: string }).message);
+    }
     try {
       return JSON.stringify(detail);
     } catch {

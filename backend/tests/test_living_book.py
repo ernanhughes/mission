@@ -149,7 +149,8 @@ class FakeAlive:
             "title": "Living Test Book",
             "ready": True,
             "error": None,
-            "source": {"binding_ref": "binding-1", "status": "current", "current": True},
+            "source": {"binding_ref": "binding-1", "status": "current", "current": True,
+                       "capture_ref": "capture-1", "mode": "pinned"},
             "chapters": [
                 {"chapter_id": "01-chapter.md", "title": "First chapter", "status": "current"},
                 {"chapter_id": "02-chapter.md", "title": "Second chapter", "status": "current"},
@@ -213,7 +214,12 @@ class FakeAlive:
         return {"id": conversation_id, "messages": []}
 
     async def refresh(self, book_id: str):
+        self.calls.append(("refresh", book_id))
         return {"refresh": {"changed": False}}
+
+    async def set_source_mode(self, binding_id: str, mode: str, capture_ref: str | None = None):
+        self.calls.append(("source_mode", (binding_id, mode, capture_ref)))
+        return {"binding": {"mode": mode, "capture_ref": capture_ref}}
 
     async def revoke_session(self, book_id: str, consent_ref: str):
         return {"state": "revoked"}
@@ -236,6 +242,20 @@ def test_status_is_truthful_when_alive_is_unavailable(client: TestClient, tmp_pa
     assert body["state"] == "unavailable"
     assert body["quality"]["coverage"]["prose"]["current"] == 1
     assert body["quality"]["summary"]["overall_min"] == 3.0
+
+
+def test_source_mode_live_switch_uses_registered_binding_and_refreshes(client: TestClient, tmp_path, monkeypatch):
+    root = _book_tree(tmp_path)
+    _project(client, root)
+    alive = FakeAlive(root / "content" / "books" / "distillation")
+    alive.registered = True
+    monkeypatch.setattr(service, "_client", lambda session, settings: alive)
+
+    response = client.post("/api/living-book/projects/living-test/source-mode", json={"mode": "live"})
+
+    assert response.status_code == 200, response.text
+    assert ("source_mode", ("binding-1", "live", None)) in alive.calls
+    assert ("refresh", "book-1") in alive.calls
 
 
 def test_connect_requires_explicit_approval_and_uses_candidate_roots(
@@ -565,3 +585,23 @@ def test_revoke_session_passthrough(client: TestClient, tmp_path, monkeypatch):
     response = client.post("/api/living-book/projects/living-test/sessions/consent-1/revoke")
     assert response.status_code == 200, response.text
     assert response.json()["state"] == "revoked"
+
+
+def test_review_artifacts_lists_registered_alive_chapters_without_writer_findings(
+    client: TestClient, tmp_path, monkeypatch
+):
+    root = _book_tree(tmp_path)
+    _project(client, root)
+    alive = FakeAlive(root / "content" / "books" / "distillation")
+    alive.registered = True
+    monkeypatch.setattr(service, "_client", lambda session, settings: alive)
+
+    response = client.get("/api/living-book/artifacts")
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["available"] is True
+    assert [item["chapter"]["chapter_id"] for item in body["artifacts"]] == [
+        "01-chapter.md", "02-chapter.md"
+    ]
+    assert all("findings" not in item["chapter"] for item in body["artifacts"])

@@ -6,6 +6,7 @@ adds bounded quality evidence, and proxies a small fixed ALIVE surface.
 
 from __future__ import annotations
 
+import hashlib
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -29,6 +30,11 @@ class ConnectPreviewRequest(BaseModel):
 class ConnectRequest(ConnectPreviewRequest):
     approve: bool = False
     label: str | None = Field(default=None, max_length=120)
+
+
+class SourceModeRequest(BaseModel):
+    mode: Literal["live", "pinned"]
+    capture_ref: str | None = Field(default=None, max_length=36)
 
 
 class ReadingRequest(BaseModel):
@@ -110,6 +116,14 @@ async def status(
     return await _run(service.status(session, request.app.state.settings, project_id))
 
 
+@router.get("/artifacts")
+async def review_artifacts(
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    return await _run(service.review_artifacts(session, request.app.state.settings))
+
+
 @router.get("/projects/{project_id}/candidates")
 async def candidates(
     project_id: str,
@@ -165,7 +179,11 @@ async def chapter(
     request: Request,
     session: Session = Depends(get_session),
 ):
-    return await _run(service.chapter(session, request.app.state.settings, project_id, chapter_id))
+    result = await _run(service.chapter(session, request.app.state.settings, project_id, chapter_id))
+    markdown = result.get("markdown") if isinstance(result, dict) else None
+    if isinstance(markdown, str):
+        result["markdown_sha256"] = hashlib.sha256(markdown.encode("utf-8")).hexdigest()
+    return result
 
 
 @router.put("/projects/{project_id}/reading")
@@ -448,6 +466,18 @@ async def refresh(
     session: Session = Depends(get_session),
 ):
     return await _run(service.refresh(session, request.app.state.settings, project_id))
+
+
+@router.post("/projects/{project_id}/source-mode")
+async def set_source_mode(
+    project_id: str,
+    payload: SourceModeRequest,
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    return await _run(service.set_source_mode(
+        session, request.app.state.settings, project_id, payload.mode, payload.capture_ref
+    ))
 
 
 @router.post("/projects/{project_id}/sessions/{consent_ref}/revoke")
