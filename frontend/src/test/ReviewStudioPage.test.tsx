@@ -202,7 +202,7 @@ describe("ReviewStudioPage", () => {
     expect(screen.getByText(/short_percent.*67.5/s)).toBeTruthy();
     expect(screen.getByText("writer-report-17")).toBeTruthy();
     expect(screen.getByText("f46bc8aae958c7892d5db3c70bead10e3f5ceb6c")).toBeTruthy();
-    expect(screen.getByText(/Browser candidates remain drafts until retained/)).toBeTruthy();
+    expect(screen.getByText(/Writer validates the exact change, then a separate explicit approval enables Workbench's journalled apply and undo actions/)).toBeTruthy();
     await userEvent.setup().click(screen.getByRole("button", { name: /Select source paragraph: The teacher transfers useful knowledge/ }));
     expect(await screen.findByText("Selected passage · ALIVE Markdown body representation")).toBeTruthy();
     expect(screen.getByText(/Body-relative span: Unicode code points/)).toBeTruthy();
@@ -244,6 +244,8 @@ describe("ReviewStudioPage", () => {
       if (path.endsWith("/chapters/06-chapter.md")) return json(chapterContent());
       return json({}, 404);
     });
+    const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:review-studio-test");
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     const user = userEvent.setup();
     renderRoute(routes(), "/review-studio?project=distillation&chapter=06-chapter.md");
     await user.click(await screen.findByRole("button", { name: /Select source paragraph: The teacher transfers useful knowledge/ }));
@@ -254,6 +256,17 @@ describe("ReviewStudioPage", () => {
     expect(screen.getByText(/Saved in this browser session only/)).toBeTruthy();
     expect(screen.getAllByText("A teacher shares useful knowledge with a student.").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("button", { name: /Export exact-text suggestion/ }).hasAttribute("disabled")).toBe(false);
+    await user.click(screen.getByRole("button", { name: /Export exact-text suggestion/ }));
+    const [downloadBlob] = createObjectURL.mock.calls.at(-1) ?? [];
+    expect(downloadBlob).toBeInstanceOf(Blob);
+    expect(await (downloadBlob as Blob).text()).toContain("The teacher transfers useful knowledge to the student.");
+    expect(await (downloadBlob as Blob).text()).toContain("A teacher shares useful knowledge with a student.");
+    expect(anchorClick).toHaveBeenCalled();
+    const downloadAnchor = anchorClick.mock.contexts.at(-1) as HTMLAnchorElement;
+    expect(downloadAnchor.download).toMatch(/-editorial-suggestion\.md$/);
+    expect(downloadAnchor.href).toBe("blob:review-studio-test");
+    createObjectURL.mockRestore();
+    anchorClick.mockRestore();
     expect(screen.getByText(/Worker routes unavailable/)).toBeTruthy();
   });
 

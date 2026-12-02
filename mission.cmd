@@ -11,6 +11,13 @@ set "REBUILD="
 set "NOBROWSER="
 set "MODE=start"
 
+if "%~1"=="" goto lifecycle_start
+if /i "%~1"=="start" goto lifecycle_start
+if /i "%~1"=="stop" goto lifecycle_stop
+if /i "%~1"=="restart" goto lifecycle_restart
+if /i "%~1"=="status" goto lifecycle_status
+if /i "%~1"=="help" goto lifecycle_help
+
 :parse
 if "%~1"=="" goto dispatch
 if /i "%~1"=="-h" goto usage
@@ -81,10 +88,13 @@ goto run_start
 
 :run_stop
 pushd "%ROOT%"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%scripts\stop.ps1" -Port %PORT%
+powershell.exe -NoProfile -File "%ROOT%scripts\app-lifecycle.ps1" -Application mission -Action stop -Port %PORT%
+powershell.exe -NoProfile -File "%ROOT%scripts\app-lifecycle.ps1" -Application mission -Action status -Port %PORT% >nul
 set "RC=%ERRORLEVEL%"
+if "%RC%"=="1" (echo [STOPPED] Mission port %PORT% is released.& popd& exit /b 0)
+if "%RC%"=="0" (echo [STOP UNCONFIRMED] Mission remains healthy.& popd& exit /b 6)
 popd
-exit /b %RC%
+exit /b 3
 
 :run_dev
 call :require_venv
@@ -135,3 +145,26 @@ exit /b 0
 
 :usage_error
 exit /b 2
+
+:lifecycle_start
+if /I "%~2"=="-Port" powershell.exe -NoProfile -File "%ROOT%scripts\app-lifecycle.ps1" -Application mission -Action start -Port %~3
+if /I not "%~2"=="-Port" powershell.exe -NoProfile -File "%ROOT%scripts\app-lifecycle.ps1" -Application mission -Action start
+exit /b %ERRORLEVEL%
+:lifecycle_stop
+if /I "%~2"=="-Force" (powershell.exe -NoProfile -File "%ROOT%scripts\app-lifecycle.ps1" -Application mission -Action stop -Force) else (powershell.exe -NoProfile -File "%ROOT%scripts\app-lifecycle.ps1" -Application mission -Action stop)
+set "STOP_RC=%ERRORLEVEL%"
+powershell.exe -NoProfile -File "%ROOT%scripts\app-lifecycle.ps1" -Application mission -Action status >nul
+set "STATUS_RC=%ERRORLEVEL%"
+if "%STATUS_RC%"=="1" (echo [STOPPED] Mission stop confirmed by follow-up status.& exit /b 0)
+if "%STATUS_RC%"=="0" (echo [STOP UNCONFIRMED] Mission remains healthy.& exit /b 6)
+echo [STOP UNCONFIRMED] Mission status returned %STATUS_RC% after stop code %STOP_RC%.
+exit /b %STOP_RC%
+:lifecycle_restart
+powershell.exe -NoProfile -File "%ROOT%scripts\app-lifecycle.ps1" -Application mission -Action restart
+exit /b %ERRORLEVEL%
+:lifecycle_status
+powershell.exe -NoProfile -File "%ROOT%scripts\app-lifecycle.ps1" -Application mission -Action status
+exit /b %ERRORLEVEL%
+:lifecycle_help
+powershell.exe -NoProfile -File "%ROOT%scripts\app-lifecycle.ps1" -Application mission -Action help
+exit /b %ERRORLEVEL%

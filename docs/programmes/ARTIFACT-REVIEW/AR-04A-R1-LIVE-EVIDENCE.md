@@ -28,3 +28,9 @@ No canonical manuscript write, editorial application, or proposal application oc
 ## Evidence limits
 
 The source identity, hashes, selection span, and browser state are recorded here. No screenshot was saved under the evidence directory, so the screenshot deliverable remains outstanding. This record does not establish isolated-workspace registration or a durable proposal workflow.
+
+## AR-04A-R2 addendum — runtime and proposal qualification
+
+AR-04A-R2 resolved the runtime deployment blocker for the isolated qualification: intended Workbench ran on 7426, Mission was routed to it for candidate admission, and Mission was restored to the existing 7420 listener afterward. The live isolated source, two Worker calls, durable pending proposal `rs-90220e2783264259`, API reload and non-mutating Writer verification are recorded in `AR-04A-R2-LIVE-EVIDENCE.md` and `AR-04A-R2-RUNTIME-INTEGRATION.md`.
+
+This supersedes only the R1 statement that no proposal workflow had been demonstrated. The full gate remains partial: Writer semantic validation, authenticated operator identity, independent engineering review, material AR-03 reliability/export checks, and durable screenshot evidence remain open. See `AR-04A-R2-ACCEPTANCE.md`; AR-04B remains HOLD.

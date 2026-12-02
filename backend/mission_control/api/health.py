@@ -324,3 +324,19 @@ def restart_backend(
         "status": "restarting",
         "message": "Mission Control is restarting; the panel will reconnect automatically.",
     }
+
+
+@router.post("/shutdown", status_code=202, response_model=dict[str, Any])
+def shutdown_backend(request: Request) -> dict[str, Any]:
+    """Gracefully stop the current Uvicorn server after the response is sent."""
+    server = getattr(request.app.state, "uvicorn_server", None)
+    if server is None:
+        raise HTTPException(status_code=503, detail="This server entry point does not expose graceful shutdown")
+
+    def _request_shutdown() -> None:
+        server.should_exit = True
+
+    timer = threading.Timer(0.25, _request_shutdown)
+    timer.daemon = True
+    timer.start()
+    return {"status": "stopping", "message": "Mission Control is shutting down gracefully."}

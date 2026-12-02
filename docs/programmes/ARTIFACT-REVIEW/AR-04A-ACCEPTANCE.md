@@ -49,3 +49,19 @@ Mission base revision: `90295020a30dfa886229c03b03486b4d0e1cc9a7`.
 Workbench AR-04A base revision: `f2710bd0cb63583bbe0bd1a0a6b5f640d0760f60`; isolated branch `codex/ar04a-review-studio-candidates`.
 
 No merge, push or destructive Git operation was performed. Pre-existing unrelated working-tree modifications were preserved. Long tests were run only where the AR-04 acceptance commission directly made their source-safety and asynchronous behavior relevant; unrelated full suites were skipped.
+
+## AR-04A-R2 status
+
+**Partial qualification; AR-04A not accepted.** The deployment blocker and isolated pending-proposal workflow passed. Writer semantic/finding-specific qualification, operator identity, independent engineering review, material reliability/export/parser cases, and durable R2 screenshot evidence remain open. AR-04B stays on HOLD. See `AR-04A-R2-ACCEPTANCE.md`.
+
+## AR-04A-R3 — final safety gate (2026-12-02)
+
+**Status: CONDITIONAL QUALIFICATION; AR-04A remains NOT ACCEPTED for AR-04B application.** R3 closes the Workbench current-source ALIVE digest check and UI retention of a late critique for a different candidate. Focused frontend tests pass 16/16 and focused Workbench admission/proposal tests pass 17/17. The retained proposal stays pending and no source was changed.
+
+Open acceptance gates are verified isolated operator identity and scoped authorization; implementation/qualification of an exact proposal-bound approval consumer; an independently verifiable Writer receipt consumed by Workbench; the remaining material async/navigation/export-parser matrix; and an independent engineering review. Worker was unavailable on 7317 and its supported Worker-only launch was rejected by execution policy, so no R3 review inference or spend occurred. The controlled restart attempt was also blocked by policy; persisted state recovered across an observed process gap. See `AR-04A-R3-ACCEPTANCE.md` for gate decisions and test evidence. AR-04B and AR-04C remain on HOLD.
+
+## AR-04-FINAL superseding completion record — 2026-12-02
+
+The owner commissioned AR-04-FINAL to complete implementation and test the governed isolated application workflow. The new implementation adds Writer receipt consumption, exact approval, Workbench apply/undo, Mission routes, and durable proposal-state rehydration. Workbench focused application/admission tests pass 19/19; Review Studio focused frontend tests pass 16/16 and the production build passes. See `AR-04-FINAL-IMPLEMENTATION.md`, `AR-04-FINAL-TEST-RESULTS.md`, and `AR-04-FINAL-ACCEPTANCE.md`.
+
+This does not retroactively change the historical R3 record. The current operational verdict is **implementation conditionally accepted; live isolated application not verified**: the active Workbench listeners lack the new routes, and Mission Control cannot stop an unmanaged listener. The independent Worker review and follow-up are recorded in `AR-04-FINAL-INDEPENDENT-REVIEW.md`; the P1 local-authority limitation still blocks a live-use acceptance claim. The registered canonical and isolated chapter hashes remain unchanged. AR-05 remains on hold pending live route deployment and isolated application evidence.

@@ -1,5 +1,5 @@
 // @vitest-long: exercises asynchronous Worker-backed editorial controls and provenance display.
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { EditorialWorkbench } from "../features/review-studio/EditorialWorkbench";
@@ -34,7 +34,7 @@ describe("EditorialWorkbench", () => {
       const [revision, setRevision] = useState(binding.selected_text);
       return <EditorialWorkbench binding={binding} instruction="Stay restrained" setInstruction={setInstruction}
         manualRevision={revision} setManualRevision={setRevision} savedSession={false}
-        sessionKey="mission-review:test" saveEditorialSession={saveEditorialSession} exportExactText={vi.fn()} retainProposal={async () => "proposal-test"} />;
+        sessionKey="mission-review:test" saveEditorialSession={saveEditorialSession} exportExactText={vi.fn()} retainProposal={async () => ({ conversationId: "conversation-test", proposalId: "proposal-test" })} />;
     }
     renderRoute(<ControlledWorkbench />);
 
@@ -79,7 +79,7 @@ describe("EditorialWorkbench", () => {
       : apiError(404, `Unexpected request ${path}`));
     renderRoute(<EditorialWorkbench binding={binding} instruction="Stay precise" setInstruction={vi.fn()}
       manualRevision="Restored human refinement." setManualRevision={vi.fn()} savedSession={true}
-      sessionKey="mission-review:restore" saveEditorialSession={vi.fn()} exportExactText={vi.fn()} retainProposal={async () => "proposal-test"} />);
+      sessionKey="mission-review:restore" saveEditorialSession={vi.fn()} exportExactText={vi.fn()} retainProposal={async () => ({ conversationId: "conversation-test", proposalId: "proposal-test" })} />);
 
     expect(await screen.findByText("Restored alternative two.")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Alternative 2/ }).getAttribute("aria-pressed")).toBe("true");
@@ -103,7 +103,7 @@ describe("EditorialWorkbench", () => {
         <button onClick={() => { setCurrent(nextBinding); setRevision(nextBinding.selected_text); }}>Switch passage</button>
         <EditorialWorkbench key={`${current.start}:${current.end}`} binding={current} instruction="Keep meaning" setInstruction={vi.fn()}
           manualRevision={revision} setManualRevision={setRevision} savedSession={false} sessionKey={`session:${current.start}`}
-          saveEditorialSession={vi.fn()} exportExactText={vi.fn()} retainProposal={async () => "proposal-test"} />
+          saveEditorialSession={vi.fn()} exportExactText={vi.fn()} retainProposal={async () => ({ conversationId: "conversation-test", proposalId: "proposal-test" })} />
       </>;
     }
     renderRoute(<SwitchingWorkbench />);
@@ -119,5 +119,43 @@ describe("EditorialWorkbench", () => {
     expect(screen.getByLabelText("Working revision")).toHaveProperty("value", nextBinding.selected_text);
     expect(screen.queryByText("Stale candidate must not appear.")).toBeNull();
     expect(calls.find((call) => call.path === "/api/editorial-ai/generate")?.body).toMatchObject(binding);
+  });
+
+  it("does not attach a late critique to a newly selected candidate", async () => {
+    const delayed: { resolve?: (response: Response) => void } = {};
+    mockFetch(({ path }) => {
+      if (path === "/api/editorial-ai/capabilities") return json({ available: true, budget: { cap_usd: 5, estimated_usd: 0.01, reserved_usd: 0 } });
+      if (path === "/api/editorial-ai/generate") return json({
+        task_id: "task-late-critique", worker_request_id: "wrq-generate", worker: { observed: { model: "deepseek-v4.1-flash" } },
+        candidates: [
+          { candidate_id: "one", text: "First candidate.", rationale: "First.", sha256: "1".repeat(64) },
+          { candidate_id: "two", text: "Second candidate.", rationale: "Second.", sha256: "2".repeat(64) },
+        ], budget: { cap_usd: 5, estimated_usd: 0.01, reserved_usd: 0 },
+      });
+      if (path === "/api/editorial-ai/critique") return new Promise<Response>((resolve) => { delayed.resolve = resolve; });
+      return apiError(404, `Unexpected request ${path}`);
+    });
+    function SwitchingCandidate() {
+      const [revision, setRevision] = useState(binding.selected_text);
+      return <EditorialWorkbench binding={binding} instruction="Keep meaning" setInstruction={vi.fn()}
+        manualRevision={revision} setManualRevision={setRevision} savedSession={false}
+        sessionKey="mission-review:late-critique" saveEditorialSession={vi.fn()}
+        exportExactText={vi.fn()} retainProposal={async () => ({ conversationId: "conversation-test", proposalId: "proposal-test" })} />;
+    }
+    renderRoute(<SwitchingCandidate />);
+    fireEvent.click(await screen.findByRole("button", { name: /Generate alternatives/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Alternative 1/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Run independent critique" }));
+    await screen.findByRole("button", { name: /Working/ });
+    fireEvent.click(screen.getByRole("button", { name: /Alternative 2/ }));
+    expect(screen.getByLabelText("Working revision")).toHaveProperty("value", "Second candidate.");
+    await act(async () => {
+      delayed.resolve?.(json({
+        worker_request_id: "wrq-critique-one", candidate_sha256: "a".repeat(64),
+        critique: { issues: [], meaning_preserved: true, protected_content_preserved: true, recommendation: "accept" },
+      }));
+    });
+    await waitFor(() => expect(screen.queryByLabelText("Independent critique")).toBeNull());
+    expect(screen.getByRole("button", { name: "Retain durable Workbench proposal" })).toHaveProperty("disabled", true);
   });
 });

@@ -171,11 +171,12 @@ def test_proposal_admission_forwards_verified_provenance_to_workbench(monkeypatc
         async def __aexit__(self, *_args):
             return False
 
-        async def post(self, url, *, json):
-            posted.update(url=url, body=json)
+        async def post(self, url, *, json, headers=None):
+            posted.update(url=url, body=json, headers=headers)
             return FakeResponse()
 
     monkeypatch.setattr(editorial_ai, "_source", current_source)
+    monkeypatch.setattr(editorial_ai, "_require_local_same_origin", lambda _request: None)
     monkeypatch.setattr(editorial_ai, "_recorded_worker_call", lambda _session, request_id, _operation: calls[request_id])
     monkeypatch.setattr(editorial_ai, "_budget", lambda _session: {"cap_usd": 5.0})
     monkeypatch.setattr(editorial_ai, "_workbench_url", lambda _settings: "http://127.0.0.1:8001")
@@ -195,6 +196,7 @@ def test_proposal_admission_forwards_verified_provenance_to_workbench(monkeypatc
     assert result["status"] == "proposal_retained"
     assert result["workbench"]["proposal"]["id"] == "rs-durable-1"
     assert posted["url"] == "http://127.0.0.1:8001/api/review-studio/candidates"
+    assert posted["headers"] == {"Origin": "http://127.0.0.1:8001", "Sec-Fetch-Site": "same-origin"}
     assert posted["body"] == {
         "chapter_path": "C:/isolated/book/chapter.md", "project_id": "project-1", "book_id": "alive-book-1",
         "source_mode": "live", "alive_capture_ref": "capture-live-1", "alive_source_sha256": source_sha,

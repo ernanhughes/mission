@@ -20,13 +20,20 @@ def main(argv: list[str] | None = None) -> int:
     import uvicorn
 
     print(f"Mission Control: http://{args.host}:{args.port}")
-    uvicorn.run(
-        "mission_control.main:app",
-        host=args.host,
-        port=args.port,
-        reload=args.reload,
-        log_level="info",
-    )
+    if args.reload:
+        uvicorn.run(
+            "mission_control.main:app",
+            host=args.host,
+            port=args.port,
+            reload=True,
+            log_level="info",
+        )
+    else:
+        from mission_control.main import app
+
+        server = uvicorn.Server(uvicorn.Config(app, host=args.host, port=args.port, log_level="info"))
+        app.state.uvicorn_server = server
+        server.run()
     return 0
 
 

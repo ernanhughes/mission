@@ -9,3 +9,7 @@ The Mission process was configured for Workbench at `http://127.0.0.1:7420`. Rev
 No request was sent to Worker, no candidate was critiqued, and no proposal was admitted or reloaded. Consequently there are no Worker request IDs, candidate revisions, idempotency keys, or Proposal IDs to report. Idempotency, immutability, stale-source rejection, and pending status remain implementation/test evidence only; they are not live-qualified here.
 
 Do not treat the current live canonical source as the isolated test workspace. Register an isolated manuscript through supported ALIVE/Writer mechanisms and run the candidate-admission Workbench on an isolated listener/configuration before repeating the Mission browser workflow. Do not stop or replace the existing 7420 listener.
+
+## AR-04A-R2 addendum
+
+The deployment blocker is resolved for the isolated runtime, and a pending proposal was admitted and reloaded through the intended Mission/Workbench path. Exact evidence and current status are in `AR-04A-R2-RUNTIME-INTEGRATION.md` and `AR-04A-R2-LIVE-EVIDENCE.md`. R1's historical “not demonstrated” result remains accurate for that earlier run; it is superseded for programme status by R2. AR-04A is still not accepted because the remaining gates listed in `AR-04A-R2-ACCEPTANCE.md` are open.

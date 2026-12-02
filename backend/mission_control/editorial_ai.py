@@ -13,7 +13,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import httpx
 from sqlalchemy import select
@@ -389,6 +389,7 @@ def _workbench_url(settings) -> str:
 
 
 async def admit_proposal(request, session: Session, payload) -> dict[str, Any]:
+    _require_local_same_origin(request)
     source = await _source(request, session, payload.project_id, payload.chapter_id, capture_ref=payload.capture_ref,
                            source_mode=payload.source_mode, source_sha256=payload.source_sha256, start=payload.start,
                            end=payload.end, selected_text=payload.selected_text, selected_sha256=payload.selected_sha256)
@@ -426,7 +427,9 @@ async def admit_proposal(request, session: Session, payload) -> dict[str, Any]:
     }
     try:
         async with httpx.AsyncClient(timeout=15.0, trust_env=False, follow_redirects=False) as client:
-            response = await client.post(f"{_workbench_url(request.app.state.settings)}/api/review-studio/candidates", json=body)
+            origin = _workbench_url(request.app.state.settings).rstrip("/")
+            response = await client.post(f"{origin}/api/review-studio/candidates", json=body,
+                                         headers={"Origin": origin, "Sec-Fetch-Site": "same-origin"})
         try:
             result = response.json()
         except ValueError:
@@ -445,3 +448,46 @@ async def admit_proposal(request, session: Session, payload) -> dict[str, Any]:
             "critique": {"worker_request_id": payload.critique_worker_request_id,
                          "model": body["critique_model"], "candidate_sha256": replacement_hash},
             "workbench": result, "budget": _budget(session)}
+
+
+def _require_local_same_origin(request) -> None:
+    client = getattr(request, "client", None)
+    if not client or client.host not in {"127.0.0.1", "::1"}:
+        raise EditorialProblem(403, "local_operator_required", "Approval actions are available only in the local Mission Control browser.")
+    expected = str(request.base_url).rstrip("/")
+    headers = request.headers
+    if headers.get("origin") != expected or headers.get("host") != urlsplit(expected).netloc:
+        raise EditorialProblem(403, "cross_origin_action_refused", "Approval and apply actions require the same-origin Mission Control page.")
+    if headers.get("sec-fetch-site") not in {None, "same-origin"}:
+        raise EditorialProblem(403, "cross_origin_action_refused", "Approval and apply actions require a same-origin browser request.")
+    if headers.get("content-type", "").split(";")[0].strip() != "application/json":
+        raise EditorialProblem(415, "json_action_required", "Approval and apply actions require a JSON request from Review Studio.")
+
+
+async def review_studio_workbench_action(request, conversation_id: str, proposal_id: str,
+                                        action: str, payload: dict | None = None) -> dict[str, Any]:
+    allowed = {"state", "writer-validation", "approval", "apply", "undo"}
+    if action not in allowed:
+        raise EditorialProblem(404, "unknown_review_action", "Unknown Review Studio proposal action.")
+    if action in {"writer-validation", "approval", "apply", "undo"}:
+        _require_local_same_origin(request)
+    url = (f"{_workbench_url(request.app.state.settings)}/api/conversations/"
+           f"{quote(conversation_id, safe='')}/review-studio/proposals/{quote(proposal_id, safe='')}/{action}")
+    workbench_origin = _workbench_url(request.app.state.settings).rstrip("/")
+    try:
+        async with httpx.AsyncClient(timeout=180.0 if action == "writer-validation" else 60.0,
+                                     trust_env=False, follow_redirects=False) as client:
+            response = await (client.get(url) if action == "state" else client.post(
+                url, json=payload or {}, headers={"Origin": workbench_origin, "Sec-Fetch-Site": "same-origin"}))
+        try:
+            result = response.json()
+        except ValueError:
+            result = None
+    except httpx.HTTPError:
+        raise EditorialProblem(503, "workbench_unavailable", "Workbench could not complete this proposal action.") from None
+    if not response.is_success or not isinstance(result, dict):
+        detail = result.get("error") if isinstance(result, dict) else None
+        raise EditorialProblem(response.status_code if response.status_code >= 400 else 502,
+                               "workbench_proposal_action_failed",
+                               str(detail or "Workbench did not confirm the requested action.")[:500])
+    return result

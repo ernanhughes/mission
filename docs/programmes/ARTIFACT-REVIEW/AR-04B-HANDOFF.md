@@ -22,3 +22,15 @@
 - Worker remains the only model route. Do not use Ollama or direct provider calls. Budget unknowns are not zero and subscription estimates are not invoices.
 
 No source or proposal application is authorised by this handoff.
+
+## AR-04A-R2 status
+
+The intended isolated Workbench runtime was qualified on port 7426 and Mission routing was restored to 7420 through the supported restart endpoint. The end-to-end isolated workflow now has a durable pending proposal and Writer's non-mutating deterministic verification. AR-04A remains unaccepted pending the specific gates in `AR-04A-R2-ACCEPTANCE.md`. AR-04B remains HOLD; no application is authorized.
+
+## AR-04A-R3 status — 2026-12-02
+
+AR-04A-R3 has closed specific source-digest and delayed-critique defects and retained equivalent exact-byte export-boundary evidence. It has **not** accepted AR-04A: operator identity, exact approval consumption, Writer-to-Workbench receipt verification, remaining reliability/parser checks, and independent Worker engineering review are still open. Worker was unavailable and the supported Worker-only launcher was rejected by policy. No application was performed. AR-04B remains HOLD; use the R3 acceptance and contract records for exit criteria. Do not repeat deployment qualification or generate another proposal.
+
+## AR-04-FINAL follow-through — 2026-12-02
+
+Implementation and focused transaction tests now cover Writer receipt verification, explicit exact approval, apply, idempotency, undo, and durable state readback. The live deployment is still stale/unmanaged, so the retained proposal was not applied to the on-disk qualification chapter. See `AR-04-FINAL-ACCEPTANCE.md`; do not claim live acceptance until its deployment and source evidence gates pass.

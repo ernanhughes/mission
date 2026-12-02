@@ -15,6 +15,12 @@ type Binding = {
   selected_text: string;
   selected_sha256: string;
 };
+function bindingIdentity(value: Binding): string {
+  return JSON.stringify([
+    value.project_id, value.chapter_id, value.capture_ref, value.source_mode,
+    value.source_sha256, value.start, value.end, value.selected_text, value.selected_sha256,
+  ]);
+}
 type Candidate = { candidate_id: string; text: string; rationale: string; status: string; sha256?: string };
 type Generated = {
   task_id: string;
@@ -33,6 +39,15 @@ export type ProposalEvidence = {
   critique_worker_request_id: string;
   critique_candidate_sha256: string;
 };
+type RetainedProposal = {
+  conversationId: string;
+  proposalId: string;
+  bindingIdentity: string;
+  replacement: string;
+  replacementSha256: string;
+  status: "pending" | "accepted" | "undone";
+  commit?: string;
+};
 
 export function EditorialWorkbench(props: {
   binding: Binding;
@@ -44,9 +59,11 @@ export function EditorialWorkbench(props: {
   sessionKey: string | null;
   saveEditorialSession: (state: Record<string, unknown>) => void;
   exportExactText: (provenance: Record<string, string | number | boolean | null>) => void;
-  retainProposal: (evidence: ProposalEvidence) => Promise<string>;
+  retainProposal: (evidence: ProposalEvidence) => Promise<{ conversationId: string; proposalId: string }>;
+  onSourceChanged?: () => void;
 }) {
   const { binding } = props;
+  const activeBindingIdentity = bindingIdentity(binding);
   const [operation, setOperation] = useState(() => readSessionValue<string>(props.sessionKey, "operation") || "alternatives");
   function readSessionValue<T>(key: string | null, field: string): T | undefined {
     if (!key) return undefined;
@@ -64,12 +81,45 @@ export function EditorialWorkbench(props: {
   const [critique, setCritique] = useState<Critique | null>(() => readSessionValue<Critique>(props.sessionKey, "critique") ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [retainedProposalId, setRetainedProposalId] = useState<string | null>(null);
+  const [retainedProposal, setRetainedProposal] = useState<RetainedProposal | null>(
+    () => readSessionValue<RetainedProposal>(props.sessionKey, "retainedProposal") ?? null,
+  );
+  const [writerValidation, setWriterValidation] = useState<{ receipt_id: string; candidate_delta_gate: string } | null>(null);
+  const [approvalConfirmation, setApprovalConfirmation] = useState(false);
+  const [approvalRecorded, setApprovalRecorded] = useState(false);
+  const [applicationBusy, setApplicationBusy] = useState(false);
   const mounted = useRef(false);
+  const currentRevision = useRef(props.manualRevision);
+  currentRevision.current = props.manualRevision;
+  const currentBinding = useRef(activeBindingIdentity);
+  currentBinding.current = activeBindingIdentity;
+  const currentProposal = useRef(retainedProposal);
+  currentProposal.current = retainedProposal;
+  const proposalMatchesBinding = Boolean(retainedProposal && retainedProposal.bindingIdentity === activeBindingIdentity);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
+  useEffect(() => {
+    if (!retainedProposal || retainedProposal.bindingIdentity !== activeBindingIdentity) return;
+    const proposalAtRequest = retainedProposal;
+    let active = true;
+    api.get<{ status?: RetainedProposal["status"]; writer_validation?: { receipt_id?: string; candidate_delta_gate?: string } | null; approval_recorded?: boolean }>(
+      `/api/editorial-ai/proposals/${encodeURIComponent(retainedProposal.conversationId)}/${encodeURIComponent(retainedProposal.proposalId)}`,
+    ).then((result) => {
+      if (!active || currentBinding.current !== proposalAtRequest.bindingIdentity ||
+          currentProposal.current?.proposalId !== proposalAtRequest.proposalId) return;
+      if (result.status === "pending" || result.status === "accepted" || result.status === "undone") {
+        setRetainedProposal((current) => current ? { ...current, status: result.status! } : current);
+      }
+      if (result.writer_validation?.receipt_id) setWriterValidation({
+        receipt_id: result.writer_validation.receipt_id,
+        candidate_delta_gate: result.writer_validation.candidate_delta_gate || "UNKNOWN",
+      });
+      setApprovalRecorded(Boolean(result.approval_recorded));
+    }).catch((reason) => { if (active) setError(errorMessage(reason)); });
+    return () => { active = false; };
+  }, [retainedProposal?.conversationId, retainedProposal?.proposalId, retainedProposal?.bindingIdentity, activeBindingIdentity]);
   const capabilities = useApi<{ available: boolean; budget?: { cap_usd?: number; estimated_usd?: number; reserved_usd?: number }; warnings?: string[]; notice?: string }>("/api/editorial-ai/capabilities");
   const ready = Boolean(capabilities.data?.available && binding.capture_ref && /^[a-f\d]{64}$/i.test(binding.source_sha256) && /^[a-f\d]{64}$/i.test(binding.selected_sha256));
   const budget = critique?.budget || generated?.budget || capabilities.data?.budget;
@@ -87,11 +137,16 @@ export function EditorialWorkbench(props: {
 
   async function runCritique() {
     const candidate = props.manualRevision;
+    const requestBinding = bindingIdentity(binding);
     if (!candidate.trim()) return;
     setBusy(true); setError(null); setCritique(null);
     try {
       const result = await api.post<Critique>("/api/editorial-ai/critique", { ...binding, idempotency_key: crypto.randomUUID(), candidate });
-      if (mounted.current) setCritique(result);
+      if (mounted.current && currentRevision.current === candidate && currentBinding.current === requestBinding) {
+        setCritique(result);
+      } else if (mounted.current) {
+        setCritique(null);
+      }
     } catch (reason) { if (mounted.current) setError(errorMessage(reason)); }
     finally { if (mounted.current) setBusy(false); }
   }
@@ -99,18 +154,89 @@ export function EditorialWorkbench(props: {
   async function retainProposal() {
     const ancestor = generated?.candidates[selectedCandidate];
     if (!ancestor?.sha256 || !generated?.worker_request_id || !critique?.worker_request_id || !critique.candidate_sha256) return;
-    setBusy(true); setError(null); setRetainedProposalId(null);
+    setBusy(true); setError(null); setRetainedProposal(null); setWriterValidation(null); setApprovalConfirmation(false); setApprovalRecorded(false);
+    const bindingKey = activeBindingIdentity;
+    const revision = props.manualRevision;
     try {
-      const proposalId = await props.retainProposal({
+      const retained = await props.retainProposal({
         binding, instruction: props.instruction, replacement: props.manualRevision,
         generation_worker_request_id: generated.worker_request_id,
         generation_candidate_sha256: ancestor.sha256,
         critique_worker_request_id: critique.worker_request_id,
         critique_candidate_sha256: critique.candidate_sha256,
       });
-      if (mounted.current) setRetainedProposalId(proposalId);
+      if (mounted.current && currentBinding.current === bindingKey && currentRevision.current === revision) {
+        const proposal = { ...retained, bindingIdentity: bindingKey, replacement: revision,
+          replacementSha256: critique.candidate_sha256, status: "pending" as const };
+        setRetainedProposal(proposal);
+        props.saveEditorialSession({ operation, generated, selectedCandidate, critique, retainedProposal: proposal });
+      }
     } catch (reason) { if (mounted.current) setError(errorMessage(reason)); }
     finally { if (mounted.current) setBusy(false); }
+  }
+
+  async function validateRetainedProposal() {
+    if (!retainedProposal || !proposalMatchesBinding || applicationBusy) return;
+    const proposalAtRequest = retainedProposal;
+    setApplicationBusy(true); setError(null); setWriterValidation(null); setApprovalConfirmation(false); setApprovalRecorded(false);
+    try {
+      const result = await api.post<{ writer_validation?: { receipt_id?: string; candidate_delta_gate?: string } }>(
+        `/api/editorial-ai/proposals/${encodeURIComponent(proposalAtRequest.conversationId)}/${encodeURIComponent(proposalAtRequest.proposalId)}/writer-validation`, {});
+      if (!mounted.current || currentBinding.current !== proposalAtRequest.bindingIdentity ||
+          currentProposal.current?.proposalId !== proposalAtRequest.proposalId) return;
+      if (!result.writer_validation?.receipt_id) throw new Error("Writer did not return a bound validation receipt.");
+      setWriterValidation({ receipt_id: result.writer_validation.receipt_id,
+        candidate_delta_gate: result.writer_validation.candidate_delta_gate || "UNKNOWN" });
+    } catch (reason) { setError(errorMessage(reason)); }
+    finally { setApplicationBusy(false); }
+  }
+
+  async function approveRetainedProposal() {
+    if (!retainedProposal || !proposalMatchesBinding || !writerValidation || applicationBusy || !approvalConfirmation) return;
+    const proposalAtRequest = retainedProposal;
+    setApplicationBusy(true); setError(null);
+    try {
+      await api.post(`/api/editorial-ai/proposals/${encodeURIComponent(retainedProposal.conversationId)}/${encodeURIComponent(retainedProposal.proposalId)}/approval`, {
+        confirmation: "APPROVE THIS EXACT PROPOSAL", source_sha256: binding.source_sha256.toLowerCase(),
+        original_sha256: binding.selected_sha256.toLowerCase(), replacement_sha256: retainedProposal.replacementSha256.toLowerCase(),
+      });
+      if (!mounted.current || currentBinding.current !== proposalAtRequest.bindingIdentity ||
+          currentProposal.current?.proposalId !== proposalAtRequest.proposalId) return;
+      setRetainedProposal({ ...proposalAtRequest, status: "pending" });
+      setApprovalConfirmation(false);
+      setApprovalRecorded(true);
+    } catch (reason) { setError(errorMessage(reason)); }
+    finally { setApplicationBusy(false); }
+  }
+
+  async function applyRetainedProposal() {
+    if (!retainedProposal || !proposalMatchesBinding || applicationBusy || props.manualRevision !== retainedProposal.replacement) return;
+    const proposalAtRequest = retainedProposal;
+    setApplicationBusy(true); setError(null);
+    try {
+      const result = await api.post<{ status?: string; commit?: string }>(
+        `/api/editorial-ai/proposals/${encodeURIComponent(retainedProposal.conversationId)}/${encodeURIComponent(retainedProposal.proposalId)}/apply`, {});
+      if (!mounted.current || currentBinding.current !== proposalAtRequest.bindingIdentity ||
+          currentProposal.current?.proposalId !== proposalAtRequest.proposalId) return;
+      setRetainedProposal({ ...proposalAtRequest, status: "accepted", commit: result.commit });
+      props.saveEditorialSession({ operation, generated, selectedCandidate, critique,
+        retainedProposal: { ...proposalAtRequest, status: "accepted", commit: result.commit } });
+      props.onSourceChanged?.();
+    } catch (reason) { setError(errorMessage(reason)); }
+    finally { setApplicationBusy(false); }
+  }
+
+  async function undoRetainedProposal() {
+    if (!retainedProposal || retainedProposal.status !== "accepted" || applicationBusy) return;
+    setApplicationBusy(true); setError(null);
+    try {
+      await api.post(`/api/editorial-ai/proposals/${encodeURIComponent(retainedProposal.conversationId)}/${encodeURIComponent(retainedProposal.proposalId)}/undo`, {});
+      const undone = { ...retainedProposal, status: "undone" as const };
+      setRetainedProposal(undone);
+      props.saveEditorialSession({ operation, generated, selectedCandidate, critique, retainedProposal: undone });
+      props.onSourceChanged?.();
+    } catch (reason) { setError(errorMessage(reason)); }
+    finally { setApplicationBusy(false); }
   }
 
   function chooseCandidate(index: number) {
@@ -166,10 +292,31 @@ export function EditorialWorkbench(props: {
       </div>
       <div className="review-editorial-actions">
         <button className="button button-primary button-small" onClick={() => void retainProposal()}
-          disabled={busy || binding.source_mode !== "live" || !generated?.worker_request_id || !critique?.worker_request_id || !critique.candidate_sha256 || !generated.candidates[selectedCandidate]?.sha256}>
+          disabled={busy || applicationBusy || binding.source_mode !== "live" || !generated?.worker_request_id || !critique?.worker_request_id || !critique.candidate_sha256 || !generated.candidates[selectedCandidate]?.sha256}>
           Retain durable Workbench proposal
         </button>
-        {retainedProposalId ? <small role="status">Retained in Workbench as {retainedProposalId}. Apply remains gated pending AR-04B.</small> : null}
+        {retainedProposal ? <div className="review-application-controls" aria-label="Governed proposal application">
+          <small role="status">Proposal {retainedProposal.proposalId} · {retainedProposal.status}{retainedProposal.commit ? ` · commit ${retainedProposal.commit.slice(0, 8)}` : ""}</small>
+          {retainedProposal.status === "pending" && !proposalMatchesBinding ? <small role="alert">This proposal is bound to another source selection. Re-select its exact source before validation or approval.</small> : null}
+          {retainedProposal.status === "pending" && proposalMatchesBinding ? <>
+            <button className="button button-secondary button-small" disabled={applicationBusy} onClick={() => void validateRetainedProposal()}>
+              {applicationBusy && !writerValidation ? "Checking with Writer…" : "Validate proposal with Writer"}
+            </button>
+            {writerValidation ? <small role="status">Writer receipt {writerValidation.receipt_id} · candidate delta {writerValidation.candidate_delta_gate}. Semantic value remains an editorial judgment.</small> : null}
+            {writerValidation?.candidate_delta_gate === "PASS" ? <>
+              {!approvalRecorded ? <button className="button button-secondary button-small" disabled={applicationBusy} onClick={() => setApprovalConfirmation(true)}>Approve exact replacement</button> : null}
+              {approvalConfirmation && !approvalRecorded ? <div role="group" aria-label="Confirm exact proposal approval">
+                <p>I approve this exact replacement for {binding.project_id} / {binding.chapter_id}, paragraph {binding.start}–{binding.end}. Applying it is a separate action.</p>
+                <label><input type="checkbox" checked={approvalConfirmation} onChange={(event) => setApprovalConfirmation(event.target.checked)} /> Approve only the wording and source shown above</label>
+                <button className="button button-primary button-small" disabled={applicationBusy || !approvalConfirmation} onClick={() => void approveRetainedProposal()}>Confirm approval</button>
+              </div> : null}
+              {approvalRecorded ? <button className="button button-primary button-small" disabled={applicationBusy || props.manualRevision !== retainedProposal.replacement} onClick={() => void applyRetainedProposal()}>Apply approved replacement</button> : null}
+            </> : null}
+          </> : null}
+          {retainedProposal.status === "accepted" ? <button className="button button-secondary button-small" disabled={applicationBusy} onClick={() => void undoRetainedProposal()}>Undo applied replacement</button> : null}
+          {retainedProposal.status === "undone" ? <small role="status">The original paragraph has been restored.</small> : null}
+          {props.manualRevision !== retainedProposal.replacement && retainedProposal.status === "pending" ? <small role="alert">The working text changed after this proposal was retained. Retain a new proposal before approval or apply.</small> : null}
+        </div> : null}
         {binding.source_mode !== "live" ? <small className="muted">Historical captures are read only; switch to the current source before retaining an applicable proposal.</small> : null}
       </div>
       <small className="muted">{props.savedSession ? "Saved in this browser session only; it is not durable server storage." : "Unsaved browser session. Save before navigating away if you want to keep this draft."}</small>

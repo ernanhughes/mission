@@ -41,6 +41,11 @@ function chapterLabel(path: string): string {
   return path.split("/").filter(Boolean).at(-1) || path;
 }
 
+async function stableIdempotencyKey(value: unknown): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(value)));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 function flattenArtifacts(value: unknown): { items: ArtifactRef[]; malformed: boolean } {
   if (!Array.isArray(value)) return { items: [], malformed: true };
   const items: ArtifactRef[] = [];
@@ -271,8 +276,14 @@ export function ReviewStudioPage() {
     }
   }
 
-  async function retainProposal(evidence: ProposalEvidence): Promise<string> {
-    const result = await api.post<{ workbench?: { proposal?: { id?: string } } }>("/api/editorial-ai/proposals", {
+  async function retainProposal(evidence: ProposalEvidence): Promise<{ conversationId: string; proposalId: string }> {
+    const idempotencyKey = await stableIdempotencyKey([
+      evidence.binding.project_id, evidence.binding.chapter_id, evidence.binding.source_sha256,
+      evidence.binding.start, evidence.binding.end, evidence.binding.selected_sha256,
+      evidence.generation_worker_request_id, evidence.generation_candidate_sha256,
+      evidence.critique_worker_request_id, evidence.critique_candidate_sha256, evidence.replacement,
+    ]);
+    const result = await api.post<{ workbench?: { conversation_id?: string; proposal?: { id?: string } } }>("/api/editorial-ai/proposals", {
       ...evidence.binding,
       instruction: evidence.instruction,
       replacement: evidence.replacement,
@@ -280,11 +291,12 @@ export function ReviewStudioPage() {
       generation_candidate_sha256: evidence.generation_candidate_sha256,
       critique_worker_request_id: evidence.critique_worker_request_id,
       critique_candidate_sha256: evidence.critique_candidate_sha256,
-      idempotency_key: crypto.randomUUID(),
+      idempotency_key: idempotencyKey,
     });
     const proposalId = result.workbench?.proposal?.id;
-    if (!proposalId) throw new Error("Workbench did not return a durable proposal ID.");
-    return proposalId;
+    const conversationId = result.workbench?.conversation_id;
+    if (!proposalId || !conversationId) throw new Error("Workbench did not return a durable proposal and conversation identity.");
+    return { conversationId, proposalId };
   }
 
   return (
@@ -355,7 +367,7 @@ export function ReviewStudioPage() {
                 {sourceActionError ? <InlineError message={sourceActionError} /> : null}
               </div>
 
-              <div className="review-readonly-notice">Browser candidates remain drafts until retained as a pending Workbench proposal. Neither step writes to ALIVE, Writer, or manuscript files.</div>
+              <div className="review-readonly-notice">Review Studio retains proposals in Workbench. Writer validates the exact change, then a separate explicit approval enables Workbench's journalled apply and undo actions.</div>
 
               <div className="review-studio-columns">
                 <section className="review-artifact-viewer" aria-label="Artifact viewer">
@@ -396,7 +408,7 @@ export function ReviewStudioPage() {
                         instruction={instruction} setInstruction={(value) => { setInstruction(value); setSavedSession(false); }}
                         manualRevision={manualRevision} setManualRevision={(value) => { setManualRevision(value); setSavedSession(false); }}
                         savedSession={savedSession} saveEditorialSession={saveEditorialSession} exportExactText={exportExactText}
-                        sessionKey={sessionKey} retainProposal={retainProposal}
+                        sessionKey={sessionKey} retainProposal={retainProposal} onSourceChanged={() => { status.reload(); refreshCurrentSource(); }}
                       />
                     </div>
                   ) : null}

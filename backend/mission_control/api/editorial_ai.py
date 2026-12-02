@@ -47,6 +47,13 @@ class ProposalRequest(SourceBoundRequest):
     critique_candidate_sha256: str = Field(pattern=r"^[a-fA-F0-9]{64}$")
 
 
+class ProposalApprovalRequest(BaseModel):
+    confirmation: Literal["APPROVE THIS EXACT PROPOSAL"]
+    source_sha256: str = Field(pattern=r"^[a-fA-F0-9]{64}$")
+    original_sha256: str = Field(pattern=r"^[a-fA-F0-9]{64}$")
+    replacement_sha256: str = Field(pattern=r"^[a-fA-F0-9]{64}$")
+
+
 @router.get("/capabilities")
 async def capabilities(request: Request, session: Session = Depends(get_session)):
     return await service.capabilities(request, session)
@@ -74,3 +81,38 @@ async def admit_proposal(payload: ProposalRequest, request: Request, session: Se
         return await service.admit_proposal(request, session, payload)
     except service.EditorialProblem as error:
         raise HTTPException(error.status, detail={"code": error.code, "message": str(error)}) from None
+
+
+async def _proposal_action(action: str, conversation_id: str, proposal_id: str,
+                           request: Request, payload: dict | None = None):
+    try:
+        return await service.review_studio_workbench_action(
+            request, conversation_id, proposal_id, action, payload,
+        )
+    except service.EditorialProblem as error:
+        raise HTTPException(error.status, detail={"code": error.code, "message": str(error)}) from None
+
+
+@router.get("/proposals/{conversation_id}/{proposal_id}")
+async def proposal_state(conversation_id: str, proposal_id: str, request: Request):
+    return await _proposal_action("state", conversation_id, proposal_id, request)
+
+
+@router.post("/proposals/{conversation_id}/{proposal_id}/writer-validation")
+async def validate_proposal(conversation_id: str, proposal_id: str, request: Request):
+    return await _proposal_action("writer-validation", conversation_id, proposal_id, request)
+
+
+@router.post("/proposals/{conversation_id}/{proposal_id}/approval")
+async def approve_proposal(conversation_id: str, proposal_id: str, payload: ProposalApprovalRequest, request: Request):
+    return await _proposal_action("approval", conversation_id, proposal_id, request, payload.model_dump())
+
+
+@router.post("/proposals/{conversation_id}/{proposal_id}/apply")
+async def apply_proposal(conversation_id: str, proposal_id: str, request: Request):
+    return await _proposal_action("apply", conversation_id, proposal_id, request, {})
+
+
+@router.post("/proposals/{conversation_id}/{proposal_id}/undo")
+async def undo_proposal(conversation_id: str, proposal_id: str, request: Request):
+    return await _proposal_action("undo", conversation_id, proposal_id, request, {})

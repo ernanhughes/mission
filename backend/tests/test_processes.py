@@ -36,6 +36,26 @@ def wait_for_log(client: TestClient, process_id: str, needle: str, timeout: floa
     raise AssertionError(f"Log did not contain {needle!r}. Last log:\n{text}")
 
 
+def test_shutdown_endpoint_requests_graceful_uvicorn_exit(client: TestClient) -> None:
+    class Server:
+        should_exit = False
+
+    server = Server()
+    client.app.state.uvicorn_server = server
+    response = client.post("/api/shutdown")
+    assert response.status_code == 202, response.text
+    assert response.json()["status"] == "stopping"
+    deadline = time.time() + 2
+    while not server.should_exit and time.time() < deadline:
+        time.sleep(0.01)
+    assert server.should_exit is True
+
+
+def test_shutdown_endpoint_is_unavailable_without_managed_uvicorn(client: TestClient) -> None:
+    response = client.post("/api/shutdown")
+    assert response.status_code == 503
+
+
 @pytest.mark.integration
 def test_real_process_launch_logs_and_stop(client: TestClient) -> None:
     make_fixture_application(client, app_id="real-process", name="Real Process", arguments=["hello"])
