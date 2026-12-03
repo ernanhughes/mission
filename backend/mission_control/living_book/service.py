@@ -23,6 +23,7 @@ from mission_control.living_book.quality import (
     build_quality_context,
     quality_summary,
 )
+from mission_control.living_book.quality_map import build_quality_map
 from mission_control.models import Application, Book, Project, ProjectRepository, Repository
 
 CHAPTER_FILE = re.compile(r"^\d{2,3}-.*\.md$", re.IGNORECASE)
@@ -460,6 +461,14 @@ async def chapter(session: Session, settings, project_id: str, chapter_id: str) 
     client = _client(session, settings)
     book = await _book_for(client, context)
     return await client.chapter(book["id"], chapter_id)
+
+
+async def quality_map(
+    session: Session, settings, project_id: str, chapter_id: str
+) -> dict[str, Any]:
+    """The reader's section-scoped map; reads ALIVE text and Mission evidence only."""
+    chapter_payload = await chapter(session, settings, project_id, chapter_id)
+    return build_quality_map(session, settings, project_id, chapter_payload)
 
 
 async def set_reading(

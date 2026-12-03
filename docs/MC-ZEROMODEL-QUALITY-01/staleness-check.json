@@ -1,0 +1,29 @@
+{
+  "coverage": {
+    "sections_total": 13,
+    "current": 0,
+    "stale": 3,
+    "partial": 0,
+    "not_evaluated": 10,
+    "unverified": 0,
+    "unavailable": 0,
+    "unmapped_historical": 0,
+    "evaluated_fraction": 0.0
+  },
+  "vpm": "NOT_COMPILED",
+  "current_rows": [],
+  "stale_reasons": [
+    [
+      "Opening",
+      "The section text changed after it was evaluated."
+    ],
+    [
+      "Six ways distillation can fail",
+      "The recorded rendered-source span no longer matches this section."
+    ],
+    [
+      "What comes next",
+      "The recorded rendered-source span no longer matches this section."
+    ]
+  ]
+}

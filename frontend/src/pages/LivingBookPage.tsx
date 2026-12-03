@@ -1,4 +1,5 @@
 import {
+  Activity,
   ArrowLeft,
   BookOpen,
   ChevronRight,
@@ -25,11 +26,15 @@ import {
 import { BookMarkdown, bookSlug } from "../features/living-book/BookMarkdown";
 import { ExplorePanel } from "../features/living-book/ExplorePanel";
 import { ImprovementPanel } from "../features/living-book/ImprovementPanel";
+import { QualityMapDetail, QualityMapSummary } from "../features/living-book/QualityMapPanels";
+import type { QualitySelection } from "../features/living-book/QualityMapRail";
 import type {
   LivingBookChapterContent,
   LivingBookConversation,
   LivingBookNote,
   LivingBookQuality,
+  LivingBookQualityMap,
+  LivingBookQualityMapRow,
   LivingBookStatus,
 } from "../types/living-book";
 import { formatDateTime } from "../lib/format";
@@ -321,6 +326,11 @@ export function LivingBookPage() {
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [chapter, setChapter] = useState<LivingBookChapterContent | null>(null);
   const [quality, setQuality] = useState<LivingBookQuality | null>(null);
+  const [showQualityMap, setShowQualityMap] = useState(false);
+  const [qualityMap, setQualityMap] = useState<LivingBookQualityMap | null>(null);
+  const [qualityMapLoading, setQualityMapLoading] = useState(false);
+  const [qualityMapError, setQualityMapError] = useState<string | null>(null);
+  const [qualitySelection, setQualitySelection] = useState<QualitySelection | null>(null);
   const [note, setNote] = useState<LivingBookNote | null>(null);
   const [chapterError, setChapterError] = useState<string | null>(null);
   const [chapterLoading, setChapterLoading] = useState(false);
@@ -398,6 +408,41 @@ export function LivingBookPage() {
       live = false;
     };
   }, [book, chapterId, projectId, refreshToken]);
+
+  useEffect(() => {
+    setQualitySelection(null);
+    setQualityMap(null);
+    setQualityMapError(null);
+  }, [chapterId]);
+
+  useEffect(() => {
+    if (!showQualityMap || !chapterId || !chapter) return;
+    let live = true;
+    setQualityMapLoading(true);
+    setQualityMapError(null);
+    api
+      .get<LivingBookQualityMap>(
+        `/api/living-book/projects/${projectId}/quality-map?chapter_id=${encodeURIComponent(chapterId)}`,
+      )
+      .then((value) => {
+        if (!live) return;
+        setQualityMap(value);
+        setQualitySelection((current) =>
+          current && value.rows.some((row) => row.section_id === current.sectionId)
+            ? current
+            : null,
+        );
+      })
+      .catch((caught) => {
+        if (live) setQualityMapError(errorMessage(caught));
+      })
+      .finally(() => {
+        if (live) setQualityMapLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [showQualityMap, chapterId, chapter?.sha256, projectId, refreshToken]);
 
   useEffect(() => {
     const first = book?.conversations?.[0];
@@ -532,6 +577,11 @@ export function LivingBookPage() {
     }
   }
 
+  function selectQualityCell(row: LivingBookQualityMapRow, dimensionId: string) {
+    setQualitySelection({ sectionId: row.section_id, dimensionId });
+    setTab("quality");
+  }
+
   if (status.loading && !status.data) {
     return (
       <div className="page">
@@ -586,6 +636,17 @@ export function LivingBookPage() {
             state={state === "ready" ? "running" : state === "model_unavailable" ? "pending" : "pending"}
             label={state === "ready" ? "ALIVE ready" : state === "model_unavailable" ? "Reading only" : statusLabel(state)}
           />
+          <button
+            className={`button button-secondary button-small${showQualityMap ? " is-active" : ""}`}
+            aria-pressed={showQualityMap}
+            onClick={() => {
+              setShowQualityMap((value) => !value);
+              if (showQualityMap) setQualitySelection(null);
+            }}
+            title="Show or hide the ZeroModel quality strip beside the text"
+          >
+            <Activity size={14} /> Quality map
+          </button>
           <button className="button button-secondary button-small" onClick={() => setShowChapters((value) => !value)}>
             <BookOpen size={14} /> Chapters
           </button>
@@ -653,7 +714,25 @@ export function LivingBookPage() {
                     {currentChapter?.sha256 ? <code>{currentChapter.sha256.slice(0, 12)}</code> : null}
                   </div>
                 </div>
-                <BookMarkdown content={chapter.markdown} projectId={projectId} />
+                {showQualityMap ? (
+                  <QualityMapSummary
+                    map={qualityMap}
+                    loading={qualityMapLoading}
+                    error={qualityMapError}
+                    onHide={() => {
+                      setShowQualityMap(false);
+                      setQualitySelection(null);
+                    }}
+                    onSelect={selectQualityCell}
+                  />
+                ) : null}
+                <BookMarkdown
+                  content={chapter.markdown}
+                  projectId={projectId}
+                  qualityMap={showQualityMap ? qualityMap : null}
+                  qualitySelection={qualitySelection}
+                  onQualitySelect={selectQualityCell}
+                />
                 <div className="living-chapter-carry">
                   <span className="eyebrow">Carry forward</span>
                   {note ? (
@@ -987,6 +1066,19 @@ export function LivingBookPage() {
 
           {tab === "quality" ? (
             <div className="living-companion-body">
+              {qualityMap && qualitySelection ? (
+                <QualityMapDetail
+                  map={qualityMap}
+                  selection={qualitySelection}
+                  onClear={() => setQualitySelection(null)}
+                />
+              ) : null}
+              {showQualityMap && !qualityMap ? (
+                <p className="muted small">
+                  The quality map has no loaded section evidence for this chapter yet. Turn it
+                  on above the chapter, or read the chapter-level measures below.
+                </p>
+              ) : null}
               <QualityRail
                 quality={quality}
                 onAsk={(prompt) => {

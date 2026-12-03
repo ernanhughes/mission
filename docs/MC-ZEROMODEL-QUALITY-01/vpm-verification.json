@@ -1,0 +1,119 @@
+{
+  "status": "VERIFIED",
+  "report_id": "mission-section-quality:distillation:01-chapter.md:c9680db5f436ba85:67c85352",
+  "artifact_ref": {
+    "artifact_kind": "zeromodel.artifacts.compiled-report/v1",
+    "artifact_id": "sha256:eda8d62c97f7686e9c8b06e59ab71ba028f95ff9fef7f184308dfe967d1ccbdf"
+  },
+  "adapted_report_ref": {
+    "artifact_kind": "zeromodel.artifacts.adapted-report/v1",
+    "artifact_id": "sha256:58d1441c66ab8eb203fc735f9650ba1d71090596cf99c7865808f9e8edef6920"
+  },
+  "adapter_contract_ref": {
+    "artifact_kind": "zeromodel.artifacts.report-adapter-contract/v1",
+    "artifact_id": "sha256:27e99f9b463f121165b5d0b7584a655f768f7652e9cca8f170c52e0946fc5121"
+  },
+  "score_table_ref": {
+    "artifact_kind": "zeromodel.core.score-table/v1",
+    "artifact_id": "sha256:ca2ef5d28086340b763e653070f740bdca67a35ae1cc1aa2062cdde6df0dfb96"
+  },
+  "layout_recipe_ref": {
+    "artifact_kind": "zeromodel.core.layout-recipe/v1",
+    "artifact_id": "sha256:15a372feb2dc676e12b988df2ba09ec0c58a0e1ed153182da23ef27987d611bb"
+  },
+  "vpm_artifact_ref": {
+    "artifact_kind": "zeromodel.core.vpm-artifact/v1",
+    "artifact_id": "sha256:2c6370d49e36377ac96462f3b045f7353453b5cad37c3d19b1b19eae1acd1b91"
+  },
+  "receipt_id": "sha256:fcecc266778bee812720608894bef4511a34487a20795716cce607b4227cc837",
+  "closure_checks": 16,
+  "row_ids": [
+    "7e4a847c93e6dffb987cf9a182b8e09bce057d3d3a4341295b85028d0fae75f0",
+    "7307126af6f4cde4e1988503e19b040a060e78129b8a5c15c20cd78afab282d5",
+    "5a5eb8506d4bbb123952ee5dde04e373eb4d869d06773ba02f80a3e1975232e2"
+  ],
+  "dimension_ids": [
+    "clarity",
+    "argument",
+    "precision",
+    "economy",
+    "voice",
+    "structure"
+  ],
+  "rows": 3,
+  "columns": 6,
+  "raw_values": [
+    [
+      4.0,
+      4.0,
+      5.0,
+      4.0,
+      4.0,
+      4.0
+    ],
+    [
+      4.0,
+      3.0,
+      3.0,
+      4.0,
+      4.0,
+      3.0
+    ],
+    [
+      4.0,
+      3.0,
+      4.0,
+      3.0,
+      4.0,
+      4.0
+    ]
+  ],
+  "normalized_values": [
+    [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.5,
+      0.0,
+      1.0,
+      1.0
+    ]
+  ],
+  "row_order": [
+    0,
+    1,
+    2
+  ],
+  "column_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "layout": "source_order",
+  "normalization": "per_metric_minmax",
+  "artifact_dir": "C:\\Projects\\mission\\data\\zeromodel\\distillation\\01-chapter.md",
+  "limitations": [
+    "VPM intensity is per-metric min/max over the evaluated rows only; it is not an absolute editorial grade.",
+    "The reader's colour bands use declared rubric thresholds over raw scores, not VPM intensity.",
+    "Missing sections are not compiled into this artifact and are never represented as zero."
+  ],
+  "display_note": "This is the authentic ZeroModel VPM. The reader's colours use fixed rubric thresholds on raw scores, not this artifact's min/max intensity."
+}

@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import type {
+  LivingBookQualityMap,
+  LivingBookQualityMapRow,
+} from "../../types/living-book";
+import { QualityMapRail, type QualitySelection } from "./QualityMapRail";
 
-type Block =
+type Block = (
   | { kind: "paragraph"; text: string; sourceSpan?: SourceSpan }
   | { kind: "heading"; level: number; text: string }
   | { kind: "list"; ordered: boolean; items: string[] }
@@ -11,7 +16,8 @@ type Block =
   | { kind: "table"; header: string[]; rows: string[][] }
   | { kind: "rule" }
   | { kind: "image"; src: string; alt: string }
-  | { kind: "figure"; src: string; alt: string; caption: string };
+  | { kind: "figure"; src: string; alt: string; caption: string }
+) & { sourceStart?: number };
 
 export type SourceSpan = {
   unit: "unicode_codepoint";
@@ -105,6 +111,7 @@ function shortcodes(value: string, baseOffset: number, context: SourceContext): 
         src: attrs.src,
         alt: attrs.alt ?? "",
         caption: attrs.caption ?? "",
+        sourceStart: baseOffset + (match.index ?? 0),
       });
     }
     cursor = (match.index ?? 0) + match[0].length;
@@ -140,20 +147,31 @@ function parseBlocks(lines: string[], baseOffset = 0, context?: SourceContext): 
     }
     const image = IMAGE.exec(line.trim());
     if (image) {
-      blocks.push({ kind: "image", alt: image[1], src: image[2] });
+      blocks.push({
+        kind: "image",
+        alt: image[1],
+        src: image[2],
+        sourceStart: lineOffsets[index],
+      });
       index += 1;
       continue;
     }
     if (line.trim().startsWith("```")) {
       const language = line.trim().replace(/^```/, "").trim().toLowerCase();
       const body: string[] = [];
+      const startIndex = index;
       index += 1;
       while (index < lines.length && !lines[index].trim().startsWith("```")) {
         body.push(lines[index]);
         index += 1;
       }
       index += 1;
-      blocks.push({ kind: "code", language, text: body.join("\n") });
+      blocks.push({
+        kind: "code",
+        language,
+        text: body.join("\n"),
+        sourceStart: lineOffsets[startIndex],
+      });
       continue;
     }
     const heading = /^(#{1,4})\s+(.*)$/.exec(line);
@@ -162,22 +180,28 @@ function parseBlocks(lines: string[], baseOffset = 0, context?: SourceContext): 
         kind: "heading",
         level: heading[1].length,
         text: heading[2].trim(),
+        sourceStart: lineOffsets[index],
       });
       index += 1;
       continue;
     }
     if (/^---+$/.test(line.trim())) {
-      blocks.push({ kind: "rule" });
+      blocks.push({ kind: "rule", sourceStart: lineOffsets[index] });
       index += 1;
       continue;
     }
     if (line.trim().startsWith(">")) {
       const body: string[] = [];
+      const startIndex = index;
       while (index < lines.length && lines[index].trim().startsWith(">")) {
         body.push(lines[index].replace(/^\s*>\s?/, ""));
         index += 1;
       }
-      blocks.push({ kind: "quote", text: body.join(" ").trim() });
+      blocks.push({
+        kind: "quote",
+        text: body.join(" ").trim(),
+        sourceStart: lineOffsets[startIndex],
+      });
       continue;
     }
     const unordered = /^\s*[-*]\s+/.test(line);
@@ -185,11 +209,17 @@ function parseBlocks(lines: string[], baseOffset = 0, context?: SourceContext): 
     if (unordered || ordered) {
       const items: string[] = [];
       const pattern = ordered ? /^\s*\d+\.\s+/ : /^\s*[-*]\s+/;
+      const startIndex = index;
       while (index < lines.length && pattern.test(lines[index])) {
         items.push(lines[index].replace(pattern, "").trim());
         index += 1;
       }
-      blocks.push({ kind: "list", ordered, items });
+      blocks.push({
+        kind: "list",
+        ordered,
+        items,
+        sourceStart: lineOffsets[startIndex],
+      });
       continue;
     }
     if (
@@ -198,17 +228,27 @@ function parseBlocks(lines: string[], baseOffset = 0, context?: SourceContext): 
       /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[index + 1])
     ) {
       const header = splitTableRow(line);
+      const startIndex = index;
       index += 2;
       const rows: string[][] = [];
       while (index < lines.length && lines[index].trim().startsWith("|")) {
         rows.push(splitTableRow(lines[index]));
         index += 1;
       }
-      blocks.push({ kind: "table", header, rows });
+      blocks.push({
+        kind: "table",
+        header,
+        rows,
+        sourceStart: lineOffsets[startIndex],
+      });
       continue;
     }
     if (line.trim().startsWith("|")) {
-      blocks.push({ kind: "paragraph", text: line.trim() });
+      blocks.push({
+        kind: "paragraph",
+        text: line.trim(),
+        sourceStart: lineOffsets[index],
+      });
       index += 1;
       continue;
     }
@@ -242,7 +282,12 @@ function parseBlocks(lines: string[], baseOffset = 0, context?: SourceContext): 
       const sourceSpan = context && isSupportedProseBlock(lines, paragraphStartLine, index)
         ? makeSourceSpan(context, start, end)
         : undefined;
-      blocks.push({ kind: "paragraph", text: paragraph.join(" "), sourceSpan });
+      blocks.push({
+        kind: "paragraph",
+        text: paragraph.join(" "),
+        sourceSpan,
+        sourceStart: start,
+      });
     }
   }
   return blocks;
@@ -342,117 +387,207 @@ function MermaidBlock({ code }: { code: string }) {
   return <div className="book-mermaid" ref={ref} aria-label="Diagram" />;
 }
 
+type IndexedBlock = { block: Block; index: number };
+type BlockGroup = {
+  row: LivingBookQualityMapRow | null;
+  blocks: IndexedBlock[];
+};
+
+function groupBlocksForQuality(
+  blocks: Block[],
+  rows: LivingBookQualityMapRow[] | undefined,
+): BlockGroup[] {
+  const indexed = blocks.map((block, index) => ({ block, index }));
+  if (!rows?.length) return [{ row: null, blocks: indexed }];
+  const ordered = [...rows].sort((left, right) => left.char_span[0] - right.char_span[0]);
+  const groups: BlockGroup[] = ordered.map((row) => ({ row, blocks: [] }));
+  const preamble: BlockGroup = { row: null, blocks: [] };
+  for (const item of indexed) {
+    const start =
+      item.block.sourceStart ??
+      ("sourceSpan" in item.block ? item.block.sourceSpan?.start : undefined) ??
+      -1;
+    let target = -1;
+    for (let position = 0; position < ordered.length; position += 1) {
+      if (start >= ordered[position].char_span[0]) target = position;
+    }
+    if (target < 0) preamble.blocks.push(item);
+    else groups[target].blocks.push(item);
+  }
+  const withPreamble = preamble.blocks.length ? [preamble, ...groups] : groups;
+  return withPreamble.filter((group) => group.blocks.length > 0 || group.row);
+}
+
 export function BookMarkdown({
   content,
   projectId,
   sourceSha256,
   onSourceSelect,
+  qualityMap,
+  qualitySelection,
+  onQualitySelect,
 }: {
   content: string;
   projectId: string;
   sourceSha256?: string;
   onSourceSelect?: (selection: SourceSpan) => void;
+  qualityMap?: LivingBookQualityMap | null;
+  qualitySelection?: QualitySelection | null;
+  onQualitySelect?: (row: LivingBookQualityMapRow, dimensionId: string) => void;
 }) {
   const { normalized, context } = normalizeSource(content);
   const { body, offset } = splitFrontMatter(normalized);
   const blocks = shortcodes(body, offset, context);
-  return (
-    <div className="book-prose">
-      {blocks.map((block, index) => {
-        const key = `book-block-${index}`;
-        if (block.kind === "heading") {
-          const Tag = (`h${Math.min(block.level, 4)}` as "h1" | "h2" | "h3" | "h4");
-          return (
-            <Tag key={key} id={slug(block.text)}>
-              {inline(block.text, key)}
-            </Tag>
-          );
-        }
-        if (block.kind === "paragraph") {
-          const span = block.sourceSpan;
-          const mapped = Boolean(onSourceSelect && span && sourceSha256 && /^[a-f0-9]{64}$/i.test(sourceSha256));
-          return (
-            <p
-              key={key}
-              className={mapped ? "book-source-paragraph" : undefined}
-              data-source-mappable={mapped ? "true" : undefined}
-              data-source-start={mapped ? span!.start : undefined}
-              data-source-end={mapped ? span!.end : undefined}
-              data-source-sha256={mapped ? sourceSha256 : undefined}
-              role={mapped ? "button" : undefined}
-              tabIndex={mapped ? 0 : undefined}
-              aria-label={mapped ? `Select source paragraph: ${block.text.slice(0, 100)}` : undefined}
-              onClick={mapped ? () => onSourceSelect!(span!) : undefined}
-              onKeyDown={mapped ? (event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  onSourceSelect!(span!);
+  const groups = groupBlocksForQuality(blocks, qualityMap?.rows);
+  const dimensions = [...(qualityMap?.rubric.dimensions ?? [])].sort(
+    (left, right) => left.order - right.order,
+  );
+
+  function renderBlock(block: Block, index: number) {
+    const key = `book-block-${index}`;
+    if (block.kind === "heading") {
+      const Tag = `h${Math.min(block.level, 4)}` as "h1" | "h2" | "h3" | "h4";
+      return (
+        <Tag key={key} id={slug(block.text)}>
+          {inline(block.text, key)}
+        </Tag>
+      );
+    }
+    if (block.kind === "paragraph") {
+      const span = block.sourceSpan;
+      const mapped = Boolean(
+        onSourceSelect && span && sourceSha256 && /^[a-f0-9]{64}$/i.test(sourceSha256),
+      );
+      return (
+        <p
+          key={key}
+          className={mapped ? "book-source-paragraph" : undefined}
+          data-source-mappable={mapped ? "true" : undefined}
+          data-source-start={mapped ? span!.start : undefined}
+          data-source-end={mapped ? span!.end : undefined}
+          data-source-sha256={mapped ? sourceSha256 : undefined}
+          role={mapped ? "button" : undefined}
+          tabIndex={mapped ? 0 : undefined}
+          aria-label={mapped ? `Select source paragraph: ${block.text.slice(0, 100)}` : undefined}
+          onClick={mapped ? () => onSourceSelect!(span!) : undefined}
+          onKeyDown={
+            mapped
+              ? (event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onSourceSelect!(span!);
+                  }
                 }
-              } : undefined}
-            >{inline(block.text, key)}</p>
-          );
-        }
-        if (block.kind === "quote") {
-          return <blockquote key={key}>{inline(block.text, key)}</blockquote>;
-        }
-        if (block.kind === "code") {
-          if (block.language === "mermaid") return <MermaidBlock key={key} code={block.text} />;
-          return (
-            <pre key={key} className="markdown-code">
-              <code>{block.text}</code>
-            </pre>
-          );
-        }
-        if (block.kind === "rule") return <hr key={key} />;
-        if (block.kind === "image") {
-          return (
-            <figure key={key} className="book-figure">
-              <img src={assetUrl(projectId, block.src)} alt={block.alt} loading="lazy" />
-              {block.alt ? <figcaption>{block.alt}</figcaption> : null}
-            </figure>
-          );
-        }
-        if (block.kind === "figure") {
-          return (
-            <figure key={key} className="book-figure">
-              <img src={assetUrl(projectId, block.src)} alt={block.alt} loading="lazy" />
-              {block.caption ? <figcaption>{inline(block.caption, key)}</figcaption> : null}
-            </figure>
-          );
-        }
-        if (block.kind === "table") {
-          return (
-            <div className="markdown-table-wrap" key={key}>
-              <table className="markdown-table">
-                <thead>
-                  <tr>
-                    {block.header.map((cell, cellIndex) => (
-                      <th key={`${key}-h-${cellIndex}`}>{inline(cell, `${key}-h-${cellIndex}`)}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {block.rows.map((row, rowIndex) => (
-                    <tr key={`${key}-r-${rowIndex}`}>
-                      {block.header.map((_cell, cellIndex) => (
-                        <td key={`${key}-c-${rowIndex}-${cellIndex}`}>
-                          {inline(row[cellIndex] || "", `${key}-c-${rowIndex}-${cellIndex}`)}
-                        </td>
-                      ))}
-                    </tr>
+              : undefined
+          }
+        >
+          {inline(block.text, key)}
+        </p>
+      );
+    }
+    if (block.kind === "quote") {
+      return <blockquote key={key}>{inline(block.text, key)}</blockquote>;
+    }
+    if (block.kind === "code") {
+      if (block.language === "mermaid") return <MermaidBlock key={key} code={block.text} />;
+      return (
+        <pre key={key} className="markdown-code">
+          <code>{block.text}</code>
+        </pre>
+      );
+    }
+    if (block.kind === "rule") return <hr key={key} />;
+    if (block.kind === "image") {
+      return (
+        <figure key={key} className="book-figure">
+          <img src={assetUrl(projectId, block.src)} alt={block.alt} loading="lazy" />
+          {block.alt ? <figcaption>{block.alt}</figcaption> : null}
+        </figure>
+      );
+    }
+    if (block.kind === "figure") {
+      return (
+        <figure key={key} className="book-figure">
+          <img src={assetUrl(projectId, block.src)} alt={block.alt} loading="lazy" />
+          {block.caption ? <figcaption>{inline(block.caption, key)}</figcaption> : null}
+        </figure>
+      );
+    }
+    if (block.kind === "table") {
+      return (
+        <div className="markdown-table-wrap" key={key}>
+          <table className="markdown-table">
+            <thead>
+              <tr>
+                {block.header.map((cell, cellIndex) => (
+                  <th key={`${key}-h-${cellIndex}`}>{inline(cell, `${key}-h-${cellIndex}`)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, rowIndex) => (
+                <tr key={`${key}-r-${rowIndex}`}>
+                  {block.header.map((_cell, cellIndex) => (
+                    <td key={`${key}-c-${rowIndex}-${cellIndex}`}>
+                      {inline(row[cellIndex] || "", `${key}-c-${rowIndex}-${cellIndex}`)}
+                    </td>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          );
-        }
-        const Tag = block.ordered ? "ol" : "ul";
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+    const Tag = block.ordered ? "ol" : "ul";
+    return (
+      <Tag key={key}>
+        {block.items.map((item, itemIndex) => (
+          <li key={`${key}-${itemIndex}`}>{inline(item, `${key}-${itemIndex}`)}</li>
+        ))}
+      </Tag>
+    );
+  }
+
+  if (!qualityMap) {
+    return (
+      <div className="book-prose">
+        {groups.flatMap((group) =>
+          group.blocks.map(({ block, index }) => renderBlock(block, index)),
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="book-prose has-quality-map">
+      {groups.map((group) => {
+        const key = group.row?.section_id ?? "preamble";
         return (
-          <Tag key={key}>
-            {block.items.map((item, itemIndex) => (
-              <li key={`${key}-${itemIndex}`}>{inline(item, `${key}-${itemIndex}`)}</li>
-            ))}
-          </Tag>
+          <section
+            key={key}
+            className={`book-quality-section${
+              qualitySelection?.sectionId === group.row?.section_id ? " is-selected" : ""
+            }`}
+            data-quality-section={group.row?.section_id}
+            data-quality-status={group.row?.status}
+          >
+            {group.row ? (
+              <QualityMapRail
+                row={group.row}
+                dimensions={dimensions}
+                selection={qualitySelection ?? null}
+                onSelect={onQualitySelect}
+              />
+            ) : (
+              <div className="book-quality-rail is-empty" aria-hidden="true" />
+            )}
+            <div className="book-quality-section-text">
+              {group.blocks.map(({ block, index }) => (
+                <Fragment key={`section-${key}-${index}`}>{renderBlock(block, index)}</Fragment>
+              ))}
+            </div>
+          </section>
         );
       })}
     </div>

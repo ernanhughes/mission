@@ -373,6 +373,19 @@ async def quality(
     return await _run(service.quality(session, request.app.state.settings, project_id, chapter_id))
 
 
+@router.get("/projects/{project_id}/quality-map")
+async def quality_map(
+    project_id: str,
+    request: Request,
+    chapter_id: str = Query(..., min_length=1, max_length=256),
+    session: Session = Depends(get_session),
+):
+    """Read-only section quality map; never starts a model or writes the book."""
+    return await _run(
+        service.quality_map(session, request.app.state.settings, project_id, chapter_id)
+    )
+
+
 @router.get("/projects/{project_id}/improvement/preview")
 async def improvement_preview(
     project_id: str,

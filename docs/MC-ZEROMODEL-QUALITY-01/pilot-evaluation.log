@@ -1,0 +1,41 @@
+evaluating 0: Opening (438 words)
+recorded mqeval:1650b6b0a8f8 'Opening' overall=4.17 model=opencode-go/deepseek-v4.1-flash
+evaluating 5: Six ways distillation can fail (353 words)
+recorded mqeval:c77764a8a9ca 'Six ways distillation can fail' overall=3.5 model=opencode-go/deepseek-v4.1-flash
+evaluating 11: What comes next (288 words)
+recorded mqeval:44f3a10edd85 'What comes next' overall=3.67 model=opencode-go/deepseek-v4.1-flash
+{
+  "chapter_revision": "c9680db5f436ba85b641b2c55a217e12ea9111fafcb1ccf468b3dd60de53ce5c",
+  "observations": [
+    {
+      "evaluation_id": "mqeval:1650b6b0a8f8",
+      "section_id": "7e4a847c93e6dffb987cf9a182b8e09bce057d3d3a4341295b85028d0fae75f0",
+      "title": "Opening",
+      "overall": 4.17,
+      "char_span": [
+        525,
+        3087
+      ]
+    },
+    {
+      "evaluation_id": "mqeval:c77764a8a9ca",
+      "section_id": "7307126af6f4cde4e1988503e19b040a060e78129b8a5c15c20cd78afab282d5",
+      "title": "Six ways distillation can fail",
+      "overall": 3.5,
+      "char_span": [
+        11738,
+        13958
+      ]
+    },
+    {
+      "evaluation_id": "mqeval:44f3a10edd85",
+      "section_id": "5a5eb8506d4bbb123952ee5dde04e373eb4d869d06773ba02f80a3e1975232e2",
+      "title": "What comes next",
+      "overall": 3.67,
+      "char_span": [
+        23035,
+        25036
+      ]
+    }
+  ]
+}

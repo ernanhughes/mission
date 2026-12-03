@@ -154,6 +154,156 @@ export type LivingBookStatus = {
   book: LivingBookDetails | null;
 };
 
+export type LivingBookQualityMapBand = {
+  id: string;
+  label: string;
+  min_score: number;
+  max_score: number;
+  tone: string;
+};
+
+export type LivingBookQualityMapDimension = {
+  id: string;
+  label: string;
+  order: number;
+  higher_is_better: boolean;
+  scale: { min: number; max: number };
+  thresholds: { strong_min: number; moderate_min: number };
+};
+
+export type LivingBookQualityMapCell = {
+  score: number;
+  band: string | null;
+  band_label: string | null;
+  evidence: string;
+  evidence_validated: boolean;
+};
+
+export type LivingBookQualityMapRow = {
+  section_id: string;
+  ordinal: number;
+  level: number;
+  title: string;
+  char_span: [number, number];
+  section_sha256: string;
+  word_count: number;
+  status: string;
+  reason: string;
+  evaluation_id: string | null;
+  observed_at: string | null;
+  model: string | null;
+  rubric_id: string | null;
+  rubric_version: number | null;
+  dimensions: Record<string, LivingBookQualityMapCell | null>;
+  overall: number | null;
+  findings: Array<Record<string, any>>;
+  limitations: string[];
+  execution?: {
+    transport?: string;
+    strategy?: string;
+    input_tokens?: number | null;
+    output_tokens?: number | null;
+    cost_usd?: number | null;
+    token_usage?: string;
+  };
+  source_path?: string;
+  section_title_recorded?: string;
+};
+
+export type LivingBookQualityMapVpm = {
+  status: string;
+  detail?: string;
+  report_id?: string;
+  artifact_ref?: { artifact_kind: string; artifact_id: string };
+  vpm_artifact_ref?: { artifact_kind: string; artifact_id: string };
+  score_table_ref?: { artifact_kind: string; artifact_id: string };
+  adapted_report_ref?: { artifact_kind: string; artifact_id: string };
+  adapter_contract_ref?: { artifact_kind: string; artifact_id: string };
+  layout_recipe_ref?: { artifact_kind: string; artifact_id: string };
+  receipt_id?: string;
+  closure_checks?: number;
+  rows?: number;
+  columns?: number;
+  normalized_values?: number[][];
+  raw_values?: number[][];
+  row_order?: number[];
+  column_order?: number[];
+  dimension_ids?: string[];
+  layout?: string;
+  normalization?: string;
+  display_note?: string;
+  limitations?: string[];
+};
+
+export type LivingBookQualityMap = {
+  schema: string;
+  generated_at: string;
+  project_id: string;
+  book: { title: string; manuscript_root?: string };
+  chapter: {
+    chapter_id: string;
+    title?: string | null;
+    revision: string;
+    source_revision?: string;
+    rendered_revision?: string;
+    recorded_sha256?: string;
+    source_identity: string;
+    markdown_sha256: string;
+    word_count?: number | null;
+  };
+  rubric: {
+    id: string;
+    version: number;
+    scale: { min: number; max: number };
+    aggregation: string;
+    dimensions: LivingBookQualityMapDimension[];
+    bands: LivingBookQualityMapBand[];
+    band_note: string;
+  };
+  coverage: {
+    sections_total: number;
+    current: number;
+    stale: number;
+    partial: number;
+    not_evaluated: number;
+    unverified: number;
+    unavailable: number;
+    unmapped_historical: number;
+    evaluated_fraction: number;
+  };
+  rows: LivingBookQualityMapRow[];
+  overview: {
+    strongest: Array<{
+      section_id: string;
+      title: string;
+      overall: number;
+      weakest_dimension: string | null;
+      weakest_score: number | null;
+    }>;
+    weakest: Array<{
+      section_id: string;
+      title: string;
+      overall: number;
+      weakest_dimension: string | null;
+      weakest_score: number | null;
+    }>;
+    dimension_means: Record<string, number>;
+    note: string;
+  };
+  unmapped_historical: Array<{
+    evaluation_id: string;
+    section_id: string;
+    section_title: string | null;
+    observed_at: string | null;
+    status: string;
+    overall: number | null;
+    reason: string;
+  }>;
+  vpm: LivingBookQualityMapVpm;
+  workbench: { url: string; chapter_link: string; note: string };
+  limitations: string[];
+};
+
 export type LivingBookChapterContent = {
   chapter_id: string;
   path: string;

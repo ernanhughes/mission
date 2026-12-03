@@ -238,6 +238,21 @@ class RuntimeSettings:
     writer_quality_runner: str | None = field(
         default_factory=lambda: os.environ.get("MISSION_CONTROL_WRITER_QUALITY_RUNNER")
     )
+    # ZeroModel is a local workspace, not yet a published dependency of
+    # Mission Control. The bridge imports only its core/artifacts packages
+    # from this checkout; unset means the visual quality map still renders
+    # raw scores but reports its VPM artifact as unavailable.
+    zeromodel_repo: Path = field(
+        default_factory=lambda: _env_path(
+            "MISSION_CONTROL_ZEROMODEL_PATH", Path(r"C:\Projects\zeromodel")
+        )
+    )
+    zeromodel_artifact_dir: Path = field(
+        default_factory=lambda: _env_path(
+            "MISSION_CONTROL_ZEROMODEL_ARTIFACTS",
+            _repo_root() / "data" / "zeromodel",
+        )
+    )
     # ALIVE is the living-book engine. The gateway refuses a non-loopback URL.
     alive_url: str = field(
         default_factory=lambda: os.environ.get("MISSION_CONTROL_ALIVE_URL", "http://127.0.0.1:8000")
