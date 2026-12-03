@@ -119,6 +119,14 @@ function Get-WorkerPort {
 
 function Resolve-Config {
     $root = "C:\Projects\$name"
+    if ($name -eq 'workbench' -and $env:WORKBENCH_REPOSITORY) {
+        $configuredRoot = [Environment]::ExpandEnvironmentVariables([string]$env:WORKBENCH_REPOSITORY).TrimEnd('\')
+        if (-not [System.IO.Path]::IsPathRooted($configuredRoot) -or
+            -not (Test-Path -LiteralPath $configuredRoot -PathType Container)) {
+            throw 'WORKBENCH_REPOSITORY must name an existing absolute Workbench repository directory.'
+        }
+        $root = $configuredRoot
+    }
     $defaultPort = switch ($name) {
         worker { Get-WorkerPort }
         writer { 8010 }

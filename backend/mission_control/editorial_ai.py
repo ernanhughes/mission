@@ -12,7 +12,7 @@ import re
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 from urllib.parse import quote, urlsplit
 
 import httpx
@@ -388,8 +388,9 @@ def _workbench_url(settings) -> str:
     return raw
 
 
-async def admit_proposal(request, session: Session, payload) -> dict[str, Any]:
-    _require_local_same_origin(request)
+async def admit_proposal(request, session: Session, payload, *, internal_service: bool = False) -> dict[str, Any]:
+    if not internal_service:
+        _require_local_same_origin(request)
     source = await _source(request, session, payload.project_id, payload.chapter_id, capture_ref=payload.capture_ref,
                            source_mode=payload.source_mode, source_sha256=payload.source_sha256, start=payload.start,
                            end=payload.end, selected_text=payload.selected_text, selected_sha256=payload.selected_sha256)
@@ -428,8 +429,14 @@ async def admit_proposal(request, session: Session, payload) -> dict[str, Any]:
     try:
         async with httpx.AsyncClient(timeout=15.0, trust_env=False, follow_redirects=False) as client:
             origin = _workbench_url(request.app.state.settings).rstrip("/")
-            response = await client.post(f"{origin}/api/review-studio/candidates", json=body,
-                                         headers={"Origin": origin, "Sec-Fetch-Site": "same-origin"})
+            if internal_service:
+                body["admission_mode"] = "mission_control_service"
+                path = "service-candidates"
+                headers = {"X-Review-Studio-Service-Caller": "mission-control"}
+            else:
+                path = "candidates"
+                headers = {"Origin": origin, "Sec-Fetch-Site": "same-origin"}
+            response = await client.post(f"{origin}/api/review-studio/{path}", json=body, headers=headers)
         try:
             result = response.json()
         except ValueError:
@@ -471,9 +478,11 @@ async def review_studio_workbench_action(request, conversation_id: str, proposal
         raise EditorialProblem(404, "unknown_review_action", "Unknown Review Studio proposal action.")
     if action in {"writer-validation", "approval", "apply", "undo"}:
         _require_local_same_origin(request)
-    url = (f"{_workbench_url(request.app.state.settings)}/api/conversations/"
-           f"{quote(conversation_id, safe='')}/review-studio/proposals/{quote(proposal_id, safe='')}/{action}")
     workbench_origin = _workbench_url(request.app.state.settings).rstrip("/")
+    url = (f"{workbench_origin}/api/conversations/"
+           f"{quote(conversation_id, safe='')}/review-studio/proposals/{quote(proposal_id, safe='')}")
+    if action != "state":
+        url += f"/{action}"
     try:
         async with httpx.AsyncClient(timeout=180.0 if action == "writer-validation" else 60.0,
                                      trust_env=False, follow_redirects=False) as client:

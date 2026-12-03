@@ -78,6 +78,22 @@ export function ReviewStudioPage() {
   const writer = useApi<WriterWorkspace>("/api/writer/books");
   const aliveArtifacts = useApi<AliveArtifactWorkspace>("/api/living-book/artifacts");
   const [params, setParams] = useSearchParams();
+  const proposalConversationId = params.get("proposal_conversation_id") || "";
+  const proposalId = params.get("proposal_id") || "";
+  const [linkedProposal, setLinkedProposal] = useState<Record<string, any> | null>(null);
+  const [linkedProposalError, setLinkedProposalError] = useState<string | null>(null);
+  const [linkedProposalLoading, setLinkedProposalLoading] = useState(false);
+  useEffect(() => {
+    if (!proposalConversationId || !proposalId) { setLinkedProposal(null); setLinkedProposalError(null); return; }
+    let active = true;
+    setLinkedProposalLoading(true);
+    setLinkedProposalError(null);
+    api.get<Record<string, any>>(`/api/editorial-ai/proposals/${encodeURIComponent(proposalConversationId)}/${encodeURIComponent(proposalId)}`)
+      .then((value) => { if (active) setLinkedProposal(value); })
+      .catch((error) => { if (active) setLinkedProposalError(errorMessage(error)); })
+      .finally(() => { if (active) setLinkedProposalLoading(false); });
+    return () => { active = false; };
+  }, [proposalConversationId, proposalId]);
   const writerArtifactResult = useMemo(() => flattenArtifacts(writer.data?.books), [writer.data?.books]);
   const artifactResult = useMemo(() => {
     const items = [...writerArtifactResult.items];
@@ -307,6 +323,27 @@ export function ReviewStudioPage() {
         description="Open a real Writer chapter in the existing ALIVE renderer, refine a selected passage, and export a suggestion. The source remains read only."
         actions={<Link className="button button-secondary" to="/inbox"><ArrowLeft size={15} /> Inbox</Link>}
       />
+
+      {proposalConversationId && proposalId ? <section className="review-linked-proposal" aria-label="Authoritative pending Workbench proposal">
+        <h2>Workbench proposal {proposalId}</h2>
+        {linkedProposalLoading ? <LoadingBlock label="Reading the authoritative Workbench proposal…" /> : null}
+        {linkedProposalError ? <InlineError message={linkedProposalError} /> : null}
+        {linkedProposal?.proposal ? (() => {
+          const proposal = linkedProposal.proposal as Record<string, any>;
+          const provenance = (proposal.provenance || {}) as Record<string, any>;
+          const source = (provenance.source || {}) as Record<string, any>;
+          const generation = (provenance.generation || {}) as Record<string, any>;
+          const critique = (provenance.critique || {}) as Record<string, any>;
+          return <div>
+            <Tag>{String(linkedProposal.status || proposal.status || "unknown")}</Tag>
+            <p>This panel reads the proposal directly from Workbench. It does not record approval or apply the change.</p>
+            <p><strong>Project / chapter:</strong> {String(provenance.project_id || "unknown")} / {chapterLabel(String(proposal.path || ""))}</p>
+            <p><strong>Source:</strong> capture {String(source.alive_capture_ref || "unknown")} · SHA-256 {String(source.alive_source_sha256 || "unknown")}</p>
+            <p><strong>Worker:</strong> generation {String(generation.worker_request_id || "unknown")} ({String(generation.model || "unknown")}); critique {String(critique.worker_request_id || "unknown")} ({String(critique.model || "unknown")})</p>
+            <div className="review-candidate-compare"><div><strong>Original</strong><pre>{String(proposal.original || "")}</pre></div><div><strong>Pending replacement</strong><pre>{String(proposal.replacement || "")}</pre></div></div>
+          </div>;
+        })() : null}
+      </section> : null}
 
       {writer.loading ? <LoadingBlock label="Loading Writer artifacts…" /> : null}
       {writer.error ? <InlineError message={errorMessage(writer.error)} /> : null}

@@ -1,0 +1,5 @@
+# AR-06 — Stephanie handoff status
+
+Mission Control exposes the reusable registered-book and proposal-status boundaries needed for a read-only Stephanie slice. The Review Studio state proxy now reads the Workbench proposal resource correctly, including after Mission restart. The isolated proposal's Writer receipt, qualification approval, apply, ALIVE read-back and undo are demonstrated; the proposal is now undone and both isolated and canonical books are at baseline.
+
+The Worker-only persistent chat/tool loop is now implemented and deterministic-tested in Stephanie; no managed authenticated conversation was exercised in this pass. Activate it through the managed lifecycle only after existing owner authentication is configured. Use Mission APIs for read-only evidence and the existing user-directed proposal admission path; do not let Stephanie impersonate approval. Keep canonical apply behind authenticated operator authority. Direct ZeroMQ consumer recovery and independent review remain AR-05 follow-up gates before claiming full ecosystem readiness.
