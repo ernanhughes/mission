@@ -22,7 +22,7 @@ The Applications page now controls both core services and catalogue applications
 - `backend/tests/test_processes.py`: added Windows launch-flag assertions; the real-process launch test is marked `long` and `integration`.
 - `docs/APP-LIFECYCLE-01-IMPLEMENTATION.md`: documented hidden launches.
 
-The changes are in the working tree and are **not committed**.
+The changes are committed on `main` and are being consolidated with the other application changes for push.
 
 ## Verification
 
