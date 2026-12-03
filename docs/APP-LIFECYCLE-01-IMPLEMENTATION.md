@@ -19,6 +19,24 @@ graceful self-restart endpoint; Mission Control stop now uses its new bounded
 were stopped in reverse order and started in dependency order during live
 qualification.
 
+All managed service processes are created without a console window. The
+catalogue process manager and Mission Control's self-restart endpoint combine
+`CREATE_NO_WINDOW` with detached process-group ownership; the core lifecycle
+helper does the same while retaining its identity-checked CTRL+BREAK stop and
+restart flow. Logs and readiness checks remain managed by Mission Control/the
+shared lifecycle helper.
+
+Core services registered in Mission Control's Applications page now route
+Start, Stop, Restart, Open and startup-profile activation through the shared
+`app-lifecycle.ps1` helper. This avoids launching a second copy through the
+generic process manager. The helper remains responsible for configured ports,
+readiness, PID/process identity validation, graceful shutdown, and refusing a
+mismatched port owner. Workbench lifecycle resolution prefers its persisted
+user setting when Mission Control has inherited an old environment block.
+Headless helper invocations keep their console hidden while sending diagnostics
+through a redirected output file; this avoids PowerShell 5 console-host errors
+and pipe handles inherited by long-running service children.
+
 ## Process and configuration decisions
 
 - Process identity matches repository command lines as well as executable

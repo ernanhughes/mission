@@ -10,8 +10,89 @@ from fastapi.testclient import TestClient
 
 from helpers import FIXTURES, make_fixture_application, open_client, stop_all
 from mission_control.config import RuntimeSettings
-from mission_control.models import ProcessInstance
+from mission_control.api import health
+from mission_control.models import Application, HealthObservation, ProcessInstance
 from mission_control.persistence.db import now_iso
+from mission_control.processes import manager as process_manager
+from mission_control.processes.core_lifecycle import CoreLifecycleStatus
+from mission_control.api import applications as applications_api
+
+
+def test_windows_managed_launches_suppress_console_windows() -> None:
+    if sys.platform != "win32":
+        pytest.skip("Windows process creation flags are only available on Windows")
+    assert process_manager.WINDOWS_FLAGS & process_manager.subprocess.CREATE_NO_WINDOW
+    assert process_manager.WINDOWS_FLAGS & process_manager.subprocess.DETACHED_PROCESS
+    assert process_manager.WINDOWS_FLAGS & process_manager.subprocess.CREATE_NEW_PROCESS_GROUP
+    assert health._WINDOWS_RESTART_FLAGS & health.subprocess.CREATE_NO_WINDOW
+    assert health._WINDOWS_RESTART_FLAGS & health.subprocess.DETACHED_PROCESS
+
+
+def test_core_application_actions_delegate_to_shared_lifecycle_helper(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[str, str]] = []
+
+    def fake_lifecycle(_root, application_id: str, action: str) -> CoreLifecycleStatus:
+        calls.append((application_id, action))
+        return CoreLifecycleStatus(
+            application=application_id,
+            status="healthy",
+            ownership="managed",
+            pid=12345,
+            health="passed",
+            readiness="ready",
+            detail="Identity and readiness checks passed.",
+            endpoint="http://127.0.0.1:8000/api/v1/health",
+        )
+
+    async def fake_check_health(_application_id: str):
+        return None
+
+    monkeypatch.setattr(applications_api, "run_core_lifecycle", fake_lifecycle)
+    monkeypatch.setattr(
+        client.app.state.process_manager, "check_health", fake_check_health
+    )
+    monkeypatch.setattr(
+        client.app.state.process_manager,
+        "launch",
+        lambda *_args, **_kwargs: pytest.fail("Core services must use the shared lifecycle helper"),
+    )
+
+    for action in ("start", "stop", "restart"):
+        route = "launch" if action == "start" else action
+        response = client.post(
+            f"/api/applications/alive/{route}",
+            json={"confirm": True} if action != "stop" else None,
+        )
+        assert response.status_code in {200, 201}, response.text
+        assert response.json()["action"] == action
+        assert response.json()["ownership"] == "managed"
+
+    assert calls == [("alive", "start"), ("alive", "stop"), ("alive", "restart")]
+
+
+def test_healthy_core_service_shows_mission_control_stop_and_restart_actions(
+    client: TestClient,
+) -> None:
+    with client.app.state.database.session() as session:
+        assert session.get(Application, "alive") is not None
+        session.add(
+            HealthObservation(
+                application_id="alive",
+                state="healthy",
+                detail="ALIVE health endpoint passed.",
+                observed_at=now_iso(),
+                stale_after_seconds=60,
+            )
+        )
+    response = client.get("/api/applications/alive")
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["status"]["ownership"] == "managed"
+    assert payload["actions"]["launch"]["enabled"] is False
+    assert payload["actions"]["stop"]["enabled"] is True
+    assert payload["actions"]["restart"]["enabled"] is True
 
 
 def wait_for_status(client: TestClient, process_id: str, expected: set[str], timeout: float = 8.0) -> dict:
@@ -57,6 +138,7 @@ def test_shutdown_endpoint_is_unavailable_without_managed_uvicorn(client: TestCl
 
 
 @pytest.mark.integration
+@pytest.mark.long
 def test_real_process_launch_logs_and_stop(client: TestClient) -> None:
     make_fixture_application(client, app_id="real-process", name="Real Process", arguments=["hello"])
     response = client.post("/api/applications/real-process/launch", json={})

@@ -25,6 +25,7 @@ from mission_control.models import (
 )
 from mission_control.persistence.db import now_iso
 from mission_control.processes.manager import ProcessManager
+from mission_control.processes.core_lifecycle import CORE_LIFECYCLE_APPLICATIONS
 from mission_control.schemas import (
     ActionState,
     ApplicationActions,
@@ -286,6 +287,21 @@ def build_application_read(
     enabled_definitions = [item for item in all_definitions if item.enabled]
     launchable = any(item.launch_type in {"command", "server"} for item in enabled_definitions)
     status = _definition_status(session, application)[0]
+    if (
+        application.id in CORE_LIFECYCLE_APPLICATIONS
+        and status.state == "running"
+        and status.ownership == "external"
+    ):
+        status = status.model_copy(
+            update={
+                "ownership": "managed",
+                "label": "Running",
+                "detail": (
+                    "Healthy and managed through Mission Control's identity-checked core "
+                    "service lifecycle. The manager refuses mismatched port owners."
+                ),
+            }
+        )
     active = None
     if manager is not None:
         manager.reconcile_live(session, application.id)
@@ -337,8 +353,13 @@ def build_application_read(
         )
     elif active:
         launch_reason = "A managed process is already running."
+    elif application.id in CORE_LIFECYCLE_APPLICATIONS and status.state == "running":
+        launch_reason = "This core service is already running. Use Restart to replace it; Launch will not create a second instance."
     launch_enabled = launch_reason is None
-    stop_reason = None if active else "No Mission Control-owned process is running."
+    core_service_running = (
+        application.id in CORE_LIFECYCLE_APPLICATIONS and status.state == "running"
+    )
+    stop_reason = None if active or core_service_running else "No Mission Control-managed process is running."
     open_repo_reason = None
     if not repository_ok:
         open_repo_reason = "No existing primary repository path is configured."
@@ -346,7 +367,7 @@ def build_application_read(
         open_repo_reason = editor_reason
     actions = ApplicationActions(
         launch=ActionState(enabled=launch_enabled, reason=launch_reason),
-        stop=ActionState(enabled=bool(active), reason=stop_reason),
+        stop=ActionState(enabled=bool(active) or core_service_running, reason=stop_reason),
         restart=ActionState(
             enabled=launchable and application.enabled and not application.archived,
             reason=launch_reason if not launchable else None,

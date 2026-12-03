@@ -26,6 +26,14 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api", tags=["health"])
 
+_WINDOWS_RESTART_FLAGS = (
+    subprocess.DETACHED_PROCESS
+    | subprocess.CREATE_NEW_PROCESS_GROUP
+    | subprocess.CREATE_NO_WINDOW
+    if sys.platform == "win32"
+    else 0
+)
+
 
 class RestartRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -293,11 +301,6 @@ def restart_backend(
     if payload is not None and payload.workbench_url is not None:
         child_env["MISSION_CONTROL_WORKBENCH_URL"] = _validate_workbench_url(payload.workbench_url)
     try:
-        creation_flags = (
-            subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-            if sys.platform == "win32"
-            else 0
-        )
         subprocess.Popen(
             command,
             cwd=str(settings.repo_root),
@@ -305,7 +308,7 @@ def restart_backend(
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             close_fds=True,
-            creationflags=creation_flags,
+            creationflags=_WINDOWS_RESTART_FLAGS,
             env=child_env,
         )
     except OSError:  # pragma: no cover - defensive

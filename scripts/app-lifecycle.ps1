@@ -5,15 +5,39 @@ param(
     [Parameter(Mandatory)] [ValidateSet('start','stop','restart','status','help')] [string]$Action,
     [int]$Port,
     [switch]$Force,
-    [switch]$Json
+    [switch]$Json,
+    [switch]$Headless
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Headless) { $ProgressPreference = 'SilentlyContinue' }
 $name = $Application.ToLowerInvariant()
 $lifecycleRoot = Join-Path $env:LOCALAPPDATA 'ApplicationLifecycle'
 $stateRoot = Join-Path $lifecycleRoot 'instances'
 $logRoot = Join-Path $lifecycleRoot 'logs'
 New-Item -ItemType Directory -Force -Path $stateRoot,$logRoot | Out-Null
+
+# PowerShell 5's ConsoleHost may throw from Write-Host when CREATE_NO_WINDOW
+# is used. Route headless lifecycle output through its redirected stdout pipe;
+# preserve the standard coloured console output for interactive invocations.
+function Write-Host {
+    param(
+        [Parameter(Position=0)] [AllowNull()] [object]$Object,
+        [ConsoleColor]$ForegroundColor,
+        [ConsoleColor]$BackgroundColor,
+        [switch]$NoNewline
+    )
+    if ($Headless) {
+        if ($NoNewline) { [Console]::Out.Write([string]$Object) }
+        else { [Console]::Out.WriteLine([string]$Object) }
+        return
+    }
+    $forward = @{ Object = $Object }
+    if ($PSBoundParameters.ContainsKey('ForegroundColor')) { $forward.ForegroundColor = $ForegroundColor }
+    if ($PSBoundParameters.ContainsKey('BackgroundColor')) { $forward.BackgroundColor = $BackgroundColor }
+    if ($NoNewline) { $forward.NoNewline = $true }
+    Microsoft.PowerShell.Utility\Write-Host @forward
+}
 
 if (-not ('ApplicationLifecycle.NativeProcess' -as [type])) {
     Add-Type -TypeDefinition @'
@@ -84,7 +108,7 @@ namespace ApplicationLifecycle {
             PROCESS_INFORMATION pi;
             string command = "\"" + executable + "\"" + (String.IsNullOrEmpty(arguments) ? "" : " " + arguments);
             bool ok = CreateProcessW(executable, new StringBuilder(command), IntPtr.Zero, IntPtr.Zero,
-                true, 0x00000010 | 0x00000200, IntPtr.Zero, cwd, ref si, out pi); // NEW_CONSOLE | NEW_PROCESS_GROUP
+                true, 0x08000000 | 0x00000200, IntPtr.Zero, cwd, ref si, out pi); // CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
             int errorCode = Marshal.GetLastWin32Error();
             CloseHandle(input); CloseHandle(output); CloseHandle(error);
             if (!ok) throw new System.ComponentModel.Win32Exception(errorCode);
@@ -119,8 +143,25 @@ function Get-WorkerPort {
 
 function Resolve-Config {
     $root = "C:\Projects\$name"
-    if ($name -eq 'workbench' -and $env:WORKBENCH_REPOSITORY) {
-        $configuredRoot = [Environment]::ExpandEnvironmentVariables([string]$env:WORKBENCH_REPOSITORY).TrimEnd('\')
+    if ($name -eq 'workbench') {
+        # A long-running parent process can retain an old environment block
+        # after the user updates this setting. Prefer the persisted user value,
+        # then the machine value, and finally the inherited process value.
+        $configuredValues = @(
+            [Environment]::GetEnvironmentVariable('WORKBENCH_REPOSITORY','User'),
+            [Environment]::GetEnvironmentVariable('WORKBENCH_REPOSITORY','Machine'),
+            $env:WORKBENCH_REPOSITORY
+        )
+        $configuredRoot = $null
+        foreach ($candidate in $configuredValues) {
+            if (-not $candidate) { continue }
+            $expanded = [Environment]::ExpandEnvironmentVariables([string]$candidate).TrimEnd('\')
+            if ([System.IO.Path]::IsPathRooted($expanded) -and
+                (Test-Path -LiteralPath $expanded -PathType Container)) {
+                $configuredRoot = $expanded
+                break
+            }
+        }
         if (-not [System.IO.Path]::IsPathRooted($configuredRoot) -or
             -not (Test-Path -LiteralPath $configuredRoot -PathType Container)) {
             throw 'WORKBENCH_REPOSITORY must name an existing absolute Workbench repository directory.'
@@ -374,7 +415,7 @@ function Stop-Application($config,[bool]$forceRequested) {
 function Show-Status($config) {
     $runtime = Get-Runtime $config
     $result = [ordered]@{ application=$config.Name; status=$runtime.status; ownership=$runtime.ownership; host='127.0.0.1'; port=$config.Port; pid=$runtime.pid; process_started=$runtime.process.CreationDate; executable=$runtime.process.ExecutablePath; repository=$config.Root; health_url=$config.HealthUrl; health=$(if ($runtime.status -eq 'healthy') {'passed'} elseif ($runtime.status -eq 'unhealthy') {'failed'} else {'unknown'}); readiness=$(if ($runtime.status -eq 'healthy') {'ready'} elseif ($runtime.status -eq 'starting') {'starting'} else {'not_ready'}); detail=$runtime.detail }
-    if ($Json) { $result | ConvertTo-Json -Depth 5; return 0 }
+    if ($Json) { Write-Output ($result | ConvertTo-Json -Depth 5); return }
     Write-Host "$($config.Name.ToUpperInvariant()) STATUS" -ForegroundColor Cyan
     Write-Host "Repository: $($config.Root)"
     Write-Host "Endpoint:   http://127.0.0.1:$($config.Port)"
@@ -405,6 +446,25 @@ function Restart-Mission($config) {
     while ($timer.Elapsed.TotalSeconds -lt 60) {
         $after = Get-Runtime $config
         if ($after.status -eq 'healthy' -and [int]$after.pid -ne $oldPid) {
+            $replacement = Get-ProcessInfo ([int]$after.pid)
+            if (-not $replacement) { Write-Host '[RESTART FAILED] Replacement process identity disappeared before it could be recorded.' -ForegroundColor Red; return 5 }
+            $created = $replacement.CreationDate.ToUniversalTime().ToString('o')
+            $state = [ordered]@{
+                application=$config.Name
+                pid=[int]$after.pid
+                process_start_utc=$created
+                port=$config.Port
+                executable=$config.Executable
+                arguments=(($config.Arguments | ForEach-Object { Quote-Argument ([string]$_) }) -join ' ')
+                repository=$config.Root
+                health_url=$config.HealthUrl
+                process_group_id=[int]$after.pid
+                started_at_utc=[DateTime]::UtcNow.ToString('o')
+            }
+            $statePath = Get-StatePath $config
+            $tmp = "$statePath.$PID.tmp"
+            $state | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $tmp -Encoding UTF8
+            Move-Item -LiteralPath $tmp -Destination $statePath -Force
             Write-Host "[READY] Mission Control restarted as PID $($after.pid); health passed in $([math]::Round($timer.Elapsed.TotalSeconds,1)) seconds." -ForegroundColor Green
             return 0
         }
@@ -436,7 +496,10 @@ if ($Json -and $Action -ne 'status') { Write-Host '--json is only supported with
 switch ($Action) {
     start { exit (Start-Application $config) }
     stop { exit (Stop-Application $config ([bool]$Force)) }
-    status { exit (Show-Status $config) }
+    status {
+        if ($Json) { Show-Status $config | Write-Output; return }
+        exit (Show-Status $config)
+    }
     restart {
         if ($name -eq 'mission') { exit (Restart-Mission $config) }
         Write-Host "[$($name.ToUpperInvariant()) - RESTART] Port $($config.Port)." -ForegroundColor Cyan

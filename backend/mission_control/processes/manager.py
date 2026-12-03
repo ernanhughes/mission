@@ -52,7 +52,15 @@ if os.name == "nt":
     # restart does not silently kill a server. asyncio subprocess transports
     # kill their child when the event loop closes, so managed launches use a
     # native Popen plus psutil-based status observation instead.
-    WINDOWS_FLAGS = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+    # DETACHED_PROCESS prevents attachment to Mission Control's console, but
+    # Windows may still allocate a new console for a console-subsystem child.
+    # CREATE_NO_WINDOW also prevents that child console (and its focus steal).
+    # Keep a process group so ownership and tree shutdown remain well-defined.
+    WINDOWS_FLAGS = (
+        subprocess.CREATE_NEW_PROCESS_GROUP
+        | subprocess.DETACHED_PROCESS
+        | subprocess.CREATE_NO_WINDOW
+    )
 
 
 #: Bounded wait for a freshly launched browser application to answer.

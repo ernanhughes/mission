@@ -308,6 +308,18 @@ class ProcessRead(BaseModel):
     error: str | None
 
 
+class CoreLifecycleActionRead(BaseModel):
+    application_id: str
+    action: Literal["start", "stop", "restart"]
+    status: str
+    ownership: str
+    pid: int | None
+    health: str
+    readiness: str
+    endpoint: str
+    detail: str
+
+
 class LogRead(BaseModel):
     process_id: str
     lines: list[str]

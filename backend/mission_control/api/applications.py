@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import webbrowser
 from pathlib import Path
 
@@ -20,9 +21,14 @@ from mission_control.core.errors import (
     ValidationProblem,
 )
 from mission_control.models import Application, LaunchDefinition, ProcessInstance, Setting
+from mission_control.processes.core_lifecycle import (
+    CORE_LIFECYCLE_APPLICATIONS,
+    run_core_lifecycle,
+)
 from mission_control.registry.service import (
     build_application_read,
     create_application,
+    primary_definition,
     reorder_applications,
     update_application,
 )
@@ -30,6 +36,7 @@ from mission_control.schemas import (
     ApplicationCreate,
     ApplicationRead,
     ApplicationUpdate,
+    CoreLifecycleActionRead,
     EnsureOpenResponse,
     HealthCheckResponse,
     LaunchRequest,
@@ -43,6 +50,36 @@ from mission_control.schemas import (
 )
 
 router = APIRouter(prefix="/api", tags=["applications"])
+
+
+async def _run_core_lifecycle_action(
+    application_id: str, action: str, request: Request
+) -> CoreLifecycleActionRead:
+    status_result = await asyncio.to_thread(
+        run_core_lifecycle,
+        request.app.state.settings.repo_root,
+        application_id,
+        action,
+    )
+    # Refresh the registry's health observation so the Applications page
+    # reflects a completed stop/start immediately.
+    try:
+        await request.app.state.process_manager.check_health(application_id)
+    except Exception:
+        # The lifecycle result remains authoritative for command completion;
+        # health details are also returned directly by the helper.
+        pass
+    return CoreLifecycleActionRead(
+        application_id=application_id,
+        action=action,  # type: ignore[arg-type]
+        status=status_result.status,
+        ownership=status_result.ownership,
+        pid=status_result.pid,
+        health=status_result.health,
+        readiness=status_result.readiness,
+        endpoint=status_result.endpoint,
+        detail=status_result.detail,
+    )
 
 
 @router.get("/applications", response_model=list[ApplicationRead])
@@ -118,36 +155,52 @@ def reorder_applications_route(
     return OkResponse()
 
 
-@router.post("/applications/{application_id}/launch", response_model=ProcessRead, status_code=201)
+@router.post(
+    "/applications/{application_id}/launch",
+    response_model=ProcessRead | CoreLifecycleActionRead,
+    status_code=201,
+)
 async def launch_application(
     application_id: str,
     payload: LaunchRequest,
     session: Session = Depends(get_session),
     request: Request = None,  # type: ignore[assignment]
 ) -> ProcessRead:
+    if application_id in CORE_LIFECYCLE_APPLICATIONS:
+        return await _run_core_lifecycle_action(application_id, "start", request)  # type: ignore[return-value]
     record = await request.app.state.process_manager.launch(
         application_id, launch_id=payload.launch_id, confirm=payload.confirm
     )
     return process_read(session, record)
 
 
-@router.post("/applications/{application_id}/stop", response_model=ProcessRead)
+@router.post(
+    "/applications/{application_id}/stop",
+    response_model=ProcessRead | CoreLifecycleActionRead,
+)
 async def stop_application(
     application_id: str,
     session: Session = Depends(get_session),
     request: Request = None,  # type: ignore[assignment]
 ) -> ProcessRead:
+    if application_id in CORE_LIFECYCLE_APPLICATIONS:
+        return await _run_core_lifecycle_action(application_id, "stop", request)  # type: ignore[return-value]
     record = await request.app.state.process_manager.stop_application(application_id)
     return process_read(session, record)
 
 
-@router.post("/applications/{application_id}/restart", response_model=ProcessRead)
+@router.post(
+    "/applications/{application_id}/restart",
+    response_model=ProcessRead | CoreLifecycleActionRead,
+)
 async def restart_application(
     application_id: str,
     payload: LaunchRequest,
     session: Session = Depends(get_session),
     request: Request = None,  # type: ignore[assignment]
 ) -> ProcessRead:
+    if application_id in CORE_LIFECYCLE_APPLICATIONS:
+        return await _run_core_lifecycle_action(application_id, "restart", request)  # type: ignore[return-value]
     record = await request.app.state.process_manager.restart(
         application_id, launch_id=payload.launch_id, confirm=payload.confirm
     )
@@ -247,8 +300,11 @@ async def open_url(
             )
         if request is None:  # pragma: no cover - Request is provided by FastAPI
             raise CapabilityUnavailable("Application startup is unavailable")
-        result = await request.app.state.process_manager.ensure_open(application_id)
-        url = result["url"]
+        if application_id in CORE_LIFECYCLE_APPLICATIONS:
+            await _run_core_lifecycle_action(application_id, "start", request)
+        else:
+            result = await request.app.state.process_manager.ensure_open(application_id)
+            url = result["url"]
     setting = session.get(Setting, "browser")
     browser_config = setting.value if setting and isinstance(setting.value, dict) else {}
     opened_externally = False
@@ -287,6 +343,19 @@ async def ensure_open(
     The destination comes from the stored launch definition. The browser
     never supplies a URL, executable or working directory.
     """
+    if application_id in CORE_LIFECYCLE_APPLICATIONS:
+        core_status = await _run_core_lifecycle_action(application_id, "start", request)
+        definition = primary_definition(session, application_id)
+        if not definition or not definition.browser_url:
+            raise CapabilityUnavailable("No browser URL is configured for this application")
+        return EnsureOpenResponse(
+            url=definition.browser_url,
+            application_id=application_id,
+            state="running" if core_status.readiness == "ready" else core_status.status,
+            ownership="managed",
+            process_id=None,
+            detail=core_status.detail,
+        )
     result = await request.app.state.process_manager.ensure_open(application_id)
     return EnsureOpenResponse(**result)
 
@@ -348,6 +417,16 @@ async def activate_startup_profile(
             skipped.append(StartupActivationEntry(application_id=app_id, status="missing", detail="Application not found"))
             continue
         try:
+            if app_id in CORE_LIFECYCLE_APPLICATIONS:
+                core_status = await _run_core_lifecycle_action(app_id, "start", request)
+                activated.append(
+                    StartupActivationEntry(
+                        application_id=app_id,
+                        status="running" if core_status.readiness == "ready" else core_status.status,
+                        process_id=None,
+                    )
+                )
+                continue
             record = await request.app.state.process_manager.launch(app_id, confirm=True)
             activated.append(
                 StartupActivationEntry(
