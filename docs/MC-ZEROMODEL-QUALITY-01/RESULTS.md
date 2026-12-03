@@ -1,8 +1,9 @@
 # MC-ZEROMODEL-QUALITY-01 — Vertical slice result
 
 Date: 3 December 2026
-Base: Mission `945ded7` (`docs: update launch management report`) with local, uncommitted changes.
-Status: working local vertical slice; owner review pending. No commit, push or deploy.
+Base: Mission `945ded7` (`docs: update launch management report`).
+Delivery commit: `659d55e` on `main`, pushed to `origin/main`.
+Status: merged and pushed; owner review of the operational pilot remains pending.
 
 ## 1. Outcome
 
@@ -22,6 +23,9 @@ The Living Book reader now has an optional **Quality map** strip beside the chap
 
 The pilot uses **Distillation From First Principles, chapter 1**, from the pinned ALIVE
 edition. Three sections were explicitly authorised for section-excerpt scoring.
+
+Delivered as `659d55e` on `main` and pushed to `origin/main`. The unrelated Rein/AR-06/
+editorial_ai/lifecycle and Workbench working-tree changes were not part of that commit.
 
 ## 2. Ownership map
 
