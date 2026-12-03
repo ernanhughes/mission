@@ -24,8 +24,8 @@ The Living Book reader now has an optional **Quality map** strip beside the chap
 The pilot uses **Distillation From First Principles, chapter 1**, from the pinned ALIVE
 edition. Three sections were explicitly authorised for section-excerpt scoring.
 
-Delivered as `659d55e` on `main` and pushed to `origin/main`, with the build/evaluation
-action in the follow-up commit. The unrelated Rein/AR-06/editorial_ai/lifecycle and Workbench
+Delivered as `659d55e` on `main` (quality map) and `6bff080` (explicit VPM build/evaluation),
+both pushed to `origin/main`. The unrelated Rein/AR-06/editorial_ai/lifecycle and Workbench
 working-tree changes were not part of those commits.
 
 ## 2. Ownership map
