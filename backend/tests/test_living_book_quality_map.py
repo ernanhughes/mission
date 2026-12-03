@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import sys
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from mission_control.living_book import service
+from mission_control.living_book import section_evaluation, service
 from mission_control.living_book.quality_map import (
     band_for_score,
     build_quality_map,
@@ -364,6 +365,132 @@ def test_api_route_serves_the_map_without_starting_inference(client: TestClient,
     assert payload["schema"] == "living-book-quality-map.v1"
     assert payload["rows"][0]["status"] == "CURRENT"
     assert payload["vpm"]["status"] == "VERIFIED"
+
+
+def _preview_markdown():
+    return (
+        "+++\ntitle = \"Fixture\"\n+++\n\n"
+        "Opening prose.\n\n"
+        "## One\n\nAlpha prose.\n\n"
+        "## Two\n\nBeta prose.\n"
+    )
+
+
+def test_evaluation_preview_lists_sections_without_calling_a_model(
+    client: TestClient, monkeypatch, tmp_path
+):
+    markdown = _preview_markdown()
+
+    async def fake_chapter(session, settings, project_id, chapter_id):
+        return _chapter(markdown)
+
+    monkeypatch.setattr(service, "chapter", fake_chapter)
+    monkeypatch.setattr(
+        client.app.state.settings, "quality_eval_python", sys.executable, raising=False
+    )
+    response = client.get(
+        "/api/living-book/projects/inference/quality-map/evaluate/preview"
+        "?chapter_id=01-chapter.md"
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["schema"] == "living-book-section-evaluation-preview.v1"
+    assert payload["evaluator"]["available"] is True
+    assert payload["evaluator"]["max_sections_per_request"] == 3
+    assert len(payload["default_section_ids"]) == 3
+    assert payload["candidate_count"] == 3
+    assert all(section["status"] == "NOT_EVALUATED" for section in payload["sections"])
+
+
+def test_evaluation_refuses_without_explicit_confirmation(client: TestClient, monkeypatch):
+    markdown = _preview_markdown()
+    sections = split_sections(markdown, "01-chapter.md")
+
+    async def fake_chapter(session, settings, project_id, chapter_id):
+        return _chapter(markdown)
+
+    monkeypatch.setattr(service, "chapter", fake_chapter)
+    response = client.post(
+        "/api/living-book/projects/inference/quality-map/evaluate",
+        json={
+            "chapter_id": "01-chapter.md",
+            "section_ids": [sections[0].section_id],
+            "confirm": False,
+        },
+    )
+    assert response.status_code == 422, response.text
+    assert "confirmation" in response.text.lower()
+
+
+def test_confirmed_evaluation_records_observation_and_reuses_it(
+    client: TestClient, monkeypatch
+):
+    markdown = _preview_markdown()
+    sections = split_sections(markdown, "01-chapter.md")
+    calls = []
+
+    async def fake_chapter(session, settings, project_id, chapter_id):
+        return _chapter(markdown)
+
+    def fake_excerpt(**kwargs):
+        calls.append(kwargs["text"])
+        return {
+            "dimensions": {
+                name: {"score": 4, "evidence": "fixture evidence", "evidence_validated": True}
+                for name in DIMENSIONS
+            },
+            "execution": {
+                "actual_model": "test/model",
+                "input_tokens": 10,
+                "output_tokens": 5,
+                "cost_usd": 0.0,
+            },
+        }
+
+    monkeypatch.setattr(service, "chapter", fake_chapter)
+    monkeypatch.setattr(section_evaluation, "_evaluate_excerpt", fake_excerpt)
+    monkeypatch.setattr(
+        client.app.state.settings, "quality_eval_python", sys.executable, raising=False
+    )
+    body = {
+        "chapter_id": "01-chapter.md",
+        "section_ids": [sections[1].section_id],
+        "confirm": True,
+    }
+    first = client.post("/api/living-book/projects/inference/quality-map/evaluate", json=body)
+    assert first.status_code == 200, first.text
+    assert first.json()["evaluated"] == 1
+    assert first.json()["observations"][0]["status"] == "EVALUATED"
+
+    second = client.post("/api/living-book/projects/inference/quality-map/evaluate", json=body)
+    assert second.status_code == 200, second.text
+    assert second.json()["reused"] == 1
+    assert len(calls) == 1
+
+    mapped = _build(client, markdown)
+    assert mapped["rows"][1]["status"] == "CURRENT"
+    assert mapped["vpm"]["status"] == "VERIFIED"
+
+
+def test_evaluation_rejects_unknown_section(client: TestClient, monkeypatch):
+    markdown = _preview_markdown()
+    async def fake_chapter(session, settings, project_id, chapter_id):
+        return _chapter(markdown)
+
+    monkeypatch.setattr(service, "chapter", fake_chapter)
+    monkeypatch.setattr(
+        client.app.state.settings, "quality_eval_python", sys.executable, raising=False
+    )
+    response = client.post(
+        "/api/living-book/projects/inference/quality-map/evaluate",
+        json={
+            "chapter_id": "01-chapter.md",
+            "section_ids": ["not-a-section"],
+            "confirm": True,
+        },
+    )
+    assert response.status_code == 422, response.text
+    assert "unknown section" in response.text.lower()
 
 
 @pytest.mark.skipif(

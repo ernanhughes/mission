@@ -26,7 +26,11 @@ import {
 import { BookMarkdown, bookSlug } from "../features/living-book/BookMarkdown";
 import { ExplorePanel } from "../features/living-book/ExplorePanel";
 import { ImprovementPanel } from "../features/living-book/ImprovementPanel";
-import { QualityMapDetail, QualityMapSummary } from "../features/living-book/QualityMapPanels";
+import {
+  QualityMapBuildPanel,
+  QualityMapDetail,
+  QualityMapSummary,
+} from "../features/living-book/QualityMapPanels";
 import type { QualitySelection } from "../features/living-book/QualityMapRail";
 import type {
   LivingBookChapterContent,
@@ -35,6 +39,8 @@ import type {
   LivingBookQuality,
   LivingBookQualityMap,
   LivingBookQualityMapRow,
+  LivingBookSectionEvaluationPreview,
+  LivingBookSectionEvaluationResult,
   LivingBookStatus,
 } from "../types/living-book";
 import { formatDateTime } from "../lib/format";
@@ -331,6 +337,17 @@ export function LivingBookPage() {
   const [qualityMapLoading, setQualityMapLoading] = useState(false);
   const [qualityMapError, setQualityMapError] = useState<string | null>(null);
   const [qualitySelection, setQualitySelection] = useState<QualitySelection | null>(null);
+  const [qualityMapBuildOpen, setQualityMapBuildOpen] = useState(false);
+  const [qualityMapPreview, setQualityMapPreview] =
+    useState<LivingBookSectionEvaluationPreview | null>(null);
+  const [qualityMapPreviewLoading, setQualityMapPreviewLoading] = useState(false);
+  const [qualityMapPreviewError, setQualityMapPreviewError] = useState<string | null>(null);
+  const [qualityMapSelected, setQualityMapSelected] = useState<string[]>([]);
+  const [qualityMapApproved, setQualityMapApproved] = useState(false);
+  const [qualityMapEvaluating, setQualityMapEvaluating] = useState(false);
+  const [qualityMapEvaluation, setQualityMapEvaluation] =
+    useState<LivingBookSectionEvaluationResult | null>(null);
+  const [qualityMapRevision, setQualityMapRevision] = useState(0);
   const [note, setNote] = useState<LivingBookNote | null>(null);
   const [chapterError, setChapterError] = useState<string | null>(null);
   const [chapterLoading, setChapterLoading] = useState(false);
@@ -413,6 +430,12 @@ export function LivingBookPage() {
     setQualitySelection(null);
     setQualityMap(null);
     setQualityMapError(null);
+    setQualityMapBuildOpen(false);
+    setQualityMapPreview(null);
+    setQualityMapPreviewError(null);
+    setQualityMapSelected([]);
+    setQualityMapApproved(false);
+    setQualityMapEvaluation(null);
   }, [chapterId]);
 
   useEffect(() => {
@@ -442,7 +465,7 @@ export function LivingBookPage() {
     return () => {
       live = false;
     };
-  }, [showQualityMap, chapterId, chapter?.sha256, projectId, refreshToken]);
+  }, [showQualityMap, chapterId, chapter?.sha256, projectId, refreshToken, qualityMapRevision]);
 
   useEffect(() => {
     const first = book?.conversations?.[0];
@@ -580,6 +603,93 @@ export function LivingBookPage() {
   function selectQualityCell(row: LivingBookQualityMapRow, dimensionId: string) {
     setQualitySelection({ sectionId: row.section_id, dimensionId });
     setTab("quality");
+  }
+
+  async function loadQualityMapPreview() {
+    if (!chapterId) return;
+    setQualityMapPreviewLoading(true);
+    setQualityMapPreviewError(null);
+    try {
+      const preview = await api.get<LivingBookSectionEvaluationPreview>(
+        `/api/living-book/projects/${projectId}/quality-map/evaluate/preview?chapter_id=${encodeURIComponent(
+          chapterId,
+        )}`,
+      );
+      setQualityMapPreview(preview);
+      setQualityMapSelected(preview.default_section_ids);
+      setQualityMapApproved(false);
+    } catch (caught) {
+      setQualityMapPreviewError(errorMessage(caught));
+    } finally {
+      setQualityMapPreviewLoading(false);
+    }
+  }
+
+  function openQualityMapBuild() {
+    setQualityMapBuildOpen(true);
+    setQualityMapEvaluation(null);
+    setQualityMapApproved(false);
+    void loadQualityMapPreview();
+  }
+
+  function toggleQualityMapSection(sectionId: string) {
+    const limit = qualityMapPreview?.evaluator.max_sections_per_request ?? 3;
+    setQualityMapSelected((current) => {
+      if (current.includes(sectionId)) return current.filter((item) => item !== sectionId);
+      if (current.length >= limit) {
+        toast.push(
+          "info",
+          "Section batch limit",
+          `Choose at most ${limit} sections per evaluation request.`,
+        );
+        return current;
+      }
+      return [...current, sectionId];
+    });
+  }
+
+  async function evaluateQualityMapSections() {
+    if (!chapterId || !qualityMapPreview || !qualityMapSelected.length) return;
+    setQualityMapEvaluating(true);
+    setQualityMapEvaluation(null);
+    setQualityMapPreviewError(null);
+    try {
+      const result = await api.post<LivingBookSectionEvaluationResult>(
+        `/api/living-book/projects/${projectId}/quality-map/evaluate`,
+        {
+          chapter_id: chapterId,
+          section_ids: qualityMapSelected,
+          route: qualityMapPreview.evaluator.route,
+          confirm: true,
+        },
+      );
+      setQualityMapEvaluation(result);
+      setQualityMapRevision((value) => value + 1);
+      await loadQualityMapPreview();
+      if (result.errors.length) {
+        toast.push(
+          "error",
+          "Some sections were not evaluated",
+          "The first failure is recorded; inspect the result before retrying.",
+        );
+      } else {
+        toast.push(
+          "success",
+          "Section evidence recorded",
+          `${result.evaluated} evaluated, ${result.reused} reused. The VPM will rebuild from current rows.`,
+        );
+      }
+    } catch (caught) {
+      setQualityMapPreviewError(errorMessage(caught));
+    } finally {
+      setQualityMapEvaluating(false);
+    }
+  }
+
+  function rebuildQualityMap() {
+    setQualityMapRevision((value) => value + 1);
+    void loadQualityMapPreview();
+    toast.push("success", "Rebuilding VPM", "Compiling and verifying the current section rows.");
   }
 
   if (status.loading && !status.data) {
@@ -722,8 +832,27 @@ export function LivingBookPage() {
                     onHide={() => {
                       setShowQualityMap(false);
                       setQualitySelection(null);
+                      setQualityMapBuildOpen(false);
                     }}
+                    onBuild={openQualityMapBuild}
                     onSelect={selectQualityCell}
+                  />
+                ) : null}
+                {showQualityMap && qualityMapBuildOpen && qualityMap ? (
+                  <QualityMapBuildPanel
+                    map={qualityMap}
+                    preview={qualityMapPreview}
+                    previewLoading={qualityMapPreviewLoading}
+                    previewError={qualityMapPreviewError}
+                    selected={qualityMapSelected}
+                    approved={qualityMapApproved}
+                    running={qualityMapEvaluating}
+                    results={qualityMapEvaluation}
+                    onToggle={toggleQualityMapSection}
+                    onApproval={setQualityMapApproved}
+                    onEvaluate={() => void evaluateQualityMapSections()}
+                    onRebuild={rebuildQualityMap}
+                    onClose={() => setQualityMapBuildOpen(false)}
                   />
                 ) : null}
                 <BookMarkdown

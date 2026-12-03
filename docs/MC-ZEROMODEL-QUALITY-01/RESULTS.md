@@ -24,8 +24,9 @@ The Living Book reader now has an optional **Quality map** strip beside the chap
 The pilot uses **Distillation From First Principles, chapter 1**, from the pinned ALIVE
 edition. Three sections were explicitly authorised for section-excerpt scoring.
 
-Delivered as `659d55e` on `main` and pushed to `origin/main`. The unrelated Rein/AR-06/
-editorial_ai/lifecycle and Workbench working-tree changes were not part of that commit.
+Delivered as `659d55e` on `main` and pushed to `origin/main`, with the build/evaluation
+action in the follow-up commit. The unrelated Rein/AR-06/editorial_ai/lifecycle and Workbench
+working-tree changes were not part of those commits.
 
 ## 2. Ownership map
 
@@ -60,10 +61,16 @@ Backend:
   - Current/stale/partial/not-evaluated/unverified/unmapped classification.
   - Fixed display bands: 4–5 strong, 3 moderate, 1–2 concern.
   - Chapter overview, dimension means, unmapped historical evidence, Workbench link.
+- `backend/mission_control/living_book/section_evaluation.py`
+  - Preview of section coverage and the bounded evaluation action.
+  - Confirmation gate, approved route, maximum three sections per request, current-row reuse,
+    blocked-observation recording, no manuscript writes.
 - `backend/mission_control/living_book/service.py`
   - `quality_map()` wrapper; reads the ALIVE chapter text and Mission evidence.
 - `backend/mission_control/api/living_book.py`
   - `GET /api/living-book/projects/{project_id}/quality-map?chapter_id=…`.
+  - `GET /api/living-book/projects/{project_id}/quality-map/evaluate/preview?chapter_id=…`.
+  - `POST /api/living-book/projects/{project_id}/quality-map/evaluate`.
 - `backend/mission_control/config.py`
   - `MISSION_CONTROL_ZEROMODEL_PATH` and `MISSION_CONTROL_ZEROMODEL_ARTIFACTS`.
 - `pyproject.toml` / `uv.lock`
@@ -77,6 +84,8 @@ Frontend:
 - `frontend/src/features/living-book/QualityMapPanels.tsx`
   - Coverage/overview summary, readable text-equivalent table, selected-passage detail,
     provenance, Workbench link, VPM artifact details.
+  - Build panel: compile/verify, explicit section picker, route/cost note, approval gate and
+    evaluation results.
 - `frontend/src/features/living-book/BookMarkdown.tsx`
   - Exact source offsets on every block; groups blocks into quality sections using rendered
     spans; renders the rail beside the matching section.
@@ -109,9 +118,9 @@ Chapter: **01 — What Is Knowledge Distillation?**
 Edition: pinned ALIVE source, captured 2 December 2026
 Source revision: `c9680db5f436ba85b641b2c55a217e12ea9111fafcb1ccf468b3dd60de53ce5c`
 Rendered-text revision: `67c85352de5e0be5ae5bd47e6152b829980133d88251a2b4f0c133af733c251a`
-Sections in chapter: 13
-Current covered sections: 3 (23.08%)
-Not evaluated: 10
+Sections in chapter at pilot capture: 13
+Current covered sections at pilot capture: 3 (23.08%)
+Not evaluated at pilot capture: 10
 
 Authorised section observations (single-run, section scope, `opencode-go/deepseek-v4.1-flash`):
 
@@ -133,7 +142,10 @@ no additional model calls. The reader session created no new quality observation
 (`max(created_at)` stayed at the pilot time). The work stayed inside the project’s USD 5
 investigation ceiling.
 
-Live API response: `quality-map-live.json`.
+Pilot capture: `quality-map-live.json` (before ALIVE refreshed the source).
+Later live capture after the source changed: `quality-map-after-source-refresh.json` — 0
+current, 2 stale, 2 unmapped, 9 not evaluated. This is the freshness rule working; the
+build panel is the only way to restore current evidence, and it requires confirmation.
 
 ## 5. ZeroModel artifact and verification
 
@@ -169,11 +181,34 @@ IDs exactly.
 - `reader-detail-final.jpeg` — final selected-passage detail, including the weak Argument
   cell, evidence, per-dimension values, source/rendered revisions and provenance.
 - `reader-detail.jpeg` — wider reader view with the same detail beside the text.
+- `reader-build-panel.jpeg` — explicit VPM build/evaluate panel with section picker,
+  route, cost note and approval gate.
 
 The strip is 46 px wide at desktop sizes. It reduces to 34 px on medium screens; below 620 px
 the rail is hidden and the summary, text-equivalent table and selected-passage detail remain.
 Grey/hatched cells are missing or not current; only `CURRENT` cells use the fixed
 green/amber/red bands. The summary includes a readable table equivalent.
+
+### Build / evaluate action
+
+The `VPM …` badge is now a button:
+
+- **Verified** — opens the build panel and offers “Rebuild and verify”; this re-runs the
+  deterministic compile and 16-check closure from current rows.
+- **Not compiled** — explains that a VPM needs section evidence, lists the chapter’s
+  sections, preselects up to three unevaluated sections, shows the model route, and requires
+  an explicit approval checkbox before “Evaluate selected sections”.
+- **Unavailable/error** — shows the exact ZeroModel or artifact error rather than pretending
+  a map exists.
+- The API enforces confirmation, a maximum of three sections per request, the approved route,
+  existing-current reuse, and records a `BLOCKED` observation if model execution fails.
+- The reader never starts this action on its own.
+
+`reader-build-panel.jpeg` shows the chapter-2/current-source state: 0 current sections, the
+approved route, the section picker and the confirmation gate. `quality-map-after-source-refresh.json`
+records the later live state after ALIVE refreshed the source; the original three pilot
+observations became stale and the panel correctly offers re-evaluation instead of showing them
+as current.
 
 ## 7. Freshness and staleness evidence
 
@@ -204,9 +239,9 @@ are listed separately as `unmapped_historical` and are never painted.
 Backend focused suites:
 
 ```text
-backend/tests/test_living_book_quality_map.py  12 passed
+backend/tests/test_living_book_quality_map.py  16 passed
 backend/tests/test_quality.py                  14 passed
-total                                          26 passed (latest run 60.70s)
+total                                          30 passed (latest run 52.44s)
 ```
 
 The new tests cover:
@@ -218,15 +253,19 @@ The new tests cover:
 - VPM compilation, determinism and 16-check aggregate closure;
 - declared dimension polarity (positive vs higher-is-worse) producing distinct artifacts;
 - no subprocess/model call from the map path;
-- API route rendering without inference.
+- evaluation preview without inference;
+- confirmation required before section evaluation;
+- confirmed evaluation records an observation, rebuilds the VPM, and reuses current rows
+  instead of re-billing;
+- unknown sections are rejected.
 
 Frontend:
 
 ```text
-QualityMap.test.tsx                  2 passed
+QualityMap.test.tsx                  3 passed
 BookMarkdownSourceSelection.test.tsx 3 passed
 LivingBookPage.test.tsx              5 passed
-total                                10 passed
+total                                11 passed
 ```
 
 Production build: `npm run build` succeeded (TypeScript + Vite).
@@ -248,8 +287,10 @@ No full backend or frontend suite was run, per the repository test policy.
 
 ## 9. Limitations
 
-1. **Only 3 of 13 sections are current.** The strip is deliberately sparse; 10 sections are
-   explicit `NOT_EVALUATED`, not grey guesses.
+1. **The initial pilot had only 3 current sections.** After the source refresh, the live map
+   correctly shows 0 current, 2 stale and 2 unmapped for chapter 1; the build panel is the
+   explicit path to restore coverage. The strip is deliberately sparse and never fills gaps
+   with guesses.
 2. **The section evaluator is a pilot, not production.** It reuses
    `ai.scoring.manuscript_cli` on a section excerpt. It is single-run, section-scoped, and
    lacks full chapter context. It is not a Writer-owned rubric and must not be presented as

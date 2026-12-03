@@ -1,17 +1,17 @@
 [aitest] mission: adaptive policy, hard deadline 300s, job-object supervised
-..........................                                               [100%]
+..............................                                           [100%]
 
 AI TEST ΓÇö mission
 
 
 
-Discovered:             26
+Discovered:             30
 
-Selected:               26
+Selected:               30
 
-Executed:               26
+Executed:               30
 
-Passed:                 26
+Passed:                 30
 
 Failed:                 0
 
@@ -23,13 +23,13 @@ Deferred:               0
 
 
 
-Foreground duration:    60.7s
+Foreground duration:    52.6s
 
 
 
 Selected scope: FULL_PASS
 
-Receipt: exe_38e17694e4664df2
+Receipt: exe_1d0c8ebc6aed48ba
 
 
 
@@ -45,4 +45,4 @@ Receipt: exe_38e17694e4664df2
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 
-26 passed, 1 warning in 60.70s (0:01:00)
+30 passed, 1 warning in 52.44s

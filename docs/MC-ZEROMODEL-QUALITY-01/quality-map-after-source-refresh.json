@@ -1,0 +1,628 @@
+{
+  "schema": "living-book-quality-map.v1",
+  "generated_at": "2026-12-03T18:52:29.799964+00:00",
+  "project_id": "distillation",
+  "book": {
+    "title": "Distillation From First Principles",
+    "manuscript_root": "C:\\books\\distillation\\content\\books\\distillation"
+  },
+  "chapter": {
+    "chapter_id": "01-chapter.md",
+    "title": "What Is Knowledge Distillation?",
+    "revision": "09e4859c7b86f44b781c5de2be67598e4d55ada27c560d610d2a152e74b9f9dc",
+    "source_revision": "09e4859c7b86f44b781c5de2be67598e4d55ada27c560d610d2a152e74b9f9dc",
+    "rendered_revision": "6afa88240f6edef3654f2e49ad8b4f08f2013494c9edff980dd48d60b4ee9434",
+    "recorded_sha256": "09e4859c7b86f44b781c5de2be67598e4d55ada27c560d610d2a152e74b9f9dc",
+    "source_identity": "VERIFIED",
+    "markdown_sha256": "6afa88240f6edef3654f2e49ad8b4f08f2013494c9edff980dd48d60b4ee9434",
+    "word_count": 3706
+  },
+  "rubric": {
+    "id": "manuscript-prose-v1",
+    "version": 1,
+    "scale": {
+      "min": 1,
+      "max": 5
+    },
+    "aggregation": "mean_equal_weights_v1",
+    "dimensions": [
+      {
+        "id": "clarity",
+        "label": "Clarity",
+        "order": 0,
+        "higher_is_better": true,
+        "scale": {
+          "min": 1,
+          "max": 5
+        },
+        "thresholds": {
+          "strong_min": 4.0,
+          "moderate_min": 3.0
+        }
+      },
+      {
+        "id": "argument",
+        "label": "Argument",
+        "order": 1,
+        "higher_is_better": true,
+        "scale": {
+          "min": 1,
+          "max": 5
+        },
+        "thresholds": {
+          "strong_min": 4.0,
+          "moderate_min": 3.0
+        }
+      },
+      {
+        "id": "precision",
+        "label": "Precision",
+        "order": 2,
+        "higher_is_better": true,
+        "scale": {
+          "min": 1,
+          "max": 5
+        },
+        "thresholds": {
+          "strong_min": 4.0,
+          "moderate_min": 3.0
+        }
+      },
+      {
+        "id": "economy",
+        "label": "Economy",
+        "order": 3,
+        "higher_is_better": true,
+        "scale": {
+          "min": 1,
+          "max": 5
+        },
+        "thresholds": {
+          "strong_min": 4.0,
+          "moderate_min": 3.0
+        }
+      },
+      {
+        "id": "voice",
+        "label": "Voice",
+        "order": 4,
+        "higher_is_better": true,
+        "scale": {
+          "min": 1,
+          "max": 5
+        },
+        "thresholds": {
+          "strong_min": 4.0,
+          "moderate_min": 3.0
+        }
+      },
+      {
+        "id": "structure",
+        "label": "Structure",
+        "order": 5,
+        "higher_is_better": true,
+        "scale": {
+          "min": 1,
+          "max": 5
+        },
+        "thresholds": {
+          "strong_min": 4.0,
+          "moderate_min": 3.0
+        }
+      }
+    ],
+    "bands": [
+      {
+        "id": "strong",
+        "label": "Strong",
+        "min_score": 4.0,
+        "max_score": 5.0,
+        "tone": "strong"
+      },
+      {
+        "id": "moderate",
+        "label": "Moderate",
+        "min_score": 3.0,
+        "max_score": 3.0,
+        "tone": "moderate"
+      },
+      {
+        "id": "weak",
+        "label": "Concern",
+        "min_score": 1.0,
+        "max_score": 2.0,
+        "tone": "weak"
+      }
+    ],
+    "band_note": "Fixed display bands: 4-5 strong, 3 moderate, 1-2 concern. They are not recalculated per chapter and are not VPM intensity."
+  },
+  "coverage": {
+    "sections_total": 11,
+    "current": 0,
+    "stale": 2,
+    "partial": 0,
+    "not_evaluated": 9,
+    "unverified": 0,
+    "unavailable": 0,
+    "unmapped_historical": 2,
+    "evaluated_fraction": 0.0
+  },
+  "rows": [
+    {
+      "section_id": "7e4a847c93e6dffb987cf9a182b8e09bce057d3d3a4341295b85028d0fae75f0",
+      "ordinal": 0,
+      "level": 0,
+      "title": "Opening",
+      "char_span": [
+        0,
+        2981
+      ],
+      "section_sha256": "69fc4137220e044eb0bfa9af4e371fc7ee866018c5ffce580a81fe095b249711",
+      "word_count": 507,
+      "status": "STALE",
+      "reason": "The chapter source changed after this section was evaluated; the old score is not current.",
+      "evaluation_id": "mqeval:9746b7b2faf0",
+      "observed_at": "2026-12-03T18:09:08.796118+00:00",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "rubric_id": "manuscript-prose-v1",
+      "rubric_version": 1,
+      "dimensions": {
+        "clarity": {
+          "score": 4.0,
+          "band": "strong",
+          "band_label": "Strong",
+          "evidence": "A trained teacher does not only produce a label. It produces a distribution over possible answers.",
+          "evidence_validated": false
+        },
+        "argument": {
+          "score": 4.0,
+          "band": "strong",
+          "band_label": "Strong",
+          "evidence": "A teacher supplies behaviour; a student learns from that behaviour as well as from ground-truth labels.",
+          "evidence_validated": false
+        },
+        "precision": {
+          "score": 5.0,
+          "band": "strong",
+          "band_label": "Strong",
+          "evidence": "The student may end up smaller, more specialised, or cheaper to serve. It may also end up worse.",
+          "evidence_validated": false
+        },
+        "economy": {
+          "score": 4.0,
+          "band": "strong",
+          "band_label": "Strong",
+          "evidence": "That approach may work. But it ignores part of what a trained teacher can supply.",
+          "evidence_validated": false
+        },
+        "voice": {
+          "score": 4.0,
+          "band": "strong",
+          "band_label": "Strong",
+          "evidence": "That outcome is not a reason to dismiss distillation.",
+          "evidence_validated": true
+        },
+        "structure": {
+          "score": 4.0,
+          "band": "strong",
+          "band_label": "Strong",
+          "evidence": "The first experiment in this book did not produce the easy result.",
+          "evidence_validated": true
+        }
+      },
+      "overall": 4.17,
+      "findings": [],
+      "limitations": [
+        "section scope only",
+        "single-run model judgment; repeatability not established",
+        "section excerpt evaluated without the rest of the chapter in context",
+        "not an independent human or second-model review"
+      ],
+      "execution": {
+        "transport": "ai.scoring.manuscript_cli",
+        "strategy": "direct",
+        "input_tokens": 5252,
+        "output_tokens": 241,
+        "cost_usd": 0.0,
+        "token_usage": "provider_reported"
+      },
+      "source_path": "C:\\Projects\\alive\\.alive\\pins\\bdaefced-4d88-4b62-ad20-ffe044c73d89\\a632c716-f82b-42a0-85eb-e275caea0e96\\content\\books\\distillation\\01-chapter.md",
+      "section_title_recorded": "Opening"
+    },
+    {
+      "section_id": "5986096fb239b8675e16d65ddbc33385d5646eeb28098410862e232d4c728e43",
+      "ordinal": 1,
+      "level": 2,
+      "title": "A smaller model learning from a larger one",
+      "char_span": [
+        2981,
+        5166
+      ],
+      "section_sha256": "177d0908569168c419b8ba1623e3175cafd34764f1db347f02a7ab5a8671f8dd",
+      "word_count": 362,
+      "status": "NOT_EVALUATED",
+      "reason": "No section-scoped evaluation is recorded for this exact source.",
+      "evaluation_id": null,
+      "observed_at": null,
+      "model": null,
+      "rubric_id": null,
+      "rubric_version": null,
+      "dimensions": {
+        "clarity": null,
+        "argument": null,
+        "precision": null,
+        "economy": null,
+        "voice": null,
+        "structure": null
+      },
+      "overall": null,
+      "findings": [],
+      "limitations": []
+    },
+    {
+      "section_id": "817d420d2b65f04453364dd51949a217c3dbdf2f1444b57f21ae8e842e2ff8f2",
+      "ordinal": 2,
+      "level": 2,
+      "title": "What the teacher adds beyond a label",
+      "char_span": [
+        5166,
+        7709
+      ],
+      "section_sha256": "41d428464e8cd9bc78b6631b736d2eda89148861ffa18d31e02fc95f75ed16cf",
+      "word_count": 407,
+      "status": "NOT_EVALUATED",
+      "reason": "No section-scoped evaluation is recorded for this exact source.",
+      "evaluation_id": null,
+      "observed_at": null,
+      "model": null,
+      "rubric_id": null,
+      "rubric_version": null,
+      "dimensions": {
+        "clarity": null,
+        "argument": null,
+        "precision": null,
+        "economy": null,
+        "voice": null,
+        "structure": null
+      },
+      "overall": null,
+      "findings": [],
+      "limitations": []
+    },
+    {
+      "section_id": "ac0b910f17d34a0d4d2cfa0dcbdae3406d3f4bd4dae73d05a004a09f1d29ca1c",
+      "ordinal": 3,
+      "level": 2,
+      "title": "What is transferred?",
+      "char_span": [
+        7709,
+        9374
+      ],
+      "section_sha256": "34642148215afc3d8885b3c228fd1a5077cb4c544b7d87b1cb3331b96212c2f9",
+      "word_count": 242,
+      "status": "NOT_EVALUATED",
+      "reason": "No section-scoped evaluation is recorded for this exact source.",
+      "evaluation_id": null,
+      "observed_at": null,
+      "model": null,
+      "rubric_id": null,
+      "rubric_version": null,
+      "dimensions": {
+        "clarity": null,
+        "argument": null,
+        "precision": null,
+        "economy": null,
+        "voice": null,
+        "structure": null
+      },
+      "overall": null,
+      "findings": [],
+      "limitations": []
+    },
+    {
+      "section_id": "217494d65231d783a351fb6b381ef3c9ac99672b50b29a7e7c7eafc2543f24a5",
+      "ordinal": 4,
+      "level": 2,
+      "title": "What distillation can achieve",
+      "char_span": [
+        9374,
+        11596
+      ],
+      "section_sha256": "b123da6234f33ed5bf8c4236a13381da164f9dc7b6f926c4f92ba5cac1c16193",
+      "word_count": 332,
+      "status": "NOT_EVALUATED",
+      "reason": "No section-scoped evaluation is recorded for this exact source.",
+      "evaluation_id": null,
+      "observed_at": null,
+      "model": null,
+      "rubric_id": null,
+      "rubric_version": null,
+      "dimensions": {
+        "clarity": null,
+        "argument": null,
+        "precision": null,
+        "economy": null,
+        "voice": null,
+        "structure": null
+      },
+      "overall": null,
+      "findings": [],
+      "limitations": []
+    },
+    {
+      "section_id": "7307126af6f4cde4e1988503e19b040a060e78129b8a5c15c20cd78afab282d5",
+      "ordinal": 5,
+      "level": 2,
+      "title": "Six ways distillation can fail",
+      "char_span": [
+        11596,
+        13885
+      ],
+      "section_sha256": "b480958f923daf5b60beeaabfcd02cf11e8c6196a57bf615ea2ebb987748bff3",
+      "word_count": 365,
+      "status": "STALE",
+      "reason": "The chapter source changed after this section was evaluated; the old score is not current.",
+      "evaluation_id": "mqeval:cc347021d916",
+      "observed_at": "2026-12-03T18:09:08.800754+00:00",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "rubric_id": "manuscript-prose-v1",
+      "rubric_version": 1,
+      "dimensions": {
+        "clarity": {
+          "score": 4.0,
+          "band": "strong",
+          "band_label": "Strong",
+          "evidence": "A teacher can be wrong, biased, or unrepresentative.",
+          "evidence_validated": false
+        },
+        "argument": {
+          "score": 3.0,
+          "band": "moderate",
+          "band_label": "Moderate",
+          "evidence": "A student that matches a wrong teacher perfectly is not a successful student.",
+          "evidence_validated": false
+        },
+        "precision": {
+          "score": 3.0,
+          "band": "moderate",
+          "band_label": "Moderate",
+          "evidence": "Parameter count is only a proxy for capacity",
+          "evidence_validated": false
+        },
+        "economy": {
+          "score": 4.0,
+          "band": "strong",
+          "band_label": "Strong",
+          "evidence": "The additional signal may be small.",
+          "evidence_validated": true
+        },
+        "voice": {
+          "score": 4.0,
+          "band": "strong",
+          "band_label": "Strong",
+          "evidence": "A negative result is still a result, but it is not a free one.",
+          "evidence_validated": false
+        },
+        "structure": {
+          "score": 3.0,
+          "band": "moderate",
+          "band_label": "Moderate",
+          "evidence": "The first failure mode is the teacher.",
+          "evidence_validated": true
+        }
+      },
+      "overall": 3.5,
+      "findings": [],
+      "limitations": [
+        "section scope only",
+        "single-run model judgment; repeatability not established",
+        "section excerpt evaluated without the rest of the chapter in context",
+        "not an independent human or second-model review"
+      ],
+      "execution": {
+        "transport": "ai.scoring.manuscript_cli",
+        "strategy": "direct",
+        "input_tokens": 5157,
+        "output_tokens": 257,
+        "cost_usd": 0.0,
+        "token_usage": "provider_reported"
+      },
+      "source_path": "C:\\Projects\\alive\\.alive\\pins\\bdaefced-4d88-4b62-ad20-ffe044c73d89\\a632c716-f82b-42a0-85eb-e275caea0e96\\content\\books\\distillation\\01-chapter.md",
+      "section_title_recorded": "Six ways distillation can fail"
+    },
+    {
+      "section_id": "b94132ed7415d913540a32eecc00f7eba67d0c70c6754763f308a4e262316cac",
+      "ordinal": 6,
+      "level": 2,
+      "title": "The first experiment",
+      "char_span": [
+        13885,
+        15283
+      ],
+      "section_sha256": "efce6060333123d25dc6668c8ef45f41e8e7665adee0c77b3656d16da1b42d29",
+      "word_count": 233,
+      "status": "NOT_EVALUATED",
+      "reason": "No section-scoped evaluation is recorded for this exact source.",
+      "evaluation_id": null,
+      "observed_at": null,
+      "model": null,
+      "rubric_id": null,
+      "rubric_version": null,
+      "dimensions": {
+        "clarity": null,
+        "argument": null,
+        "precision": null,
+        "economy": null,
+        "voice": null,
+        "structure": null
+      },
+      "overall": null,
+      "findings": [],
+      "limitations": []
+    },
+    {
+      "section_id": "1dec00975aeeb1504aea0b8eb4bd1235310d0e02b63e8028ea8abbbd4e269f4f",
+      "ordinal": 7,
+      "level": 2,
+      "title": "What E1 found",
+      "char_span": [
+        15283,
+        19634
+      ],
+      "section_sha256": "70a7d0096c7ff19725d7acfad089ca9461caf176c1f88afdf5c4e7244a827421",
+      "word_count": 694,
+      "status": "NOT_EVALUATED",
+      "reason": "No section-scoped evaluation is recorded for this exact source.",
+      "evaluation_id": null,
+      "observed_at": null,
+      "model": null,
+      "rubric_id": null,
+      "rubric_version": null,
+      "dimensions": {
+        "clarity": null,
+        "argument": null,
+        "precision": null,
+        "economy": null,
+        "voice": null,
+        "structure": null
+      },
+      "overall": null,
+      "findings": [],
+      "limitations": []
+    },
+    {
+      "section_id": "1238870a68ba0876fbcac3cf858273a327440341deef0eeb162672b8e854228d",
+      "ordinal": 8,
+      "level": 2,
+      "title": "Why permission comes before training",
+      "char_span": [
+        19634,
+        20975
+      ],
+      "section_sha256": "368d6776fa1bee3dcbd2ce03382a6f4ce59ff08a4af88054af4fea3579379fa9",
+      "word_count": 217,
+      "status": "NOT_EVALUATED",
+      "reason": "No section-scoped evaluation is recorded for this exact source.",
+      "evaluation_id": null,
+      "observed_at": null,
+      "model": null,
+      "rubric_id": null,
+      "rubric_version": null,
+      "dimensions": {
+        "clarity": null,
+        "argument": null,
+        "precision": null,
+        "economy": null,
+        "voice": null,
+        "structure": null
+      },
+      "overall": null,
+      "findings": [],
+      "limitations": []
+    },
+    {
+      "section_id": "683ff1a460c41be71f0475326bde8912b03942924720392eb9b0e8575755a297",
+      "ordinal": 9,
+      "level": 2,
+      "title": "The question that remains",
+      "char_span": [
+        20975,
+        22186
+      ],
+      "section_sha256": "c9bdae63db18b42526e58c210881aff694a05329ec2656bdc190ccef752636d7",
+      "word_count": 191,
+      "status": "NOT_EVALUATED",
+      "reason": "No section-scoped evaluation is recorded for this exact source.",
+      "evaluation_id": null,
+      "observed_at": null,
+      "model": null,
+      "rubric_id": null,
+      "rubric_version": null,
+      "dimensions": {
+        "clarity": null,
+        "argument": null,
+        "precision": null,
+        "economy": null,
+        "voice": null,
+        "structure": null
+      },
+      "overall": null,
+      "findings": [],
+      "limitations": []
+    },
+    {
+      "section_id": "7f38fea6bbdd5d2e12f821c468b6b5a78acccf414668d3d203a1877c4d699052",
+      "ordinal": 10,
+      "level": 2,
+      "title": "References",
+      "char_span": [
+        22186,
+        23199
+      ],
+      "section_sha256": "187017fc673b518ab30b292fe3c68843cca7ab6f2a809d205487997c9df3c4b0",
+      "word_count": 156,
+      "status": "NOT_EVALUATED",
+      "reason": "No section-scoped evaluation is recorded for this exact source.",
+      "evaluation_id": null,
+      "observed_at": null,
+      "model": null,
+      "rubric_id": null,
+      "rubric_version": null,
+      "dimensions": {
+        "clarity": null,
+        "argument": null,
+        "precision": null,
+        "economy": null,
+        "voice": null,
+        "structure": null
+      },
+      "overall": null,
+      "findings": [],
+      "limitations": []
+    }
+  ],
+  "overview": {
+    "strongest": [],
+    "weakest": [],
+    "dimension_means": {},
+    "note": "Overview uses only CURRENT section rows. Missing sections are not included and do not lower a mean."
+  },
+  "unmapped_historical": [
+    {
+      "evaluation_id": "mqeval:2d2705232fee",
+      "section_id": "5a5eb8506d4bbb123952ee5dde04e373eb4d869d06773ba02f80a3e1975232e2",
+      "section_title": "What comes next",
+      "observed_at": "2026-12-03T18:09:08.802456+00:00",
+      "status": "CURRENT",
+      "overall": 3.67,
+      "reason": "Historical section identity is not present in the current chapter; it is not painted on any current passage."
+    },
+    {
+      "evaluation_id": "mqeval:44f3a10edd85",
+      "section_id": "5a5eb8506d4bbb123952ee5dde04e373eb4d869d06773ba02f80a3e1975232e2",
+      "section_title": "What comes next",
+      "observed_at": "2026-12-03T17:57:55.845028+00:00",
+      "status": "CURRENT",
+      "overall": 3.67,
+      "reason": "Historical section identity is not present in the current chapter; it is not painted on any current passage."
+    }
+  ],
+  "vpm": {
+    "status": "NOT_COMPILED",
+    "detail": "No current, complete, source-matched section evaluation is available."
+  },
+  "workbench": {
+    "url": "http://127.0.0.1:7420",
+    "chapter_link": "http://127.0.0.1:7420/#chapter=01-chapter.md&menu=edt&drawer=editing",
+    "note": "Workbench opens its own selected manuscript revision. Verify the chapter SHA-256 there before treating a passage as the same source."
+  },
+  "limitations": [
+    "Section scores are single-run model judgments; a quoted evidence line is not independent verification.",
+    "A cell is CURRENT only when chapter revision, section span, and section SHA all match the displayed text.",
+    "Missing sections are NOT_EVALUATED, not zero and not red. Stale sections are never presented as current.",
+    "The reader builds this map without a model call; opening or scrolling the chapter cannot start inference.",
+    "VPM intensity is per-metric min/max over evaluated rows only; the strip uses fixed rubric thresholds.",
+    "Section rows are not chapter-level scores repeated beside every paragraph.",
+    "Pinned editions are evaluated against the pinned text; Workbench may open a different live revision."
+  ]
+}

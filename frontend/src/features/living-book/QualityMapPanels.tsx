@@ -1,8 +1,10 @@
-import { ExternalLink, X } from "lucide-react";
+import { ExternalLink, Hammer, X } from "lucide-react";
 import { InlineError, LoadingBlock, Tag } from "../../components/ui";
 import type {
   LivingBookQualityMap,
   LivingBookQualityMapRow,
+  LivingBookSectionEvaluationPreview,
+  LivingBookSectionEvaluationResult,
 } from "../../types/living-book";
 import { formatDateTime } from "../../lib/format";
 import { qualityStatusLabel, type QualitySelection } from "./QualityMapRail";
@@ -23,12 +25,14 @@ export function QualityMapSummary({
   loading,
   error,
   onHide,
+  onBuild,
   onSelect,
 }: {
   map: LivingBookQualityMap | null;
   loading: boolean;
   error: string | null;
   onHide: () => void;
+  onBuild: () => void;
   onSelect: (row: LivingBookQualityMapRow, dimensionId: string) => void;
 }) {
   if (loading && !map) {
@@ -64,12 +68,15 @@ export function QualityMapSummary({
           </small>
         </div>
         <div className="quality-map-summary-actions">
-          <span
+          <button
+            type="button"
             className={`quality-map-vpm is-${map.vpm.status.toLowerCase()}`}
-            title={map.vpm.detail || map.vpm.display_note || "ZeroModel artifact status"}
+            title={map.vpm.detail || map.vpm.display_note || "Open the ZeroModel build panel"}
+            onClick={onBuild}
           >
             VPM {map.vpm.status.toLowerCase().replace(/_/g, " ")}
-          </span>
+            <span aria-hidden="true"> · Build</span>
+          </button>
           <button className="text-link" onClick={onHide}>
             Hide map
           </button>
@@ -193,6 +200,203 @@ export function QualityMapSummary({
         The strip uses fixed display bands, not VPM min/max intensity. Green = strong,
         amber = moderate, red = concern, grey = missing or not current.
       </p>
+    </section>
+  );
+}
+
+export function QualityMapBuildPanel({
+  map,
+  preview,
+  previewLoading,
+  previewError,
+  selected,
+  approved,
+  running,
+  results,
+  onToggle,
+  onApproval,
+  onEvaluate,
+  onRebuild,
+  onClose,
+}: {
+  map: LivingBookQualityMap;
+  preview: LivingBookSectionEvaluationPreview | null;
+  previewLoading: boolean;
+  previewError: string | null;
+  selected: string[];
+  approved: boolean;
+  running: boolean;
+  results: LivingBookSectionEvaluationResult | null;
+  onToggle: (sectionId: string) => void;
+  onApproval: (value: boolean) => void;
+  onEvaluate: () => void;
+  onRebuild: () => void;
+  onClose: () => void;
+}) {
+  const verified = map.vpm.status === "VERIFIED";
+  const evaluator = preview?.evaluator;
+  const selectedCount = selected.length;
+  const canEvaluate =
+    Boolean(evaluator?.available) &&
+    selectedCount > 0 &&
+    selectedCount <= (evaluator?.max_sections_per_request ?? 3) &&
+    approved &&
+    !running;
+  return (
+    <section className="quality-map-build" aria-label="Build ZeroModel VPM">
+      <div className="quality-map-build-head">
+        <div>
+          <span className="eyebrow">ZeroModel build</span>
+          <h3>{verified ? "VPM compiled and verified" : "Build a VPM from section evidence"}</h3>
+          <p className="muted small">
+            A VPM contains one row per evaluated section. It cannot be built from a
+            chapter-wide score or from sections that have not been evaluated.
+          </p>
+        </div>
+        <button className="icon-button" onClick={onClose} aria-label="Close VPM build panel">
+          <X size={15} />
+        </button>
+      </div>
+
+      <div className="quality-map-build-status">
+        <span className={`quality-map-vpm is-${map.vpm.status.toLowerCase()}`}>
+          {map.vpm.status.replace(/_/g, " ")}
+        </span>
+        {verified ? (
+          <>
+            <span>{map.vpm.rows} row(s) · {map.vpm.columns} dimensions</span>
+            <span>{map.vpm.closure_checks ?? 0} closure checks</span>
+            <button className="button button-secondary button-small" onClick={onRebuild}>
+              <Hammer size={13} /> Rebuild and verify
+            </button>
+          </>
+        ) : (
+          <span>{map.coverage.current} current section(s) available</span>
+        )}
+      </div>
+      {map.vpm.detail ? <p className="quality-map-notice">{map.vpm.detail}</p> : null}
+      {map.vpm.display_note ? <p className="muted small">{map.vpm.display_note}</p> : null}
+
+      {previewLoading ? <LoadingBlock label="Reading section coverage" /> : null}
+      {previewError ? <InlineError message={previewError} /> : null}
+
+      {preview ? (
+        <>
+          <div className="quality-map-build-evaluator">
+            <div>
+              <span className="eyebrow">Evaluation route</span>
+              <strong>{evaluator?.route}</strong>
+              <small>
+                {evaluator?.available
+                  ? `Up to ${evaluator.max_sections_per_request} sections per request.`
+                  : evaluator?.detail}
+              </small>
+            </div>
+            <p className="muted small">{evaluator?.cost_note}</p>
+          </div>
+
+          <div className="quality-map-build-sections">
+            <div className="quality-map-build-sections-head">
+              <span className="eyebrow">
+                Sections ({selectedCount}/{evaluator?.max_sections_per_request ?? 3} selected)
+              </span>
+              <span className="muted small">
+                {preview.coverage.current} current · {preview.coverage.not_evaluated} not evaluated
+              </span>
+            </div>
+            <div className="quality-map-build-list">
+              {preview.sections.map((section) => {
+                const current = section.status === "CURRENT";
+                const checked = selected.includes(section.section_id);
+                return (
+                  <label
+                    key={section.section_id}
+                    className={`quality-map-build-row${current ? " is-current" : ""}${
+                      checked ? " is-selected" : ""
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={current || checked}
+                      disabled={current || running}
+                      onChange={() => onToggle(section.section_id)}
+                    />
+                    <span>
+                      <strong>{section.title}</strong>
+                      <small>
+                        {section.word_count} words ·{" "}
+                        {current ? "current" : qualityStatusLabel(section.status)}
+                        {section.recommended && !current ? " · recommended" : ""}
+                      </small>
+                    </span>
+                    {section.overall !== null ? <code>{section.overall}</code> : null}
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <label className="quality-map-build-approval">
+            <input
+              type="checkbox"
+              checked={approved}
+              disabled={running || !evaluator?.available}
+              onChange={(event) => onApproval(event.target.checked)}
+            />
+            <span>
+              I approve {selectedCount} model call{selectedCount === 1 ? "" : "s"} on{" "}
+              <code>{evaluator?.route}</code>. Each selected section is sent as a
+              standalone excerpt. No manuscript file is changed.
+            </span>
+          </label>
+          <div className="quality-map-build-actions">
+            <button
+              className="button button-primary button-small"
+              disabled={!canEvaluate}
+              onClick={onEvaluate}
+            >
+              <Hammer size={13} />
+              {running
+                ? "Evaluating…"
+                : `Evaluate ${selectedCount || ""} selected section${
+                    selectedCount === 1 ? "" : "s"
+                  }`}
+            </button>
+            <span className="muted small">
+              The reader never starts this automatically. Existing current sections are reused.
+            </span>
+          </div>
+          {running ? (
+            <p className="muted small">
+              One bounded model call per section is running. This can take a minute or more.
+            </p>
+          ) : null}
+        </>
+      ) : null}
+
+      {results ? (
+        <div className="quality-map-build-results">
+          <span className="eyebrow">Last evaluation attempt</span>
+          {results.observations.map((item) => (
+            <div key={item.section_id} className={`is-${item.status.toLowerCase()}`}>
+              <span>{item.title}</span>
+              <Tag
+                tone={
+                  item.status === "EVALUATED" || item.status === "REUSED_CURRENT"
+                    ? "accent"
+                    : "warning"
+                }
+              >
+                {item.status.replace(/_/g, " ")}
+              </Tag>
+              {item.error ? <small>{item.error}</small> : null}
+            </div>
+          ))}
+          <span className="muted small">
+            {results.evaluated} evaluated · {results.reused} reused · {results.errors.length} error(s)
+          </span>
+        </div>
+      ) : null}
     </section>
   );
 }

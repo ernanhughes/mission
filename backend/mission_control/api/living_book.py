@@ -13,10 +13,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from mission_control.api.deps import get_session
 from mission_control.core.errors import ValidationProblem
-from mission_control.living_book import improvement, service
+from mission_control.living_book import improvement, section_evaluation, service
 from mission_control.living_book.client import LivingBookError, LivingBookUnavailable
 from mission_control.living_book.service import LivingBookProblem
 
@@ -72,6 +73,13 @@ class RepresentRequest(BaseModel):
     end: int | None = Field(default=None, ge=0)
     conversation_id: str | None = Field(default=None, max_length=36)
     idempotency_key: str = Field(min_length=1, max_length=60)
+
+
+class SectionEvaluationRequest(BaseModel):
+    chapter_id: str = Field(min_length=1, max_length=256)
+    section_ids: list[str] = Field(min_length=1, max_length=3)
+    route: str = Field(default=section_evaluation.DEFAULT_ROUTE, max_length=120)
+    confirm: bool = False
 
 
 class ImprovementLaunchRequest(BaseModel):
@@ -383,6 +391,51 @@ async def quality_map(
     """Read-only section quality map; never starts a model or writes the book."""
     return await _run(
         service.quality_map(session, request.app.state.settings, project_id, chapter_id)
+    )
+
+
+@router.get("/projects/{project_id}/quality-map/evaluate/preview")
+async def quality_map_evaluate_preview(
+    project_id: str,
+    request: Request,
+    chapter_id: str = Query(..., min_length=1, max_length=256),
+    session: Session = Depends(get_session),
+):
+    """Preview the explicit section-evaluation action; no model call is made."""
+    chapter_payload = await _run(
+        service.chapter(session, request.app.state.settings, project_id, chapter_id)
+    )
+    return await run_in_threadpool(
+        section_evaluation.preview,
+        request.app.state.database,
+        request.app.state.settings,
+        project_id,
+        chapter_payload,
+    )
+
+
+@router.post("/projects/{project_id}/quality-map/evaluate")
+async def quality_map_evaluate(
+    project_id: str,
+    payload: SectionEvaluationRequest,
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    """Evaluate explicitly selected sections; confirmation is mandatory."""
+    chapter_payload = await _run(
+        service.chapter(session, request.app.state.settings, project_id, payload.chapter_id)
+    )
+    return await _run(
+        run_in_threadpool(
+            section_evaluation.evaluate,
+            request.app.state.database,
+            request.app.state.settings,
+            project_id,
+            chapter_payload,
+            section_ids=payload.section_ids,
+            route=payload.route,
+            confirm=payload.confirm,
+        )
     )
 
 

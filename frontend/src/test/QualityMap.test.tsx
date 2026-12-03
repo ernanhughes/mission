@@ -2,7 +2,11 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { BookMarkdown } from "../features/living-book/BookMarkdown";
-import { QualityMapDetail, QualityMapSummary } from "../features/living-book/QualityMapPanels";
+import {
+  QualityMapBuildPanel,
+  QualityMapDetail,
+  QualityMapSummary,
+} from "../features/living-book/QualityMapPanels";
 import type { LivingBookQualityMap, LivingBookQualityMapRow } from "../types/living-book";
 
 const DIMENSIONS = ["clarity", "argument", "precision", "economy", "voice", "structure"] as const;
@@ -162,6 +166,105 @@ describe("quality map reader", () => {
     expect(screen.getByText("Beta paragraph.")).toBeInTheDocument();
   });
 
+  it("offers an explicit evaluation gate when a VPM has no current rows", async () => {
+    const rows = [
+      row({
+        section_id: "one",
+        title: "One",
+        char_span: [0, 10],
+        status: "NOT_EVALUATED",
+        evaluation_id: null,
+        overall: null,
+        dimensions: Object.fromEntries(DIMENSIONS.map((name) => [name, null])),
+      }),
+      row({
+        section_id: "two",
+        title: "Two",
+        char_span: [10, 20],
+        status: "NOT_EVALUATED",
+        evaluation_id: null,
+        overall: null,
+        dimensions: Object.fromEntries(DIMENSIONS.map((name) => [name, null])),
+      }),
+    ];
+    const qualityMap = {
+      ...map(rows),
+      coverage: { ...map(rows).coverage, current: 0, not_evaluated: 2 },
+      vpm: { status: "NOT_COMPILED", detail: "No current section evidence." },
+    };
+    const preview = {
+      schema: "living-book-section-evaluation-preview.v1",
+      project_id: "distillation",
+      chapter_id: "01-chapter.md",
+      source_revision: "b".repeat(64),
+      rendered_revision: "c".repeat(64),
+      evaluator: {
+        available: true,
+        python_configured: true,
+        route: "opencode-go/deepseek-v4.1-flash",
+        max_sections_per_request: 3,
+        detail: "Section evaluation is ready.",
+        cost_note: "Provider cost may be reported as zero.",
+      },
+      coverage: qualityMap.coverage,
+      sections: rows.map((item) => ({
+        section_id: item.section_id,
+        title: item.title,
+        word_count: 10,
+        status: "NOT_EVALUATED",
+        overall: null,
+        evaluation_id: null,
+        reason: "",
+        recommended: true,
+      })),
+      default_section_ids: ["one", "two"],
+      candidate_count: 2,
+      limitations: [],
+    };
+    const onEvaluate = vi.fn();
+    const { rerender } = render(
+      <QualityMapBuildPanel
+        map={qualityMap}
+        preview={preview}
+        previewLoading={false}
+        previewError={null}
+        selected={["one"]}
+        approved={false}
+        running={false}
+        results={null}
+        onToggle={vi.fn()}
+        onApproval={vi.fn()}
+        onEvaluate={onEvaluate}
+        onRebuild={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Build a VPM from section evidence" })).toBeInTheDocument();
+    expect(screen.getByText(/I approve 1 model call/i)).toBeInTheDocument();
+    const evaluate = screen.getByRole("button", { name: /Evaluate 1 selected section/i });
+    expect(evaluate).toBeDisabled();
+
+    rerender(
+      <QualityMapBuildPanel
+        map={qualityMap}
+        preview={preview}
+        previewLoading={false}
+        previewError={null}
+        selected={["one"]}
+        approved
+        running={false}
+        results={null}
+        onToggle={vi.fn()}
+        onApproval={vi.fn()}
+        onEvaluate={onEvaluate}
+        onRebuild={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    await userEvent.setup().click(screen.getByRole("button", { name: /Evaluate 1 selected section/i }));
+    expect(onEvaluate).toHaveBeenCalled();
+  });
+
   it("renders a readable text equivalent and a selected-passage provenance detail", () => {
     const rows = [
       row({ section_id: "one", title: "One", char_span: [0, 10] }),
@@ -180,6 +283,7 @@ describe("quality map reader", () => {
         loading={false}
         error={null}
         onHide={vi.fn()}
+        onBuild={vi.fn()}
         onSelect={vi.fn()}
       />,
     );

@@ -235,6 +235,57 @@ export type LivingBookQualityMapVpm = {
   limitations?: string[];
 };
 
+export type LivingBookSectionEvaluationPreview = {
+  schema: string;
+  project_id: string;
+  chapter_id: string;
+  source_revision: string;
+  rendered_revision: string;
+  evaluator: {
+    available: boolean;
+    python_configured: boolean;
+    route: string;
+    max_sections_per_request: number;
+    detail: string;
+    cost_note: string;
+  };
+  coverage: LivingBookQualityMap["coverage"];
+  sections: Array<{
+    section_id: string;
+    title: string;
+    word_count: number;
+    status: string;
+    overall: number | null;
+    evaluation_id: string | null;
+    reason: string;
+    recommended: boolean;
+  }>;
+  default_section_ids: string[];
+  candidate_count: number;
+  limitations: string[];
+};
+
+export type LivingBookSectionEvaluationResult = {
+  schema: string;
+  project_id: string;
+  chapter_id: string;
+  source_revision: string;
+  rendered_revision: string;
+  route: string;
+  observations: Array<{
+    section_id: string;
+    title: string;
+    status: string;
+    evaluation_id?: string | null;
+    overall?: number | null;
+    error?: string;
+  }>;
+  reused: number;
+  evaluated: number;
+  errors: Array<Record<string, any>>;
+  limitations: string[];
+};
+
 export type LivingBookQualityMap = {
   schema: string;
   generated_at: string;
