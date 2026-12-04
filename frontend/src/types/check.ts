@@ -72,12 +72,23 @@ export type CheckRepairCounts = {
   available: boolean;
 };
 
+export type CheckAttentionAction = {
+  id: string;
+  label: string;
+  available: boolean;
+  reason: string | null;
+};
+
 export type CheckAttention = {
   severity: string;
   kind: string;
   text: string;
   tab?: string;
   filter?: Record<string, string>;
+  finding_id?: string;
+  repo?: string;
+  title?: string;
+  actions?: CheckAttentionAction[];
 };
 
 export type CheckSchedule = {

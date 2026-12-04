@@ -860,3 +860,65 @@ def test_real_isolated_review_only_execution_through_dispatch(client, tmp_path, 
     assert report_api["available"] is True
     assert report_api["summary"]["run_id"] == run_id
     _wipe()
+
+
+def test_capabilities_endpoint(client):
+    response = client.get("/api/check/capabilities")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["available"] is True
+    operations = {cap["operation"] for cap in body["capabilities"]}
+    assert "check.finding.inspect" in operations
+    assert "check.finding.recheck" in operations
+    assert "check.finding.repair" in operations
+    assert "check.finding.defer" in operations
+    assert "check.finding.dismiss" in operations
+    assert any("check.prompt" in op for op in operations)
+    assert "check.capabilities" in operations
+    # Every capability declares its contract fields.
+    for cap in body["capabilities"]:
+        assert "operation" in cap and "purpose" in cap
+        assert "input_contract" in cap and "output_contract" in cap
+        assert "required_authority" in cap and "current_availability" in cap
+
+
+def test_finding_prompt_endpoint(client, check_env):
+    _seed_run()
+    _seed_finding("CHK-AAAAAAAAAAAA", "mc-test-alpha", "OPEN", "HIGH",
+                  title="Prompt target", path="app.py", last_seen=time.time() - 10)
+    response = client.get("/api/check/findings/CHK-AAAAAAAAAAAA/prompts/investigation")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["available"] is True
+    assert body["kind"] == "investigation"
+    assert body["finding_id"] == "CHK-AAAAAAAAAAAA"
+    assert body["markdown"], "prompt markdown must be present"
+    assert "CHK-AAAAAAAAAAAA" in body["markdown"]
+    assert body["json_payload"]["kind"] == "investigation"
+    assert body["json_payload"]["finding_id"] == "CHK-AAAAAAAAAAAA"
+
+    # Unknown kind is rejected.
+    assert client.get("/api/check/findings/CHK-AAAAAAAAAAAA/prompts/not-a-kind").status_code == 422
+    assert client.get("/api/check/findings/NOPE/prompts/investigation").status_code == 422
+
+
+@needs_check_db
+def test_finding_recheck_endpoint(client, check_env, monkeypatch):
+    _seed_run()
+    now = time.time()
+    _seed_finding("CHK-BBBBBBBBBBBB", "mc-test-alpha", "OPEN", "HIGH",
+                  title="Recheck target", path="app.py", last_seen=now - 10)
+    # Recheck is operator-initiated; no monkeypatching of Check's lock — it
+    # shells out to the real check CLI which holds its own lock.
+    response = client.post("/api/check/findings/CHK-BBBBBBBBBBBB/recheck")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["accepted"] is True
+    assert body["operation"] == "recheck"
+    assert body["finding_id"] == "CHK-BBBBBBBBBBBB"
+    assert body["result"]["ok"] is True
+    assert body["result"]["status"] in ("STILL_PRESENT", "NOT_REPRODUCED")
+    assert body["result"]["repo"] == "mc-test-alpha"
+
+    assert client.post("/api/check/findings/NOPE/recheck").status_code == 422
+    assert client.post("/api/check/findings/CHK-999999999999/recheck").status_code == 409

@@ -744,19 +744,45 @@ def _attention_items(*, schedule: dict | None = None, latest: dict | None = None
     items: list[dict] = []
     schedule = schedule if schedule is not None else _scheduled_state()
     try:
+        cfg = _read_config()
+        repair = _section(cfg, "repair")
+        max_attempts = int(repair.get("max_attempts", 2) or 2)
         critical = _query(
-            "SELECT id, repo, title, severity, status FROM findings "
+            "SELECT id, repo, title, severity, status, confidence, design_question, attempts, path "
+            "FROM findings "
             "WHERE status IN ('OPEN','BLOCKED') AND severity IN ('CRITICAL','HIGH') "
             "ORDER BY CASE severity WHEN 'CRITICAL' THEN 0 ELSE 1 END, last_seen DESC LIMIT 3"
         )
         for finding in critical:
+            fid = str(finding["id"])
+            confidence = str(finding.get("confidence") or "medium").lower()
+            design_q = bool(finding.get("design_question"))
+            attempts = int(finding.get("attempts") or 0)
+            actions = [
+                {"id": "inspect", "label": "Inspect finding", "available": True, "reason": None},
+                {"id": "copy_finding", "label": "Copy finding", "available": True, "reason": None},
+                {"id": "copy_investigation_prompt", "label": "Copy investigation prompt", "available": True, "reason": None},
+                {"id": "copy_repair_prompt", "label": "Copy repair prompt", "available": True, "reason": None},
+                {"id": "copy_verification_prompt", "label": "Copy verification prompt", "available": True, "reason": None},
+                {"id": "recheck", "label": "Recheck finding", "available": True, "reason": None},
+                {"id": "repair", "label": "Repair finding",
+                 "available": (confidence == "high" and not design_q and attempts < max_attempts),
+                 "reason": None if (confidence == "high" and not design_q and attempts < max_attempts)
+                            else "not eligible for repair (confidence, design question, or attempt budget)"},
+                {"id": "view_previous_attempts", "label": "View previous attempts",
+                 "available": attempts > 0, "reason": None if attempts > 0 else "no repair attempts recorded"},
+            ]
             items.append(
                 {
                     "severity": "critical" if finding["severity"] == "CRITICAL" else "warning",
                     "kind": "high_severity_open",
-                    "text": f"{finding['severity']} {str(finding['status']).lower()} finding {finding['id']} in {finding['repo']}: {finding['title']}"[:240],
+                    "finding_id": fid,
+                    "repo": finding["repo"],
+                    "title": str(finding.get("title") or ""),
+                    "text": f"{finding['severity']} {str(finding['status']).lower()} finding {fid} in {finding['repo']}: {str(finding.get('title') or '')}"[:240],
                     "tab": "findings",
-                    "filter": {"repo": finding["repo"], "severity": finding["severity"]},
+                    "filter": {"repo": finding["repo"], "severity": finding["severity"], "finding": fid},
+                    "actions": actions,
                 }
             )
         pending = _query(
@@ -2540,3 +2566,158 @@ def _schedule_set(enable: bool, session: Session) -> dict:
         metadata={"task": TASK_NAME, "enabled": enable},
     )
     return {"ok": True, "enabled": enable, "task": TASK_NAME, "schedule": _scheduled_state()}
+
+
+# ---------------------------------------------------------------------- finding actions
+
+FINDING_ACTIONS = ("recheck", "repair", "defer", "dismiss")
+PROMPT_KINDS = ("investigation", "repair", "verification", "comprehensive", "multiple", "repository")
+
+
+class FindingAction(BaseModel):
+    reason: str | None = None
+    authorize_apply: bool = False
+
+
+def _run_check_json(argv: list[str], timeout: int = 90) -> tuple[bool, dict | None, str | None]:
+    """Run `check <argv>` with Check's own config and parse JSON stdout.
+
+    Mission Control never executes Check logic itself; it delegates to
+    Check's CLI so Check remains the authoritative engine and holds the
+    single-run lock. Returns (ok, parsed_json, error_message).
+    """
+    ok, text, error = _run_check_text(argv, timeout)
+    if not ok:
+        return False, None, error
+    try:
+        return True, json.loads(text), None
+    except ValueError:
+        return False, None, "check returned unreadable JSON"
+
+
+def _run_check_text(argv: list[str], timeout: int = 90) -> tuple[bool, str | None, str | None]:
+    """Run `check <argv>` and return raw stdout text (copyable Markdown)."""
+    cmd = _resolve_check_cmd() + ["--config", str(_config_path())] + argv
+    try:
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
+    except FileNotFoundError:
+        return False, None, "check CLI is not installed on this host"
+    except subprocess.TimeoutExpired as exc:
+        return False, None, f"check command timed out: {exc}"
+    except OSError as exc:
+        return False, None, f"could not run check command: {exc}"
+    if result.returncode != 0:
+        return False, None, (result.stderr or result.stdout or "check command failed").strip()[:1000]
+    return True, result.stdout, None
+
+
+def _valid_finding_id(finding_id: str) -> bool:
+    return bool(FINDING_ID_RE.match(finding_id or ""))
+
+
+@router.post("/findings/{finding_id}/recheck")
+def finding_recheck(finding_id: str, session: Session = Depends(get_session)) -> dict:
+    """Re-check one finding at the current repository revision."""
+    if not _valid_finding_id(finding_id):
+        raise HTTPException(status_code=422, detail="invalid finding id")
+    ok, data, error = _run_check_json(["finding", finding_id, "recheck"])
+    if not ok:
+        raise HTTPException(status_code=409, detail=error or "recheck failed")
+    _audit(session, title="Check finding rechecked", detail=f"Re-checked finding {finding_id}",
+           source_id=finding_id, metadata={"operation": "recheck", "finding_id": finding_id})
+    return {"accepted": True, "operation": "recheck", "finding_id": finding_id, "result": data}
+
+
+@router.post("/findings/{finding_id}/repair")
+def finding_repair(finding_id: str, body: FindingAction = FindingAction(),
+                   session: Session = Depends(get_session)) -> dict:
+    """Attempt an authorised isolated repair of one finding.
+
+    Application requires explicit approval (authorize_apply) and all of
+    Check's gates; this endpoint never applies without it.
+    """
+    if not _valid_finding_id(finding_id):
+        raise HTTPException(status_code=422, detail="invalid finding id")
+    argv = ["finding", finding_id, "repair"]
+    if body.authorize_apply:
+        argv.append("--authorize-apply")
+    ok, data, error = _run_check_json(argv)
+    if not ok:
+        raise HTTPException(status_code=409, detail=error or "repair failed")
+    _audit(session, title="Check finding repair attempted", detail=f"Repair attempted for {finding_id}",
+           source_id=finding_id, metadata={"operation": "repair", "finding_id": finding_id,
+                                           "authorize_apply": body.authorize_apply})
+    return {"accepted": True, "operation": "repair", "finding_id": finding_id, "result": data}
+
+
+@router.post("/findings/{finding_id}/defer")
+def finding_defer(finding_id: str, body: FindingAction,
+                  session: Session = Depends(get_session)) -> dict:
+    """Defer a finding with an auditable explicit reason."""
+    if not _valid_finding_id(finding_id):
+        raise HTTPException(status_code=422, detail="invalid finding id")
+    if not body.reason or not str(body.reason).strip():
+        raise HTTPException(status_code=422, detail="reason is required for deferral")
+    ok, data, error = _run_check_json(["finding", finding_id, "defer", "--reason", str(body.reason)])
+    if not ok:
+        raise HTTPException(status_code=409, detail=error or "defer failed")
+    _audit(session, title="Check finding deferred", detail=f"Deferred {finding_id}: {body.reason}",
+           source_id=finding_id, metadata={"operation": "defer", "finding_id": finding_id,
+                                           "reason": body.reason})
+    return {"accepted": True, "operation": "defer", "finding_id": finding_id, "result": data}
+
+
+@router.post("/findings/{finding_id}/dismiss")
+def finding_dismiss(finding_id: str, body: FindingAction,
+                    session: Session = Depends(get_session)) -> dict:
+    """Dismiss a finding with an auditable explicit reason."""
+    if not _valid_finding_id(finding_id):
+        raise HTTPException(status_code=422, detail="invalid finding id")
+    if not body.reason or not str(body.reason).strip():
+        raise HTTPException(status_code=422, detail="reason is required for dismissal")
+    ok, data, error = _run_check_json(["finding", finding_id, "dismiss", "--reason", str(body.reason)])
+    if not ok:
+        raise HTTPException(status_code=409, detail=error or "dismiss failed")
+    _audit(session, title="Check finding dismissed", detail=f"Dismissed {finding_id}: {body.reason}",
+           source_id=finding_id, metadata={"operation": "dismiss", "finding_id": finding_id,
+                                           "reason": body.reason})
+    return {"accepted": True, "operation": "dismiss", "finding_id": finding_id, "result": data}
+
+
+@router.get("/findings/{finding_id}/prompts/{kind}")
+def finding_prompt(finding_id: str, kind: str) -> dict:
+    """Generate a canonical Check prompt for one finding.
+
+    Returns copyable Markdown (for the clipboard) plus the structured JSON
+    payload. Mission Control consumes the canonical Check output.
+    """
+    if not _valid_finding_id(finding_id):
+        raise HTTPException(status_code=422, detail="invalid finding id")
+    if kind not in PROMPT_KINDS:
+        raise HTTPException(status_code=422, detail=f"unknown prompt kind: {kind}")
+    ok_md, markdown, error_md = _run_check_text(["prompt", kind, finding_id])
+    ok_json, payload, error_json = _run_check_json(["prompt", "--json", kind, finding_id])
+    if not ok_md:
+        raise HTTPException(status_code=409, detail=error_md or "prompt generation failed")
+    return {
+        "available": True,
+        "kind": kind,
+        "finding_id": finding_id,
+        "markdown": markdown or "",
+        "json_payload": payload or {},
+    }
+
+
+@router.get("/capabilities")
+def capabilities() -> dict:
+    """Machine-readable description of Check's supported operations."""
+    ok, data, error = _run_check_json(["capabilities", "--json"])
+    if not ok:
+        return {
+            "available": False,
+            "detail": error or "capabilities unavailable",
+            "capabilities": [],
+        }
+    return {"available": True, "capabilities": data.get("capabilities", [])}
+

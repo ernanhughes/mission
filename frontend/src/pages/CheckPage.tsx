@@ -370,12 +370,111 @@ function CheckStatusBar({
   );
 }
 
+function CheckFindingActions({
+  item,
+  go,
+  onRefresh,
+}: {
+  item: CheckAttention;
+  go: (tab: Tab, filters?: Record<string, string>) => void;
+  onRefresh: () => void;
+}) {
+  const findingId = item.finding_id;
+  if (!findingId || !item.actions?.length) return null;
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const toast = useToast();
+
+  const isBusy = (id: string) => Boolean(busy[id]);
+
+  async function runAction(actionId: string) {
+    const action = item.actions?.find((a) => a.id === actionId);
+    if (!action || !action.available || isBusy(actionId)) return;
+    setBusy((b) => ({ ...b, [actionId]: true }));
+    try {
+      if (actionId === "inspect") {
+        go("findings", { finding: findingId });
+        return;
+      }
+      if (actionId === "view_previous_attempts") {
+        go("repairs", { repair: findingId });
+        return;
+      }
+      if (actionId === "copy_finding") {
+        const data = await api.get<{ finding: CheckFinding }>(
+          apiPath(`/api/check/findings/${encodeURIComponent(findingId)}`),
+        );
+        await copyText(JSON.stringify(data.finding, null, 2));
+        toast.push("success", "Finding copied", "The full finding record is on the clipboard.");
+        return;
+      }
+      if (actionId.startsWith("copy_")) {
+        const kind = actionId.replace("copy_", "");
+        const data = await api.get<{ markdown: string; json_payload: unknown }>(
+          apiPath(`/api/check/findings/${encodeURIComponent(findingId)}/prompts/${kind}`),
+        );
+        await copyText(data.markdown || JSON.stringify(data.json_payload, null, 2));
+        toast.push("success", "Prompt copied", `${kind} prompt is on the clipboard.`);
+        return;
+      }
+      if (actionId === "recheck") {
+        await api.post(apiPath(`/api/check/findings/${encodeURIComponent(findingId)}/recheck`), {});
+        toast.push("success", "Recheck dispatched", "Check is re-reviewing this finding under its own lock.");
+        onRefresh();
+        return;
+      }
+      if (actionId === "repair") {
+        const authorized = window.confirm(
+          `Authorise Check to attempt an isolated repair of ${findingId}? The repair will be prepared and ` +
+          "independently verified in a worktree; it will not be applied unless you explicitly approve it.",
+        );
+        if (!authorized) return;
+        await api.post(apiPath(`/api/check/findings/${encodeURIComponent(findingId)}/repair`), {
+          authorize_apply: false,
+        });
+        toast.push("success", "Repair dispatched", "Check will prepare and verify the repair in isolation.");
+        onRefresh();
+        return;
+      }
+    } catch (caught) {
+      toast.push("error", "Action failed", errorMessage(caught));
+    } finally {
+      setBusy((b) => ({ ...b, [actionId]: false }));
+    }
+  }
+
+  const unavailable = item.actions.filter((a) => !a.available);
+
+  return (
+    <div className="check-finding-actions">
+      {item.actions.map((action) => (
+        <button
+          key={action.id}
+          type="button"
+          className={`button button-ghost button-small check-attention-action ${isBusy(action.id) ? "is-busy" : ""}`}
+          disabled={!action.available || isBusy(action.id)}
+          title={action.available ? action.label : action.reason || "unavailable"}
+          onClick={() => void runAction(action.id)}
+        >
+          {isBusy(action.id) ? "…" : action.label}
+        </button>
+      ))}
+      {unavailable.length ? (
+        <p className="check-inline-note" style={{ marginTop: 4, fontSize: 12 }}>
+          {unavailable.map((a) => `${a.label}: ${a.reason || "blocked"}`).join(" · ")}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function AttentionList({
   items,
   onOpen,
+  onRefresh,
 }: {
   items: CheckAttention[];
   onOpen: (tab: Tab, filters: Record<string, string>) => void;
+  onRefresh: () => void;
 }) {
   if (!items.length) {
     return (
@@ -399,6 +498,9 @@ function AttentionList({
               >
                 Open
               </button>
+            ) : null}
+            {item.finding_id ? (
+              <CheckFindingActions item={item} go={go} onRefresh={onRefresh} />
             ) : null}
           </li>
         );
@@ -717,9 +819,13 @@ function OverviewTab({
 
       <Section
         title="Needs attention"
-        description="Derived only from actual open findings, pending repairs, execution state and the registered task."
+        description="Derived only from actual open findings, pending repairs, execution state and the registered task. Each finding is an actionable engineering work item."
       >
-        <AttentionList items={data.attention ?? []} onOpen={(target, filters) => go(target, filters)} />
+        <AttentionList
+          items={data.attention ?? []}
+          onOpen={(target, filters) => go(target, filters)}
+          onRefresh={onRefreshStatus}
+        />
       </Section>
 
       <div className="overview-grid">
