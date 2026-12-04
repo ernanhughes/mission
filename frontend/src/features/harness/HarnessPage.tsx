@@ -13,7 +13,7 @@ type Episode = { id: string; title: string; project_key: string; status: string 
 type Objective = { id: string; episode_id: string; text: string; authority: string; status: string; version: number };
 type WorkResult = { request_id: string; status: string; output?: unknown; strategy_execution?: Record<string, any>; message?: string; execution?: Record<string, any> };
 
-const TABS = ["Overview", "Project Understanding", "Strategies", "Execute", "Executions", "Decisions", "Experiments"] as const;
+const TABS = ["Overview", "Project Understanding", "Cultivation", "Strategies", "Execute", "Executions", "Decisions", "Experiments"] as const;
 type Tab = (typeof TABS)[number];
 
 function display(value: unknown): string {
@@ -33,6 +33,60 @@ function StrategyCards({ strategies, executions }: { strategies: Strategy[]; exe
       <ul>{(strategy.known_limitations ?? []).map((item) => <li key={item}>{item}</li>)}</ul>
     </article>;
   })}</div>;
+}
+
+const CULTIVATION_CANDIDATES = [
+  { id: "candidate-06-stale-base", label: "Stale-base candidate" },
+  { id: "candidate-17-durable-journal", label: "Durable-journal candidate" },
+  { id: "candidate-27-route-admission", label: "Route-admission candidate" },
+] as const;
+
+function CultivationOperatorPanel() {
+  const [candidateId, setCandidateId] = useState<string>(CULTIVATION_CANDIDATES[1].id);
+  const [checking, setChecking] = useState(false);
+  const [preflight, setPreflight] = useState<Record<string, any> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function checkSource() {
+    setChecking(true); setError(null); setPreflight(null);
+    try {
+      const response = await api.post<Record<string, any>>("/api/harness/cultivation/preflight", {
+        candidate_id: candidateId, purpose_revision: "1.0.0",
+      });
+      setPreflight(response);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  return <Section title="HARNESS-02A-R1 · cultivation operator view"
+    description="Read-only source check and operational plan. The page cannot approve or dispatch an investigation.">
+    <dl className="harness-detail-grid">
+      <div><dt>Project and purpose</dt><dd>Harness book · Teach the principles of harness engineering · purpose revision 1.0.0</dd></div>
+      <div><dt>Selected source</dt><dd><label className="field"><span>Frozen candidate finding</span><select value={candidateId} onChange={(event) => { setCandidateId(event.target.value); setPreflight(null); }}>
+        {CULTIVATION_CANDIDATES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+      </select></label></dd></div>
+      <div><dt>Objective and finding</dt><dd>{preflight ? <>{preflight.objective} · {preflight.finding_id}</> : "The exact educational objective and finding appear after the read-only source check. The Work Outcome objective must be bound to the approved Mission envelope."}</dd></div>
+      <div><dt>Owner approval</dt><dd>Separate HARNESS-02B decision required · not authorized</dd></div>
+      <div><dt>Proposed model calls</dt><dd>Editorial: 1 generation (DeepSeek V4.1 Flash) + 3 independent evaluations (GPT-6 Luna). Route qualification: 1 live Worker probe per route using synthetic input and no book passage (2 additional calls). Six calls proposed; none is authorized or run in R1. Corrections need a separate decision.</dd></div>
+      <div><dt>Resource boundary</dt><dd>Hard investigation ceiling $5.00 · proposed $2.00 reservation for editorial calls; two route-qualification probes are separately estimated at $0.0008736 allowance-equivalent and would need to fit under the same $5.00 ceiling. Combined dated estimate: $0.0039336; not a provider invoice. Refresh route availability and estimates before any operational request.</dd></div>
+      <div><dt>Current progress</dt><dd>Engineering fixture only; no live investigation or live model result exists.</dd></div>
+      <div><dt>Candidate and assessment</dt><dd>Live candidates and assessments are unavailable until separately authorized execution. Synthetic fixture records are not editorial evidence.</dd></div>
+      <div><dt>Recovery and handoff</dt><dd>Bounded Worker result recovery is qualified in the isolated fixture. Workbench handoff is pending-only; author approval and manuscript application remain separate.</dd></div>
+    </dl>
+    <InlineError message={error} />
+    <button className="button button-ghost" type="button" disabled={checking} onClick={checkSource}>
+      {checking ? "Checking registered source…" : "Check registered source binding (read only)"}
+    </button>
+    {preflight ? <div className="harness-preview" role="status">
+      <strong>Source preflight: {preflight.state}</strong>
+      <p>{preflight.finding_id} · {preflight.chapter_id} · lines {preflight.start_line}–{preflight.end_line}</p>
+      <small>{preflight.source?.source_path ?? "Source path unavailable"} · SHA-256 {preflight.source?.source_sha256 ?? "unknown"}</small>
+    </div> : null}
+    <p className="muted small">This check reads registered source identity only. It returns no passage text and does not create approval, reserve resources, call Worker, or write to Writer/Workbench.</p>
+  </Section>;
 }
 
 function ExecutionRows({ rows, onSelect }: { rows: Execution[]; onSelect: (row: Execution) => void }) {
@@ -215,6 +269,7 @@ export function HarnessPage({ projectKey }: { projectKey?: string } = {}) {
         </article>
       </> : <EmptyState title="Project understanding unavailable" description={projectUnderstanding.error?.message ?? "Mission has not returned project evidence."} />}
     </Section> : null}
+    {tab === "Cultivation" ? <CultivationOperatorPanel /> : null}
     {tab === "Strategies" ? <Section title="Worker strategy catalogue" description="Behavior and invocation bounds are returned by Worker. Qualification is not inferred from listing.">{catalogue.data ? <StrategyCards strategies={catalogue.data.strategies} executions={rows} /> : null}</Section> : null}
     {tab === "Execute" ? <Section title="Authorize a bounded Work Outcome task" description="Select an existing episode objective. Mission records an explicit Work Envelope before dispatch; Worker executes the selected versioned strategy. No code, filesystem, network, or external tools are attached.">
       {episodes.loading ? <LoadingBlock label="Loading Work Outcome episodes" compact /> : null}{episodes.error ? <InlineError message={episodes.error.message} /> : null}

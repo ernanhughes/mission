@@ -121,6 +121,52 @@ The programme owner explicitly approved the recovered R1 implementation commissi
 
 Changes in this snapshot include documents 32–34 and R1 implementation work described in `CURRENT-HANDOFF.md`. The short purpose suite passed 5/5 (0.18s), the frontend outcome suite passed 2/2 (0.78s), and Python compileall succeeded. The long browser HarnessPage test was intentionally deferred. No full suite, Worker inference, service restart or manuscript write occurred in this pass. All other dirty files/workstreams remain preserved.
 
+## HARNESS-02A-R1 lifecycle implementation follow-up — 2026-12-04
+
+Independent review follow-up confirmed that Mission's Worker usage/cost evidence digest is bound into settlement and mismatches are rejected, but raw evidence recovery, production authorization/reservation issuance, and ambiguous dispatch recovery remain open. The lifecycle now requests learning context by the verified project/objective identity; a miss returns no outcome context, but no workflow outcome persistence was added. Mission focused suites pass 34/34 in 2.61s. Worker config contains separate private single-route generator (`default_deepseek_go`) and evaluator (`default_luna_go`) policies. The typed generator request explicitly supplies the generator policy in `execution.policy`. Mission now prepares a distinct-family evaluator contract using the successful generator result's observed model identity and verifies its candidate output binding; synthetic responses only are tested, and the evaluator is not dispatched or persisted. See document 38 for dispositions. No inference, production write/restart, manuscript edit, commit or push occurred.
+
+## HARNESS-02A-R1 operational integration closure direction — 2026-12-04
+
+Document 41 preserves the supplied owner direction verbatim (SHA-256 `ACD3467906EAD38C4447229E741433B972821CC5EC009C32BB2793FEFDDE3A28`). It sets the next work priority to an actual isolated Mission→Writer→Workbench fixture and orders five scoped deliverables. The instruction explicitly forbids live inference, production approval/reservation, production writes/restarts, manuscript changes, and commit/push. No external operation was performed to record it.
+
+## HARNESS-02A-R1 cross-application qualification — 2026-12-04
+
+| Repository | Revision / worktree observation | Relevant qualification |
+|---|---|---|
+| `C:\Projects\mission` | `main` / `5a01cb3`; existing dirty tree preserved | Mission source-span and Workbench request adapters; three new long integration cases |
+| `C:\Projects\writer` | Previously reported `main` / `47f6f647d`; no Writer files changed by this fixture | Actual Writer HTTP route, candidate validation service and temporary SQLite receipt store; validation response synthetic |
+| `C:\Projects\workbench` | `main` / `d56221b`; existing dirty source/test files preserved | Actual Workbench app and durable admission exercised; exact-text CRLF identity correction added |
+| Harness corpus | No worktree access or source changes | Temporary synthetic book repository only; registered 30-chapter corpus untouched |
+
+The combined focused run passed 29/29 in 15.46s: Mission cross-application fixture, Mission lifecycle tests and Workbench candidate-admission tests. The new fixture uses temporary repositories/stores and synthetic Worker output; no model, production endpoint, database, or service was used. Full details and limitations are in document 42. No staging, commit, push, cleanup or restart occurred.
+
+## HARNESS-02A-R1 Worker result recovery disposition — 2026-12-04
+
+Worker inspection at `b588d80` confirmed complete results are held in `WorkerService` memory and `/v1/work/{id}` reads that memory; its optional execution summary ledger retains metadata/digests, not private response bodies. The existing Worker working-tree change to `worker.models.yaml` was preserved. No Worker source was changed.
+
+Mission now persists unresolved dispatch/response state into the existing Work Outcome execution link, leaves the reservation claimed, and refuses duplicate dispatch. The focused combined synthetic run passed 37/37 in 22.19s. See document 43 for retention limits and source-path evidence. Successful Worker result recovery remains unimplemented; do not describe Priority 2 as closed.
+
+## HARNESS-02A-R1 integration-closure continuation — 2026-12-04
+
+The programme owner supplied the review and focused continuation in document 44, preserved verbatim (SHA-256 `7A952AF9CC1B40D20BCE1521F810DF306B2899902DBCE79CFA5E8CE142FCCF58`). It accepts the bounded scope of documents 42–43 and authorizes continued synthetic R1 engineering in the existing five-priority sequence. It adds F11–F14: preparation before claim, three alternatives/evaluation invocations and cost plan, verified Workbench assessment provenance, and new workflow outcome persistence. It explicitly withholds HARNESS-02B, all live inference, production application operations, canonical manuscript modification and commit/push. Work has not yet been performed under this continuation at this record's creation.
+
+## HARNESS-02A-R1 integration continuation implementation — 2026-12-04
+
+Implementation and evidence are recorded in [45](45-HARNESS-02A-R1-INTEGRATION-CONTINUATION-IMPLEMENTATION.md). Source paths changed for this continuation:
+
+| Repository | Paths | Evidence / boundary |
+|---|---|---|
+| Mission | `backend/mission_control/harness_cultivation.py`; `backend/mission_control/work_observation/envelopes.py`; `backend/tests/test_harness_cultivation_lifecycle.py`; `backend/tests/test_work_envelope.py`; `docs/architecture/cultivation-harness/21-BOOK-LEARNING-RECORD.md` | Prepare/revalidate before claim; exact stable Worker request identity; opt-in recovery continuation; unresolved Work Outcome recovery and settlement; objective-scoped synthetic learning record |
+| Worker | `src/core/harness-result-retention.ts`; `src/core/worker.ts`; `src/factory.ts`; `src/schema/request.ts`; `src/server/server.ts`; `tests/harness-result-retention.test.ts` | Opt-in private result cache, bounded storage, expiry/deletion, keyed loopback route; synthetic process-state-loss checks and TypeScript typecheck. `worker.models.yaml` is pre-existing and preserved. No service restart/configuration occurred. |
+| Workbench | `src/workbench/review_studio_candidates.py`; `tests/test_review_studio_candidate_admission.py` | Candidate-bound assessment provenance with distinct evaluator family; synthetic completed assessment retained as pending proposal provenance. |
+| Mission docs | `16-STATUS.md`, `COMMISSION-REGISTER.md`, `CURRENT-HANDOFF.md`, `README.md`, `SOURCE-REGISTRY.md`, `40-HARNESS-ENGINEERING-FEEDBACK-PACKET.md`, and document 45 | Progress/research record only; R1 stays open and operational restrictions remain. |
+
+Focused results: the current Mission lifecycle and Work Outcome suites passed 26 tests; the Mission loopback-only Worker result GET adapter passed 2; Worker retention/request-ID tests passed 18 and `tsc --noEmit` passed; the combined Mission adapter → actual temporary Writer/Workbench APIs/stores fixture passed 4 using a synthetic HTTP transport and Worker result; Workbench provenance/admission passed 3. All results and assessments are synthetic. Worker retention storage and keyed GET routing are separately tested against an in-process Worker HTTP server, but the combined fixture does not connect to that server. Evaluator dispatch/authorization, production authorization/reservation provisioning and independent final review remain open. Four actual model calls ($0.003060 dated allowance-equivalent estimate, proposed $2 reservation) are a planning allocation only; no route/quota check or authorization was made. No inference, production service operation, manuscript write, commit or push.
+
+## HARNESS-02A-R1 final engineering closure commission — 2026-12-04
+
+Owner's assessment and complete closure instructions are preserved verbatim in [document 46](46-HARNESS-02A-R1-FINAL-ENGINEERING-CLOSURE-COMMISSION.md), SHA-256 `E50A09527288D489EACEDA1AB9BD96467E3E298A0B7F2D6127612CD678B93F9A`. The owner accepts document 45's bounded Worker recovery and pre-claim preparation evidence; R1 remains open. Work now authorized is limited to final R1 engineering, synthetic qualification and a proposed operational decision package. No live model call, real approval/reservation, production write/restart, manuscript disclosure/edit, pairing bypass, commit/push or HARNESS-02B is authorized. Document 46 adds evaluator lifecycle and recovery, synthetic authorization/reservation provisioning, automatic evidence-linked outcome persistence, a combined actual-service isolated fixture, resource-plan reconciliation, minimal fail-closed operator interaction and final independent review. The source repositories and previous uncommitted changes remain preserved.
+
 ## HARNESS-02A-R1 resumed implementation snapshot — 2026-12-04
 
 | Repository / system | Current observed state | Handling |
@@ -136,3 +182,34 @@ Added the read-only `POST /api/harness/cultivation/preflight` contract and fixed
 ## HARNESS-02A-R1 source and request slice — 2026-12-04
 
 This snapshot extends the earlier repository-status table above. The final focused backend suite in this pass is 10/10 (0.24s); Python compileall passed. See the latest `CURRENT-HANDOFF.md` and document 35 for exact behavior. The Worker payload builder and response validator remain local deterministic code and did not call Worker or retain candidates. Read-only Worker preflight reports quota unknown; no discovery or inference was performed.
+
+## HARNESS-02A-R1 supplementary review snapshot — 2026-12-04
+
+This snapshot records the repositories inspected for the supplementary lifecycle review. It does not claim authorship for pre-existing dirty changes. Full disposition: `38-HARNESS-02A-R1-LIFECYCLE-REVIEW-DISPOSITION.md`.
+
+| Repository | Branch / revision | Working tree at review | Relevant change / evidence |
+|---|---|---|---|
+| `C:\Projects\mission` | `main` / `5a01cb3` | Dirty: cultivation coordinator/tests, status/handoff/register/README, new documents 37–38; other files listed by `git status --short` remain untouched | Actual Worker response normalization, exact Writer receipt binding, strict request-bound authorization shape and numeric cost checks; Mission focused tests 25/25 |
+| `C:\Projects\worker` | `main` / `b588d80` | Dirty: `worker.models.yaml` | New `harness.cultivation.generator` policy is private, one attempt, exact `default_deepseek_go` route; parsed and asserted locally |
+| `C:\Projects\writer` | `main` / `4347ff10c` | Dirty: pre-existing `docs/development/testing.md`; no Writer files changed in this review | Receipt schema inspected read-only; no Writer tests rerun this pass |
+| `C:\Projects\workbench` | `main` / `d56221b` | Dirty: `src/workbench/review_studio_candidates.py` and `tests/test_review_studio_candidate_admission.py` | Mission provenance now records independent evaluation as `not_run`; targeted admission test passed 1/1 |
+| `C:\books\harness` | `main` / `25f0a4e` | Untracked edition-2 and chat material; not touched | Original registered 30-chapter corpus remains the target; no manuscript was changed |
+
+Mission `HEAD` and `origin/main` both read `5a01cb3` at the time of this snapshot. No repository was staged, committed, pushed, reset, cleaned or rebased. No production service or database was changed.
+
+### Follow-on durable claim and reservation work
+
+After this snapshot's initial lifecycle review, the current tree added and focused-tested the Mission-side durable claim and pre-provisioned reservation consumption/settlement behavior described in document 38. Current modified paths now also include `backend/mission_control/work_observation/envelopes.py` and `backend/tests/test_work_envelope.py`; the initial worker/receipt test counts in this file are historical. The claim is stored in existing Work Outcome rows and the reservation uses existing `Setting`, not a new ledger or schema. No production service or database was changed.
+
+## HARNESS-02A-R1 closure follow-up — 2026-12-04
+
+The owner re-presented document 46; the supplied attachment SHA-256 exactly matches the already preserved commission. No new scope or authorization was inferred. Independent review closed the owner-facing server reservation route criterion and found route-evidence defects. Mission now receives the expected route/policy from its coordinator calls, requires the qualified pair, compares both to each reservation, includes them in the claim digest, and persists the route; the combined fixture verifies one DeepSeek and three Luna records. Focused Work Envelope/API + integrated lifecycle tests pass 3/3. The API test covers provision/duplicate/refusal and the claim test covers route/policy mismatch and changed-route retry refusal. Independent static review confirmed these guards and the opt-in PostgreSQL test logic. The operator panel displays the educational objective/finding after read-only preflight and distinguishes proposed live Worker route-admission probes from synthetic model execution; the Harness UI focused file passed 13/13. An opt-in PostgreSQL concurrency test races distinct submissions, concurrent reservations and four settlements at exactly `$5`; it was skipped because `MC_TEST_DSN` is absent. The existing fixture resets all tables in the explicitly isolated `mc_test` target. No database was contacted. Concurrency remains unqualified and R1 stays open.
+
+| Repository | Revision | Working tree observation | Relevant handling |
+|---|---|---|---|
+| `C:\Projects\mission` | `main` / `5a01cb3` | Dirty: current R1 changes plus existing unrelated work; no staging | Added bounded reservation API and focused test; updated R1 UI, decision package, handoff and status. No commit/push. |
+| `C:\Projects\worker` | `main` / `b588d80` | Dirty: bounded retention/server/request changes and existing model config | Existing R1 HTTP fixture retained; no further Worker edits in this follow-up. |
+| `C:\Projects\writer` | `main` / `4347ff10c` | Dirty: `docs/development/testing.md` | Preserved; no Writer edits in this follow-up. |
+| `C:\Projects\workbench` | `main` / `d56221b` | Dirty: candidate assessment source/test | Preserved; no Workbench edits in this follow-up. |
+
+No live model call, route probe, production approval/reservation, production database write, service restart/deployment, manuscript disclosure/edit, or commit/push occurred. Independent reviewer's focused tests and final static review are recorded in document 47. Concurrent-consumption qualification requires an explicitly isolated PostgreSQL test database; the strengthened test was not executed.

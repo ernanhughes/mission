@@ -157,6 +157,172 @@ def test_pg_schema_has_all_tables(pg_database):
     assert len(tables) >= 89
 
 
+@pytest.mark.long
+def test_harness_budget_claim_and_settlement_are_serialized_on_postgres(pg_database):
+    """Concurrent claims settle through the production dialect's row locks."""
+    from concurrent.futures import ThreadPoolExecutor
+    from hashlib import sha256
+    from threading import Barrier
+
+    from mission_control import models as orm
+    from mission_control.harness_book_purpose import CANDIDATE_BINDINGS
+    from mission_control.harness_cultivation import (
+        ENVELOPE_ACCEPTANCE, ENVELOPE_ACCEPTANCE_POLICY,
+        ENVELOPE_PROGRAMME_ID, ENVELOPE_STAGE_ID,
+        cultivation_envelope_scope,
+    )
+    from mission_control.work_observation.envelopes import (
+        EnvelopeService, commission_digest_of,
+    )
+    from mission_control.work_observation.proposals import scope_hash_of
+
+    service = EnvelopeService(pg_database)
+    candidate_id = "candidate-17-durable-journal"
+    finding_id = CANDIDATE_BINDINGS[candidate_id]["finding_id"]
+    scope = cultivation_envelope_scope(candidate_id=candidate_id, purpose_revision="1.0.0")
+    proposal_id = "proposal-harness-concurrency-01"
+    envelope_id = "envelope-harness-concurrency-01"
+    action = "REQUEST_USER_DECISION"
+    exclusions = "Synthetic PostgreSQL concurrency qualification only."
+    objective_text = "Qualify bounded reservation consumption."
+    with pg_database.session() as session:
+        proposal = orm.WoProposal(
+            id=proposal_id, episode_id="episode-harness-concurrency",
+            project_key="harness", action_category=action,
+            objective="bounded synthetic race test", scope=scope,
+            exclusions=exclusions, acceptance_criteria=ENVELOPE_ACCEPTANCE,
+            status="approved", version=1)
+        proposal.scope_hash = scope_hash_of(
+            action, scope, exclusions, ENVELOPE_ACCEPTANCE, 1)
+        session.add(orm.WoEpisode(
+            id="episode-harness-concurrency", project_key="harness",
+            title="Synthetic concurrency fixture", kind="task", status="established"))
+        session.add(orm.WoObjective(
+            id="objective-harness-concurrency", episode_id="episode-harness-concurrency",
+            text=objective_text, authority="explicit_user", status="current", version=1))
+        session.add(proposal)
+        session.flush()
+        session.add(orm.WoProposalEvent(
+            id="event-harness-concurrency", proposal_id=proposal_id,
+            from_status="ready_for_review", to_status="approved",
+            actor="owner", reason="isolated synthetic test record"))
+        session.add(orm.WoProposalFinding(
+            proposal_id=proposal_id, finding_id=finding_id))
+        authority_ref = f"proposal:{proposal_id}@v1:{proposal.scope_hash}"
+        commission_digest = commission_digest_of(
+            objective_text, [], scope, ENVELOPE_ACCEPTANCE, authority_ref, [],
+            ENVELOPE_ACCEPTANCE_POLICY)
+        session.add(orm.WoWorkEnvelope(
+            id=envelope_id, episode_id="episode-harness-concurrency",
+            programme_id=ENVELOPE_PROGRAMME_ID, stage_id=ENVELOPE_STAGE_ID,
+            objective_ref="objective-harness-concurrency", requirement_refs=[],
+            repositories=[], commission_digest=commission_digest,
+            authorization_ref=authority_ref,
+            acceptance_policy_ref=ENVELOPE_ACCEPTANCE_POLICY,
+            originating_findings=[finding_id], status="active"))
+        reservations = {}
+        for index in range(4):
+            reservations[f"reserve-harness-race-{index}"] = {
+                "submission_id": f"submission-harness-race-{index}",
+                "authorization_id": proposal_id,
+                "route": "default_deepseek_go" if index == 0 else "default_luna_go",
+                "policy": "harness.cultivation.generator" if index == 0 else "harness.cultivation.evaluator",
+                "estimated_cost_usd": 0.25, "reserved_usd": 1.25,
+                "expires_at": "2999-01-01T00:00:00+00:00",
+                "revoked": False, "state": "reserved",
+            }
+        session.add(orm.Setting(
+            key=f"harness.cultivation.budget.v1:{proposal_id}",
+            value={"schema_version": "harness.cultivation-budget.v1",
+                   "investigation_id": proposal_id, "ceiling_usd": 5.0,
+                   "settled_allowance_usd": 0.0,
+                   "provider_billing_status": "unknown",
+                   "actual_billed_cost_usd": None,
+                   "reservations": reservations},
+            updated_at="2026-12-04T00:00:00+00:00"))
+
+    def claim(index: int, *, reservation_index: int | None = None,
+              barrier: Barrier | None = None):
+        reservation_index = index if reservation_index is None else reservation_index
+        model_route = "default_deepseek_go" if reservation_index == 0 else "default_luna_go"
+        policy = "harness.cultivation.generator" if reservation_index == 0 else "harness.cultivation.evaluator"
+        if barrier is not None:
+            barrier.wait(timeout=10)
+        return service.claim_harness_cultivation_dispatch(
+            envelope_id=envelope_id, proposal_id=proposal_id,
+            expected_scope=scope, expected_commission_digest=commission_digest,
+            submission_id=f"submission-harness-race-{index}",
+            correlation_id=f"correlation-harness-race-{index}",
+            authorization_id=proposal_id,
+            reservation_id=f"reserve-harness-race-{reservation_index}",
+            expected_model_route=model_route, expected_policy=policy,
+            estimated_cost_usd=0.25, reserved_usd=1.25)
+
+    same_reservation_gate = Barrier(2)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        same_reservation = list(pool.map(
+            lambda index: claim(index, reservation_index=0,
+                                barrier=same_reservation_gate), (0, 4)))
+    assert sorted(result["status"] for result in same_reservation) == ["claimed", "rejected"]
+    winning_reservation_claim = next(
+        result for result in same_reservation if result["status"] == "claimed")
+    refused_reservation_claim = next(
+        result for result in same_reservation if result["status"] == "rejected")
+    assert refused_reservation_claim.get("execution_id") is None
+
+    remaining_gate = Barrier(3)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        remaining = list(pool.map(
+            lambda index: claim(index + 1, barrier=remaining_gate), range(3)))
+    assert all(result["status"] == "claimed" for result in remaining), remaining
+    claims = [*same_reservation, *remaining]
+    successful = [result for result in claims if result["status"] == "claimed"]
+    assert len(successful) == 4
+    assert len({result["execution_id"] for result in successful}) == 4
+
+    def settle(index: int, barrier: Barrier):
+        result = next(
+            claim_result for claim_result in successful
+            if claim_result["execution_id"] == "wx:hc:" + sha256(
+                f"submission-harness-race-{index}".encode()).hexdigest()[:32])
+        request_id = "wrq_" + f"{index + 1:032x}"
+        output_digest = sha256(f"output-{index}".encode()).hexdigest()
+        cost_digest = sha256(f"cost-{index}".encode()).hexdigest()
+        recorded = service.record_harness_worker_output(
+            execution_id=result["execution_id"], worker_request_id=request_id,
+            output_digest=output_digest, cost_evidence_digest=cost_digest)
+        barrier.wait(timeout=10)
+        settled = service.settle_harness_cultivation_reservation(
+            proposal_id=proposal_id,
+            reservation_id=f"reserve-harness-race-{index}",
+            submission_id=f"submission-harness-race-{index}",
+            allowance_equivalent_cost_usd=1.25,
+            cost_basis="reserved_upper_bound_unknown",
+            execution_id=result["execution_id"], worker_request_id=request_id,
+            output_digest=output_digest, cost_evidence_digest=cost_digest)
+        return recorded["status"], settled["status"]
+
+    settlement_gate = Barrier(4)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        settlements = list(pool.map(lambda index: settle(index, settlement_gate), range(4)))
+    assert settlements == [("recorded", "settled")] * 4
+    with pg_database.session() as session:
+        links = session.query(orm.WoExecutionLink).filter_by(
+            route="harness-cultivation", proposal_id=proposal_id).all()
+        budget = session.get(
+            orm.Setting, f"harness.cultivation.budget.v1:{proposal_id}").value
+    assert len(links) == 4 and all(link.status == "settled" for link in links)
+    assert sum(link.model == "default_deepseek_go" for link in links) == 1
+    assert sum(link.model == "default_luna_go" for link in links) == 3
+    assert all(value["state"] == "settled"
+               for value in budget["reservations"].values())
+    assert budget["reservations"]["reserve-harness-race-0"]["execution_id"] == winning_reservation_claim["execution_id"]
+    assert budget["settled_allowance_usd"] == 5.0
+    assert budget["settled_allowance_usd"] <= budget["ceiling_usd"] == 5.0
+    assert budget["provider_billing_status"] == "unknown"
+    assert budget["actual_billed_cost_usd"] is None
+
+
 # ----------------------------------------------------------------- migration
 
 

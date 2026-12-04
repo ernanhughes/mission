@@ -65,6 +65,28 @@ class HarnessLaunch(BaseModel):
     project_key: str | None = Field(default=None, min_length=1, max_length=200)
 
 
+class HarnessReservationOperation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    submission_id: str = Field(min_length=1, max_length=160)
+    correlation_id: str = Field(min_length=1, max_length=160)
+    route: Literal["default_deepseek_go", "default_luna_go"]
+    policy: str = Field(min_length=1, max_length=128)
+    estimated_cost_usd: float = Field(ge=0, allow_inf_nan=False)
+    reserved_usd: float = Field(gt=0, allow_inf_nan=False)
+
+
+class HarnessReservationProvisioning(BaseModel):
+    """Provision only after the existing Work Outcome owner approval."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    proposal_id: str = Field(min_length=1, max_length=160)
+    envelope_id: str = Field(min_length=1, max_length=160)
+    expires_at: str = Field(min_length=1, max_length=64)
+    operations: list[HarnessReservationOperation] = Field(min_length=4, max_length=4)
+
+
 async def _get(client: httpx.AsyncClient, base: str, path: str) -> Any:
     try:
         response = await client.get(f"{base}{path}")
@@ -337,6 +359,32 @@ def cultivation_preflight(
         "blocker": "HARNESS_02B_REQUIRED",
         "message": "This preflight verifies a fixed candidate binding only. HARNESS-02B authorization is required before any Worker request.",
     }
+
+
+@router.post("/cultivation/reservations")
+def provision_cultivation_reservations(
+        payload: HarnessReservationProvisioning, request: Request) -> dict[str, Any]:
+    """Materialize the bounded plan only from an already approved owner record.
+
+    This endpoint does not approve proposals, create Work Envelopes, dispatch
+    Worker, or call a model. The Work Outcome service verifies the recorded
+    human approval and exact active scope before persisting reservations.
+    """
+    operations = [operation.model_dump(mode="json") for operation in payload.operations]
+    result = _envelope_service(request).provision_harness_cultivation_reservations(
+        proposal_id=payload.proposal_id,
+        envelope_id=payload.envelope_id,
+        operations=operations,
+        expires_at=payload.expires_at,
+    )
+    status = result.get("status")
+    if status == "rejected":
+        raise HTTPException(status_code=422, detail=result.get("error", "Reservation plan rejected"))
+    if status == "conflict":
+        raise HTTPException(status_code=409, detail=result.get("error", "Reservation plan conflicts with an existing plan"))
+    if status not in {"provisioned", "duplicate"}:
+        raise HTTPException(status_code=503, detail="Reservation provisioning did not reach a known state")
+    return result
 
 
 @router.get("/catalogue")

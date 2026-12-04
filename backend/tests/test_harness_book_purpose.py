@@ -198,7 +198,8 @@ def test_typed_worker_request_binds_source_scope_and_private_limits(monkeypatch)
     payload = request.model_dump(mode="json", by_alias=True)
     assert payload["schema"] == "worker.work-request.v1"
     assert payload["execution"] == {
-        "backend": "model", "model": "default_deepseek_go", "policy": "default"
+        "backend": "model", "model": "default_deepseek_go",
+        "policy": "harness.cultivation.generator"
     }
     assert payload["parameters"]["data_policy"] == "private"
     assert payload["parameters"]["max_output_tokens"] == 1200
@@ -280,7 +281,9 @@ def test_writer_candidate_adapter_binds_one_validated_alternative_to_exact_sourc
     assert request["schema_version"] == "writer.editorial-candidate-request/1"
     assert request["project_id"] == "harness"
     assert request["chapter"] == binding[candidate_id]["writer_chapter_path"]
-    assert request["original_text"] == source_excerpt
+    # The validated editable paragraph excludes its terminal line ending so
+    # Writer and Workbench bind the same paragraph identity.
+    assert request["original_text"] == source_excerpt.removesuffix("\n")
     assert source_text[request["start"]:request["end"]] == request["original_text"]
     assert request["replacement_text"] == normalized[0]["text"]
     assert request["origin"]["owner"] == "worker"

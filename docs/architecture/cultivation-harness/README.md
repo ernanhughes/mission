@@ -9,6 +9,20 @@ Read 00 through 16 for discovery/status, then [17 — HARNESS-01 qualification](
 
 See [35 — source-bound cultivation preflight](35-HARNESS-02A-R1-SOURCE-PREFLIGHT.md) for the latest deterministic R1 source-verification slice and [36 — Writer candidate handoff](36-HARNESS-02A-R1-WRITER-HANDOFF.md) for the Writer persistence contract and Workbench boundary.
 
+The current supplementary R1 review and final integration commission is [37 — Production boundary and final integration qualification](37-HARNESS-02A-R1-PRODUCTION-BOUNDARY-COMMISSION.md). It was preserved verbatim from the programme owner's supplied assessment and controls the current R1 next actions. It does not authorize HARNESS-02B or live execution.
+
+See [38 — Lifecycle review disposition](38-HARNESS-02A-R1-LIFECYCLE-REVIEW-DISPOSITION.md) for the current finding-by-finding status, focused test results, and independent source review. R1 remains open; 38 does not authorize HARNESS-02B.
+
+The [39 — HARNESS-02B operational decision package](39-HARNESS-02B-OPERATIONAL-DECISION-PACKAGE.md) is a proposal for a later owner decision, not an approval. The [40 — engineering feedback packet](40-HARNESS-ENGINEERING-FEEDBACK-PACKET.md) preserves bounded research lessons without changing the manuscript.
+
+The current focused implementation direction is [41 — Operational Integration Closure](41-HARNESS-02A-R1-OPERATIONAL-INTEGRATION-CLOSURE.md). The real isolated Mission→Writer→Workbench fixture is qualified in [42 — Cross-application Integration Qualification](42-HARNESS-02A-R1-INTEGRATION-QUALIFICATION.md); R1 remains open and all operational restrictions remain in force.
+
+Priority 2's Worker result audit and fail-safe disposition are recorded in [43 — Worker Result Recovery](43-HARNESS-02A-R1-WORKER-RESULT-RECOVERY.md). Ambiguous dispatch is persisted as unresolved without retry; successful response recovery remains open.
+
+The focused continuation instruction from the integration review is preserved verbatim in [44 — Continue Integration Closure](44-HARNESS-02A-R1-CONTINUE-INTEGRATION-CLOSURE.md). It continues R1 with Worker-owned opt-in result recovery, preparation-before-claim ordering, per-alternative synthetic evaluation, verified Workbench assessment provenance, isolated authorization/reservation provisioning and workflow-outcome persistence. No HARNESS-02B or live operation is authorized.
+
+The partial implementation snapshot is recorded historically in [45 — Integration Continuation Implementation](45-HARNESS-02A-R1-INTEGRATION-CONTINUATION-IMPLEMENTATION.md). The consolidated engineering evidence is in [47 — Final Engineering Closure Report](47-HARNESS-02A-R1-FINAL-ENGINEERING-CLOSURE-REPORT.md): evaluator recovery, isolated reservation provisioning, automatic objective-scoped outcomes, the actual Worker HTTP fixture and fail-closed operator view are implemented and synthetically qualified. Independent static review is complete. R1 remains open pending execution of its opt-in concurrent-reservation test against a disposable isolated PostgreSQL `mc_test` database; HARNESS-02B remains unauthorized.
+
 ## Evidence labels
 
 - **OBSERVED:** read directly from repository source or configuration at the recorded revision.

@@ -30,6 +30,12 @@ function mocks({ submit = true, submitError = null as null | { status: number; c
       })),
       cultivation_gate: { project_id: "harness", status: "preflight_only", permitted_effect: "candidate_artifact", canonical_source_mutation: false, live_execution: "requires_har02b_authorization", intent_authoritative: true, purpose_revision: "1.0.0" },
     });
+    if (path === "/api/harness/cultivation/preflight" && method === "POST") return json({
+      state: "preflight_only", candidate_id: "candidate-17-durable-journal",
+      chapter_id: "chapter-03", finding_id: "edfinding:synthetic", start_line: 1, end_line: 2,
+      objective: "Explain durable spend decisions and recovery.",
+      source: { source_path: "C:/synthetic/book/03-chapter.md", source_sha256: "a".repeat(64) },
+    });
     if (path === "/api/harness/executions" && method === "GET") {
       if (executionsError) return apiError(executionsError.status, executionsError.message);
       return json({ executions: executionRows, coverage: { source: "worker_h3_execution_ledger", read_window: executionRows.length, truncated: false, unavailable_is_not_zero: ledgerUnavailable, ...(ledgerUnavailable ? { ledger: { available: false, worker_http_status: 404, reason: "Worker execution ledger has no readable window on this Worker process" } } : { ledger: { available: true } }) } });
@@ -46,6 +52,19 @@ function mocks({ submit = true, submitError = null as null | { status: number; c
 }
 
 describe("Mission Harness", () => {
+  it("shows a fail-closed cultivation operator plan and permits only read-only source preflight", async () => {
+    const user = userEvent.setup();
+    const calls = mocks();
+    renderRoute(<Routes><Route path="/harness" element={<HarnessPage />} /></Routes>, "/harness?tab=cultivation");
+    expect(await screen.findByText(/1 generation \(DeepSeek V4\.1 Flash\) \+ 3 independent evaluations/)).toBeInTheDocument();
+    expect(screen.getByText(/not authorized/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Check registered source binding (read only)" }));
+    expect(await screen.findByText(/Source preflight: preflight_only/)).toBeInTheDocument();
+    expect(await screen.findByText(/Explain durable spend decisions and recovery/)).toBeInTheDocument();
+    expect(calls.some((call) => call.path === "/api/harness/cultivation/preflight" && call.method === "POST")).toBe(true);
+    expect(calls.some((call) => call.path === "/api/harness/executions" && call.method === "POST")).toBe(false);
+  });
+
   it("shows source-labelled project understanding and the candidate-only book gate", async () => {
     mocks();
     renderRoute(<Routes><Route path="/harness" element={<HarnessPage />} /></Routes>, "/harness?tab=project%20understanding");
