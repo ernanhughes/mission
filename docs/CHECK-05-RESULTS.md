@@ -44,7 +44,8 @@ being presented as a completed overnight run.
   application, applied, failed and blocked distinct. Detail shows original
   defect, verification note, actual candidate branch (discovered from the
   commit), changed files, git diff, target state, application blockers and the
-  revalidation requirements. No apply/merge action exists.
+  revalidation requirements. No apply/merge action exists. **Copy full repair**
+  places the complete, plain-text repair record on the clipboard for sharing.
 - History shows real executions with coverage, findings, repairs, tests, cost,
   retained reports and 30-day charts (cost, findings, verified/applied repairs,
   outstanding, coverage, duration). Cost and usage are shown separately from
@@ -153,6 +154,7 @@ Supporting files:
 
 - `docs/acceptance/check-05/browser-verification.json`
 - `docs/acceptance/check-05/dispatch-evidence.json` (real browser dispatch)
+- `docs/acceptance/check-05/clipboard-verification.json` (real browser copy)
 - `docs/acceptance/check-05/live-data.json` (sanitized live API snapshot)
 - `docs/acceptance/check-05/01-overview.png` … `11-repairs-narrow.png`
 - `docs/acceptance/check-05/06b-repair-blockers.png`
@@ -181,6 +183,20 @@ Check test or Check UI test is among those failures. The full Mission backend
 suite is large (1,265 discovered); a focused 31-test Check/integration/security
 selection passes. The repository-wide test harness stops at its configured
 300-second cap, so it is not claimed as a completed full-suite run.
+
+## Follow-up defect repair (Writer)
+
+The live Check ledger exposed a genuine Writer defect in the origin contract:
+the test expected Next/Improve origins and workflow/handoff provenance, while
+`EditorialOriginReference` still allowed only the legacy owners/kinds and
+rejected the extra fields. The model now accepts Next `research_assessment` and
+Improve `impact_assessment`, carries optional workflow + handoff provenance,
+defaults `authority_scope` to `provenance_only`, rejects approval/mutation
+authority and validates the new digests. Existing candidate identities remain
+stable by normalising optional new fields out of the identity digest.
+
+Verification: 38 relevant Writer tests pass, including the previously skipped
+`build_origin` handoff test. Writer commit: `47f6f647d88b625e91f9eb114c263db6ad577eca`.
 
 ## Actual AI costs
 
@@ -231,6 +247,12 @@ Check:
 - `README.md`
 - `docs/DAILY.md`
 
+Writer:
+
+- `packages/writer-runtime/writer_runtime/domains/validation/editorial_candidate.py`
+- `tests/runtime/test_origin_contract.py`
+- `tests/runtime/test_improve_handoff.py`
+
 Mission Control:
 
 - `backend/mission_control/api/check.py`
@@ -247,8 +269,10 @@ Mission Control:
 
 - Check: `306a42b` — bounded config interface, atomic TOML writer, discovery
   status fix and tests.
-- Mission Control: the local CHECK-05 integration commit made after the
-  verification above; not pushed. Unrelated author work remains uncommitted.
+- Writer: `47f6f647d88b625e91f9eb114c263db6ad577eca` — provenance-only Next/Improve
+  origin contract and re-enabled handoff test.
+- Mission Control: `56a94e6` plus the copy-follow-up commit made after this
+  verification; not pushed. Unrelated author work remains uncommitted.
 
 No push was performed. Existing production repair authority was not changed.
 

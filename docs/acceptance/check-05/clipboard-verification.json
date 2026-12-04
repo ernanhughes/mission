@@ -1,0 +1,8 @@
+{
+  "copied": true,
+  "console_errors": [],
+  "page_errors": [],
+  "clipboard_length": 4410,
+  "clipboard_sample": "Check repair \u2014 capsule \u2014 CHK-B9E041EC0E60\r\nTitle: raw_bytes range does not bound raw_response size\r\nState: Pending application (not applied)\r\nSeverity: MEDIUM\r\nRepository: capsule\r\nObserved: 12/3/2026, 11:25:54 PM\r\nBaseline revision: bf5a772690b265d1ec6587ef9376bdb57ac3121a\r\nRepair revision: b208819\r\nCandidate branch: check/2026-12-03_224410/capsule\r\nTarget: main @ 82a4669 (clean)\r\nRun report: /api/check/reports/2026-12-03_224410\r\n\r\nOriginal defect:\r\nCHECK (raw_bytes >=1 AND raw_bytes <=2000000) constrains only the caller-supplied integer, while raw_response TEXT has no length CHECK and no cross-field CHECK like raw_bytes=octet_length(raw_response). A 5MB raw_response with raw_bytes=10 passes all CHECKs and is stored.\r\n\r\nReproduction:\r\nINSERT INTO capsule.prompt_responses with raw_response",
+  "toast_visible": 1
+}

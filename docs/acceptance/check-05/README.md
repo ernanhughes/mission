@@ -38,6 +38,12 @@ integration in Mission Control.
 | `browser-verification.json` | Machine-readable browser checks |
 | `live-data.json` | Snapshot of the live read-only Check API used for the capture |
 | `dispatch-evidence.json` | Dispatch response, before/after Git state, new run, report and console checks |
+| `clipboard-verification.json` | Real browser copy of the full repair record (4,410 characters) with no console/page errors |
+
+The repair detail also offers **Copy full repair**, which copies the complete
+plain-text record (finding, reproduction, revisions, branch, target state,
+verification, blockers, changed files and diff). The browser check copied
+4,410 characters successfully.
 
 The browser dispatch used the Overview run control (review-only, repository
 `improve`, 1-hour window). It returned dispatch `82ec6194a127`; Check run

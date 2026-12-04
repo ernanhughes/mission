@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CheckPage } from "../pages/CheckPage";
 import type {
   CheckConfig,
@@ -470,6 +470,34 @@ describe("CheckPage", () => {  it("renders the overnight outcome, attention and 
     expect(within(repairDialog).getAllByText(/Pending application/).length).toBeGreaterThan(0);
     expect(within(repairDialog).getByText(/no post-hoc repair-apply/)).toBeInTheDocument();
     expect(within(repairDialog).getAllByText(/writer\/app.py/).length).toBeGreaterThan(0);
+  });
+
+  it("copies the full repair detail for sharing", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    mockFetch(baseHandler());
+    renderRoute(<CheckPage />, "/check");
+    const user = userEvent.setup();
+    Object.defineProperty(window.navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    expect(window.navigator.clipboard.writeText).toBe(writeText);
+    await screen.findByRole("heading", { name: "Check", level: 1 });
+    await user.click(screen.getByRole("tab", { name: "Repairs" }));
+    await user.click(await screen.findByText("Repair candidate"));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Copy full repair" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const text = String(writeText.mock.calls[0][0]);
+    expect(text).toContain("Check repair");
+    expect(text).toContain("Repair candidate");
+    expect(text).toContain("Original defect:");
+    expect(text).toContain("Reproduction:");
+    expect(text).toContain("writer/app.py");
+    expect(text).toContain("Git diff:");
+    expect(text).toContain("verifier PASS");
+    expect(text).toContain("Revalidation requirements:");
+    expect(await screen.findByText("Repair copied")).toBeInTheDocument();
   });
 
   it("renders real history analytics and loads a retained report file", async () => {

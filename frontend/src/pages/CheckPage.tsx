@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
+  Copy,
   ExternalLink,
   Play,
   RefreshCw,
@@ -26,6 +27,7 @@ import {
   Tag,
 } from "../components/ui";
 import { useToast } from "../components/Toast";
+import { copyText } from "../lib/clipboard";
 import type {
   CheckAttention,
   CheckConfig,
@@ -1840,6 +1842,49 @@ function RepairsTab({
   );
 }
 
+function repairToText(data: CheckRepairDetail): string {
+  const repair = data.repair;
+  const git = data.git;
+  const lines = [
+    `Check repair — ${repair.repo} — ${repair.id}`,
+    `Title: ${repair.title}`,
+    `State: ${repairStateLabel(repair.state)}${repair.applied ? " (applied)" : " (not applied)"}`,
+    `Severity: ${repair.severity}`,
+    `Repository: ${repair.repo}`,
+    `Observed: ${fmtTime(repair.last_seen)}`,
+    `Baseline revision: ${repair.baseline_revision || "—"}`,
+    `Repair revision: ${repair.repair_revision || "—"}`,
+    `Candidate branch: ${repair.candidate_branch || "—"}`,
+    `Target: ${git.target_branch || "—"} @ ${git.target_head || "—"} (${git.target_dirty ? "dirty" : "clean"})`,
+    `Run report: ${data.evidence.report || "—"}`,
+    "",
+    "Original defect:",
+    data.evidence.before.description || "—",
+    "",
+    "Reproduction:",
+    data.evidence.before.reproduction || "—",
+    "",
+    `Repair summary: ${repair.summary || "—"}`,
+    `Verification: ${repair.verification || "—"}`,
+    "",
+    "Application state:",
+    data.application.reason,
+    "Revalidation requirements:",
+    ...data.application.requirements_if_applied_by_check.map((item) => `- ${item}`),
+    "Blockers:",
+    ...(git.blockers.length ? git.blockers.map((item) => `- ${item}`) : ["- None recorded."]),
+    "",
+    "Changed files:",
+    ...(git.changed_files.length ? git.changed_files.map((item) => `- ${item}`) : ["- None recorded."]),
+    "",
+    "Git diff:",
+    git.diff || "None recorded.",
+    "",
+    `Tests and verification evidence: ${data.evidence.test_output_note}`,
+  ];
+  return lines.join("\n");
+}
+
 function RepairModal({
   repairId,
   onClose,
@@ -1855,6 +1900,20 @@ function RepairModal({
 }) {
   const detail = useApi<CheckRepairDetail>(apiPath(`/api/check/repairs/${encodeURIComponent(repairId)}`));
   const data = detail.data;
+  const toast = useToast();
+  const [copied, setCopied] = useState(false);
+
+  async function copyRepair() {
+    if (!data) return;
+    try {
+      await copyText(repairToText(data));
+      setCopied(true);
+      toast.push("success", "Repair copied", "The full repair detail is on the clipboard.");
+    } catch (caught) {
+      toast.push("error", "Could not copy repair", errorMessage(caught));
+    }
+  }
+
   return (
     <Modal title={data?.repair.title || repairId} eyebrow="Check repair" wide onClose={onClose}>
       {detail.loading && !data ? <LoadingBlock label="Loading repair" /> : null}
@@ -1872,6 +1931,9 @@ function RepairModal({
               <p><code>{data.repair.id}</code> · repair observed {fmtTime(data.repair.last_seen)}</p>
             </div>
             <div className="check-inline-actions">
+              <button className="button button-secondary button-small" onClick={() => void copyRepair()}>
+                <Copy size={14} /> {copied ? "Copied" : "Copy full repair"}
+              </button>
               <button className="button button-secondary button-small" onClick={() => onViewFinding(data.repair.id)}>
                 View finding
               </button>
