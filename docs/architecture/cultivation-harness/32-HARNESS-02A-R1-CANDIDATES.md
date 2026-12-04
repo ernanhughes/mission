@@ -16,7 +16,7 @@ The proposed work objectives below are derived from the owner-confirmed purpose 
 - **Measurements:** longest sentence 91 words; 7 sentences above the profile review threshold. This is a review trigger, not proof of a defect.
 - **Learning objective:** How to govern intelligent execution.
 - **Bounded source:** `content/books/harness/06-chapter.md`, lines 305–316, source SHA-256 `a09236f8a27932f7020e08f3d5ab0a64be465f4663a7b560b18d955f6129d468`.
-- **Passage size:** 105 words / approximately 198 tokens using a conservative 4-bytes-per-token estimate. With the shared purpose, task instruction and rubric, estimated input is 700–1,200 tokens; proposed output cap 400–600 tokens.
+- **Passage size:** 105 words / approximately 198 tokens using a conservative 4-bytes-per-token estimate. With the shared purpose, task instruction and rubric, estimated input is 700–1,200 tokens; proposed output cap 1,200 tokens for three alternatives and rationales.
 
 ```text
 The adversarial cases also run, each asserting the file is untouched
@@ -46,7 +46,7 @@ an edit by itself. Reproduce all of it with
 - **Measurements:** longest sentence 74 words; 4 sentences above the profile review threshold. This is a review trigger, not proof of a defect.
 - **Learning objective:** represent objectives, state and knowledge; govern execution; recover from failures.
 - **Bounded source:** `content/books/harness/17-chapter.md`, lines 387–400, source SHA-256 `ca7fcd29f162acb7761aca8a54fe255f5b816b036d15e3d1fd99b5a2af8b591e`.
-- **Passage size:** 133 words / approximately 240 tokens using a conservative 4-bytes-per-token estimate. With the shared purpose, task instruction and rubric, estimated input is 700–1,200 tokens; proposed output cap 400–600 tokens.
+- **Passage size:** 133 words / approximately 240 tokens using a conservative 4-bytes-per-token estimate. With the shared purpose, task instruction and rubric, estimated input is 700–1,200 tokens; proposed output cap 1,200 tokens for three alternatives and rationales.
 
 ```text
 **The journal behind the ledger.** The spend ledger answers "may I spend?"
@@ -78,7 +78,7 @@ projection have different responsibilities.**
 - **Measurements:** longest sentence 66 words; 2 sentences above the profile review threshold. This is a review trigger, not proof of a defect.
 - **Learning objective:** govern intelligent execution; evaluate outcomes rather than merely execution; recover from failures.
 - **Bounded source:** `content/books/harness/27-chapter.md`, lines 445–454, source SHA-256 `1bbcdf88b24b1a1f7449479b4eca147f65084f256db631b7595b68bea6e41d43`.
-- **Passage size:** 79 words / approximately 158 tokens using a conservative 4-bytes-per-token estimate. With the shared purpose, task instruction and rubric, estimated input is 700–1,200 tokens; proposed output cap 400–600 tokens.
+- **Passage size:** 79 words / approximately 158 tokens using a conservative 4-bytes-per-token estimate. With the shared purpose, task instruction and rubric, estimated input is 700–1,200 tokens; proposed output cap 1,200 tokens for three alternatives and rationales.
 
 ```text
 The scripted routing fixture below is executed for the admission

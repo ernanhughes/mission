@@ -323,6 +323,8 @@ def cultivation_preflight(
         "candidate_id": payload.candidate_id,
         "chapter_id": binding["chapter_id"],
         "finding_id": binding["finding_id"],
+        "start_line": binding["start_line"],
+        "end_line": binding["end_line"],
         "writer_report_id": binding["report_id"],
         "writer_report_fingerprint": binding["report_fingerprint"],
         "source": {key: source[key] for key in ("source_path", "source_sha256")},
@@ -573,62 +575,62 @@ async def launch(payload: HarnessLaunch, request: Request) -> dict[str, Any]:
             "dispatch_started": False,
         }) from exc
 
-        # Existing Work Envelope is the pre-execution authorization record and
-        # its digest makes retries with the same submission ID idempotent.
-        try:
-            envelope = _envelope_service(request).register_envelope(
-                episode_id=payload.episode_id, objective_id=payload.objective_id,
-                scope=f"worker-harness:{payload.submission_id}:{payload.strategy_id}:{payload.model_route}:{payload.policy}",
-                acceptance_criteria=f"User-confirmed bounded Worker execution {payload.submission_id}",
-                acceptance_policy_ref="h6-human-review.v1", programme_id="HARNESS-EVOLUTION-01",
-                stage_id="H6", actor=payload.actor, authorization_note=payload.authorization_note,
-            )
-        except Exception as exc:
-            raise HTTPException(503, detail={
-                "code": "ENVELOPE_AUTHORIZATION_FAILED",
-                "message": "Work Outcome authorization failed before Worker dispatch.",
-                "dispatch_started": False,
-            }) from exc
-        if envelope.get("status") == "duplicate":
-            raise HTTPException(409, detail={"code": "DUPLICATE_SUBMISSION", "envelope_id": envelope.get("envelope_id"),
-                                               "message": "This submission ID was already authorized; no second Worker request was sent."})
-        if envelope.get("status") != "completed":
-            raise HTTPException(422, detail=envelope.get("error", "Work Envelope authorization failed"))
+    # Existing Work Envelope is the pre-execution authorization record and
+    # its digest makes retries with the same submission ID idempotent.
+    try:
+        envelope = _envelope_service(request).register_envelope(
+            episode_id=payload.episode_id, objective_id=payload.objective_id,
+            scope=f"worker-harness:{payload.submission_id}:{payload.strategy_id}:{payload.model_route}:{payload.policy}",
+            acceptance_criteria=f"User-confirmed bounded Worker execution {payload.submission_id}",
+            acceptance_policy_ref="h6-human-review.v1", programme_id="HARNESS-EVOLUTION-01",
+            stage_id="H6", actor=payload.actor, authorization_note=payload.authorization_note,
+        )
+    except Exception as exc:
+        raise HTTPException(503, detail={
+            "code": "ENVELOPE_AUTHORIZATION_FAILED",
+            "message": "Work Outcome authorization failed before Worker dispatch.",
+            "dispatch_started": False,
+        }) from exc
+    if envelope.get("status") == "duplicate":
+        raise HTTPException(409, detail={"code": "DUPLICATE_SUBMISSION", "envelope_id": envelope.get("envelope_id"),
+                                           "message": "This submission ID was already authorized; no second Worker request was sent."})
+    if envelope.get("status") != "completed":
+        raise HTTPException(422, detail=envelope.get("error", "Work Envelope authorization failed"))
 
-        worker_request = {
-            "schema": "worker.work-request.v1", "task_id": payload.objective_id,
-            "episode_id": payload.episode_id, "objective": objective["text"],
-            "execution": {"backend": "model", "model": payload.model_route, "policy": payload.policy,
-                          "strategy_id": payload.strategy_id,
-                          **({"normalization_policy": payload.normalization_policy} if payload.normalization_policy else {})},
-            "parameters": {"timeout_ms": payload.timeout_ms, "max_output_tokens": payload.max_output_tokens,
-                           "data_policy": "local_only", "output_schema": {"type": "object", "additionalProperties": True}},
-            "options": {"acceptance": "human"},
-            "metadata": {"operation_id": envelope.get("envelope_id")},
-        }
-        try:
-            async with httpx.AsyncClient(trust_env=False) as worker_client:
-                response = await worker_client.post(
-                    f"{base}/v1/work", json=worker_request,
-                    timeout=httpx.Timeout(payload.timeout_ms / 1000 + 5, connect=1.0),
-                )
-        except httpx.TimeoutException as exc:
-            raise HTTPException(504, detail={"code": "WORKER_OUTCOME_UNKNOWN", "envelope_id": envelope.get("envelope_id"),
-                                                "message": "Worker timed out; request may have reached execution. Do not retry under a new submission ID."}) from exc
-        except httpx.HTTPError as exc:
-            raise HTTPException(503, detail={"code": "WORKER_UNAVAILABLE", "envelope_id": envelope.get("envelope_id"),
-                                                "message": f"Worker transport failed ({type(exc).__name__}); outcome unknown."}) from exc
-        if response.status_code != 200:
-            raise HTTPException(502, detail={"code": "WORKER_HTTP_ERROR", "envelope_id": envelope.get("envelope_id"),
-                                              "message": f"Worker returned HTTP {response.status_code}; inspect Worker evidence before retry."})
-        try:
-            result = response.json()
-        except ValueError as exc:
-            raise HTTPException(502, detail={"code": "WORKER_PROTOCOL_ERROR", "envelope_id": envelope.get("envelope_id"),
-                                              "message": "Worker returned invalid JSON; outcome cannot be inferred."}) from exc
-        if not isinstance(result, dict):
-            raise HTTPException(502, detail={"code": "WORKER_PROTOCOL_ERROR", "envelope_id": envelope.get("envelope_id"),
-                                              "message": "Worker response was not an object."})
+    worker_request = {
+        "schema": "worker.work-request.v1", "task_id": payload.objective_id,
+        "episode_id": payload.episode_id, "objective": objective["text"],
+        "execution": {"backend": "model", "model": payload.model_route, "policy": payload.policy,
+                      "strategy_id": payload.strategy_id,
+                      **({"normalization_policy": payload.normalization_policy} if payload.normalization_policy else {})},
+        "parameters": {"timeout_ms": payload.timeout_ms, "max_output_tokens": payload.max_output_tokens,
+                       "data_policy": "local_only", "output_schema": {"type": "object", "additionalProperties": True}},
+        "options": {"acceptance": "human"},
+        "metadata": {"operation_id": envelope.get("envelope_id")},
+    }
+    try:
+        async with httpx.AsyncClient(trust_env=False) as worker_client:
+            response = await worker_client.post(
+                f"{base}/v1/work", json=worker_request,
+                timeout=httpx.Timeout(payload.timeout_ms / 1000 + 5, connect=1.0),
+            )
+    except httpx.TimeoutException as exc:
+        raise HTTPException(504, detail={"code": "WORKER_OUTCOME_UNKNOWN", "envelope_id": envelope.get("envelope_id"),
+                                            "message": "Worker timed out; request may have reached execution. Do not retry under a new submission ID."}) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(503, detail={"code": "WORKER_UNAVAILABLE", "envelope_id": envelope.get("envelope_id"),
+                                            "message": f"Worker transport failed ({type(exc).__name__}); outcome unknown."}) from exc
+    if response.status_code != 200:
+        raise HTTPException(502, detail={"code": "WORKER_HTTP_ERROR", "envelope_id": envelope.get("envelope_id"),
+                                          "message": f"Worker returned HTTP {response.status_code}; inspect Worker evidence before retry."})
+    try:
+        result = response.json()
+    except ValueError as exc:
+        raise HTTPException(502, detail={"code": "WORKER_PROTOCOL_ERROR", "envelope_id": envelope.get("envelope_id"),
+                                          "message": "Worker returned invalid JSON; outcome cannot be inferred."}) from exc
+    if not isinstance(result, dict):
+        raise HTTPException(502, detail={"code": "WORKER_PROTOCOL_ERROR", "envelope_id": envelope.get("envelope_id"),
+                                          "message": "Worker response was not an object."})
     return {"schema_version": "mission.harness-launch.v1", "authorization": envelope,
             "correlation": {"episode_id": payload.episode_id, "objective_id": payload.objective_id,
                             "linkage": "mission-work-envelope-correlated; Worker episode fields remain caller-supplied"},

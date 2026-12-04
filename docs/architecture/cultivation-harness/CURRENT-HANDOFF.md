@@ -25,25 +25,26 @@ Programme: Applied Harness Engineering. The complete R1 commission and proposed 
 - Prepared a three-candidate shortlist and a Worker/Workbench preflight. Workbench author pairing is disabled; it remains a blocker and was not enabled or bypassed.
 - Added deterministic R1 tests and a long-test annotation for the browser-driven Harness UI test. The isolated frontend submission-outcome suite passes 2/2 (0.78s); Python `compileall` succeeds. `git diff --check` reports only Git's existing LF-to-CRLF working-tree warnings.
 - Added `POST /api/harness/cultivation/preflight`, a read-only source binding check over fixed candidate IDs and exact Mission-registered Harness roots. It rejects stale/ambiguous sources, returns no passage text, and cannot dispatch. Details are in [35](35-HARNESS-02A-R1-SOURCE-PREFLIGHT.md).
-- Latest focused backend rerun: `backend/tests/test_harness_book_purpose.py` 8 passed (1.37s); Python `compileall` succeeds. The test covers the preflight API response and stale/missing/ambiguous source conditions.
+- Added `backend/mission_control/harness_cultivation.py`, a typed private Worker payload builder and structured-response validator. It binds exact verified source bytes and the candidate's fixed line range to purpose, finding/report identities, objective/rubric and opaque correlation references. It does not dispatch; its authorization reference is syntactically checked but not Work Envelope-verified.
+- Added a deterministic adapter from one validated alternative to Writer's existing `writer.editorial-candidate-request/1` request. It uses Writer's registered content-relative chapter path and binds the exact normalized source span, Writer finding/report, Worker request and alternative identity. It makes no HTTP call. Writer's existing immutable receipt API/store is the correct durable owner; see [36](36-HARNESS-02A-R1-WRITER-HANDOFF.md).
+- Added `resolve_active_cultivation_envelope`, which queries Mission's server-owned EnvelopeService and verifies active state, programme/stage, objective, finding, policy and the exact fixed-scope commission digest. It does not authorize dispatch and is not yet wired to an HTTP orchestration route.
+- Read-only source review found Writer already exposes POST/GET editorial-candidate validation endpoints backed by its immutable receipt store. Workbench's Chapter Improve interface is separate and requires both paired author authority and PostgreSQL; its current config reports owner pairing disabled. No Writer or Workbench files or runtime settings were changed.
+- Latest focused backend rerun: `backend/tests/test_harness_book_purpose.py` 12 passed (0.23s); Python `compileall` succeeds. Tests cover preflight, stale/missing/ambiguous sources, exact Worker/Writer request-span bindings, active Work Envelope scope/digest validation, private/resource limits and rejection of altered protected content.
 - Read-only Mission registry evidence confirms the exact `harness` project and `C:\books\harness` repository root. The source verifier reports exact frozen digest matches for candidates 06, 17 and 27. This verifies candidate freshness; it is not an HTTP exercise of the new route because production Mission was not restarted.
+- Read-only Worker catalogue/preflight recheck confirms the configured private DeepSeek/Luna routes and `attempts_per_route: 1`, but both current preflights say `PROCEED_WITH_UNKNOWN_STATE` with quota unobserved. No discovery or inference was run; account admissibility remains unknown. The generation output allowance was revised to 1,200 tokens for three alternatives; updated estimate remains far below the $5 cap in document 33.
 - Integrated REIN-UI-03 and AR-06 as evidence inputs in [34](34-REIN-AR06-ENGINEERING-INPUTS.md). REIN's observation/deep-assessment/current-revision/independent-verification dimensions remain distinct; AR-06's root cause remains unconfirmed.
 
 ## Repository baseline
 
 | Repository | Branch / revision | Working tree | Handling |
 |---|---|---|---|
-| Mission | `main` / `9070595` | 272 dirty entries at latest full-status check | Preserve all; includes Harness, REIN/AR and other concurrent work |
-| Writer | `main` / `47f6f647d` | 1 dirty entry | The sole change is the Harness registry entry from HARNESS-02A |
+| Mission | `main` / `9c06a62` | 14 dirty entries at latest check (13 modified, 1 new R1 document) | Preserve; includes this R1 work and any concurrent work |
+| Writer | `main` / `4347ff10c` | clean | Read-only source review; no files changed |
+| Workbench | `main` / `d56221b` | clean | Read-only source review; pairing remains disabled in runtime |
 | Worker | `main` / `b588d80` | clean | No changes |
-| Workbench | `main` / `9fe6386` | 1 dirty entry (`workbench.cmd`) | Preserve |
-| Check | `main` / `306a42b` | clean | CHECK-05 baseline; do not reopen absent new evidence |
-| Stephanie | `codex/ar06-loop-live-qualification` / `bf5d2cf2` | 5 dirty entries | Read-only status check; preserve and do not modify |
-| Harness book | `main` / `25f0a4e` | 53 untracked entries (`edition-2/` and `edition-2.zip`) | Preserve; outside the registered original corpus and not created here |
+| Harness book | `main` / `25f0a4e` | 53 untracked entries | Preserve; outside the registered original corpus and not created here |
 
-At the latest full `git status --short --untracked-files=all` check, Mission showed 272 entries: 45 in this Harness documentation package, 26 under backend, 14 under frontend, 2 under scripts, and 185 under other docs. The earlier 241-entry observation predates this reconciliation. These counts describe observations only and do not assign authorship. The separate Stephanie tree is dirty and was only checked with Git status; no files there were opened or changed during this resumed pass.
-
-Mission `9070595` is the “copy full repair detail and record copy verification” commit and descends from `56a94e6` (“complete Check operational integration”). Check `306a42b` is “bounded config interface and operational integration support.” The book's later commit added chat archives, while the 20 untracked items are a separate `edition-2/` set. The Writer status check confirmed the registered original chapter corpus still matches its baseline.
+The current Mission count includes the pre-existing R1 changes and documents updated in this resumed pass; it is an observation, not an authorship assignment. The Workbench and Writer branches advanced since the prior handoff, and their current working trees are clean. The book's untracked corpus remains outside the registered original 30-chapter baseline. Earlier repository observations are retained in `SOURCE-REGISTRY.md` as historical snapshots.
 
 ## R1 authorization boundary
 
@@ -59,10 +60,19 @@ R1 permits deterministic implementation, focused tests and a candidate shortlist
 
 ## Next actions
 
-1. Continue the typed, source-bound candidate execution and evidence-correlation path without weakening the generic H6 gate.
-2. Add fast deterministic integration coverage for envelope registration, mocked Worker request/response, durable candidate ownership, Workbench handoff, evidence correlation, and stale/duplicate/unknown/lost-output failures.
+1. Add the R1 deterministic orchestration contract and mocked lifecycle tests for verified envelope identity, Worker request/response, Writer receipt creation/retrieval, Workbench handoff, evidence correlation and stale/duplicate/unknown/lost-output failures. Keep all external execution behind existing authorization gates.
+2. Connect live Worker dispatch only after the separate HARNESS-02B approval boundary is satisfied; keep the generic H6 gate unchanged.
 3. Keep Workbench author pairing as an operational blocker; no bypass or service restart is permitted.
 4. Preserve document 33's route and cost plan; no inference or passage disclosure until the separate approval boundary is met.
 5. Obtain the required independent source review when available. It remains pending; do not claim R1 completion until all implementation/test/review criteria are met.
+
+## HARNESS-02A-R1 lifecycle progress — 2026-12-04
+
+- The deterministic coordinator is now implemented in `backend/mission_control/harness_cultivation.py`. It verifies current source and the authoritative active envelope, then requires a separate HARNESS-02B authorization port before making a single Worker dispatch.
+- After dispatch, it validates the structured three-candidate result, requires Writer's durable exact-source receipt for each candidate, then calls the Workbench service-candidate admission boundary. Success means pending proposals exist; it does not mean semantic quality was independently established, author approval was given, or the manuscript was changed.
+- Workbench's existing service-candidates route now accepts an additive `mission_cultivation` provenance shape. It keeps the legacy ALIVE mode, records Mission's source/envelope/finding and Writer receipt references, and does not invent a critique record. Workbench still owns exact current paragraph binding and human approval/application controls.
+- Tests use synthetic source bytes and injected service substitutes. They never dispatch a real Worker request or call production Writer/Workbench. Focused Mission and Workbench test results are pending.
+- Writer's exact-candidate-validation test has been verified at 5 passed in 1.41s. Its no-install PowerShell invocation is documented in Writer's `docs/development/testing.md`.
+- No production restart, model call, passage disclosure, manuscript modification, commit or push occurred. Independent review remains outstanding, so R1 stays in progress.
 
 

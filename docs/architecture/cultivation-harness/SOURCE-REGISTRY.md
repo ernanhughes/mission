@@ -70,6 +70,20 @@ Checked 2026-12-04 through official repositories / arXiv abstract. Branch tip is
 
 Public-page descriptions and license labels were checked; external source code was not cloned, built or audited line by line. Internal prior H1 analysis covers more projects and must be consulted before licensing or runtime decisions.
 
+## HARNESS-02A-R1 resume source snapshot — 2026-12-04
+
+This snapshot supersedes the earlier repository refs above for the current R1 handoff. Counts are read-only observations, not authorship claims.
+
+| Repository | Branch / revision | Working tree | Evidence inspected |
+|---|---|---:|---|
+| `C:\Projects\mission` | `main` / `9c06a62` | 14 entries after this R1 update | Source preflight, typed Worker request, Writer request adapter, focused tests and updated R1 programme records |
+| `C:\Projects\writer` | `main` / `4347ff10c` | clean | Writer registered chapter configuration; exact-source validation service, immutable receipt store and editorial-candidate POST/GET routes |
+| `C:\Projects\workbench` | `main` / `d56221b` | clean | Chapter Improve API's pairing and PostgreSQL gates; prior read-only runtime config reports pairing disabled |
+| `C:\Projects\worker` | `main` / `b588d80` | clean | Public `worker.work-request.v1` contract and existing route-governance instructions; no request made |
+| `C:\books\harness` | `main` / `25f0a4e` | 53 untracked entries | Status only; untracked material preserved and excluded from the registered 30-chapter target |
+
+No Writer or Workbench file, service, database, model route, manuscript or Git history was changed in this slice. No Worker request or inference occurred. Mission also added a tested but not yet wired resolver for active Work Envelopes with exact scope digests. The Mission suite `backend/tests/test_harness_book_purpose.py` passed 12 tests (0.23s); `compileall` and `git diff --check` completed without code/whitespace errors (Git emitted only line-ending normalization warnings).
+
 
 ## HARNESS-02A-R1 context-recovery snapshot — 2026-12-04
 
@@ -119,3 +133,6 @@ Changes in this snapshot include documents 32–34 and R1 implementation work de
 | Harness book | `main` `25f0a4e`, 53 untracked entries under `edition-2/` and `edition-2.zip` | Preserved; not registered as the target corpus |
 
 Added the read-only `POST /api/harness/cultivation/preflight` contract and fixed-source verification helper. The focused purpose/source suite passed 8/8 (1.37s), the frontend submission-outcome suite passed 2/2 (0.78s), and Python compileall passed. No Worker request, inference, production restart, manuscript write, commit or push occurred. The route is not loaded into production; no deployment was performed. R1 remains in progress; see documents 35 and `CURRENT-HANDOFF.md`.
+## HARNESS-02A-R1 source and request slice — 2026-12-04
+
+This snapshot extends the earlier repository-status table above. The final focused backend suite in this pass is 10/10 (0.24s); Python compileall passed. See the latest `CURRENT-HANDOFF.md` and document 35 for exact behavior. The Worker payload builder and response validator remain local deterministic code and did not call Worker or retain candidates. Read-only Worker preflight reports quota unknown; no discovery or inference was performed.

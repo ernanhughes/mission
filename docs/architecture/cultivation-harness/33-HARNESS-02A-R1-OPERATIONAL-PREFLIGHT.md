@@ -16,6 +16,12 @@ Rates are from Worker’s OpenCode Go catalogue observation dated 2026-11-08. Th
 
 `GET /v1/models/availability?model=...` returned `models: []` and `discovered_at: null`. This endpoint exposes the process's cached availability observation; no discovery run had populated that cache. It does not show that the configured routes are absent. Catalogue configuration and last-observed provider state exist, while present account/quota admission is unknown. No discovery command or model probe was run in this pass.
 
+### Read-only route recheck — 2026-12-04
+
+During the resumed R1 implementation pass, GET requests to Worker `/v1/models/catalogue` and `/v1/models/preflight` were repeated. Both route IDs remain configured with the previously recorded subscription rates and `private` data policy. The default policy currently lists three routes and reports `attempts_per_route: 1`; this is configuration evidence, not proof of present provider admission. Both route preflights returned `PROCEED_WITH_UNKNOWN_STATE`, `selected: null`, and a warning that quota is not observed. Current account credentials, quota and request admissibility remain unknown. No model request, provider discovery, reservation or inference was performed.
+
+The typed R1 payload builder names `default_deepseek_go` explicitly and declares no fallback. Worker enforcement must be verified at the dispatch boundary before relying on this as an operational attempt limit. The current R1 response validator expects exactly three alternatives, so the planned generation output allowance was raised to 1,200 tokens; the revised allowance-equivalent estimate is recorded below.
+
 ## Exact synthetic qualification probe proposed for later approval
 
 **Route:** Worker `default_deepseek_go` → `opencode-go/deepseek-v4.1-flash`, using the Worker `default` policy with this explicit model route; route data policy `private`; exactly one invocation; no retry or fallback.
@@ -35,10 +41,10 @@ No manuscript passage will be submitted without the separate operational approva
 | Invocation | Route | Maximum input / output tokens | Published-rate upper estimate |
 |---|---|---:|---:|
 | Synthetic qualification | `default_deepseek_go` | 512 / 128 | $0.0001536 |
-| Candidate generation | `default_deepseek_go` | 1,200 / 600 | $0.0005400 |
+| Candidate generation (three alternatives plus rationales) | `default_deepseek_go` | 1,200 / 1,200 | $0.0009000 |
 | Independent evaluation | `default_luna_go` | 1,800 / 400 | $0.0003800 |
 | One targeted correction, only if justified | `default_deepseek_go` | 1,800 / 500 | $0.0005700 |
-| **Total** | **At most four calls** | **5,312 input / 1,628 output tokens** | **$0.0016436 allowance-equivalent estimate** |
+| **Total** | **At most four calls** | **5,312 input / 2,228 output tokens** | **$0.0020036 allowance-equivalent estimate** |
 
 Reserve **$0.50 per possible invocation, $2.00 total**, leaving $3.00 of the investigation's $5.00 hard ceiling unreserved. This is the project's conservative application-side reservation convention, not a provider charge. Reconcile actual Worker usage and cost data after each call; unknown quota/billing remains unknown. Do not dispatch if the reservation cannot be durably recorded or if Worker cost state is unknown in a way that could exceed the hard ceiling. **No reservation has been created and no inference is authorized by this plan.**
 

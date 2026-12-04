@@ -28,6 +28,14 @@ The confirmed purpose can constrain deterministic task scope without claiming th
 
 This is evidence of application-owned project understanding affecting a scope decision. It does not demonstrate Worker execution, candidate isolation, durable candidate retention, Writer/Workbench cooperation, or model adherence to purpose. Those require the remaining R1 path and deterministic integration fixture. Relevant candidate learning destinations remain chapters 4 (records and projections), 8 (provenance), 12 (trust boundaries), 14 (gates), 17 (budget), and 30 (separate conclusions); no manuscript change is authorized.
 
+## HARNESS-02A-R1 implementation learning — Writer-owned candidate receipt
+
+Writer already provides an immutable, durable editorial-candidate receipt and exact-source validation API. Mission can prepare its request using the Writer registry's content-relative path, but must hand persistence to Writer rather than adding a second ledger. Workbench's paired author workflow is a separate capability and remains unavailable until its normal owner-pairing process is present. This confirms the ownership chain at source level, not that an end-to-end candidate has been persisted, presented, reviewed or accepted. Relevant learning concerns are chapters 8 (evidence and provenance), 12 (authority boundaries), 14 (gates), 17 (budget and durable records), and 24 (application coordination).
+
 ## Learning and publication protocol
 
 Keep the present note, source hashes, reports, run manifest, negative outcomes and review record under research/docs. Do not rewrite chapters in HARNESS-01. If HARNESS-02 establishes behavior, map it first to chapters 03 (baseline), 08 (evidence), 11–12 (capability/authority), 13 (workflow), 15–18 (evaluation), 19–24 (coordination/experience), and 29 (Mission Control). Only after independent review and author decision may a result be promoted to the draft manuscript.
+
+## HARNESS-02A-R1 implementation learning — lifecycle coordination
+
+The R1 coordinator now composes existing owners without creating a second candidate or learning ledger: Mission verifies identity, current purpose/source/finding and exact active Work Envelope; a separate HARNESS-02B authorization is still required before Worker dispatch; Writer creates and serves the immutable exact-source validation receipt; Workbench persists only a pending proposal and retains approval/application authority. Mission retrieves this record as bounded context and carries its source reference and digest in the lifecycle report. The focused integration uses synthetic source and controlled adapters; it proves coordination and failure handling, not model quality or a live operational run. Ambiguous Worker outcomes are never retried automatically. Writer's deterministic checks establish source/span binding and candidate-delta status; technical truth, semantic preservation and reader benefit remain unknown until qualified evaluation.
