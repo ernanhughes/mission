@@ -138,6 +138,21 @@ def test_work_envelope_without_separate_execution_authorization_never_dispatches
     assert calls == []
 
 
+def test_investigation_reservation_over_five_dollars_never_dispatches(lifecycle_fixture):
+    kwargs, _candidates, _binding = lifecycle_fixture
+    calls = []
+    over_budget = authorized()
+    over_budget["budget"] = {**over_budget["budget"], "ceiling_usd": 5.01}
+    with pytest.raises(PermissionError, match=r"\$5 investigation ceiling"):
+        cultivation.run_cultivation_lifecycle(
+            **kwargs, execution_authorizer=lambda **_: over_budget,
+            worker_dispatch=lambda request: calls.append(request),
+            writer_validate=lambda request: {}, writer_receipt_get=lambda ident: {},
+            workbench_admit=lambda request: {},
+        )
+    assert calls == []
+
+
 def test_worker_ambiguous_failure_is_not_retried(lifecycle_fixture):
     kwargs, _candidates, _binding = lifecycle_fixture
     calls = []
