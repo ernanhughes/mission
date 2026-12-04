@@ -3,7 +3,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
 from mission_control import models as orm
@@ -82,6 +82,39 @@ def test_catalogue_projects_worker_metadata_without_claiming_qualification(monke
     assert {row["key"] for row in payload["strategies"]} == harness.STRATEGY_IDS
     assert all(row["qualification"] == "not_asserted_by_catalogue" for row in payload["strategies"])
     assert payload["worker"]["reachable"] is True
+    assert payload["recovery"] == {
+        "worker_retention_enabled": False,
+        "mission_retrieval_configured": False,
+    }
+
+
+def test_cultivation_preflight_exposes_owner_approved_subobjective(monkeypatch):
+    client, _ = make_client(monkeypatch)
+    project = SimpleNamespace(id="harness", kind="book")
+    book = SimpleNamespace(manuscript_paths=["C:/registered/harness"])
+
+    class Rows:
+        def all(self): return []
+    class Session:
+        def get(self, _model, _key): return project
+        def scalar(self, _query): return book
+        def execute(self, _query): return Rows()
+
+    monkeypatch.setattr(harness, "verify_registered_candidate_source", lambda *_: {
+        "verified": True, "source_path": "C:/registered/harness/content/books/harness/17-chapter.md",
+        "source_sha256": harness.CANDIDATE_BINDINGS[
+            "candidate-17-durable-journal"]["source_sha256"],
+    })
+    result = harness.cultivation_preflight(
+        harness.CultivationPreflightRequest(
+            candidate_id="candidate-17-durable-journal", purpose_revision="1.0.0"),
+        Session(),
+    )
+    expected = harness.candidate_scope_preflight(
+        candidate_id="candidate-17-durable-journal", purpose_revision="1.0.0",
+        candidate_effects=["candidate_artifact"],
+    )
+    assert result["educational_subobjective"] == expected["educational_subobjective"]
 
 
 def test_launch_uses_verified_work_outcome_identity_and_requires_explicit_authority(monkeypatch):
@@ -247,7 +280,7 @@ def test_remote_worker_url_is_rejected_before_network_access(monkeypatch):
 
 # -- MC-HARNESS-FIX-01: empty vs unavailable vs unknown ------------------------
 
-from fastapi import HTTPException as _HTTPException
+_HTTPException = HTTPException
 
 
 def _ledger_client(monkeypatch, get_impl, project_ids=("jev", "ai")):

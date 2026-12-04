@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import hashlib
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -82,7 +83,20 @@ def test_candidate_preflight_binds_finding_objective_and_derived_rubric():
     assert result["allowed"] is True
     assert result["finding_id"] == "edfinding:946d2a3c2a26dc70"
     assert result["educational_objective"] == "How to recover from failures."
-    assert result["evaluation_rubric"][0] == "Educational objective: How to recover from failures."
+    assert result["educational_subobjective"] == (
+        "Improve the reader's understanding of how durable event records support safe recovery, replay, "
+        "idempotency and terminal-state enforcement, while distinguishing expenditure authorization "
+        "from execution history and reconstructed state."
+    )
+    assert result["evaluation_rubric"] == [
+        "Technical accuracy: Are all original technical claims intact?",
+        "Conceptual clarity: Are the responsibilities of the ledger and journal distinguishable?",
+        "Educational progression: Do the concepts appear in a logical sequence?",
+        "Recovery explanation: Does the reader understand how replay supports recovery?",
+        "Precision: Are unsupported guarantees avoided?",
+        "Readability: Is cognitive load reduced without removing substance?",
+        "Integration: Does the relationship with Chapter 4 remain meaningful?",
+    ]
     assert result["dispatch_authorized"] is False
     assert result["canonical_source_mutation"] is False
 
@@ -205,6 +219,14 @@ def test_typed_worker_request_binds_source_scope_and_private_limits(monkeypatch)
     assert payload["parameters"]["max_output_tokens"] == 1200
     assert payload["parameters"]["timeout_ms"] == 90_000
     assert payload["metadata"]["finding_id"] == binding[candidate_id]["finding_id"]
+    scope = purpose.candidate_scope_preflight(
+        candidate_id=candidate_id, purpose_revision="1.0.0",
+        candidate_effects=["candidate_artifact"],
+    )
+    assert payload["metadata"]["educational_objective"] == "How to recover from failures."
+    assert payload["metadata"]["educational_subobjective"] == scope["educational_subobjective"]
+    assert payload["metadata"]["evaluation_rubric"] == scope["evaluation_rubric"]
+    assert scope["educational_subobjective"] in payload["objective"]
     assert payload["metadata"]["allowed_effects"] == ["candidate_artifact"]
     assert payload["metadata"]["dispatch_authorized"] is False
     assert payload["metadata"]["max_attempts"] == 1
@@ -215,6 +237,11 @@ def test_typed_worker_request_binds_source_scope_and_private_limits(monkeypatch)
     assert "Synthetic line 400" in payload["objective"]
     assert "Synthetic line 386" not in payload["objective"]
     assert "Source passage (JSON string)" in payload["objective"]
+
+    envelope_scope = json.loads(harness_cultivation.cultivation_envelope_scope(
+        candidate_id=candidate_id, purpose_revision="1.0.0"))
+    assert envelope_scope["educational_subobjective"] == scope["educational_subobjective"]
+    assert envelope_scope["evaluation_rubric"] == scope["evaluation_rubric"]
 
     with pytest.raises(ValueError, match="source bytes"):
         harness_cultivation.build_worker_request(

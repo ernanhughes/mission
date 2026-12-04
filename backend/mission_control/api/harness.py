@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from ipaddress import ip_address
+from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
@@ -70,6 +71,7 @@ class HarnessReservationOperation(BaseModel):
 
     submission_id: str = Field(min_length=1, max_length=160)
     correlation_id: str = Field(min_length=1, max_length=160)
+    operation_kind: Literal["route_probe", "generation", "evaluation"] | None = None
     route: Literal["default_deepseek_go", "default_luna_go"]
     policy: str = Field(min_length=1, max_length=128)
     estimated_cost_usd: float = Field(ge=0, allow_inf_nan=False)
@@ -84,7 +86,7 @@ class HarnessReservationProvisioning(BaseModel):
     proposal_id: str = Field(min_length=1, max_length=160)
     envelope_id: str = Field(min_length=1, max_length=160)
     expires_at: str = Field(min_length=1, max_length=64)
-    operations: list[HarnessReservationOperation] = Field(min_length=4, max_length=4)
+    operations: list[HarnessReservationOperation] = Field(min_length=4, max_length=6)
 
 
 async def _get(client: httpx.AsyncClient, base: str, path: str) -> Any:
@@ -291,6 +293,35 @@ class CultivationPreflightRequest(BaseModel):
     purpose_revision: str = Field(min_length=1, max_length=32)
 
 
+class CultivationExecutionRequest(BaseModel):
+    """Identity-only request; all source, approval and ports are server-owned."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    candidate_id: Literal[
+        "candidate-06-stale-base",
+        "candidate-17-durable-journal",
+        "candidate-27-route-admission",
+    ]
+    purpose_revision: str = Field(min_length=1, max_length=32)
+    envelope_id: str = Field(min_length=8, max_length=128)
+    episode_id: str = Field(min_length=8, max_length=128)
+    objective_id: str = Field(min_length=8, max_length=128)
+    submission_id: str = Field(min_length=8, max_length=128)
+    correlation_id: str = Field(min_length=8, max_length=128)
+
+
+class CultivationProbeRequest(BaseModel):
+    """References only; probe content and exact routes are server-defined."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    proposal_id: str = Field(min_length=8, max_length=160)
+    envelope_id: str = Field(min_length=8, max_length=128)
+    episode_id: str = Field(min_length=8, max_length=128)
+    objective_id: str = Field(min_length=8, max_length=128)
+
+
 @router.post("/cultivation/preflight")
 def cultivation_preflight(
     payload: CultivationPreflightRequest,
@@ -351,6 +382,7 @@ def cultivation_preflight(
         "writer_report_fingerprint": binding["report_fingerprint"],
         "source": {key: source[key] for key in ("source_path", "source_sha256")},
         "objective": scope["educational_objective"],
+        "educational_subobjective": scope.get("educational_subobjective"),
         "evaluation_rubric": scope["evaluation_rubric"],
         "allowed_effects": ["candidate_artifact"],
         "canonical_source_mutation": False,
@@ -358,6 +390,134 @@ def cultivation_preflight(
         "dispatch_started": False,
         "blocker": "HARNESS_02B_REQUIRED",
         "message": "This preflight verifies a fixed candidate binding only. HARNESS-02B authorization is required before any Worker request.",
+    }
+
+
+@router.post("/cultivation/execute")
+def execute_cultivation(
+    payload: CultivationExecutionRequest,
+    request: Request,
+    session: Session = Depends(get_session),
+) -> dict[str, Any]:
+    """Invoke the one existing coordinator through server-owned dependencies.
+
+    A configured runtime is installed by Mission startup. The request cannot
+    supply passage text, authorization, route, reservation, or app endpoints.
+    """
+    runtime = getattr(request.app.state, "harness_cultivation_runtime", None)
+    envelope_service = getattr(request.app.state, "envelope_service", None)
+    intent_service = getattr(request.app.state, "intent_service", None)
+    if not callable(runtime) or envelope_service is None or intent_service is None:
+        raise HTTPException(503, detail={
+            "code": "CULTIVATION_RUNTIME_UNAVAILABLE",
+            "message": "Mission's governed cultivation runtime is not configured.",
+            "dispatch_started": False,
+        })
+
+    project = session.get(orm.Project, "harness")
+    book = session.scalar(select(orm.Book).where(orm.Book.project_id == "harness"))
+    if project is None or book is None or project.kind != "book":
+        raise HTTPException(409, detail={
+            "code": "HARNESS_PROJECT_UNVERIFIED",
+            "dispatch_started": False,
+        })
+    roots = [str(path) for path in (book.manuscript_paths or [])
+             if isinstance(path, str) and path]
+    roots.extend(str(repo.path) for repo, _role in session.execute(
+        select(orm.Repository, orm.ProjectRepository.role)
+        .join(orm.ProjectRepository,
+              orm.ProjectRepository.repository_id == orm.Repository.id)
+        .where(orm.ProjectRepository.project_id == "harness")
+    ).all() if isinstance(repo.path, str) and repo.path)
+    source = verify_registered_candidate_source(payload.candidate_id, roots)
+    if not source.get("verified"):
+        raise HTTPException(409, detail={
+            "code": "CULTIVATION_SOURCE_REJECTED",
+            "reason": source.get("reason"),
+            "dispatch_started": False,
+        })
+    try:
+        return runtime(
+            candidate_id=payload.candidate_id,
+            purpose_revision=payload.purpose_revision,
+            source_bytes=(Path(source["registered_root"]) / source["source_path"]).read_bytes(),
+            registered_root=source["registered_root"],
+            envelope_service=envelope_service,
+            intent_service=intent_service,
+            envelope_id=payload.envelope_id,
+            episode_id=payload.episode_id,
+            objective_id=payload.objective_id,
+            submission_id=payload.submission_id,
+            correlation_id=payload.correlation_id,
+        )
+    except (OSError, ValueError, PermissionError) as exc:
+        raise HTTPException(409, detail={
+            "code": "CULTIVATION_PREFLIGHT_REJECTED",
+            "message": str(exc),
+            "dispatch_started": False,
+        }) from exc
+
+
+@router.post("/cultivation/probes")
+def run_cultivation_probes(
+    payload: CultivationProbeRequest,
+    request: Request,
+) -> dict[str, Any]:
+    """Run only the two pre-authorized passage-free route probes."""
+    runner = getattr(request.app.state, "harness_cultivation_probe_runner", None)
+    envelope_service = getattr(request.app.state, "envelope_service", None)
+    intent_service = getattr(request.app.state, "intent_service", None)
+    if not callable(runner) or envelope_service is None or intent_service is None:
+        raise HTTPException(503, detail={
+            "code": "CULTIVATION_PROBE_RUNTIME_UNAVAILABLE",
+            "message": "Mission's governed route-probe runtime is not configured.",
+            "dispatch_started": False,
+        })
+    try:
+        return runner(
+            proposal_id=payload.proposal_id, envelope_id=payload.envelope_id,
+            episode_id=payload.episode_id, objective_id=payload.objective_id,
+            envelope_service=envelope_service, intent_service=intent_service)
+    except (ValueError, PermissionError, OSError) as exc:
+        raise HTTPException(409, detail={
+            "code": "CULTIVATION_PROBE_PREFLIGHT_REJECTED",
+            "message": str(exc), "dispatch_started": False,
+        }) from exc
+
+
+@router.get("/cultivation/status")
+def cultivation_status(request: Request) -> dict[str, Any]:
+    """Expose coordinator wiring and non-secret operational prerequisites."""
+    runtime = getattr(request.app.state, "harness_cultivation_runtime", None)
+    getter = getattr(request.app.state, "harness_worker_result_getter", None)
+    envelope_service = getattr(request.app.state, "envelope_service", None)
+    qualification_getter = getattr(
+        envelope_service, "get_harness_cultivation_route_qualification", None)
+    qualification = qualification_getter() if callable(qualification_getter) else None
+    operational_state_getter = getattr(
+        envelope_service, "get_harness_cultivation_operational_state", None)
+    operational_state = (operational_state_getter()
+                         if callable(operational_state_getter) else {})
+    try:
+        worker_configured = bool(_worker_base(request))
+    except HTTPException:
+        worker_configured = False
+    return {
+        "schema_version": "mission.harness-cultivation-status.v1",
+        "coordinator_configured": callable(runtime),
+        "passage_free_probe_runtime_configured": callable(
+            getattr(request.app.state, "harness_cultivation_probe_runner", None)),
+        "worker_result_recovery_configured": callable(getter),
+        "workbench_pairing": "owner_action_required",
+        "writer_report": "revalidation_required",
+        "route_qualification": "passed" if qualification else "not_recorded",
+        "work_outcome_gates": operational_state,
+        "dispatch_enabled": bool(
+            callable(runtime) and qualification
+            and operational_state.get("owner_approval_recorded")
+            and operational_state.get("active_work_envelope_recorded")
+            and operational_state.get("six_operation_reservation_plan_recorded")),
+        "worker_url_configured": worker_configured,
     }
 
 
@@ -405,6 +565,11 @@ async def catalogue(request: Request) -> dict[str, Any]:
     return {
         "schema_version": "mission.harness-catalogue.v1",
         "worker": {"reachable": True, "status": health.get("status", "unknown"), "version": health.get("version", "unknown"), "base_url": base},
+        "recovery": {
+            "worker_retention_enabled": health.get("harness_result_retention_enabled") is True,
+            "mission_retrieval_configured": callable(getattr(
+                request.app.state, "harness_worker_result_getter", None)),
+        },
         "strategies": [
             {**row, "availability": "available" if row.get("key") in STRATEGY_IDS else "unknown",
              "qualification": "not_asserted_by_catalogue"}

@@ -1,0 +1,226 @@
+{
+  "cac_version": "0.2.0",
+  "application": {
+    "id": "mission",
+    "name": "Mission Control",
+    "version": "0.1.0",
+    "kind": "service",
+    "category": "coordination",
+    "purpose": "Local-first control centre for an ecosystem of applied-AI projects, books, research programmes and commercial projects. Mission Control coordinates existing systems: application registry, discovery, book workspaces, engine workspaces, Writer/Check/ALIVE integrations and the cultivated project catalogue. It does not replace those systems.",
+    "purpose_authority": "readme",
+    "owner": "ernanhughes",
+    "repository": "C:\\Projects\\mission",
+    "homepage": null,
+    "participation_level": 1,
+    "participation_basis": "declared (static manifest; existing /api/harness/project-understanding is documented in the reconciliation. A live /api/cac surface is deferred until the dirty R1 documentation tree is committed/clean.)"
+  },
+  "capabilities": [
+    {
+      "id": "mission-project-understanding",
+      "name": "Project understanding projection",
+      "description": "Read-only provenance-labelled profiles for governed projects: identity, intent (SoftwareCharter or owner-confirmed book purpose), repositories, cultivation gate and candidate-only effects.",
+      "side_effects": "none",
+      "read_only": true,
+      "requires_approval": false,
+      "idempotent": true,
+      "timeout_seconds": 30,
+      "maturity": "implemented",
+      "operational_status": "source-inspected-only",
+      "accessibility": ["public-api"],
+      "risk": "read-only",
+      "evidence": [
+        { "kind": "source", "path": "backend/mission_control/api/harness.py", "symbols": ["project_understanding", "_project_profile"], "detail": "Returns mission.harness-project-understanding.v1." },
+        { "kind": "test", "path": "backend/tests/test_harness_project_understanding.py", "symbols": [], "detail": "Deterministic test enforces candidate-only effects and confirmed intent.", "observed_at": "2026-12-04T00:00:00Z", "revision": "0603f34", "dirty": true, "fingerprint": "086be348aa43e41f" }
+      ]
+    },
+    {
+      "id": "mission-application-registry",
+      "name": "Application registry",
+      "description": "Register, edit and observe applications with structured launch definitions, monitoring, documentation actions and relationships.",
+      "side_effects": "none",
+      "read_only": true,
+      "requires_approval": false,
+      "idempotent": true,
+      "timeout_seconds": 10,
+      "maturity": "implemented",
+      "operational_status": "source-inspected-only",
+      "accessibility": ["public-api", "ui-only"],
+      "risk": "read-only",
+      "evidence": [
+        { "kind": "source", "path": "backend/mission_control/api/applications.py", "symbols": [], "detail": "GET /api/applications exposes ApplicationRead." }
+      ]
+    },
+    {
+      "id": "mission-discovery",
+      "name": "Read-only discovery",
+      "description": "Bounded scans of configured roots with classification, evidence, exclusions and cancellation. Never writes to scanned repositories.",
+      "side_effects": "none",
+      "read_only": true,
+      "requires_approval": false,
+      "idempotent": true,
+      "timeout_seconds": 300,
+      "maturity": "implemented",
+      "operational_status": "source-inspected-only",
+      "accessibility": ["public-api"],
+      "risk": "read-only",
+      "evidence": [
+        { "kind": "source", "path": "README.md", "symbols": [], "detail": "Discovery never writes to scanned repositories and never enables a launch command." }
+      ]
+    },
+    {
+      "id": "mission-cultivation-applications",
+      "name": "Cultivation applications registry",
+      "description": "Track cultivation applications and their linked repositories (cultivation_applications / cultivation_app_repos).",
+      "side_effects": "none",
+      "read_only": true,
+      "requires_approval": false,
+      "idempotent": true,
+      "timeout_seconds": 10,
+      "maturity": "implemented",
+      "operational_status": "source-inspected-only",
+      "accessibility": ["public-api"],
+      "risk": "read-only",
+      "evidence": [
+        { "kind": "source", "path": "backend/mission_control/models.py", "symbols": ["CultivationApplication", "CultivationAppRepo"], "detail": "SQLAlchemy models for the cultivation applications registry." }
+      ]
+    }
+  ],
+  "operations": {
+    "read_only": [
+      { "id": "mission-project-understanding", "name": "Project understanding", "description": "Read-only project profiles.", "side_effects": "none", "requires_approval": false, "idempotent": true, "timeout_seconds": 30 },
+      { "id": "mission.cultivation.preflight", "name": "Cultivation source preflight", "description": "Read-only fixed-candidate preflight; cannot dispatch.", "side_effects": "none", "requires_approval": false, "idempotent": true, "timeout_seconds": 30 },
+      { "id": "mission.application.read", "name": "Read application", "description": "Read a registered application entry.", "side_effects": "none", "requires_approval": false, "idempotent": true, "timeout_seconds": 10 }
+    ],
+    "governed": [
+      { "id": "mission.work.envelope", "name": "Work Envelope resolution", "description": "Server-owned Work Envelope verification; does not authorize dispatch.", "side_effects": "none", "requires_approval": true, "idempotent": true, "timeout_seconds": 30, "authorization_gate": "HARNESS-02B separate authorization" }
+    ]
+  },
+  "interfaces": {
+    "entrypoints": [
+      { "type": "http", "command": "mission-control", "working_directory": "C:\\Projects\\mission", "url": "http://127.0.0.1:8790", "port": 8790, "bind": "127.0.0.1", "health_path": "/api/health", "docs": "README.md" },
+      { "type": "http", "command": "vite dev server", "working_directory": "C:\\Projects\\mission\\frontend", "url": "http://localhost:5173", "port": 5173, "bind": "localhost", "docs": "README.md" }
+    ],
+    "schemas": [
+      { "name": "mission.harness-project-understanding.v1", "location": "backend/mission_control/api/harness.py", "format": "json" },
+      { "name": "OpenAPI", "location": "http://127.0.0.1:8790/openapi.json", "format": "json" }
+    ]
+  },
+  "health": {
+    "dimensions": {
+      "infrastructure": {
+        "status": "healthy",
+        "summary": "FastAPI service implemented on 127.0.0.1:8790; production healthy per CURRENT-HANDOFF.md; not live-probed here.",
+        "source": "source-proven",
+        "observed_at": "2026-12-04T00:00:00Z",
+        "revision": "0603f34",
+        "expires_at": "2026-12-11T00:00:00Z",
+        "qualification": "observed",
+        "evidence": [{ "kind": "source", "detail": "GET /api/health" }]
+      },
+      "functional": {
+        "status": "unknown",
+        "summary": "Source-only HARNESS cultivation routes are not loaded in the production service.",
+        "source": "declared",
+        "observed_at": null,
+        "revision": "0603f34",
+        "expires_at": null,
+        "qualification": "declared",
+        "evidence": []
+      },
+      "operational": {
+        "status": "unknown",
+        "summary": "Not live-probed during this inventory.",
+        "source": "declared",
+        "observed_at": null,
+        "revision": null,
+        "expires_at": null,
+        "qualification": "declared",
+        "evidence": []
+      },
+      "quality": {
+        "status": "unknown",
+        "summary": "Focused tests pass; independent review remains outstanding.",
+        "source": "declared",
+        "observed_at": null,
+        "revision": null,
+        "expires_at": null,
+        "qualification": "declared",
+        "evidence": []
+      },
+      "purpose": {
+        "status": "unknown",
+        "summary": "Purpose alignment not evaluated.",
+        "source": "declared",
+        "observed_at": null,
+        "revision": null,
+        "expires_at": null,
+        "qualification": "declared",
+        "evidence": []
+      }
+    },
+    "dependencies": [
+      { "name": "PostgreSQL (MC_DSN, database mc)", "kind": "database", "required": true, "status": "available", "notes": "backend refuses to start without it" },
+      { "name": "Node.js 25 / npm 11", "kind": "runtime", "required": false, "status": "available", "notes": "frontend only" },
+      { "name": "ALIVE", "kind": "service", "required": false, "status": "available", "notes": "Living Book; default http://127.0.0.1:8000" },
+      { "name": "Worker", "kind": "service", "required": false, "status": "available", "notes": "loopback 127.0.0.1:7317" }
+    ],
+    "problems": [
+      { "id": "mission-001", "summary": "Working tree has 8 pre-existing dirty entries under docs/architecture/cultivation-harness/ (HARNESS-02A-R1 documentation). Preserved.", "severity": "low", "status": "open", "evidence": "git status --porcelain --untracked-files=all" },
+      { "id": "mission-002", "summary": "Source-only HARNESS cultivation routes are not loaded in the production service.", "severity": "medium", "status": "open", "evidence": "CURRENT-HANDOFF.md" },
+      { "id": "mission-003", "summary": "Concurrent HARNESS-02B source changes appeared in the working tree during CAC-02/03; they are not CAC work and were preserved untouched.", "severity": "low", "status": "open", "evidence": "git status: harness_book_purpose.py, harness_cultivation.py and two tests modified by another process" }
+    ]
+  },
+  "activity": { "active_operations": [], "queued_work": 0, "last_observed_at": null },
+  "quality": { "measures": [], "reliability_notes": "Mission changes are source-only and not loaded in the healthy live service; no deployment/restart performed." },
+  "needs": { "missing_resources": [], "blockers": [], "notes": "Dirty R1 documentation tree preserved; no pre-existing file modified during CAC-02/03." },
+  "improvement": {
+    "limitations": ["Working tree dirty with pre-existing R1 documentation", "Source-only HARNESS routes not loaded in production", "Independent review pending"],
+    "opportunities": ["Add read-only /api/cac/describe serving cultivation-app.json after the R1 tree is clean", "Project manifests into the application registry"],
+    "known_issues": []
+  },
+  "permissions": {
+    "allowed_effects": ["read_only_profile"],
+    "canonical_source_mutation": false,
+    "approval_requirements": ["HARNESS-02B separate authorization for live cultivation dispatch"],
+    "fail_closed": true
+  },
+  "events": { "emits": ["health_observations", "Work Outcome correlations"], "consumes": ["ALIVE events (Living Book)", "Worker work-result events"], "event_schema": "ALIVE event_type payloads; mission.harness-project-understanding.v1", "bus": "ALIVE fabric + PostgreSQL + loopback HTTP" },
+  "lessons": {
+    "prior_outcomes": [
+      { "id": "harness-02a-r1", "summary": "HARNESS-02A-R1 accepted and closed at synthetic isolated scope; HARNESS-02B remains NOT APPROVED", "outcome": "success", "evidence": "CURRENT-HANDOFF.md; document 47", "retained_at": "2026-12-04T00:00:00Z" }
+    ],
+    "retained_lessons": ["Describe an application without giving it learning or self-improvement capabilities", "Distinguish declared/observed/qualified/unknown", "No inference or production action without separate approval"],
+    "learning_evidence": "docs/architecture/cultivation-harness/*"
+  },
+  "source": {
+    "repository": "C:\\Projects\\mission",
+    "revision": "0603f34",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "backend/mission_control/harness_book_purpose.py (modified — concurrent HARNESS-02B work, not CAC)",
+      "backend/mission_control/harness_cultivation.py (modified — concurrent HARNESS-02B work, not CAC)",
+      "backend/tests/test_harness_book_purpose.py (modified — concurrent HARNESS-02B work, not CAC)",
+      "backend/tests/test_harness_cultivation_lifecycle.py (modified — concurrent HARNESS-02B work, not CAC)",
+      "docs/architecture/cultivation-harness/16-STATUS.md (modified)",
+      "docs/architecture/cultivation-harness/28-HARNESS-02B-APPROVAL.md (modified)",
+      "docs/architecture/cultivation-harness/39-HARNESS-02B-OPERATIONAL-DECISION-PACKAGE.md (modified)",
+      "docs/architecture/cultivation-harness/47-HARNESS-02A-R1-FINAL-ENGINEERING-CLOSURE-REPORT.md (modified)",
+      "docs/architecture/cultivation-harness/COMMISSION-REGISTER.md (modified)",
+      "docs/architecture/cultivation-harness/CURRENT-HANDOFF.md (modified)",
+      "docs/architecture/cultivation-harness/README.md (modified)",
+      "docs/architecture/cultivation-harness/SOURCE-REGISTRY.md (modified)",
+      "docs/architecture/cultivation-harness/48-HARNESS-02B-OPERATIONAL-DECISION-REVIEW.md (untracked)",
+      "docs/architecture/cultivation-harness/49-HARNESS-02B-OWNER-AUTHORIZATION.md (untracked — concurrent)"
+    ],
+    "observed_at": "2026-12-04T00:00:00Z",
+    "observed_by": "CAC-00 read-only inventory"
+  },
+  "conformance": {
+    "level_claim": 1,
+    "level_evidence": "declared (static manifest only; no new Mission source added)",
+    "schema_valid": true,
+    "negative_tests": [],
+    "qualification_basis": "declared"
+  }
+}

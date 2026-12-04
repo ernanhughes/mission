@@ -1,7 +1,7 @@
 # Applied Harness Engineering — discovery, qualification and implementation
 
-**Stage:** HARNESS-02A-R1 context recovery · **Date:** 2026-12-04 · **State:** R1 implementation authorized and in progress; operational execution remains gated
-**Scope:** source-grounded discovery, architecture qualification, prior bounded 02A implementation and current HARNESS-02A-R1 implementation. HARNESS-02B remains separately gated.
+**Stage:** HARNESS-02B operational preflight · **Date:** 2026-12-04 · **State:** HARNESS-02A-R1 accepted and closed synthetically; HARNESS-02B D1–D7 approved conditionally, execution blocked by verified operational gaps
+**Scope:** source-grounded discovery, architecture qualification, prior bounded 02A implementation, HARNESS-02A-R1 and the conditionally authorized HARNESS-02B experiment. Live calls remain gated until document 39's operational conditions pass and any separately gated activation/restart receives approval.
 
 ## Reading order
 
@@ -11,17 +11,17 @@ See [35 — source-bound cultivation preflight](35-HARNESS-02A-R1-SOURCE-PREFLIG
 
 The current supplementary R1 review and final integration commission is [37 — Production boundary and final integration qualification](37-HARNESS-02A-R1-PRODUCTION-BOUNDARY-COMMISSION.md). It was preserved verbatim from the programme owner's supplied assessment and controls the current R1 next actions. It does not authorize HARNESS-02B or live execution.
 
-See [38 — Lifecycle review disposition](38-HARNESS-02A-R1-LIFECYCLE-REVIEW-DISPOSITION.md) for the current finding-by-finding status, focused test results, and independent source review. R1 remains open; 38 does not authorize HARNESS-02B.
+The earlier lifecycle review disposition is preserved in [38](38-HARNESS-02A-R1-LIFECYCLE-REVIEW-DISPOSITION.md) as a historical finding snapshot. Its open findings were handled by later R1 work; the current accepted engineering state is in document 47. Document 38 does not authorize HARNESS-02B.
 
-The [39 — HARNESS-02B operational decision package](39-HARNESS-02B-OPERATIONAL-DECISION-PACKAGE.md) is a proposal for a later owner decision, not an approval. The [40 — engineering feedback packet](40-HARNESS-ENGINEERING-FEEDBACK-PACKET.md) preserves bounded research lessons without changing the manuscript.
+The [39 — HARNESS-02B operational decision package](39-HARNESS-02B-OPERATIONAL-DECISION-PACKAGE.md) records the bounded first experiment and the latest live preflight/activation decision. The owner's review is preserved in [48 — HARNESS-02B operational decision review](48-HARNESS-02B-OPERATIONAL-DECISION-REVIEW.md). The explicit seven-item conditional authorization is [49 — HARNESS-02B owner authorization](49-HARNESS-02B-OWNER-AUTHORIZATION.md); route probes await operational preflight, while manuscript disclosure and editorial calls remain conditional on successful qualification. The [40 — engineering feedback packet](40-HARNESS-ENGINEERING-FEEDBACK-PACKET.md) preserves bounded research lessons without changing the manuscript.
 
-The current focused implementation direction is [41 — Operational Integration Closure](41-HARNESS-02A-R1-OPERATIONAL-INTEGRATION-CLOSURE.md). The real isolated Mission→Writer→Workbench fixture is qualified in [42 — Cross-application Integration Qualification](42-HARNESS-02A-R1-INTEGRATION-QUALIFICATION.md); R1 remains open and all operational restrictions remain in force.
+The earlier integration direction is preserved in [41 — Operational Integration Closure](41-HARNESS-02A-R1-OPERATIONAL-INTEGRATION-CLOSURE.md). [42 — Cross-application Integration Qualification](42-HARNESS-02A-R1-INTEGRATION-QUALIFICATION.md) records its initial Mission→Writer→Workbench fixture. Document 47 is the current R1 closure report; operational restrictions remain in force.
 
 Priority 2's Worker result audit and fail-safe disposition are recorded in [43 — Worker Result Recovery](43-HARNESS-02A-R1-WORKER-RESULT-RECOVERY.md). Ambiguous dispatch is persisted as unresolved without retry; successful response recovery remains open.
 
 The focused continuation instruction from the integration review is preserved verbatim in [44 — Continue Integration Closure](44-HARNESS-02A-R1-CONTINUE-INTEGRATION-CLOSURE.md). It continues R1 with Worker-owned opt-in result recovery, preparation-before-claim ordering, per-alternative synthetic evaluation, verified Workbench assessment provenance, isolated authorization/reservation provisioning and workflow-outcome persistence. No HARNESS-02B or live operation is authorized.
 
-The partial implementation snapshot is recorded historically in [45 — Integration Continuation Implementation](45-HARNESS-02A-R1-INTEGRATION-CONTINUATION-IMPLEMENTATION.md). The consolidated engineering evidence is in [47 — Final Engineering Closure Report](47-HARNESS-02A-R1-FINAL-ENGINEERING-CLOSURE-REPORT.md): evaluator recovery, isolated reservation provisioning, automatic objective-scoped outcomes, the actual Worker HTTP fixture and fail-closed operator view are implemented and synthetically qualified. Independent static review is complete. R1 remains open pending execution of its opt-in concurrent-reservation test against a disposable isolated PostgreSQL `mc_test` database; HARNESS-02B remains unauthorized.
+The partial implementation snapshot is recorded historically in [45 — Integration Continuation Implementation](45-HARNESS-02A-R1-INTEGRATION-CONTINUATION-IMPLEMENTATION.md). The consolidated engineering evidence is in [47 — Final Engineering Closure Report](47-HARNESS-02A-R1-FINAL-ENGINEERING-CLOSURE-REPORT.md): evaluator recovery, isolated reservation provisioning, automatic objective-scoped outcomes, the actual Worker HTTP fixture, fail-closed operator view and PostgreSQL concurrency behavior are qualified at synthetic scope. Independent review accepted the R1 engineering closure. HARNESS-02A-R1 is closed; HARNESS-02B remains unauthorized pending its separate owner decision and operational gates.
 
 ## Evidence labels
 
@@ -31,4 +31,4 @@ The partial implementation snapshot is recorded historically in [45 — Integrat
 - **PROPOSED / HYPOTHESIS:** an architectural direction to validate, not a current capability or accepted decision.
 - **UNKNOWN:** insufficient evidence or not inspected dynamically.
 
-HARNESS-02A changed the Mission Harness API/UI and focused tests, added the Harness project to Writer's registry with training disabled, and generated a deterministic Writer baseline. The recovered R1 commission and purpose contract were checksum-verified, then separately approved/confirmed by the owner on 2026-12-04. Engineering may proceed within R1. No model inference, manuscript disclosure, production restart, canonical manuscript modification, commit or push is authorized. Existing source and dirty worktrees remain preserved.
+HARNESS-02A changed the Mission Harness API/UI and focused tests, added the Harness project to Writer's registry with training disabled, and generated a deterministic Writer baseline. The recovered R1 commission and purpose contract were checksum-verified, then separately approved/confirmed by the owner on 2026-12-04. Document 47 records the accepted synthetic R1 closure. Owner decisions D1–D7 for HARNESS-02B are recorded in document 49. No live call is dispatch-eligible until operational preflight clears; passage disclosure and editorial calls remain conditional, and deployment/restart and canonical manuscript changes remain separately gated. Existing source and dirty worktrees remain preserved.

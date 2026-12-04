@@ -99,6 +99,7 @@ CANDIDATE_BINDINGS: dict[str, dict[str, str]] = {
         "writer_chapter_path": "books/harness/17-chapter.md",
         "source_sha256": "ca7fcd29f162acb7761aca8a54fe255f5b816b036d15e3d1fd99b5a2af8b591e",
         "report_id": "edit-20261204T005824203220Z-2fddb251c810",
+        "report_sha256": "c496af870711f8f6bb1b3dd33ddabc478ac21707a978f84b60700cac717257c7",
         "report_fingerprint": "2fddb251c810768e32830a9bdd98bae0ee80c8e34f8545b0f761ca76753b0138",
         "finding_id": "edfinding:946d2a3c2a26dc70",
         "start_line": 387,
@@ -116,6 +117,27 @@ CANDIDATE_BINDINGS: dict[str, dict[str, str]] = {
         "start_line": 445,
         "end_line": 454,
         "educational_objective": "How to evaluate outcomes rather than merely execution.",
+    },
+}
+
+# Owner-approved HARNESS-02B experiment framing for the selected candidate.
+# This is part of the execution scope, not merely review documentation.
+EXPERIMENT_SCOPE_BINDINGS: dict[str, dict[str, Any]] = {
+    "candidate-17-durable-journal": {
+        "educational_subobjective": (
+            "Improve the reader's understanding of how durable event records support safe recovery, replay, "
+            "idempotency and terminal-state enforcement, while distinguishing expenditure authorization "
+            "from execution history and reconstructed state."
+        ),
+        "evaluation_rubric": [
+            "Technical accuracy: Are all original technical claims intact?",
+            "Conceptual clarity: Are the responsibilities of the ledger and journal distinguishable?",
+            "Educational progression: Do the concepts appear in a logical sequence?",
+            "Recovery explanation: Does the reader understand how replay supports recovery?",
+            "Precision: Are unsupported guarantees avoided?",
+            "Readability: Is cognitive load reduced without removing substance?",
+            "Integration: Does the relationship with Chapter 4 remain meaningful?",
+        ],
     },
 }
 
@@ -177,21 +199,27 @@ def candidate_scope_preflight(
     if candidate_effects != ["candidate_artifact"]:
         return {"allowed": False, "reason": "candidate_effect_scope_invalid"}
     objective = candidate["educational_objective"]
+    experiment_scope = EXPERIMENT_SCOPE_BINDINGS.get(candidate_id)
     principles = purpose["editorial_principles"]
-    return {
-        "allowed": True,
-        "state": "preflight_only",
-        **candidate,
-        "purpose_revision": purpose["revision"],
-        "purpose_authority": purpose["authority"],
-        "evaluation_rubric": [
+    evaluation_rubric = (
+        list(experiment_scope["evaluation_rubric"])
+        if experiment_scope else [
             f"Educational objective: {objective}",
             "Technical claims remain aligned with the cited source and deterministic evidence.",
             "Reader can explain the causal sequence or decision illustrated by the passage.",
             principles[0],
             principles[3],
             principles[-1],
-        ],
+        ]
+    )
+    return {
+        "allowed": True,
+        "state": "preflight_only",
+        **candidate,
+        "purpose_revision": purpose["revision"],
+        "purpose_authority": purpose["authority"],
+        **(experiment_scope or {}),
+        "evaluation_rubric": evaluation_rubric,
         "allowed_effects": ["candidate_artifact"],
         "canonical_source_mutation": False,
         "dispatch_authorized": False,

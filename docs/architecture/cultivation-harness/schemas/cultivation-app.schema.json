@@ -1,0 +1,576 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/ernanhughes/cac/schemas/cultivation-app.schema.json",
+  "$comment": "SUPERSEDED by the canonical CAC v0.2.0 schema at C:\\Projects\\cultivation\\schemas\\cultivation-app.v0.2.0.schema.json. Retained as historical CAC-01 evidence only; the canonical loader accepts v0.1.0 manifests and normalizes them in memory.",
+  "$title": "CultivationApplicationManifest",
+  "description": "Cultivation Application Contract (CAC) v0.1 — machine-readable self-description for one application. Every participating application exposes a static cultivation-app.json at its repository root. Fields describe what the application can currently do, what it has actually demonstrated, and what remains uncertain. Source observation is not treated as runtime proof.",
+  "type": "object",
+  "required": ["cac_version", "application", "capabilities", "interfaces", "health", "permissions", "source", "conformance"],
+  "properties": {
+    "cac_version": {
+      "type": "string",
+      "const": "0.1.0",
+      "description": "Contract version this manifest conforms to."
+    },
+    "application": {
+      "type": "object",
+      "required": ["id", "name", "version", "kind", "category", "purpose", "purpose_authority", "owner", "participation_level"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable, lowercase application id used as a key across the harness. Must be unique within C:\\Projects.",
+          "pattern": "^[a-z0-9][a-z0-9-_]*$",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Human-readable display name (not a key)."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Application version from its own packaging (pyproject version, package.json version, etc.)."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["service", "cli", "library", "frontend", "script", "book", "experiment", "archive", "unknown"],
+          "description": "Deployment/runtime kind of the application."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Domain category (e.g. coordination, work-gateway, editorial, integrity, observability, media, library)."
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Confirmed owner purpose. Use SoftwareCharter when available; otherwise mark unverified."
+        },
+        "purpose_authority": {
+          "type": "string",
+          "enum": ["software_charter", "owner_confirmation", "readme", "inferred", "unverified", "unknown"],
+          "description": "Authority behind the purpose field. Prefer confirmed SoftwareCharter / owner confirmation."
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Person or team that owns the application, its data and its state transitions."
+        },
+        "repository": {
+          "type": "string",
+          "description": "Local repository path (e.g. C:\\Projects\\rein)."
+        },
+        "homepage": {
+          "type": ["string", "null"],
+          "description": "Documentation or project URL, if any."
+        },
+        "participation_level": {
+          "type": "integer",
+          "enum": [0, 1, 2, 3, 4, 5],
+          "description": "CAC participation level: 0 discovered, 1 described, 2 observable, 3 callable (read-only), 4 governed actor, 5 cultivable."
+        },
+        "participation_basis": {
+          "type": "string",
+          "description": "Evidence supporting the declared participation level (source-observed, live-qualified, synthetic, declared-only)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "type": "array",
+      "description": "Discoverable capabilities the application can currently perform, each pinned to evidence.",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "maturity", "operational_status", "risk", "evidence"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-_]*$",
+            "description": "Stable capability id, lowercase slug."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subsystem": {
+            "type": ["string", "null"]
+          },
+          "maturity": {
+            "type": "string",
+            "enum": ["implemented", "partial", "experimental", "deprecated", "planned", "unknown"],
+            "description": "Implementation maturity from source inspection (not runtime proof)."
+          },
+          "operational_status": {
+            "type": "string",
+            "enum": ["verified-working", "tested-not-demonstrated", "source-inspected-only", "known-broken", "unknown"],
+            "description": "Observed runtime status. source-inspected-only is the strongest claim available without a live run."
+          },
+          "accessibility": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": ["public-cli", "public-api", "library", "ui-only", "internal", "agent-invocable", "unknown"]
+            }
+          },
+          "risk": {
+            "type": "string",
+            "enum": ["read-only", "writes-local-files", "modifies-repos", "external-side-effects", "destructive", "unknown"],
+            "description": "Highest side-effect class of the capability."
+          },
+          "functionality": {
+            "type": "object",
+            "properties": {
+              "accomplishes": {"type": "string"},
+              "inputs": {"type": "array", "items": {"type": "string"}},
+              "outputs": {"type": "array", "items": {"type": "string"}},
+              "invocation": {"type": "string"},
+              "usage_example": {"type": "string"},
+              "dependencies": {"type": "array", "items": {"type": "string"}}
+            },
+            "additionalProperties": false
+          },
+          "read_only": {
+            "type": "boolean",
+            "description": "True if the capability performs no writes outside its own scratch/temp directories."
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "description": "At least one evidence entry, or set unverified_reason.",
+            "items": {
+              "type": "object",
+              "required": ["kind", "detail"],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["source", "test", "live-demo", "docs-only", "inference", "planned", "manifest"]
+                },
+                "path": {"type": "string"},
+                "symbols": {"type": "array", "items": {"type": "string"}},
+                "detail": {"type": "string"}
+              },
+              "additionalProperties": false
+            }
+          },
+          "unverified_reason": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "object",
+            "properties": {
+              "environment": {"type": "array", "items": {"type": "string"}},
+              "missing_dependencies": {"type": "array", "items": {"type": "string"}},
+              "failure_cases": {"type": "array", "items": {"type": "string"}},
+              "incomplete_integrations": {"type": "array", "items": {"type": "string"}},
+              "unverified_assumptions": {"type": "array", "items": {"type": "string"}}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "anyOf": [
+              { "properties": { "evidence": { "minItems": 1 } } },
+              { "required": ["unverified_reason"] }
+            ]
+          }
+        ]
+      }
+    },
+    "operations": {
+      "type": "object",
+      "description": "Typed callable operations with input/output schemas, side-effect class and approval requirements.",
+      "properties": {
+        "read_only": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "input_schema", "output_schema", "side_effects"],
+            "properties": {
+              "id": {"type": "string"},
+              "name": {"type": "string"},
+              "description": {"type": "string"},
+              "input_schema": {"type": "object"},
+              "output_schema": {"type": "object"},
+              "side_effects": {
+                "type": "string",
+                "enum": ["none", "local-scratch-only", "owned-state", "shared-state", "external", "destructive", "unknown"]
+              },
+              "requires_approval": {"type": "boolean"},
+              "idempotent": {"type": "boolean"},
+              "timeout_seconds": {"type": "integer", "minimum": 1}
+            },
+            "additionalProperties": false
+          }
+        },
+        "governed": {
+          "type": "array",
+          "description": "Operations with controlled side effects; require separate authorization before exposure.",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "side_effects", "requires_approval"],
+            "properties": {
+              "id": {"type": "string"},
+              "name": {"type": "string"},
+              "description": {"type": "string"},
+              "side_effects": {"type": "string"},
+              "requires_approval": {"type": "boolean"},
+              "authorization_gate": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "interfaces": {
+      "type": "object",
+      "required": ["entrypoints"],
+      "properties": {
+        "entrypoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "command"],
+            "properties": {
+              "type": {"type": "string", "enum": ["cli", "http", "ws", "rpc", "library", "manifest", "unknown"]},
+              "command": {"type": "string"},
+              "working_directory": {"type": "string"},
+              "arguments": {"type": "array", "items": {"type": "string"}},
+              "url": {"type": ["string", "null"]},
+              "port": {"type": "integer"},
+              "bind": {"type": ["string", "null"]},
+              "health_path": {"type": ["string", "null"]},
+              "docs": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "schemas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "location"],
+            "properties": {
+              "name": {"type": "string"},
+              "location": {"type": "string"},
+              "format": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "health": {
+      "type": "object",
+      "required": ["readiness", "dependencies"],
+      "properties": {
+        "readiness": {
+          "type": "string",
+          "enum": ["ready", "degraded", "not_ready", "unknown"],
+          "description": "Last observed readiness. Must carry source, time, revision and expiry."
+        },
+        "readiness_source": {
+          "type": "string",
+          "description": "How readiness was determined (endpoint, CLI exit code, file scan, declared)."
+        },
+        "readiness_observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "readiness_revision": {
+          "type": "string",
+          "description": "Source revision at observation time."
+        },
+        "readiness_expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "After this time the observation is stale and must be re-measured."
+        },
+        "health_endpoint": { "type": ["string", "null"] },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "kind", "required"],
+            "properties": {
+              "name": {"type": "string"},
+              "kind": {"type": "string", "enum": ["runtime", "database", "service", "library", "model_route", "event_bus", "unknown"]},
+              "required": {"type": "boolean"},
+              "status": {"type": "string", "enum": ["available", "unavailable", "degraded", "unknown"]},
+              "notes": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "problems": {
+          "type": "array",
+          "description": "Known errors, failures, degraded capabilities.",
+          "items": {
+            "type": "object",
+            "required": ["id", "summary", "severity"],
+            "properties": {
+              "id": {"type": "string"},
+              "summary": {"type": "string"},
+              "severity": {"type": "string", "enum": ["info", "low", "medium", "high", "critical"]},
+              "status": {"type": "string", "enum": ["open", "mitigated", "resolved", "unknown"]},
+              "evidence": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "activity": {
+      "type": "object",
+      "description": "Active operations, progress, queued work — observed, not inferred.",
+      "properties": {
+        "active_operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "state"],
+            "properties": {
+              "id": {"type": "string"},
+              "name": {"type": "string"},
+              "state": {"type": "string"},
+              "progress": {"type": "string"},
+              "started_at": {"type": "string"},
+              "source": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "queued_work": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "quality": {
+      "type": "object",
+      "description": "Quality metrics, outcomes, reliability — labelled with source and freshness.",
+      "properties": {
+        "measures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "value", "source"],
+            "properties": {
+              "name": {"type": "string"},
+              "value": {"type": "string"},
+              "unit": {"type": "string"},
+              "source": {"type": "string"},
+              "observed_at": {"type": "string"},
+              "freshness": {"type": "string"},
+              "qualification": {
+                "type": "string",
+                "enum": ["declared", "observed", "qualified", "unavailable", "blocked"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "reliability_notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "needs": {
+      "type": "object",
+      "description": "Missing resources, dependencies, blockers.",
+      "properties": {
+        "missing_resources": {
+          "type": "array",
+          "items": {"type": "string"}
+ },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "summary"],
+            "properties": {
+              "id": {"type": "string"},
+              "summary": {"type": "string"},
+              "severity": {"type": "string"},
+              "unblocks": {"type": "array", "items": {"type": "string"}}
+            },
+            "additionalProperties": false
+          }
+        },
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "improvement": {
+      "type": "object",
+      "description": "Known limitations and improvement opportunities.",
+      "properties": {
+        "limitations": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "opportunities": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "known_issues": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      },
+      "additionalProperties": false
+    },
+    "permissions": {
+      "type": "object",
+      "required": ["allowed_effects", "canonical_source_mutation"],
+      "properties": {
+        "allowed_effects": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Side effects the application is permitted to produce (e.g. read_only_profile, candidate_artifact)."
+        },
+        "canonical_source_mutation": {
+          "type": "boolean",
+          "description": "Whether the application may mutate canonical source/manuscript files."
+        },
+        "approval_requirements": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "External approvals required before governed operations."
+        },
+        "fail_closed": {
+          "type": "boolean",
+          "description": "Whether unapproved/ambiguous calls fail closed by default."
+        }
+      },
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "object",
+      "description": "Event/interfaces the application emits or consumes for cooperation.",
+      "properties": {
+        "emits": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "consumes": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "event_schema": {
+          "type": ["string", "null"]
+        },
+        "bus": {
+          "type": "string",
+          "description": "Event bus or mechanism (e.g. ALIVE fabric, PostgreSQL, direct call)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "lessons": {
+      "type": "object",
+      "description": "Previous outcomes, evidence and retained lessons learned.",
+      "properties": {
+        "prior_outcomes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "summary", "outcome", "evidence"],
+            "properties": {
+              "id": {"type": "string"},
+              "summary": {"type": "string"},
+              "outcome": {"type": "string", "enum": ["success", "partial", "failure", "unknown"]},
+              "evidence": {"type": "string"},
+              "retained_at": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "retained_lessons": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "learning_evidence": {
+          "type": "string",
+          "description": "Reference to retained outcome/learning artifacts, if any."
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": ["revision", "branch", "dirty", "observed_at"],
+      "properties": {
+        "repository": {"type": "string"},
+        "revision": {"type": "string"},
+        "branch": {"type": "string"},
+        "dirty": {"type": "boolean"},
+        "dirty_files": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "observed_at": {"type": "string", "format": "date-time"},
+        "observed_by": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "conformance": {
+      "type": "object",
+      "required": ["level_claim", "level_evidence", "schema_valid", "negative_tests"],
+      "properties": {
+        "level_claim": {
+          "type": "integer",
+          "enum": [0, 1, 2, 3, 4, 5]
+        },
+        "level_evidence": {
+          "type": "string",
+          "description": "Source/synthetic/live evidence supporting the level claim."
+        },
+        "schema_valid": {
+          "type": "boolean",
+          "description": "Whether this manifest validates against cultivation-app.schema.json."
+        },
+        "negative_tests": {
+          "type": "array",
+          "description": "Negative-case contract tests exercised (unapproved call, ambiguous retry, malformed input, missing dependency).",
+          "items": {
+            "type": "object",
+            "required": ["case", "result", "fail_closed"],
+            "properties": {
+              "case": {"type": "string"},
+              "result": {"type": "string", "enum": ["passed", "failed", "not_run"]},
+              "fail_closed": {"type": "boolean"},
+              "notes": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "qualification_basis": {
+          "type": "string",
+          "enum": ["declared", "observed", "qualified", "synthetic", "blocked"],
+          "description": "Whether the level claim is declared-only, observed, qualified, synthetic-qualified, or blocked."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

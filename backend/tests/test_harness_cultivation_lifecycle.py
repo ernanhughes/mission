@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import re
 
 import pytest
@@ -81,6 +82,11 @@ def lifecycle_fixture(monkeypatch, tmp_path):
             self.worker_outputs[evidence["execution_id"]] = evidence
             return {"status": "recorded"}
 
+        def record_harness_cultivation_outcome(self, **record):
+            self.cultivation_outcomes = getattr(self, "cultivation_outcomes", {})
+            self.cultivation_outcomes[record["execution_id"]] = record["outcome"]
+            return {"status": "recorded"}
+
         def mark_harness_worker_outcome_unresolved(self, **evidence):
             self.unresolved_outcomes = getattr(self, "unresolved_outcomes", {})
             self.unresolved_outcomes[evidence["execution_id"]] = evidence["stage"]
@@ -107,7 +113,6 @@ def lifecycle_fixture(monkeypatch, tmp_path):
 
 
 def authorized(**scope):
-    binding = cultivation.CANDIDATE_BINDINGS[scope["candidate_id"]]
     return {**{key: scope[key] for key in (
                 "project_id", "purpose_revision", "candidate_id", "finding_id",
                 "source_sha256", "writer_report_id", "writer_report_fingerprint",
@@ -202,6 +207,8 @@ def test_complete_lifecycle_reaches_only_pending_workbench_candidates(lifecycle_
         assert request["metadata"]["execution_authorization_id"] == "proposal-12345678"
         assert request["metadata"]["cost_reservation_id"] == "reserve-12345678"
         assert request["metadata"]["learning_record_ref"].endswith("21-BOOK-LEARNING-RECORD.md")
+        assert "Objective-specific synthetic learning" not in request["objective"]
+        assert request["metadata"]["instruction_sha256"]
         return worker_response(candidates, request["request_id"])
 
     writer_requests = {}
@@ -231,10 +238,53 @@ def test_complete_lifecycle_reaches_only_pending_workbench_candidates(lifecycle_
     assert result["canonical_source_mutation"] is False
     assert result["author_decision"] == "pending"
     assert result["evaluation_boundary"].startswith("Writer deterministic")
+    assert result["outcome_persistence"]["status"] == "recorded"
+    assert result["outcome_record"]["outcome_classification"] == "synthetic_or_unverified_pending_author_review"
     assert len(result["writer_receipts"]) == len(result["workbench_proposals"]) == 3
     assert len(result["evidence"]) == 15
     assert learning_queries == [{"project_id": "harness", "objective_id": kwargs["objective_id"]}]
     assert calls == {"worker": 1, "writer": 3, "workbench": 3}
+
+
+def test_outcome_persistence_failure_is_reported_as_partial_without_losing_handoff(
+        lifecycle_fixture, monkeypatch):
+    kwargs, candidates, _binding = lifecycle_fixture
+    kwargs["envelope_service"].record_harness_cultivation_outcome = lambda **_kwargs: {
+        "status": "unavailable"}
+    writer_requests = {}
+    writer_call = {"count": 0}
+    def writer_validate(request):
+        writer_call["count"] += 1
+        receipt_id = f"writer-receipt-{writer_call['count']:02}"
+        writer_requests[receipt_id] = request
+        return {"status": "valid", "receipt_id": receipt_id, "persisted": True}
+    def writer_get(receipt_id):
+        request = writer_requests[receipt_id]
+        return {"ok": True,
+                "receipt": writer_receipt(request, receipt_id, kwargs["source_bytes"]),
+                "freshness": {"state": "CURRENT"}}
+    result = cultivation.run_cultivation_lifecycle(
+        **kwargs, execution_authorizer=authorized,
+        worker_dispatch=lambda request: worker_response(candidates, request["request_id"]),
+        writer_validate=writer_validate,
+        writer_receipt_get=writer_get,
+        workbench_admit=lambda body: {"proposal": {"id": "proposal-" + body["idempotency_key"],
+                                                       "status": "pending"}},
+    )
+    assert result["status"] == "partial_outcome_persistence_failed"
+    assert result["stage"] == "outcome_persistence_incomplete"
+    assert len(result["workbench_proposals"]) == 3
+    assert result["outcome_persistence"]["status"] == "unavailable"
+
+
+def test_outcome_classification_requires_worker_provenance():
+    assert cultivation._trusted_outcome_classification({}) == "unresolved_pending_author_review"
+    assert cultivation._trusted_outcome_classification({"model_execution": {"status": "SUCCEEDED"}}) == \
+        "synthetic_or_unverified_pending_author_review"
+    assert cultivation._trusted_outcome_classification({"model_execution": {
+        "status": "SUCCEEDED", "execution_id": "worker-execution-123",
+        "observed": {"model": "deepseek-v4.1-flash", "family": "deepseek"},
+    }}) == "operational_pending_author_review"
 
 
 def test_repeated_submission_is_blocked_by_durable_claim(lifecycle_fixture):
@@ -603,6 +653,20 @@ def test_independent_evaluator_contract_binds_synthetic_assessment_to_candidate(
     criteria = purpose.candidate_scope_preflight(
         candidate_id=kwargs["candidate_id"], purpose_revision=kwargs["purpose_revision"],
         candidate_effects=["candidate_artifact"])["evaluation_rubric"]
+    approved_scope = purpose.candidate_scope_preflight(
+        candidate_id=kwargs["candidate_id"], purpose_revision=kwargs["purpose_revision"],
+        candidate_effects=["candidate_artifact"])
+    assert request["metadata"]["educational_objective"] == "How to recover from failures."
+    assert request["metadata"]["educational_subobjective"] == approved_scope["educational_subobjective"]
+    assert request["metadata"]["evaluation_rubric"] == criteria
+    scope_digest = hashlib.sha256(json.dumps({
+        "educational_objective": approved_scope["educational_objective"],
+        "educational_subobjective": approved_scope["educational_subobjective"],
+        "evaluation_rubric": criteria,
+    }, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    assert request["metadata"]["instruction_sha256"] == scope_digest
+    assert approved_scope["educational_subobjective"] in request["objective"]
+    assert all(criterion in request["objective"] for criterion in criteria)
     synthetic = {
         "candidate_sha256": candidate["sha256"], "overall_verdict": "mixed",
         "rubric": [{"criterion": criterion, "rating": "partial",
@@ -625,16 +689,33 @@ def test_independent_evaluator_contract_binds_synthetic_assessment_to_candidate(
     assert len(assessment["assessment_sha256"]) == 64
     assert assessment["evaluator_family"] == "gpt"
     assert len(assessment["result_sha256"]) == 64
+    generation_request = cultivation.build_worker_request(
+        candidate_id=kwargs["candidate_id"], purpose_revision=kwargs["purpose_revision"],
+        source_bytes=kwargs["source_bytes"], authorization_ref=kwargs["envelope_id"],
+        episode_id=kwargs["episode_id"], submission_id=kwargs["submission_id"],
+        correlation_id=kwargs["correlation_id"],
+    )
     workbench_request = cultivation.build_workbench_candidate_request(
         candidate_id=kwargs["candidate_id"], source_bytes=kwargs["source_bytes"],
         registered_root=kwargs["registered_root"], envelope_id=kwargs["envelope_id"],
         writer_receipt_id="writer-receipt-12345678",
         worker_request_id="worker-request-12345678", candidate=candidate,
+        worker_request_metadata=generation_request.metadata,
         idempotency_key="idempotency-12345678", independent_assessment=assessment,
     )
     assert workbench_request["independent_evaluation_state"] == "completed"
     assert workbench_request["evaluation_candidate_sha256"] == candidate["sha256"]
     assert workbench_request["evaluation_verdict"] == "mixed"
+    mismatched_metadata = {**generation_request.metadata, "educational_subobjective": "changed"}
+    with pytest.raises(ValueError, match="approved objective and evaluation rubric"):
+        cultivation.build_workbench_candidate_request(
+            candidate_id=kwargs["candidate_id"], source_bytes=kwargs["source_bytes"],
+            registered_root=kwargs["registered_root"], envelope_id=kwargs["envelope_id"],
+            writer_receipt_id="writer-receipt-12345678",
+            worker_request_id="worker-request-12345678", candidate=candidate,
+            worker_request_metadata=mismatched_metadata,
+            idempotency_key="idempotency-12345678",
+        )
     altered = {**synthetic, "candidate_sha256": "0" * 64}
     with pytest.raises(ValueError, match="exact candidate digest"):
         cultivation.validate_independent_evaluation({**evaluator_result, "output": altered}, request=request)

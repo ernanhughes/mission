@@ -169,6 +169,178 @@ class EnvelopeService:
         return {"status": "available", "project_id": project_id,
                 "objective_id": objective_id, "records": verified}
 
+    def get_harness_cultivation_route_qualification(self) -> dict[str, Any] | None:
+        """Return the persisted passage-free route qualification, if present."""
+        key = "harness.cultivation.route-qualification.v1"
+        with self._database.session() as session:
+            row = session.query(orm.Setting).filter_by(key=key).first()
+            value = row.value if row is not None else None
+        if (not isinstance(value, dict)
+                or value.get("schema_version") != "harness.cultivation-route-qualification.v1"
+                or value.get("routes") != {
+                    "default_deepseek_go": "passed", "default_luna_go": "passed"}):
+            return None
+        return value
+
+    def get_harness_cultivation_operational_state(self) -> dict[str, Any]:
+        """Expose read-only Work Outcome prerequisites for Mission's gate UI."""
+        approval_found = False
+        envelope_found = False
+        reservation_plan_found = False
+        with self._database.session() as session:
+            proposals = session.query(orm.WoProposal).filter_by(
+                project_key="harness", status="approved",
+                action_category="REQUEST_USER_DECISION").all()
+            for proposal in proposals:
+                try:
+                    scope = json.loads(proposal.scope)
+                except (TypeError, json.JSONDecodeError):
+                    continue
+                if scope.get("schema") != "mission.harness-cultivation-scope.v1":
+                    continue
+                events = session.query(orm.WoProposalEvent).filter_by(
+                    proposal_id=proposal.id, to_status="approved").all()
+                human_approved = any(
+                    event.actor.strip().lower() not in {"", "system", "model"}
+                    for event in events)
+                if not human_approved:
+                    continue
+                approval_found = True
+                authority_ref = f"proposal:{proposal.id}@v{proposal.version}:{proposal.scope_hash}"
+                envelopes = session.query(orm.WoWorkEnvelope).filter_by(
+                    episode_id=proposal.episode_id, status="active",
+                    authorization_ref=authority_ref,
+                    programme_id="HARNESS-EVOLUTION-01", stage_id="HARNESS-02B",
+                ).all()
+                if not envelopes:
+                    continue
+                envelope_found = True
+                row = session.query(orm.Setting).filter_by(
+                    key=f"{HARNESS_BUDGET_SETTING_KEY}:{proposal.id}").first()
+                budget = row.value if row is not None else None
+                reservations = budget.get("reservations") if isinstance(budget, dict) else None
+                items = list(reservations.values()) if isinstance(reservations, dict) else []
+                amounts = [item.get("reserved_usd") for item in items
+                           if isinstance(item, dict)]
+                valid_amounts = (len(amounts) == 6 and all(
+                    not isinstance(amount, bool) and isinstance(amount, (int, float))
+                    and math.isfinite(amount) and amount == 0.5 for amount in amounts))
+                if (len(items) == 6 and all(isinstance(item, dict) for item in items)
+                        and valid_amounts and sum(amounts) == 3.0
+                        and sum(item.get("operation_kind") == "route_probe" for item in items) == 2
+                        and sum(item.get("operation_kind") == "generation" for item in items) == 1
+                        and sum(item.get("operation_kind") == "evaluation" for item in items) == 3):
+                    reservation_plan_found = True
+        qualification = self.get_harness_cultivation_route_qualification()
+        return {
+            "owner_approval_recorded": approval_found,
+            "active_work_envelope_recorded": envelope_found,
+            "six_operation_reservation_plan_recorded": reservation_plan_found,
+            "route_qualification_recorded": qualification is not None,
+        }
+
+    def get_harness_cultivation_probe_plan(
+            self, *, proposal_id: str, envelope_id: str,
+            allow_spent: bool = False) -> dict[str, Any]:
+        """Return only the two unspent route-probe grants under owner approval."""
+        with self._database.session() as session:
+            proposal = session.query(orm.WoProposal).filter_by(id=proposal_id).first()
+            envelope = session.query(orm.WoWorkEnvelope).filter_by(id=envelope_id).first()
+            if (proposal is None or envelope is None or proposal.status != "approved"
+                    or proposal.project_key != "harness"
+                    or proposal.action_category != "REQUEST_USER_DECISION"
+                    or envelope.status != "active"
+                    or envelope.authorization_ref != f"proposal:{proposal.id}@v{proposal.version}:{proposal.scope_hash}"):
+                return {"status": "rejected", "reason": "approved proposal and active envelope are required"}
+            events = session.query(orm.WoProposalEvent).filter_by(
+                proposal_id=proposal_id, to_status="approved").all()
+            if not any(event.actor.strip().lower() not in {"", "system", "model"}
+                       for event in events):
+                return {"status": "rejected", "reason": "human approval event is missing"}
+            row = session.query(orm.Setting).filter_by(
+                key=f"{HARNESS_BUDGET_SETTING_KEY}:{proposal_id}").first()
+            budget = row.value if row is not None else None
+            reservations = budget.get("reservations") if isinstance(budget, dict) else None
+            if (not isinstance(reservations, dict)
+                    or budget.get("schema_version") != "harness.cultivation-budget.v1"):
+                return {"status": "unavailable", "reason": "approved reservation plan is missing"}
+            probes = {route: [(ident, item) for ident, item in reservations.items()
+                              if isinstance(item, dict)
+                              and item.get("operation_kind") == "route_probe"
+                              and item.get("route") == route]
+                      for route in ("default_deepseek_go", "default_luna_go")}
+            if any(len(items) != 1 for items in probes.values()):
+                return {"status": "unavailable", "reason": "exactly one reserved probe per approved route is required"}
+            result = {}
+            for route, items in probes.items():
+                reservation_id, item = items[0]
+                allowed_states = {"reserved", "claimed", "settled"} if allow_spent else {"reserved"}
+                if item.get("state") not in allowed_states or item.get("revoked") is not False:
+                    return {"status": "unavailable", "reason": "a route-probe reservation is spent or revoked"}
+                result[route] = {"reservation_id": reservation_id, **item}
+        return {"status": "available", "proposal_id": proposal_id,
+                "envelope_id": envelope_id, "probes": result}
+
+    def record_harness_cultivation_route_qualification(
+            self, *, proposal_id: str, envelope_id: str,
+            results: dict[str, dict[str, Any]]) -> dict[str, Any]:
+        """Persist two successful, settled passage-free route probes once."""
+        expected = {"default_deepseek_go", "default_luna_go"}
+        if (not isinstance(results, dict) or set(results) != expected
+                or any(not isinstance(item, dict)
+                       or item.get("status") != "passed"
+                       or not re.fullmatch(r"wrq_[a-f0-9]{32}", str(item.get("request_id", "")))
+                       or not re.fullmatch(r"wx:hc:[a-f0-9]{32}", str(item.get("execution_id", "")))
+                       or not re.fullmatch(r"[a-f0-9]{64}", str(item.get("result_sha256", "")))
+                       or not re.fullmatch(r"[A-Za-z0-9._:-]{8,160}", str(item.get("reservation_id", "")))
+                       for item in results.values())):
+            return {"status": "rejected", "error": "route qualification evidence is incomplete"}
+        plan = self.get_harness_cultivation_probe_plan(
+            proposal_id=proposal_id, envelope_id=envelope_id, allow_spent=True)
+        if plan.get("status") != "available":
+            return {"status": "rejected", "error": plan.get("reason", "probe plan is unavailable")}
+        for route, item in results.items():
+            if (item.get("reservation_id") != plan["probes"][route].get("reservation_id")
+                    or plan["probes"][route].get("state") != "settled"):
+                return {"status": "rejected", "error": "qualification evidence does not match the reserved probe"}
+        value = {
+            "schema_version": "harness.cultivation-route-qualification.v1",
+            "status": "qualified", "proposal_id": proposal_id,
+            "envelope_id": envelope_id,
+            "routes": {route: "passed" for route in sorted(expected)},
+            "evidence": results, "recorded_at": now_iso(),
+        }
+        with self._database.session() as session:
+            budget_row = session.query(orm.Setting).filter_by(
+                key=f"{HARNESS_BUDGET_SETTING_KEY}:{proposal_id}").with_for_update().first()
+            reservations = (budget_row.value.get("reservations")
+                           if budget_row is not None and isinstance(budget_row.value, dict) else None)
+            if not isinstance(reservations, dict):
+                return {"status": "rejected", "error": "settled probe reservations are missing"}
+            for route, item in results.items():
+                reservation = reservations.get(item["reservation_id"])
+                execution = session.query(orm.WoExecutionLink).filter_by(
+                    id=item["execution_id"], route="harness-cultivation").first()
+                expected_prefix = f"/worker/{item['request_id']}/{item['result_sha256']}/cost/"
+                if (not isinstance(reservation, dict)
+                        or reservation.get("operation_kind") != "route_probe"
+                        or reservation.get("route") != route
+                        or reservation.get("state") != "settled"
+                        or reservation.get("execution_id") != item["execution_id"]
+                        or not isinstance(execution, orm.WoExecutionLink)
+                        or execution.proposal_id != proposal_id
+                        or execution.envelope_id != envelope_id
+                        or execution.model != route
+                        or execution.status != "settled"
+                        or not re.search(re.escape(expected_prefix) + r"[a-f0-9]{64}$", execution.external_ref)):
+                    return {"status": "rejected", "error": "settled Worker execution evidence does not match the probe record"}
+            key = "harness.cultivation.route-qualification.v1"
+            prior = session.query(orm.Setting).filter_by(key=key).with_for_update().first()
+            if prior is not None:
+                return {"status": "conflict", "error": "route qualification is already recorded"}
+            session.add(orm.Setting(key=key, value=value, updated_at=now_iso()))
+        return {"status": "recorded", **value}
+
     def provision_harness_cultivation_reservations(
             self, *, proposal_id: str, envelope_id: str, operations: list[dict[str, Any]],
             expires_at: str) -> dict[str, Any]:
@@ -181,22 +353,40 @@ class EnvelopeService:
         """
         if (not re.fullmatch(r"[A-Za-z0-9._:-]{1,160}", proposal_id)
                 or not re.fullmatch(r"[A-Za-z0-9._:-]{1,160}", envelope_id)
-                or not isinstance(operations, list) or len(operations) != 4):
-            return {"status": "rejected", "error": "R1 provisioning requires one exact four-operation plan"}
+                or not isinstance(operations, list) or len(operations) not in {4, 6}):
+            return {"status": "rejected", "error": "HARNESS provisioning requires the exact four-call legacy plan or six-call 02B plan"}
         try:
             expiry = datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
         except (AttributeError, TypeError, ValueError):
             return {"status": "rejected", "error": "reservation expiry is invalid"}
         if expiry.tzinfo is None or expiry <= datetime.now(timezone.utc):
             return {"status": "rejected", "error": "reservation expiry must be in the future"}
+        kinds = [item.get("operation_kind") if isinstance(item, dict) else None for item in operations]
         routes = [item.get("route") if isinstance(item, dict) else None for item in operations]
-        if routes.count("default_deepseek_go") != 1 or routes.count("default_luna_go") != 3:
-            return {"status": "rejected", "error": "R1 plan must contain one generator and three evaluator operations"}
+        if len(operations) == 4:
+            if (any(kind is not None for kind in kinds)
+                    or routes.count("default_deepseek_go") != 1
+                    or routes.count("default_luna_go") != 3):
+                return {"status": "rejected", "error": "legacy plan must contain one generator and three evaluator operations"}
+            kinds = ["generation" if route == "default_deepseek_go" else "evaluation"
+                     for route in routes]
+        elif (kinds.count("route_probe") != 2 or kinds.count("generation") != 1
+              or kinds.count("evaluation") != 3
+              or any(kind not in {"route_probe", "generation", "evaluation"} for kind in kinds)
+              or sum(kind == "route_probe" and route == "default_deepseek_go"
+                     for kind, route in zip(kinds, routes)) != 1
+              or sum(kind == "route_probe" and route == "default_luna_go"
+                     for kind, route in zip(kinds, routes)) != 1
+              or sum(kind == "generation" and route == "default_deepseek_go"
+                     for kind, route in zip(kinds, routes)) != 1
+              or sum(kind == "evaluation" and route == "default_luna_go"
+                     for kind, route in zip(kinds, routes)) != 3):
+            return {"status": "rejected", "error": "02B plan must contain one probe per route, one generation and three evaluations"}
         submissions: set[str] = set()
         correlations: set[str] = set()
         total_reserved = 0.0
         plan = []
-        for item in operations:
+        for item, operation_kind in zip(operations, kinds):
             if not isinstance(item, dict):
                 return {"status": "rejected", "error": "operation plan item is malformed"}
             route = item.get("route")
@@ -218,10 +408,15 @@ class EnvelopeService:
             submissions.add(submission)
             correlations.add(correlation)
             total_reserved += float(reserved)
-            plan.append({"submission_id": submission, "correlation_id": correlation,
+            plan.append({"operation_kind": operation_kind,
+                         "submission_id": submission, "correlation_id": correlation,
                          "route": route, "policy": policy,
                          "estimated_cost_usd": float(estimated),
                          "reserved_usd": float(reserved)})
+        if (len(operations) == 6
+                and (total_reserved != 3.0
+                     or any(item["reserved_usd"] != 0.5 for item in plan))):
+            return {"status": "rejected", "error": "approved six-call plan requires exactly $0.50 reserved for each operation and $3.00 total"}
         if total_reserved > 5.0:
             return {"status": "rejected", "error": "cumulative investigation reservation exceeds $5.00"}
         plan_digest = hashlib.sha256(json.dumps(
@@ -303,6 +498,143 @@ class EnvelopeService:
         return {"status": "provisioned", "investigation_id": proposal_id,
                 "ceiling_usd": 5.0, "reserved_total_usd": total_reserved,
                 "reservations": reservations}
+
+    def authorize_harness_cultivation_operation(
+            self, *, envelope_id: str, submission_id: str, correlation_id: str,
+            route: str, policy: str, operation_kind: str | None = None,
+            **scope: Any) -> dict[str, Any]:
+        """Resolve one exact owner-approved operation and reservation.
+
+        This is a read-only grant builder. The durable dispatch claim repeats
+        approval, scope, reservation and expiry checks atomically before any
+        Worker request, so this method cannot consume or extend authority.
+        """
+        expected_policy = {
+            "default_deepseek_go": "harness.cultivation.generator",
+            "default_luna_go": "harness.cultivation.evaluator",
+        }.get(route)
+        if expected_policy != policy:
+            return {"status": "rejected", "reason": "route/policy pair is not qualified"}
+        expected_kind = operation_kind or (
+            "generation" if route == "default_deepseek_go" else "evaluation")
+        from mission_control.harness_cultivation import cultivation_envelope_scope
+        candidate_id = scope.get("candidate_id")
+        purpose_revision = scope.get("purpose_revision")
+        try:
+            exact_scope = cultivation_envelope_scope(
+                candidate_id=candidate_id, purpose_revision=purpose_revision)
+        except (TypeError, ValueError):
+            return {"status": "rejected", "reason": "candidate scope is invalid"}
+        proposal_id = None
+        with self._database.session() as session:
+            envelope = session.query(orm.WoWorkEnvelope).filter_by(
+                id=envelope_id).first()
+            if envelope is None or envelope.status != "active":
+                return {"status": "rejected", "reason": "active Work Envelope is missing"}
+            proposal_id = envelope.authorization_ref.split(":", 1)[1].split("@", 1)[0] \
+                if isinstance(envelope.authorization_ref, str) and envelope.authorization_ref.startswith("proposal:") else None
+            if not isinstance(proposal_id, str):
+                return {"status": "rejected", "reason": "Work Envelope lacks approved proposal authority"}
+            proposal = session.query(orm.WoProposal).filter_by(id=proposal_id).first()
+            if (proposal is None or proposal.status != "approved"
+                    or proposal.project_key != "harness"
+                    or proposal.action_category != "REQUEST_USER_DECISION"
+                    or proposal.scope != exact_scope):
+                return {"status": "rejected", "reason": "approved proposal does not bind this exact candidate scope"}
+            approval_events = session.query(orm.WoProposalEvent).filter_by(
+                proposal_id=proposal_id, to_status="approved").all()
+            if not any(event.actor.strip().lower() not in {"", "system", "model"}
+                       for event in approval_events):
+                return {"status": "rejected", "reason": "recorded human owner approval is missing"}
+            from mission_control.work_observation.proposals import scope_hash_of
+            if proposal.scope_hash != scope_hash_of(
+                    proposal.action_category, proposal.scope, proposal.exclusions,
+                    proposal.acceptance_criteria, proposal.version):
+                return {"status": "rejected", "reason": "approved proposal scope hash is stale"}
+            if envelope.authorization_ref != f"proposal:{proposal.id}@v{proposal.version}:{proposal.scope_hash}":
+                return {"status": "rejected", "reason": "Work Envelope approval reference is stale"}
+            key = f"{HARNESS_BUDGET_SETTING_KEY}:{proposal_id}"
+            row = session.query(orm.Setting).filter_by(key=key).first()
+            budget = row.value if row is not None else None
+            reservations = budget.get("reservations") if isinstance(budget, dict) else None
+            if (not isinstance(budget, dict)
+                    or budget.get("schema_version") != "harness.cultivation-budget.v1"
+                    or budget.get("investigation_id") != proposal_id
+                    or not isinstance(reservations, dict)):
+                return {"status": "rejected", "reason": "approved operation reservation is missing"}
+            matches = [item for item in reservations.values()
+                       if isinstance(item, dict)
+                       and item.get("operation_kind", expected_kind) == expected_kind
+                       and item.get("submission_id") == submission_id
+                       and item.get("correlation_id") == correlation_id
+                       and item.get("route") == route and item.get("policy") == policy]
+            if len(matches) != 1:
+                return {"status": "rejected", "reason": "exact unambiguous operation reservation is missing"}
+            reservation = matches[0]
+            expiry = reservation.get("expires_at")
+            try:
+                expires = datetime.fromisoformat(expiry.replace("Z", "+00:00"))
+            except (AttributeError, TypeError, ValueError):
+                return {"status": "rejected", "reason": "operation reservation expiry is invalid"}
+            if (expires.tzinfo is None or expires <= datetime.now(timezone.utc)
+                    or reservation.get("state") != "reserved"
+                    or reservation.get("revoked") is not False
+                    or reservation.get("authorization_id") != proposal_id):
+                return {"status": "rejected", "reason": "operation reservation is expired, revoked or already claimed"}
+            reserved = reservation.get("reserved_usd")
+            estimated = reservation.get("estimated_cost_usd")
+            if (not isinstance(reserved, (int, float)) or isinstance(reserved, bool)
+                    or not math.isfinite(reserved) or not isinstance(estimated, (int, float))
+                    or isinstance(estimated, bool) or not math.isfinite(estimated)
+                    or estimated < 0 or reserved <= 0 or estimated > reserved):
+                return {"status": "rejected", "reason": "operation reservation amounts are invalid"}
+            active_total = sum(float(item.get("reserved_usd", 0))
+                               for item in reservations.values()
+                               if isinstance(item, dict) and item.get("state") in {"reserved", "claimed"})
+            settled = budget.get("settled_allowance_usd", 0)
+            if (not isinstance(settled, (int, float)) or isinstance(settled, bool)
+                    or not math.isfinite(settled) or settled < 0
+                    or active_total + settled > 5.0):
+                return {"status": "rejected", "reason": "investigation commitment exceeds the $5 ceiling"}
+            reservation_id = next((key for key, value in reservations.items()
+                                   if value is reservation), None)
+            if not isinstance(reservation_id, str):
+                return {"status": "rejected", "reason": "reservation identity is unavailable"}
+            budget_grant = {
+                "reserved": True, "reservation_id": reservation_id,
+                "investigation_id": proposal_id, "submission_id": submission_id,
+                "authorization_id": proposal_id, "revoked": False,
+                "ceiling_usd": 5.0, "reserved_usd": float(reserved),
+                "estimated_cost_usd": float(estimated),
+                "cumulative_committed_usd": active_total + float(settled),
+            }
+            grant = {
+                "status": "authorized", "stage_id": "HARNESS-02B",
+                "project_id": "harness", "purpose_revision": purpose_revision,
+                "candidate_id": candidate_id, "finding_id": scope.get("finding_id"),
+                "source_sha256": scope.get("source_sha256"),
+                "writer_report_id": scope.get("writer_report_id"),
+                "writer_report_fingerprint": scope.get("writer_report_fingerprint"),
+                "envelope_id": envelope_id,
+                "commission_digest": scope.get("commission_digest"),
+                "submission_id": submission_id, "correlation_id": correlation_id,
+                "allowed_effects": scope.get("allowed_effects"),
+                "route": route, "policy": policy,
+                "data_policy": scope.get("data_policy"),
+                "data_disclosure_scope": scope.get("data_disclosure_scope"),
+                "max_invocations": scope.get("max_invocations"),
+                "max_input_tokens": scope.get("max_input_tokens"),
+                "max_output_tokens": scope.get("max_output_tokens"),
+                "timeout_ms": scope.get("timeout_ms"),
+                "fallback": scope.get("fallback"),
+                "result_retention": scope.get("result_retention"),
+                "authorization_id": proposal_id, "proposal_id": proposal_id,
+                "expires_at": expiry, "revoked": False, "budget": budget_grant,
+            }
+            if scope.get("candidate_sha256") is not None:
+                grant.update({key: scope.get(key) for key in (
+                    "candidate_sha256", "generation_request_id", "worker_request_id")})
+        return grant
 
     def revoke_harness_cultivation_reservation(self, *, proposal_id: str,
                                               reservation_id: str, actor: str,

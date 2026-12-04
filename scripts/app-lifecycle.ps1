@@ -91,7 +91,7 @@ namespace ApplicationLifecycle {
             uint access, bool inherit, uint options);
         [DllImport("kernel32.dll")] public static extern IntPtr GetCurrentProcess();
 
-        public static int Start(string executable, string arguments, string cwd, string stdoutPath, string stderrPath) {
+        public static int Start(string executable, string arguments, string cwd, string stdoutPath, string stderrPath, string environmentBlock) {
             SECURITY_ATTRIBUTES sa = new SECURITY_ATTRIBUTES { nLength = Marshal.SizeOf(typeof(SECURITY_ATTRIBUTES)), bInheritHandle = true };
             const uint GENERIC_READ = 0x80000000, GENERIC_WRITE = 0x40000000;
             const uint FILE_SHARE_READ = 1, FILE_SHARE_WRITE = 2, OPEN_ALWAYS = 4, OPEN_EXISTING = 3, FILE_ATTRIBUTE_NORMAL = 0x80;
@@ -107,9 +107,11 @@ namespace ApplicationLifecycle {
             si.hStdInput = input; si.hStdOutput = output; si.hStdError = error;
             PROCESS_INFORMATION pi;
             string command = "\"" + executable + "\"" + (String.IsNullOrEmpty(arguments) ? "" : " " + arguments);
+            IntPtr environment = Marshal.StringToHGlobalUni(environmentBlock);
             bool ok = CreateProcessW(executable, new StringBuilder(command), IntPtr.Zero, IntPtr.Zero,
-                true, 0x08000000 | 0x00000200, IntPtr.Zero, cwd, ref si, out pi); // CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+                true, 0x08000000 | 0x00000200 | 0x00000400, environment, cwd, ref si, out pi); // CREATE_NO_WINDOW | NEW_PROCESS_GROUP | UNICODE_ENVIRONMENT
             int errorCode = Marshal.GetLastWin32Error();
+            Marshal.FreeHGlobal(environment);
             CloseHandle(input); CloseHandle(output); CloseHandle(error);
             if (!ok) throw new System.ComponentModel.Win32Exception(errorCode);
             CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
@@ -260,7 +262,12 @@ function Test-ProcessIdentity($config,$processInfo,$state) {
         alive { return ((($path -like "$root\.venv\Scripts\*") -or ($cmd -like "*$root\.venv\Scripts\python.exe*")) -and ($cmd -match '(^|\s)-m\s+alive\.server(\s|$)') -and ($cmd -match "--port\s+$($config.Port)(\s|$)")) }
         mission {
             if ($state -and $processInfo.ProcessId -eq $state.pid) {
-                return (($path -like "$root\*") -or ($cmd -like "*$root\scripts\start.ps1*"))
+                $launcher = ($path -like "$root\*") -or ($cmd -like "*$root\scripts\start.ps1*")
+                $managedPythonChild = ($cmd -like "*$root\.venv\Scripts\python.exe*") -and
+                    ($cmd -match '(^|\s)-m\s+mission_control(\s|$)') -and
+                    ($cmd -match "--host\s+127\.0\.0\.1(\s|$)") -and
+                    ($cmd -match "--port\s+$($config.Port)(\s|$)")
+                return ($launcher -or $managedPythonChild)
             }
             return (($path -like "$root\.venv\Scripts\*") -or ($cmd -like "*$root\.venv\Scripts\python.exe*")) -and ($cmd -match '(^|\s)-m\s+mission_control(\s|$)') -and ($cmd -match "--port\s+$($config.Port)(\s|$)")
         }
@@ -346,6 +353,49 @@ function Wait-Ready($config,[int]$timeoutSeconds) {
     throw "Startup timed out after $timeoutSeconds seconds. See $(Get-LogPath $config 'stderr') and $(Get-LogPath $config 'stdout')."
 }
 
+function Get-HarnessRetentionKey {
+    Add-Type -AssemblyName System.Security
+    $secretRoot = Join-Path $lifecycleRoot 'secrets'
+    $secretPath = Join-Path $secretRoot 'harness-worker-retention.dpapi'
+    if (-not (Test-Path -LiteralPath $secretRoot -PathType Container)) {
+        New-Item -ItemType Directory -Force -Path $secretRoot | Out-Null
+    }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    & icacls.exe $secretRoot /inheritance:r /grant:r "$($identity.Name):(OI)(CI)F" 'SYSTEM:(OI)(CI)F' | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not restrict the HARNESS retention secret directory ACL.' }
+    $entropy = [Text.Encoding]::UTF8.GetBytes('MissionControl:HARNESS-02B:WorkerRetention:v1')
+    if (Test-Path -LiteralPath $secretPath -PathType Leaf) {
+        $protected = [IO.File]::ReadAllBytes($secretPath)
+        $bytes = [Security.Cryptography.ProtectedData]::Unprotect(
+            $protected, $entropy, [Security.Cryptography.DataProtectionScope]::CurrentUser)
+    } else {
+        $bytes = New-Object byte[] 48
+        $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+        try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+        $protected = [Security.Cryptography.ProtectedData]::Protect(
+            $bytes, $entropy, [Security.Cryptography.DataProtectionScope]::CurrentUser)
+        [IO.File]::WriteAllBytes($secretPath, $protected)
+    }
+    & icacls.exe $secretPath /inheritance:r /grant:r "$($identity.Name):F" 'SYSTEM:F' | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not restrict the HARNESS retention secret file ACL.' }
+    if ($bytes.Length -lt 32) { throw 'Protected HARNESS retention key is invalid.' }
+    return [Convert]::ToBase64String($bytes)
+}
+
+function Get-LaunchEnvironmentBlock($config) {
+    $variables = [System.Collections.Hashtable]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($entry in [Environment]::GetEnvironmentVariables('Process').GetEnumerator()) {
+        $variables[[string]$entry.Key] = [string]$entry.Value
+    }
+    if ($config.Name -in @('worker','mission')) {
+        $variables['WORKER_HARNESS_RESULT_RETENTION_KEY'] = Get-HarnessRetentionKey
+        $variables['WORKER_HARNESS_RESULT_RETENTION_DIR'] = Join-Path $lifecycleRoot 'harness-results'
+        New-Item -ItemType Directory -Force -Path $variables['WORKER_HARNESS_RESULT_RETENTION_DIR'] | Out-Null
+    }
+    $lines = @($variables.Keys | Sort-Object | ForEach-Object { "$_=$($variables[$_])" })
+    return (($lines -join "`0") + "`0`0")
+}
+
 function Start-Application($config) {
     $runtime = Get-Runtime $config
     if ($runtime.status -eq 'healthy') { Write-Host ('[ALREADY RUNNING] {0} PID {1}, port {2}.' -f $config.Name,$runtime.pid,$config.Port) -ForegroundColor Green; return 0 }
@@ -353,7 +403,9 @@ function Start-Application($config) {
     if ($runtime.status -eq 'unhealthy' -or $runtime.status -eq 'starting') { Write-Host "[NOT READY] $($runtime.detail) Refusing duplicate startup." -ForegroundColor Red; return 7 }
     Write-Host "[$($config.Name.ToUpperInvariant()) - START] Port $($config.Port); repository $($config.Root)" -ForegroundColor Cyan
     $argString = ($config.Arguments | ForEach-Object { Quote-Argument ([string]$_) }) -join ' '
-    $pidValue = [ApplicationLifecycle.NativeProcess]::Start($config.Executable,$argString,$config.Root,(Get-LogPath $config 'stdout'),(Get-LogPath $config 'stderr'))
+    $environmentBlock = Get-LaunchEnvironmentBlock $config
+    $pidValue = [ApplicationLifecycle.NativeProcess]::Start($config.Executable,$argString,$config.Root,(Get-LogPath $config 'stdout'),(Get-LogPath $config 'stderr'),$environmentBlock)
+    $environmentBlock = $null
     Start-Sleep -Milliseconds 150
     $processInfo = Get-ProcessInfo $pidValue
     if (-not $processInfo) { Write-Host '[START FAILED] Process exited before identity could be recorded.' -ForegroundColor Red; return 4 }

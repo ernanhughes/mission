@@ -5,6 +5,7 @@ import { ProjectsPage } from "../pages/ProjectsPage";
 import { LivingBookPage } from "../pages/LivingBookPage";
 import { ProjectPage } from "../pages/ProjectPage";
 import { ApplicationsPage } from "../pages/ApplicationsPage";
+import { ApplicationExplorerPage } from "../pages/ApplicationExplorerPage";
 import { BooksPage } from "../pages/BooksPage";
 import { FictionBooksPage } from "../pages/FictionBooksPage";
 import { WebsitesPage } from "../pages/WebsitesPage";
@@ -55,6 +56,7 @@ export function App() {
         <Route path="projects/:projectId/publishing" element={<BookPublishingPage />} />
         <Route path="publishing" element={<PublishingWorkbenchPage />} />
         <Route path="applications" element={<ApplicationsPage />} />
+        <Route path="explorer" element={<ApplicationExplorerPage />} />
         <Route path="books" element={<BooksPage />} />
         <Route path="fiction-books" element={<FictionBooksPage />} />
         <Route path="websites" element={<WebsitesPage />} />

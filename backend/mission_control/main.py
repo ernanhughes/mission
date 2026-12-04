@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+from types import SimpleNamespace
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -22,6 +23,7 @@ from mission_control.api import (
     applications,
     artifact_load as artifact_load_api,
     briefing,
+    cac as cac_api,
     check as check_api,
     cost as cost_api,
     rein as rein_api,
@@ -291,6 +293,25 @@ def create_app(runtime: RuntimeSettings | None = None) -> FastAPI:
 
         app.state.envelope_service = _EnvelopeService(
             database, settings.opencode_db_path)
+        # Worker owns retained HARNESS results. The only Mission access path
+        # is the keyed loopback client; the key is injected at process start
+        # by the protected lifecycle launcher and is never logged or returned.
+        retention_key = os.environ.get("WORKER_HARNESS_RESULT_RETENTION_KEY", "")
+        if len(retention_key) >= 32:
+            from mission_control.api.worker_runtime import _base_url as _worker_base_url
+            from mission_control.harness_worker_results import retained_result_getter
+
+            app.state.harness_worker_result_getter = retained_result_getter(
+                base_url=_worker_base_url(SimpleNamespace(app=app)),
+                key=retention_key,
+            )
+        else:
+            app.state.harness_worker_result_getter = None
+        from mission_control.harness_runtime import build_harness_cultivation_runtime
+
+        app.state.harness_cultivation_runtime = build_harness_cultivation_runtime(app)
+        app.state.harness_cultivation_probe_runner = getattr(
+            app.state.harness_cultivation_runtime, "run_probes", None)
         from mission_control.work_observation.policies import (
             PolicyService as _PolicyService,
         )
@@ -445,6 +466,7 @@ def create_app(runtime: RuntimeSettings | None = None) -> FastAPI:
     app.include_router(cultivation.router)
     app.include_router(git_activity.router)
     app.include_router(check_api.router)
+    app.include_router(cac_api.router)
     app.include_router(cost_api.router)
     app.include_router(rein_api.router)
     app.include_router(adapters.router)

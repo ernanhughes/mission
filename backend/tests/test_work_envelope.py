@@ -46,6 +46,37 @@ def _svc(database):
     return EnvelopeService(database)
 
 
+def test_harness_execution_authorizer_fails_closed_without_active_approved_envelope(
+        tmp_path, runtime):
+    database = _seed(tmp_path, runtime)
+    grant = _svc(database).authorize_harness_cultivation_operation(
+        envelope_id="envelope-12345678",
+        submission_id="submission-12345678",
+        correlation_id="correlation-12345678",
+        route="default_deepseek_go",
+        policy="harness.cultivation.generator",
+        candidate_id="candidate-17-durable-journal",
+        purpose_revision="1.0.0",
+        finding_id="edfinding:946d2a3c2a26dc70",
+        source_sha256="a" * 64,
+        writer_report_id="edit-20261204T005824203220Z-2fddb251c810",
+        writer_report_fingerprint="b" * 64,
+        commission_digest="c" * 32,
+        allowed_effects=["candidate_artifact"],
+        data_policy="private",
+        data_disclosure_scope="selected_frozen_passage_only",
+        max_invocations=1, max_input_tokens=1200, max_output_tokens=1200,
+        timeout_ms=90000, fallback=False,
+        result_retention={"opt_in": True,
+                          "policy": "harness-02a-r1-private-result/1",
+                          "max_result_bytes": 2 * 1024 * 1024,
+                          "ttl_seconds": 86400},
+    )
+    assert grant["status"] == "rejected"
+    assert grant["reason"] == "active Work Envelope is missing"
+    database.dispose()
+
+
 def test_register_validates_refs_and_binds_authorization(tmp_path, runtime) -> None:
     database = _seed(tmp_path, runtime)
     svc = _svc(database)

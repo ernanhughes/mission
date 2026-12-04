@@ -380,9 +380,10 @@ function CheckFindingActions({
   onRefresh: () => void;
 }) {
   const findingId = item.finding_id;
-  if (!findingId || !item.actions?.length) return null;
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const toast = useToast();
+  if (!findingId || !item.actions?.length) return null;
+  const fid: string = findingId;
 
   const isBusy = (id: string) => Boolean(busy[id]);
 
@@ -392,16 +393,16 @@ function CheckFindingActions({
     setBusy((b) => ({ ...b, [actionId]: true }));
     try {
       if (actionId === "inspect") {
-        go("findings", { finding: findingId });
+        go("findings", { finding: fid });
         return;
       }
       if (actionId === "view_previous_attempts") {
-        go("repairs", { repair: findingId });
+        go("repairs", { repair: fid });
         return;
       }
       if (actionId === "copy_finding") {
         const data = await api.get<{ finding: CheckFinding }>(
-          apiPath(`/api/check/findings/${encodeURIComponent(findingId)}`),
+          apiPath(`/api/check/findings/${encodeURIComponent(fid)}`),
         );
         await copyText(JSON.stringify(data.finding, null, 2));
         toast.push("success", "Finding copied", "The full finding record is on the clipboard.");
@@ -410,25 +411,25 @@ function CheckFindingActions({
       if (actionId.startsWith("copy_")) {
         const kind = actionId.replace("copy_", "");
         const data = await api.get<{ markdown: string; json_payload: unknown }>(
-          apiPath(`/api/check/findings/${encodeURIComponent(findingId)}/prompts/${kind}`),
+          apiPath(`/api/check/findings/${encodeURIComponent(fid)}/prompts/${kind}`),
         );
         await copyText(data.markdown || JSON.stringify(data.json_payload, null, 2));
         toast.push("success", "Prompt copied", `${kind} prompt is on the clipboard.`);
         return;
       }
       if (actionId === "recheck") {
-        await api.post(apiPath(`/api/check/findings/${encodeURIComponent(findingId)}/recheck`), {});
+        await api.post(apiPath(`/api/check/findings/${encodeURIComponent(fid)}/recheck`), {});
         toast.push("success", "Recheck dispatched", "Check is re-reviewing this finding under its own lock.");
         onRefresh();
         return;
       }
       if (actionId === "repair") {
         const authorized = window.confirm(
-          `Authorise Check to attempt an isolated repair of ${findingId}? The repair will be prepared and ` +
+          `Authorise Check to attempt an isolated repair of ${fid}? The repair will be prepared and ` +
           "independently verified in a worktree; it will not be applied unless you explicitly approve it.",
         );
         if (!authorized) return;
-        await api.post(apiPath(`/api/check/findings/${encodeURIComponent(findingId)}/repair`), {
+        await api.post(apiPath(`/api/check/findings/${encodeURIComponent(fid)}/repair`), {
           authorize_apply: false,
         });
         toast.push("success", "Repair dispatched", "Check will prepare and verify the repair in isolation.");
@@ -500,7 +501,11 @@ function AttentionList({
               </button>
             ) : null}
             {item.finding_id ? (
-              <CheckFindingActions item={item} go={go} onRefresh={onRefresh} />
+              <CheckFindingActions
+                item={item}
+                go={(tab, filters) => onOpen(tab, filters ?? {})}
+                onRefresh={onRefresh}
+              />
             ) : null}
           </li>
         );

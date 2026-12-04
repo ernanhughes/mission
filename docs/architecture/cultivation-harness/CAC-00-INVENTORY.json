@@ -1,0 +1,2061 @@
+{
+  "inventory_id": "CAC-00-INVENTORY",
+  "inventory_date": "2026-12-04",
+  "inventory_scope": "C:\\Projects immediate subdirectories (read-only discovery)",
+  "discovery_method": "Read-only directory enumeration + git status (--porcelain --untracked-files=all) + README/pyproject/package.json inspection. No source modified, no services started, no commits.",
+  "total_repositories": 48,
+  "repositories": [
+    {
+      "name": "mission",
+      "path": "C:\\Projects\\mission",
+      "category": "active service",
+      "kind": "service",
+      "language": "Python (FastAPI) + TypeScript frontend",
+      "version": "0.1.0",
+      "purpose": "Local-first control centre for the ecosystem: application registry, discovery, book workspaces, engine workspaces (Next/Work/CoCoder), Writer/Check/ALIVE integrations, MC10/MC11 experiments, cultivated project catalogue.",
+      "purpose_authority": "README.md + MC01-ARCHITECTURE.md + AGENTS.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "mission.cmd",
+        "backend/mission_control/main.py (FastAPI app)",
+        "frontend/ (Vite)"
+      ],
+      "health_endpoint": "GET /api/health (source-proven)",
+      "test_command": ".venv\\Scripts\\python.exe -m pytest -q (backend); npm test (frontend)",
+      "data_owner": "Mission Control (PostgreSQL MC_DSN; legacy SQLite migration source)",
+      "event_behavior": "Emits/consumes via ALIVE (Living Book), PostgreSQL health_observations, Work Outcome envelopes; managed process lifecycle",
+      "git": {
+        "branch": "main",
+        "head": "0603f34",
+        "dirty": true,
+        "dirty_files": [
+          "docs/architecture/cultivation-harness/16-STATUS.md",
+          "docs/architecture/cultivation-harness/39-HARNESS-02B-OPERATIONAL-DECISION-PACKAGE.md",
+          "docs/architecture/cultivation-harness/47-HARNESS-02A-R1-FINAL-ENGINEERING-CLOSURE-REPORT.md",
+          "docs/architecture/cultivation-harness/COMMISSION-REGISTER.md",
+          "docs/architecture/cultivation-harness/CURRENT-HANDOFF.md",
+          "docs/architecture/cultivation-harness/README.md",
+          "docs/architecture/cultivation-harness/SOURCE-REGISTRY.md",
+          "docs/architecture/cultivation-harness/48-HARNESS-02B-OPERATIONAL-DECISION-REVIEW.md (untracked)"
+        ]
+      },
+      "capabilities_classification": "Implemented: application registry, discovery, project-understanding (mission.harness-project-understanding.v1), cultivation applications registry, Writer/Check adapters. Source-only: several HARNESS routes not loaded in production.",
+      "notes": "Dirty tree contains pre-existing HARNESS-02A-R1 documentation work \u2014 MUST be preserved, not touched. Coordination layer; ALIVE-linked via Living Book.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (project-understanding v1 exists; no cultivation-app.json yet)",
+      "migration": {
+        "batch": 1,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "native",
+        "sdk_applicability": "python",
+        "existing_integration": "own CLI/HTTP surface; ALIVE link for mission",
+        "dependencies": [
+          "postgresql"
+        ],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "worker",
+      "path": "C:\\Projects\\worker",
+      "category": "active service",
+      "kind": "service",
+      "language": "TypeScript (Bun) + Python packages",
+      "version": "0.2.0",
+      "purpose": "Thin application gateway to the OpenCode applied-AI runtime; governed model execution, route and resource accounting; Work/Result contracts.",
+      "purpose_authority": "README.md + DESIGN.md + AGENTS.md (repository laws)",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "worker.cmd serve",
+        "bun src/cli/cli.ts serve",
+        "GET /health, POST /v1/work, GET /v1/work/:id"
+      ],
+      "health_endpoint": "GET http://127.0.0.1:7317/health (source-proven; not running during inventory)",
+      "test_command": "bun run check (typecheck + test + build); bun test ./tests",
+      "data_owner": "Worker (in-memory job state; optional digest-only execution ledger)",
+      "event_behavior": "HTTP request/result; Pi request events attached on settle; Context Viewer read-only",
+      "git": {
+        "branch": "main",
+        "head": "e1f5e54",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: /health, /health/transport, POST /v1/work, GET /v1/work/:id, /v1/jobs, model availability/probe, Context Viewer. Source-only: opencode-work executor, pi executor opt-in.",
+      "notes": "Port proven Writer model-runtime behavior before redesigning. Default bind 127.0.0.1:7317. Dirty-worktree safe (clean).",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (health endpoint source-proven; /health not live-probed during inventory to avoid side effects)",
+      "migration": {
+        "batch": 1,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "native",
+        "sdk_applicability": "typescript",
+        "existing_integration": "own CLI/HTTP surface; ALIVE link for mission",
+        "dependencies": [
+          "bun"
+        ],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "writer",
+      "path": "C:\\Projects\\writer",
+      "category": "active service",
+      "kind": "service",
+      "language": "Python monorepo",
+      "version": "0.1.0",
+      "purpose": "Context-engineering system for AI-assisted long-form writing: compiles manuscripts, tracks story state, readability/quality reports with six subdimensions, findings and locators.",
+      "purpose_authority": "README.md + docs/architecture/overview.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "writer CLI (Typer, 51 commands)",
+        "writer-web on port 8010",
+        "packages/writer-runtime"
+      ],
+      "health_endpoint": "writer-web API (port 8010); CLI runtime.info",
+      "test_command": ".venv\\Scripts\\python.exe -m pytest packages/writer-runtime/tests/test_runtime_prompts.py -q",
+      "data_owner": "Writer (editorial reports, immutable receipt store, fingerprints)",
+      "event_behavior": "POST/GET /api/editorial-candidate-validations; immutable receipt API/store; /api/metadata/contract, /check",
+      "git": {
+        "branch": "main",
+        "head": "ad8843d0a",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: editorial candidate validation, metadata contract/check, readability reports, source fingerprints. Source-only: scoring moving into Writer (W-8 stopgap in Workbench).",
+      "notes": "Harness project entry registered in config/web/projects.yaml (training disabled) from HARNESS-02A. Read-only audit surface used by Workbench/Mission.",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (CLI + web contract source-proven; report freshness via fingerprints)",
+      "migration": {
+        "batch": 3,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "native",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/HTTP surface",
+        "dependencies": [
+          "postgresql"
+        ],
+        "risk": "medium",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "workbench",
+      "path": "C:\\Projects\\workbench",
+      "category": "active service",
+      "kind": "service",
+      "language": "Python (FastAPI) + static UI",
+      "version": "0.1.0",
+      "purpose": "Chat workbench for editing a book: human-owned context, paragraph proposals, deterministic checks, auditable commits, Writer integration.",
+      "purpose_authority": "README.md + docs/contract.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "workbench.cmd",
+        "python -m workbench --port 7420 (demo 7431)"
+      ],
+      "health_endpoint": "FastAPI app on 127.0.0.1 (source-proven; not launched during inventory)",
+      "test_command": ".venv\\Scripts\\python.exe -m pytest (fast suite; --run-slow for slow)",
+      "data_owner": "Workbench (WORKBENCH_HOME: sessions, ledgers, scores, editorial decisions)",
+      "event_behavior": "JSONL RPC + persistent transcript/session; ledger append-only JSONL; Writer deep links",
+      "git": {
+        "branch": "main",
+        "head": "1ced927",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: chat engine, context tray, paragraph parser/proposals, mechanical checks, apply/undo via gitops, ledger, chapter score, publication preflight, knowledge graph. Source-only: Writer checks (P2), draft/review lanes (P4).",
+      "notes": "Binds 127.0.0.1 only. Author pairing disabled (operational blocker reported). Mission Control uses its editing deep links.",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (contract + CLI source-proven; runtime not launched during inventory)",
+      "migration": {
+        "batch": 3,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "native",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/HTTP surface",
+        "dependencies": [],
+        "risk": "medium",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "workbench-ar06-service",
+      "path": "C:\\Projects\\workbench-ar06-service",
+      "category": "archive",
+      "kind": "archive",
+      "language": "unknown",
+      "version": "unknown",
+      "purpose": "AR-06 workbench service scratch directory; contains only a .workbench/ directory.",
+      "purpose_authority": "directory structure",
+      "owner": "ernanhughes",
+      "entrypoints": [],
+      "health_endpoint": "None",
+      "test_command": "None",
+      "data_owner": "Workbench scratch",
+      "event_behavior": "None source-proven",
+      "git": {
+        "branch": "not obtained",
+        "head": "unknown",
+        "dirty": null,
+        "dirty_files": []
+      },
+      "capabilities_classification": "No application surface (scratch .workbench directory).",
+      "notes": "Contains only .workbench/. Treat as scratch/archive; excluded from active CAC participation.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (scratch directory)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "ineligible",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "no application surface (media/book/archive/demo/fixture)"
+      }
+    },
+    {
+      "name": "alive",
+      "path": "C:\\Projects\\alive",
+      "category": "active service",
+      "kind": "service",
+      "language": "Python (FastAPI) + Node dashboard",
+      "version": "0.2.0",
+      "purpose": "Adaptive Living Intelligence \u2014 persistent local environment for doing real work with AI, keeping evidence, investigating whether experience improves the next task.",
+      "purpose_authority": "README.md + docs/ALIVE-PRODUCT-VISION.md + AGENTS.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "alive.cmd",
+        "alive/ (FastAPI backend)",
+        "dashboard/ (Node)",
+        "compose.yaml"
+      ],
+      "health_endpoint": "ALIVE backend API (source-proven; default loopback 127.0.0.1:8000 per Mission docs)",
+      "test_command": "pytest (fast tests exclude slow/long; --mode full for qualification)",
+      "data_owner": "ALIVE (SQLite dev / PostgreSQL 16 pgvector composed; workspaces, sources, conversations, events)",
+      "event_behavior": "ALIVE Fabric event bus (event_type payloads: STARTED, PREPARED, FINISHED, REQUESTED, SELECTED, LINK, ATTACHED, SAVED, DELETED); PostgreSQL event log durable; PUB/SUB may drop",
+      "git": {
+        "branch": "main",
+        "head": "3e78eb52",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: persistent workspaces, live sources, Ask ALIVE, chapter/doc workflows, Runbooks, Bespoke, Code Review, Living Book, project history, experience transfer, guided tour. Source-only: MEMORY-01/02 owner-history indexing not confirmed; grouped live-model run not qualified.",
+      "notes": "Event log durable; pub/sub notifications may drop \u2014 never assume reliable delivery. Read-only toward source project files. Mission integrates ALIVE for Living Book.",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (event contract + API source-proven; live qualification partial per README qualification column)",
+      "migration": {
+        "batch": 3,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "native",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/HTTP surface",
+        "dependencies": [],
+        "risk": "medium",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "check",
+      "path": "C:\\Projects\\check",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "0.1.0",
+      "purpose": "Automated engineering review and repair: discover recent changes, check correctness, fix confirmed defects, verify, report.",
+      "purpose_authority": "README.md + docs/CHECK-01-RESULTS.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "check.cmd",
+        "check.cli:main (check run, check status, check report, check config)"
+      ],
+      "health_endpoint": "check status (CLI); no HTTP endpoint source-proven",
+      "test_command": "pip install -e \".[dev]\" then pytest",
+      "data_owner": "Check (PostgreSQL ledger via CHECK_DSN; SQLite for hermetic unit tests; sole writer of repair state)",
+      "event_behavior": "PostgreSQL ledger reads; Check CLI launch; single-run lock; daily Windows task",
+      "git": {
+        "branch": "main",
+        "head": "aeff74c",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: review+auto-repair+report, findings dedup, STALE retirement, atomic config updates, worktrees for repairs (commit locally, never push). Source-only: CHECK-03 scheduled gate pending.",
+      "notes": "Mission Control reads ledger via short read-only PostgreSQL transactions; Check remains execution engine and sole ledger writer. No repair-apply endpoint in Mission.",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (CLI contract source-proven; ledger integration via Mission read-only)",
+      "migration": {
+        "batch": 2,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "native",
+        "sdk_applicability": "python",
+        "existing_integration": "capability artifacts / read-only ledger",
+        "dependencies": [
+          "postgresql"
+        ],
+        "risk": "medium",
+        "migration_effort": "S",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "rein",
+      "path": "C:\\Projects\\rein",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "0.1.0",
+      "purpose": "Research and Engineering Integrity Network \u2014 retrospectively detects, investigates, reproduces and helps correct consequential defects in AI-assisted software, experiments and publications.",
+      "purpose_authority": "README.md + DESIGN.md + docs/programme/*",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "rein.cli:main (rein inventory, scan, cases, investigate, qualify, report)"
+      ],
+      "health_endpoint": "No HTTP endpoint; CLI exit codes (0 ok, 2 invalid input, 3 blocked)",
+      "test_command": "python -m pytest tests/ -q",
+      "data_owner": "REIN (git-ignored evidence-local/ store; target repositories never modified)",
+      "event_behavior": "Local SQLite/JSON store; streaming + compiler + unified ledger; read-only discovery",
+      "git": {
+        "branch": "main",
+        "head": "0d37eab",
+        "dirty": true,
+        "dirty_files": [
+          "scripts/readonly_refresh.py (untracked)"
+        ]
+      },
+      "capabilities_classification": "Implemented: REIN-01 through REIN-10 (deterministic foundation through continuous deployment lane A read-only). Inventory/scan/qualify/report CLI chain. Source-only: hosted arms C/D/E blocked; blind/promotion/Docker/MC/hosted separately gated.",
+      "notes": "Read-only by design \u2014 ideal CAC pilot. Target repositories never modified. Pilot candidate (Python CLI).",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (CLI contract source-proven; read-only operations demonstrated in docs)",
+      "migration": {
+        "batch": 1,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "native",
+        "sdk_applicability": "python",
+        "existing_integration": "own CLI/HTTP surface; ALIVE link for mission",
+        "dependencies": [
+          "git"
+        ],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "inspect",
+      "path": "C:\\Projects\\inspect",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "(not in pyproject \u2014 script-based)",
+      "purpose": "Pi-powered repository capability inspector: discovers local projects, investigates each read-only with Pi, produces machine-readable capability inventories (capabilities.json) plus reports.",
+      "purpose_authority": "README.md + AGENTS.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "inspect.py discover/inspect/aggregate/validate/snapshot/daily-report/profile/stamp"
+      ],
+      "health_endpoint": "None (batch CLI tool)",
+      "test_command": "python inspect.py validate (validate outputs against schemas/)",
+      "data_owner": "Inspect (output/ directory: projects.json, capabilities.json, snapshots, status.json)",
+      "event_behavior": "Read-only git introspection; Pi launched read-only (-na --no-mcp --no-skills --no-prompt-templates); outputs to assigned OUTPUT_DIR only",
+      "git": {
+        "branch": "main",
+        "head": "b880993",
+        "dirty": true,
+        "dirty_files": [
+          "docs/consumer-map-contract.md (untracked)",
+          "scripts/build_consumer_map.py (untracked)"
+        ]
+      },
+      "capabilities_classification": "Implemented: discovery, inspection, aggregation, validation, snapshot/changes/daily-report, profile, stamp. Schemas: capability.schema.json, project.schema.json, profile.schema.json, etc.",
+      "notes": "Already produces capability inventories \u2014 closely aligned with CAC capabilities surface. Pilot candidate (Python library/CLI). Untracked files are new inspection contract work \u2014 preserve.",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (capability schema + artifact contract source-proven)",
+      "migration": {
+        "batch": 2,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "native",
+        "sdk_applicability": "python",
+        "existing_integration": "capability artifacts / read-only ledger",
+        "dependencies": [
+          "jsonschema",
+          "pi"
+        ],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "next",
+      "path": "C:\\Projects\\next",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "0.1.0",
+      "purpose": "Level-Up Discovery Engine for Applied AI \u2014 Phase 1; research opportunities, local SQLite (data/next.db) + PostgreSQL (NEXT_DSN) read-only compatibility.",
+      "purpose_authority": "README.md (pyproject) + MC01-INVENTORY.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "next.cli:main",
+        "next export (versioned read-only research export)"
+      ],
+      "health_endpoint": "None source-proven; local SQLite / PostgreSQL via NEXT_DSN",
+      "test_command": "pytest (addopts -m \"not live\")",
+      "data_owner": "Next (local SQLite; PostgreSQL not assumed active)",
+      "event_behavior": "Versioned next export (next-research-export-v1.json); Mission SELECT-only read-only session",
+      "git": {
+        "branch": "main",
+        "head": "4d971f5",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: CLI, opportunities/decisions/items tables, versioned export. Source-only: production PostgreSQL connection not verified; launch blocked in Mission pending contract review.",
+      "notes": "MC09 integration: read-only PostgreSQL with default_transaction_read_only=on; SQLite fallback. Discovery launch blocked pending reviewed contract.",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (export contract + DB compatibility source-proven)",
+      "migration": {
+        "batch": 3,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/HTTP surface",
+        "dependencies": [],
+        "risk": "medium",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "bookbuilder",
+      "path": "C:\\Projects\\bookbuilder",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python + PowerShell",
+      "version": "(not stated)",
+      "purpose": "Small console tool for turning a directory of Markdown chapters into reproducible EPUB/PDF book outputs using Pandoc; Hugo book starter generator.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "scripts/New-Book.ps1",
+        "bookbuilder build --config PATH (verified CLI shape)"
+      ],
+      "health_endpoint": "None (batch CLI tool)",
+      "test_command": "scripts/Test-BookStarter.ps1",
+      "data_owner": "BookBuilder (generated publishing artifacts; can be overwritten)",
+      "event_behavior": "File-based conversion pipeline; no event bus",
+      "git": {
+        "branch": "main",
+        "head": "c243eb1",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: EPUB/PDF generation via Pandoc, Hugo book starter. Source-only: disabled definition only in Mission; publishing artifacts can be overwritten so no build action enabled by default.",
+      "notes": "MC01: Disabled definition only; no build action enabled by default. Static manifest may be appropriate.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (CLI shape verified; no health/status surface)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "cocoder",
+      "path": "C:\\Projects\\cocoder",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "(not stated)",
+      "purpose": "Evidence-backed cold code reviewer: reviews changes independently of author explanation, reports structural facts, labels inferences.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "cocoder review --base ... --head ... --format json"
+      ],
+      "health_endpoint": "None (no persistent HTTP API source-proven)",
+      "test_command": "pytest; ruff check .",
+      "data_owner": "CoCoder (JSON review artifacts; engine state redirected under Mission data/integrations/cocoder)",
+      "event_behavior": "JSON review schema (schema_version, changed_files, findings, evidence, unknowns); Markdown/JSON output; no persistent HTTP API",
+      "git": {
+        "branch": "main",
+        "head": "ee56056",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: review CLI with JSON schema. Source-only: working tree was dirty (36 entries) on cc-r06-p0-codeai-qualification at MC01 acceptance; current tree clean on main.",
+      "notes": "MC09: registered bounded run_review action. Adapter requires configured review JSON artifact; no review artifact configured during acceptance.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (CLI + schema source-proven; no health/status surface)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "cortex",
+      "path": "C:\\Projects\\cortex",
+      "category": "library",
+      "kind": "library",
+      "language": "Python",
+      "version": "(first foundation slice)",
+      "purpose": "Distributed cognitive runtime for work; Writer-style package/runtime architecture with plugin discovery through Python entry points.",
+      "purpose_authority": "README.md + docs/architecture/runtime-spine.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "cortex CLI (cortex info, runtime list, runtime health, plugin list)",
+        "cortex-web"
+      ],
+      "health_endpoint": "cortex runtime health (source-proven)",
+      "test_command": "pytest",
+      "data_owner": "Cortex (plugin/runtime state; first slice intentionally no PostgreSQL/ZeroMQ/model routing)",
+      "event_behavior": "Declarative plugin discovery through entry points; no event bus source-proven",
+      "git": {
+        "branch": "main",
+        "head": "54fa194",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: plugin boundary, health contracts, CLI, web app, example plugin. Source-only: PostgreSQL, ZeroMQ, model routing, Writer integrations not yet added.",
+      "notes": "First foundation slice proves plugin boundary before adding infra. Library-category candidate for static manifest.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (health contract source-proven; foundation slice only)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 1,
+        "integration_mechanism": "static",
+        "sdk_applicability": "static",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "dynamic",
+      "path": "C:\\Projects\\dynamic",
+      "category": "experiment",
+      "kind": "library",
+      "language": "Python",
+      "version": "(DYN-01/DYN-02)",
+      "purpose": "Independent capability, verification and experience runtime: capability identity, execution authorization, retained run evidence, independent verification, trusted typed submission.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python runtime (capability definitions, registry, authorization boundary, execution, verification, experience store)"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest (frozen 9-case capability qualification suite passes 9/9)",
+      "data_owner": "Dynamic (append-only source-linked experience store)",
+      "event_behavior": "In-process registry; trusted typed submission; experience records",
+      "git": {
+        "branch": "main",
+        "head": "4eb437b",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: capability definitions, registry, eligibility checks, authorization boundary, deterministic execution, independent verification, typed submission, experience store, manuscript adapter, 9/9 qualification suite. Source-only: general open-world intelligence not claimed.",
+      "notes": "Engineering qualification only; does not claim AI improvement or operational approval. Static manifest appropriate.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (test suite source-proven; qualification synthetic/frozen)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 1,
+        "integration_mechanism": "static",
+        "sdk_applicability": "static",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "evidence-repair",
+      "path": "C:\\Projects\\evidence-repair",
+      "category": "experiment",
+      "kind": "cli",
+      "language": "Python (DSPy)",
+      "version": "(day one)",
+      "purpose": "Repository-repair experiment: language-model program diagnoses and proposes repair; deterministic software controls tools, patch application, validation, independent evaluation, promotion.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python CLI (deterministic planner + DSPy planner path)"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "Evidence-repair (records diagnosis, changes, gates, evidence, promotion decisions)",
+      "event_behavior": "Deterministic planner; no event bus source-proven",
+      "git": {
+        "branch": "main",
+        "head": "2b80cfa",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: deterministic planner, DSPy planner path, gates (syntax/scope), independent hidden evaluation, promotion recommendation (no automatic activation). Source-only: day one scope.",
+      "notes": "Intentional modest scope; no automatic activation. Static manifest appropriate.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (experiment; read-only toward targets)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "fine-tuning",
+      "path": "C:\\Projects\\fine-tuning",
+      "category": "book",
+      "kind": "book",
+      "language": "Markdown (manuscript)",
+      "version": "Part VIII (48 chapters, drafts)",
+      "purpose": "Fine-Tuning From First Principles book manuscript; draft chapters; acceptance records.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Manuscript files (content/books/*)"
+      ],
+      "health_endpoint": "None",
+      "test_command": "None",
+      "data_owner": "Author (manuscript is canonical; chapter hashes pinned)",
+      "event_behavior": "File-based manuscript; no event bus",
+      "git": {
+        "branch": "main",
+        "head": "13aab7e",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: manuscript chapters, acceptance records, landing handovers. No runtime capabilities.",
+      "notes": "Book repository; no publication/training/deployment authorized here. Static-only or excluded from CAC participation.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (book manuscript; no application surface)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "ineligible",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "no application surface (media/book/archive/demo/fixture)"
+      }
+    },
+    {
+      "name": "hugo-bookkit",
+      "path": "C:\\Projects\\hugo-bookkit",
+      "category": "library",
+      "kind": "library",
+      "language": "Go (Hugo Module)",
+      "version": "(not stated)",
+      "purpose": "Reusable Hugo Module for publishing technical books: landing pages, chapter pages, MathJax, Mermaid, shared visual system.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Hugo Module import (hugo.toml)",
+        "hugo mod get -u"
+      ],
+      "health_endpoint": "None",
+      "test_command": "None",
+      "data_owner": "Consuming site (owns brand/menus/content); BookKit owns book runtime",
+      "event_behavior": "Go module dependency; no event bus",
+      "git": {
+        "branch": "main",
+        "head": "c64dcc0",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: Hugo BookKit module (book runtime layouts/components). No application surface.",
+      "notes": "Library/module; static manifest or excluded. Consumed by book sites under C:\\books.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (library module; no application surface)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "ineligible",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "no application surface (media/book/archive/demo/fixture)"
+      }
+    },
+    {
+      "name": "improve",
+      "path": "C:\\Projects\\improve",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "(not stated)",
+      "purpose": "Local-first semantic corpus for Hugo knowledge libraries; matches new information against books/articles it may affect; impact analysis pipeline.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python CLI (improve dashboard: Research Inbox, Impact Reviews, Proposal Reviews, Patch Reviews)"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "None source-proven",
+      "data_owner": "Improve (semantic index; similarity is candidate evidence never a relationship)",
+      "event_behavior": "Scheduled discovery pipeline; no event bus source-proven",
+      "git": {
+        "branch": "main",
+        "head": "745d0ca",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: index library, scheduled discovery, research brief/inbox, human admit, automatic impact analysis. Source-only: end-to-end pipeline stages documented, runtime surface not source-proven.",
+      "notes": "Consumes exported evidence from Next; does not import Next internals. Static manifest or wrapper candidate.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (pipeline documented; no health/status surface source-proven)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "reader",
+      "path": "C:\\Projects\\reader",
+      "category": "active service",
+      "kind": "service",
+      "language": "Python",
+      "version": "(maintenance mode)",
+      "purpose": "Local-first AI voice/audio production engine: register voice, submit chapter via versioned REST API, get segmented WAV + subtitles + manifest; Qwen3-TTS.",
+      "purpose_authority": "README.md + docs/release-status.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "reader CLI",
+        "reader SDK",
+        "POST /v1/narrations on http://127.0.0.1:8001"
+      ],
+      "health_endpoint": "reader.cli doctor; REST API on 127.0.0.1:8001 (source-proven; not launched)",
+      "test_command": "scripts\\smoke_check.py",
+      "data_owner": "Reader (voice registry, jobs, pronunciation dictionary)",
+      "event_behavior": "REST API job lifecycle (persistent job \u2192 per-sentence synthesis \u2192 artifacts); deterministic mock adapter",
+      "git": {
+        "branch": "main",
+        "head": "229c00f",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: narration API, voice registry, pronunciation dictionary, per-segment regeneration, job cancellation/recovery, Python SDK, CLI, minimal UI. Source-only: personal voice fidelity/accent adaptation pending (awaits owner recordings).",
+      "notes": "Maintenance mode; Writer/Movies/Mission Control consume as clients. Mock adapter for tests/orchestration. Service candidate.",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (REST contract source-proven; maintenance mode, not running during inventory)",
+      "migration": {
+        "batch": 3,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "native",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/HTTP surface",
+        "dependencies": [],
+        "risk": "medium",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "video",
+      "path": "C:\\Projects\\video",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "R2a",
+      "purpose": "AI-native programmable video studio: VideoProject as primary artifact; scenes/layers/timing/animation as structured state; Remotion + FFmpeg renderers.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "video create \"intent\" (CLI), VideoProject IR"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "Video (structured project state; generated media are assets)",
+      "event_behavior": "Intent \u2192 plan \u2192 VideoProject \u2192 validate \u2192 preview/render \u2192 revise \u2192 evaluate; deterministic template planner without model command",
+      "git": {
+        "branch": "main",
+        "head": "04ab03b",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: canonical IR, two renderer paths (Remotion, FFmpeg), model-facing contracts (R2), deterministic template planner. Source-only: model-mediated revision not yet added.",
+      "notes": "Local revision bounded; no silent rewrites. Static manifest or wrapper candidate.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (renderer paths source-proven; no health/status surface)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "work",
+      "path": "C:\\Projects\\work",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "WORK09/WORK10",
+      "purpose": "Local-first AI commercial opportunity and execution engine: identify credible paths to paid work, recommend next actions, record outcomes.",
+      "purpose_authority": "README.md + docs/WORK09.md + docs/WORK10.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "work init",
+        "work dashboard",
+        "work opportunities --json (documented)"
+      ],
+      "health_endpoint": "Local web dashboard on port 8765 (source-proven; not launched)",
+      "test_command": "pytest",
+      "data_owner": "Work (PostgreSQL via WORK_DATABASE_URL; opportunities, pursuits, outcomes)",
+      "event_behavior": "Python CLI + local web dashboard; consumes Next export evidence; does not mutate sibling repos",
+      "git": {
+        "branch": "main",
+        "head": "99f555f",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: opportunity tracking, pursuit profile, 20-candidate calibration, persistent rejection/dismissal, cross-provider duplicate suppression. Source-only: verified read-only opportunity export not configured; disabled/unverified launch definition in Mission.",
+      "notes": "MC01: blocked rather than inventing opportunities. PostgreSQL required. Wrapper candidate once export contract reviewed.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (CLI shape source-proven; export not verified)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "zeromodel",
+      "path": "C:\\Projects\\zeromodel",
+      "category": "library",
+      "kind": "library",
+      "language": "Python",
+      "version": "1.3.0",
+      "purpose": "Visual AI Computing: turns scored state/evidence/decision logic into deterministic inspectable identity-bearing artifacts (Visual Policy Maps, observation records, trust receipts).",
+      "purpose_authority": "README.md + docs/claims-audit.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python package (public install)"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "ZeroModel (Visual Policy Maps, observation/transition/verification artifacts)",
+      "event_behavior": "Deterministic artifacts; no event bus source-proven",
+      "git": {
+        "branch": "main",
+        "head": "282e921",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: public install with modular package architecture, claims audit, release posture. Source-only: general open-world visual intelligence not claimed.",
+      "notes": "Deliberately bounded claims; authoritative evidence boundary in docs/claims-audit.md. Library candidate for static manifest.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (package + claims audit source-proven)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 1,
+        "integration_mechanism": "static",
+        "sdk_applicability": "static",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "zeromodel-demos",
+      "path": "C:\\Projects\\zeromodel-demos",
+      "category": "experiment",
+      "kind": "library",
+      "language": "(not stated)",
+      "version": "(demonstrations)",
+      "purpose": "ZeroModel demonstrations.",
+      "purpose_authority": "README.md (zeromodel)",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Demo artifacts"
+      ],
+      "health_endpoint": "None",
+      "test_command": "None",
+      "data_owner": "ZeroModel demos",
+      "event_behavior": "None source-proven",
+      "git": {
+        "branch": "main",
+        "head": "2c73e79",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: demonstration artifacts. No application surface.",
+      "notes": "Demo companion to zeromodel. Static manifest or excluded.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (demo repo; no application surface)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "ineligible",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "no application surface (media/book/archive/demo/fixture)"
+      }
+    },
+    {
+      "name": "praxis",
+      "path": "C:\\Projects\\praxis",
+      "category": "active service",
+      "kind": "service",
+      "language": "Python",
+      "version": "(PRAXIS-CAPABILITY-01 retained)",
+      "purpose": "Cross-domain effectiveness engine for Mission Control: compares strategies, evaluates outcomes, proposes bounded improvements; thin stdio MCP adapter exposes Mission discovery/actions/evidence to OpenCode.",
+      "purpose_authority": "README.md + docs/reviews/PRAXIS-COMPREHENSIVE-REVIEW-2026-11.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python runtime (MCP adapter stdio)",
+        "OpenCode/Pi integration"
+      ],
+      "health_endpoint": "None source-proven (MCP stdio)",
+      "test_command": "pytest",
+      "data_owner": "Praxis (execution evidence; replayable runs)",
+      "event_behavior": "MCP stdio adapter; Worker opencode-work backend; preserves Work/run/acceptance IDs",
+      "git": {
+        "branch": "main",
+        "head": "cc79961",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: MCP adapter, TraceLite Worker workflow, isolated missions with Worker acceptance + CoCoder review. Source-only: generic recovery controller research-only/retired; one task qualifies integration not general superiority.",
+      "notes": "PRAXIS-STACK-01: Worker = execution/evidence/acceptance layer; Mission = capability/governance layer; no new orchestrator justified. ALIVE/Mission-linked via MCP.",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (MCP adapter + Worker workflow source-proven; single-task qualification)",
+      "migration": {
+        "batch": 3,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "native",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/HTTP surface",
+        "dependencies": [],
+        "risk": "medium",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "sidecar",
+      "path": "C:\\Projects\\sidecar",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "(not stated)",
+      "purpose": "Observe, analyse and propose beside an AI session from outside its runtime; read-only session file observation, ZeroMQ distribution, plugins in separate processes.",
+      "purpose_authority": "README.md + docs/SIDECAR-DESIGN.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "sidecar run --session ... --dashboard --plugin ..."
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "Sidecar (bounded observations; plugins declare result/output/expiry limits)",
+      "event_behavior": "ZeroMQ bounded observations; read-only toward session; must not mutate model context or control execution",
+      "git": {
+        "branch": "main",
+        "head": "abaa139",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: session observation, dashboard, plugins (language-request-viewer, repeated-paragraph-inspector), language init/show/preview/accept. Source-only: grouped live-model run not qualified.",
+      "notes": "Core contract: may observe/analyse/propose, must not automatically mutate context or control execution. Read-only observer candidate.",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (observation contract source-proven; read-only by design)",
+      "migration": {
+        "batch": 3,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 3,
+        "integration_mechanism": "native",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/HTTP surface",
+        "dependencies": [],
+        "risk": "medium",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "worker-smoke",
+      "path": "C:\\Projects\\worker-smoke",
+      "category": "experiment",
+      "kind": "experiment",
+      "language": "(not stated)",
+      "version": "(smoke test)",
+      "purpose": "Worker smoke test fixture.",
+      "purpose_authority": "(none source-proven)",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "(none source-proven)"
+      ],
+      "health_endpoint": "None",
+      "test_command": "None",
+      "data_owner": "Worker smoke fixture",
+      "event_behavior": "None source-proven",
+      "git": {
+        "branch": "master",
+        "head": "ccde888",
+        "dirty": true,
+        "dirty_files": [
+          "c06-w1c-20261130015357/answer.txt (untracked)"
+        ]
+      },
+      "capabilities_classification": "Implemented: smoke fixture artifacts. No application surface.",
+      "notes": "Untracked smoke answer file \u2014 preserve. Test-only/experiment; Tier 0 or excluded.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (smoke fixture; no application surface)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "ineligible",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "no application surface (media/book/archive/demo/fixture)"
+      }
+    },
+    {
+      "name": "ai",
+      "path": "C:\\Projects\\ai",
+      "category": "library",
+      "kind": "library",
+      "language": "Python",
+      "version": "(AI-CORE slices)",
+      "purpose": "Shared intelligence runtime \u2014 embeddings, retrieval, memory, inference abstractions \u2014 reusable across Writer, Workbench, ALIVE, Stephanie, Next, Sidecar, Worker.",
+      "purpose_authority": "README.md + docs/migrations/*",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python package (ai.embed, ai.retrieval, ai.db, ai.memory, ai.consolidation, ai.experience, ai.inference, ai.neural_memory)"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "ai (embedding/memory/experience stores via ai.db)",
+      "event_behavior": "Python library imports; no event bus source-proven",
+      "git": {
+        "branch": "main",
+        "head": "6a559a9",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: embeddings (AI-CORE-01), retrieval/storage (AI-CORE-02), memory (AI-CORE-03), consolidation (AI-CORE-04), experience/lessons/qualification (AI-CORE-05), model-assisted memory (AI-CORE-06 merged conditionally qualified), neural memory research (AI-CORE-07 not production qualified).",
+      "notes": "Writer-independent; does not import writer_runtime. Shared library; static manifest or wrapper. Capsule depends on it.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (migration statuses source-proven; library, no service surface)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 1,
+        "integration_mechanism": "static",
+        "sdk_applicability": "static",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "aitest",
+      "path": "C:\\Projects\\aitest",
+      "category": "library",
+      "kind": "library",
+      "language": "Python (pytest plugin + CLI)",
+      "version": "0.1.0",
+      "purpose": "Intelligent, adaptive, self-maintaining software testing harness: bounded execution, persistent memory, quarantine, admission, recurrence detection, change-impact selection and receipts; deterministic first, no mandatory LLM calls.",
+      "purpose_authority": "README.md + pyproject.toml",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "aitest CLI (init/status/quarantine/run)",
+        "pytest plugin (-p aitest.pytest_plugin)"
+      ],
+      "health_endpoint": "None (pytest plugin + CLI; aitest status)",
+      "test_command": "pytest (testpaths=tests/unit)",
+      "data_owner": "aitest (persistent test memory, quarantine, receipts)",
+      "event_behavior": "pytest plugin hooks; bounded execution; no mandatory LLM calls",
+      "git": {
+        "branch": "main",
+        "head": "433888b",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: bounded execution, persistent memory, quarantine, admission, recurrence detection, change-impact selection, receipts. Source-only: no mandatory LLM calls.",
+      "notes": "Library/pytest plugin; consumed by Mission/Writer/Worker pytest configs via aitest.pytest_plugin. Static manifest appropriate.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (pytest plugin + CLI source-proven)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 1,
+        "integration_mechanism": "static",
+        "sdk_applicability": "static",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "capsule",
+      "path": "C:\\Projects\\capsule",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "(first release)",
+      "purpose": "Operational compiler and history store for immutable evidence packages: repository.status/changes/inspect/next/commit.evaluate from read-only Git and Inspect artifacts; PostgreSQL history.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "capsule CLI (capsule repo <name> status|changes|inspect|next|commit.evaluate)"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "Capsule (PostgreSQL history via CAPSULE_DSN; immutable evidence packages)",
+      "event_behavior": "Read-only Git + published Inspect artifacts; CLI; additive migrations",
+      "git": {
+        "branch": "main",
+        "head": "82a4669",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: evidence package compiler, source adapters, CLI, PostgreSQL history, migrations. Source-only: makes no model calls; incomplete Capsule not a quality verdict.",
+      "notes": "Depends on C:\\Projects\\ai (PYTHONPATH). Read-only evidence compiler. Static manifest or wrapper candidate.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (CLI contract source-proven; read-only evidence compiler)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "clearport",
+      "path": "C:\\Projects\\clearport",
+      "category": "active service",
+      "kind": "service",
+      "language": "Python (FastAPI) + TypeScript (React)",
+      "version": "(first read-only product slice)",
+      "purpose": "Secure client-facing information layer over Salesforce: per-client portal view of approved records/fields; Auth0, Salesforce read-only gateway.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "FastAPI API (GET /v1/overview)",
+        "React/Vite/Auth0 client portal"
+      ],
+      "health_endpoint": "FastAPI API (source-proven; not launched)",
+      "test_command": "pytest",
+      "data_owner": "ClearPort (PostgreSQL or in-memory Store; Salesforce is source of record)",
+      "event_behavior": "REST API; Auth0 JWT verification; Salesforce OAuth read-only gateway; pagination/timeout/rate-limit bounds",
+      "git": {
+        "branch": "main",
+        "head": "231bcbe",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: read-only product slice (auth, tenant/account authorization, Salesforce query, GET /v1/overview, React portal), Alembic migrations, stable schemas with request IDs. Source-only: independently deployable React portal.",
+      "notes": "Read-only gateway over Salesforce. External system; static manifest or wrapper. Not part of core harness loop.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (API contract source-proven; external Salesforce dependency)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "clipper-ai",
+      "path": "C:\\Projects\\clipper-ai",
+      "category": "script",
+      "kind": "cli",
+      "language": "Python",
+      "version": "(not stated)",
+      "purpose": "Python CLI for batch image generation using text prompts via webui_forge (Stable Diffusion API); logs metadata to prompt_log.jsonl.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python CLI (--prompt, --prompts, --config)"
+      ],
+      "health_endpoint": "None",
+      "test_command": "pytest (unit + CLI tests)",
+      "data_owner": "Clipper (prompt_log.jsonl)",
+      "event_behavior": "File-based logging; external webui_forge dependency",
+      "git": {
+        "branch": "main",
+        "head": "e322374",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: batch image generation CLI, metadata logging, JSON config. Source-only: requires running webui_forge instance.",
+      "notes": "Script/tool; external model backend. Static manifest or excluded.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (CLI source-proven; external dependency not part of harness)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "codeai",
+      "path": "C:\\Projects\\codeai",
+      "category": "experiment",
+      "kind": "library",
+      "language": "Python",
+      "version": "v0 foundation",
+      "purpose": "Experimental runtime for solving research/engineering problems with heterogeneous AI systems; durable epistemic state separate from chat transcripts.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python runtime (SQLiteLedger, Directive/Task, CallSpec, ContextCompiler, Claim, Authority/Budget)"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "codeai (append-only ledger)",
+      "event_behavior": "Ledger/append-only event store; ContextCompiler deterministic packaging with isolation seals",
+      "git": {
+        "branch": "main",
+        "head": "2571fde",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: v0 foundation (ledger, directives, callspecs, context compiler, claims, authority/budget). Source-only: foundation slice.",
+      "notes": "Experimental; provider-neutral. Static manifest appropriate.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (foundation source-proven)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 1,
+        "integration_mechanism": "static",
+        "sdk_applicability": "static",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "llm-capture",
+      "path": "C:\\Projects\\llm-capture",
+      "category": "tool",
+      "kind": "cli",
+      "language": "Python",
+      "version": "(not stated)",
+      "purpose": "Local allowlisted capture of LLM traffic for AI clients (OpenCode, Claude Code) plus normalization into execution records; TLS interception (mitmproxy), 127.0.0.1 only.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "mitmproxy-based capture; normalization layer"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "llm-capture (data/ directory; mitmproxy CA private)",
+      "event_behavior": "TLS interception records; allowlisted AI hosts only; redacts credential-shaped fields",
+      "git": {
+        "branch": "main",
+        "head": "3fb7958",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: local LLM traffic capture, normalization, redaction. Source-only: cannot prove provider's complete inference context.",
+      "notes": "Security-sensitive TLS tool; use only on authorized devices. Static manifest; not part of harness loop.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (capture contract source-proven; security boundary)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "pi-agents",
+      "path": "C:\\Projects\\pi-agents",
+      "category": "unknown",
+      "kind": "unknown",
+      "language": "unknown",
+      "version": "unknown",
+      "purpose": "not source-proven (no README)",
+      "purpose_authority": "none",
+      "owner": "unknown",
+      "entrypoints": [
+        "not source-proven"
+      ],
+      "health_endpoint": "unknown",
+      "test_command": "unknown",
+      "data_owner": "unknown",
+      "event_behavior": "unknown",
+      "git": {
+        "branch": "not obtained (no .git at root)",
+        "head": "unknown",
+        "dirty": null,
+        "dirty_files": []
+      },
+      "capabilities_classification": "unknown \u2014 needs source inspection",
+      "notes": "No README found; git status not obtained. Needs source inspection before categorization.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (uninspected)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "defer",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "uninspected"
+      }
+    },
+    {
+      "name": "possibility",
+      "path": "C:\\Projects\\possibility",
+      "category": "experiment",
+      "kind": "experiment",
+      "language": "(only heading found)",
+      "version": "(not stated)",
+      "purpose": "not source-proven (README contains only heading)",
+      "purpose_authority": "none",
+      "owner": "unknown",
+      "entrypoints": [
+        "not source-proven"
+      ],
+      "health_endpoint": "unknown",
+      "test_command": "unknown",
+      "data_owner": "unknown",
+      "event_behavior": "unknown",
+      "git": {
+        "branch": "main",
+        "head": "c9cc3ff",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "unknown \u2014 needs source inspection",
+      "notes": "README contains only the heading '# possibility'. Needs source inspection.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (uninspected)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "defer",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "uninspected"
+      }
+    },
+    {
+      "name": "progress",
+      "path": "C:\\Projects\\progress",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "(first version)",
+      "purpose": "Local importer/viewer/manager for evidence of a life over time: chats (ChatGPT exports), Notion, GitHub; day-oriented calendar.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python CLI (progress.toml config)"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "Progress (PostgreSQL via progress.toml; name=progress user=progress)",
+      "event_behavior": "Importer/viewer; no event bus source-proven",
+      "git": {
+        "branch": "main",
+        "head": "a0a2292",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: chat/Notion/GitHub import, day-oriented model. Source-only: database config url empty (unconfigured); pattern analysis comes later.",
+      "notes": "Personal evidence manager; database unconfigured. Static manifest or wrapper.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (importer contract source-proven; DB unconfigured)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "smarter",
+      "path": "C:\\Projects\\smarter",
+      "category": "experiment",
+      "kind": "library",
+      "language": "(research/design)",
+      "version": "v0.1 PROPOSED",
+      "purpose": "Research/design repository for a language/runtime model of warranted intelligent work (warranted state transitions). Not yet production.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "(research spikes; none source-proven)"
+      ],
+      "health_endpoint": "None",
+      "test_command": "None",
+      "data_owner": "smarter (research artifacts)",
+      "event_behavior": "None source-proven",
+      "git": {
+        "branch": "main",
+        "head": "6499d6f",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: bounded experimental spikes, semantics/architecture tests against Writer work. Source-only: not frozen syntax or proven architecture.",
+      "notes": "Research/design only; PROPOSED status. Static manifest or excluded.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (research/design; not production)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 0,
+        "target_level": 1,
+        "integration_mechanism": "static",
+        "sdk_applicability": "static",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "spec-gap-experiment",
+      "path": "C:\\Projects\\spec-gap-experiment",
+      "category": "experiment",
+      "kind": "experiment",
+      "language": "TypeScript",
+      "version": "(Experiment 1 COMPLETE but wrong)",
+      "purpose": "Tests whether evidence\u2192verify\u2192proof stack can produce technically valid COMPLETE proof for a task violating the human request; obligations-focused.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "harness/run.ts (bun test, tsc --noEmit, check-compat, proof_replay, acceptance oracle)"
+      ],
+      "health_endpoint": "None",
+      "test_command": "bun test; tsc --noEmit",
+      "data_owner": "spec-gap-experiment (EvidenceRecords, VerificationReceipts, ProofArtifact)",
+      "event_behavior": "File-backed cache fixture; plugin-driven runs; no event bus",
+      "git": {
+        "branch": "master",
+        "head": "9ddc615",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: two cache implementations (bad/good), harness/run.ts, acceptance oracle. Source-only: experiment fixture.",
+      "notes": "Branch master. Experiment; static manifest or excluded.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (experiment fixture; no application surface)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 0,
+        "target_level": 1,
+        "integration_mechanism": "static",
+        "sdk_applicability": "static",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "steward",
+      "path": "C:\\Projects\\steward",
+      "category": "active service",
+      "kind": "cli",
+      "language": "Python",
+      "version": "v0.1",
+      "purpose": "Persistent local control plane for AI-assisted work across Git repos: sync repository, claim task, isolated worktree, execution contract, invoke agent, validation, evidence, commit/push candidate, report.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python CLI (control plane loop)"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "Steward (durable intent via GitHub issues; evidence reports)",
+      "event_behavior": "Deterministic infrastructure around agents; isolated worktrees; not the intelligence layer",
+      "git": {
+        "branch": "main",
+        "head": "20565d0",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: control plane loop (sync/claim/worktree/contract/invoke/validate/evidence/commit/report). Source-only: v0.1 scope.",
+      "notes": "Not the intelligence layer; deterministic infrastructure. Wrapper or static manifest candidate.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (control plane contract source-proven)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "tmy",
+      "path": "C:\\Projects\\tmy",
+      "category": "active service",
+      "kind": "service",
+      "language": "Python",
+      "version": "TMY01\u2013TMY04",
+      "purpose": "Local YouTube research assistant: discover/filter/analyse/organise YouTube videos; evidence-backed research records for export to Next and Improve.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python CLI/dashboard (TMY01\u2013TMY04 pipelines)"
+      ],
+      "health_endpoint": "Local web dashboard (source-proven; not launched)",
+      "test_command": "pytest (167 tests with real PostgreSQL)",
+      "data_owner": "TMY (PostgreSQL 16 + pgvector + pg_trgm on localhost:5432)",
+      "event_behavior": "Transcript\u2192PostgreSQL\u2192search pipeline; bounded metadata discovery; grounded AI analysis; background jobs",
+      "git": {
+        "branch": "main",
+        "head": "81b477f",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: TMY01 transcript pipeline, TMY02 discovery/filtering, TMY03 grounded analysis, TMY04 dashboard/review, TMY04-P0 OpenCode-first AI, 167 tests with real PostgreSQL. Source-only: OpenCode provider/model authentication required.",
+      "notes": "Local-first; OpenCode default reasoning runtime. Service candidate (dashboard + pipeline).",
+      "cac_level_claim": 2,
+      "cac_level_basis": "observed (pipeline + test count source-proven; dashboard not launched during inventory)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 2,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "translator",
+      "path": "C:\\Projects\\translator",
+      "category": "active service",
+      "kind": "cli",
+      "language": "TypeScript (Node)",
+      "version": "V1",
+      "purpose": "Translate Programmer.ie English books into Simplified Chinese drafts via deterministic controller + bounded language workers; all model execution through Worker over HTTP.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Node CLI (npm run check/test/build)",
+        "Worker (http://127.0.0.1:7317) dependency"
+      ],
+      "health_endpoint": "Depends on Worker /health (not source-proven in translator)",
+      "test_command": "npm ci; npm run check; npm test; npm run build",
+      "data_owner": "Translator (content-zh-cn/books/ workspace; translator.config.local.yaml ignored)",
+      "event_behavior": "Deterministic controller; Worker HTTP; legacy Direct Pi transport fallback",
+      "git": {
+        "branch": "main",
+        "head": "d714a20",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: V1 book translation pipeline, config, Worker integration. Source-only: requires running Worker service; Node 24+; Pi binary path configurable.",
+      "notes": "Depends on Worker running. Dependent application; wrapper candidate once Worker is observable.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (controller contract source-proven; depends on Worker runtime)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "verity",
+      "path": "C:\\Projects\\verity",
+      "category": "active service",
+      "kind": "library",
+      "language": "(not stated)",
+      "version": "(not stated)",
+      "purpose": "Context-engineering and verification system: structured replayable Context Capsules \u2192 auditable targets (patches/PRs/reports) with gates and replay.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "Python/TS runtime (Source \u2192 Capsule \u2192 Target pipeline)"
+      ],
+      "health_endpoint": "None source-proven",
+      "test_command": "pytest",
+      "data_owner": "Verity (capsules, targets, gate records)",
+      "event_behavior": "Capsule/target pipeline; gates; replay; no event bus source-proven",
+      "git": {
+        "branch": "main",
+        "head": "3f05060",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: context capsule pipeline, auditable targets, gating, replay. Source-only: scope not fully source-proven.",
+      "notes": "Verification/gating system. Static manifest or wrapper candidate.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (pipeline contract source-proven)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 1,
+        "integration_mechanism": "static",
+        "sdk_applicability": "static",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    },
+    {
+      "name": "inspect-worktrees",
+      "path": "C:\\Projects\\inspect-worktrees",
+      "category": "unknown",
+      "kind": "unknown",
+      "language": "unknown",
+      "version": "unknown",
+      "purpose": "not source-proven (no README)",
+      "purpose_authority": "none",
+      "owner": "unknown",
+      "entrypoints": [
+        "not source-proven"
+      ],
+      "health_endpoint": "unknown",
+      "test_command": "unknown",
+      "data_owner": "unknown",
+      "event_behavior": "unknown",
+      "git": {
+        "branch": "not obtained",
+        "head": "unknown",
+        "dirty": null,
+        "dirty_files": []
+      },
+      "capabilities_classification": "unknown \u2014 needs source inspection",
+      "notes": "No README found; git status not obtained (no .git at root possibly). Needs source inspection.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (uninspected)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "defer",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "uninspected"
+      }
+    },
+    {
+      "name": "mission-backup-20261123-095604",
+      "path": "C:\\Projects\\mission-backup-20261123-095604",
+      "category": "archive",
+      "kind": "archive",
+      "language": "unknown",
+      "version": "2026-11-23 backup",
+      "purpose": "Mission Control backup (dated).",
+      "purpose_authority": "directory name",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "(archive; not source-proven)"
+      ],
+      "health_endpoint": "None",
+      "test_command": "None",
+      "data_owner": "Mission Control (backup)",
+      "event_behavior": "None",
+      "git": {
+        "branch": "not obtained",
+        "head": "unknown",
+        "dirty": null,
+        "dirty_files": []
+      },
+      "capabilities_classification": "unknown \u2014 archive/backup; needs verification",
+      "notes": "Dated backup directory. Treat as archive; excluded from active CAC participation unless verified.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (archive backup)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "ineligible",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "no application surface (media/book/archive/demo/fixture)"
+      }
+    },
+    {
+      "name": "movies",
+      "path": "C:\\Projects\\movies",
+      "category": "media",
+      "kind": "media",
+      "language": "media",
+      "version": "(not stated)",
+      "purpose": "Media library (movies).",
+      "purpose_authority": "directory name",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "(media files)"
+      ],
+      "health_endpoint": "None",
+      "test_command": "None",
+      "data_owner": "User (media files)",
+      "event_behavior": "None",
+      "git": {
+        "branch": "main",
+        "head": "67aa16f",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "No application surface.",
+      "notes": "Media repository; excluded from CAC participation.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (media; no application surface)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "ineligible",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "no application surface (media/book/archive/demo/fixture)"
+      }
+    },
+    {
+      "name": "music",
+      "path": "C:\\Projects\\music",
+      "category": "media",
+      "kind": "media",
+      "language": "media",
+      "version": "(not stated)",
+      "purpose": "Media library (music).",
+      "purpose_authority": "directory name",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "(media files)"
+      ],
+      "health_endpoint": "None",
+      "test_command": "None",
+      "data_owner": "User (media files)",
+      "event_behavior": "None",
+      "git": {
+        "branch": "main",
+        "head": "d35a8f0",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "No application surface.",
+      "notes": "Media repository; excluded from CAC participation.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (media; no application surface)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "ineligible",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "no application surface (media/book/archive/demo/fixture)"
+      }
+    },
+    {
+      "name": "youtube-videos",
+      "path": "C:\\Projects\\youtube-videos",
+      "category": "media",
+      "kind": "media",
+      "language": "media",
+      "version": "(not stated)",
+      "purpose": "Media library (YouTube videos).",
+      "purpose_authority": "directory name",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "(media files)"
+      ],
+      "health_endpoint": "None",
+      "test_command": "None",
+      "data_owner": "User (media files)",
+      "event_behavior": "None",
+      "git": {
+        "branch": "main",
+        "head": "52582b0",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "No application surface.",
+      "notes": "Media repository; excluded from CAC participation.",
+      "cac_level_claim": 0,
+      "cac_level_basis": "discovered (media; no application surface)",
+      "migration": {
+        "batch": 0,
+        "eligibility": "ineligible",
+        "current_level": 0,
+        "target_level": 0,
+        "integration_mechanism": "excluded",
+        "sdk_applicability": "n/a",
+        "existing_integration": "none source-proven",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "S",
+        "exclusion_reason": "no application surface (media/book/archive/demo/fixture)"
+      }
+    },
+    {
+      "name": "stephanie",
+      "path": "C:\\Projects\\stephanie",
+      "category": "active service",
+      "kind": "service",
+      "language": "Python (DSPy)",
+      "version": "0.1.1",
+      "purpose": "Self-evolving AI research assistant: hypothesis generation, critique, ranking, evolution; local-first multi-agent architecture; Ollama + pgvector.",
+      "purpose_authority": "README.md",
+      "owner": "ernanhughes",
+      "entrypoints": [
+        "stephanie.cmd",
+        "Docker compose (Stephanie + SIS app, PostgreSQL pgvector, SearXNG, Ollama)"
+      ],
+      "health_endpoint": "No stable local HTTP contract source-proven",
+      "test_command": "pytest",
+      "data_owner": "Stephanie (PostgreSQL memory for hypothesis evolution; pgvector)",
+      "event_behavior": "ZeroMQ event broker (managed by app); DSPy agent pipeline (Literature\u2192Generation\u2192Reflection\u2192Ranking\u2192Evolution\u2192MetaReview)",
+      "git": {
+        "branch": "codex/ar06-loop-live-qualification",
+        "head": "1a07a8ec",
+        "dirty": false,
+        "dirty_files": []
+      },
+      "capabilities_classification": "Implemented: hypothesis generation/critique/ranking/evolution, local-first multi-agent, Docker compose, pgvector memory. Source-only: no verified stable local HTTP contract; feature branch dirty state per MC01 (current tree clean on feature branch).",
+      "notes": "Feature branch codex/ar06-loop-live-qualification. Self-improving research system; ALIME-adjacent. Static manifest or wrapper once HTTP contract verified.",
+      "cac_level_claim": 1,
+      "cac_level_basis": "declared (architecture source-proven; no stable HTTP contract source-proven)",
+      "migration": {
+        "batch": 4,
+        "eligibility": "eligible",
+        "current_level": 1,
+        "target_level": 2,
+        "integration_mechanism": "wrapper",
+        "sdk_applicability": "python",
+        "existing_integration": "existing CLI/library surface",
+        "dependencies": [],
+        "risk": "low",
+        "migration_effort": "M",
+        "exclusion_reason": null
+      }
+    }
+  ],
+  "summary": {
+    "active_service": 25,
+    "library": 5,
+    "experiment": 8,
+    "book": 1,
+    "media": 3,
+    "archive": 2,
+    "script": 1,
+    "tool": 1,
+    "unknown": 2,
+    "dirty_worktrees": [
+      "mission (pre-existing R1 documentation \u2014 preserve)",
+      "rein (scripts/readonly_refresh.py untracked)",
+      "inspect (docs/consumer-map-contract.md, scripts/build_consumer_map.py untracked)",
+      "worker-smoke (c06-w1c-.../answer.txt untracked)",
+      "stephanie (feature branch codex/ar06-loop-live-qualification)"
+    ],
+    "not_inspected": [
+      "pi-agents",
+      "possibility",
+      "inspect-worktrees",
+      "mission-backup-20261123-095604"
+    ]
+  },
+  "migration_summary": {
+    "canonical_contract": "0.2.0",
+    "batch_0_excluded": 12,
+    "batch_1_pilots": 3,
+    "batch_2_inspect_check": 2,
+    "batch_3_core_apps": 7,
+    "batch_4_remaining": 24,
+    "note": "Batches 1-2 manifests and adapters are delivered; batch 3-4 are planned, not executed."
+  }
+}
