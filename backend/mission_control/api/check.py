@@ -1,31 +1,42 @@
-"""Check integration: read-only visibility plus guarded run/schedule controls.
+"""Check integration: operational visibility over Check's own ledger.
 
-Check (daily engineering review) owns its PostgreSQL ledger, run reports and
-execution. This module never writes to Check's database, never merges
-branches, never changes finding status, and never pushes. The only writes are:
-spawning a `check` subprocess (which enforces its own single-run lock and
-repair-pending gates) and enabling/disabling Check's own scheduled task.
+Check (daily engineering review) owns its PostgreSQL ledger, reports, repair
+worktrees, AI usage and single-run lock. Mission Control is an interface:
 
-Unreadable database or missing configuration yields explicit
-``available: false`` envelopes — never invented data, never silent zeros.
+* read-only SQL over Check's schema, using short read-only transactions;
+* report files read from Check's configured run directory only;
+* writes are limited to starting Check's own CLI, enabling/disabling Check's
+  one registered Windows task, and (for safe, non-authority settings) asking
+  Check's own ``config set`` command to update its TOML.
+
+There is deliberately no repair-apply endpoint, no finding-status editor and no
+branch operation here. Check's application gates stay authoritative.
 """
 
 from __future__ import annotations
 
+import csv
 import json
 import logging
 import os
 import re
 import shutil
 import subprocess
+import sys
+import threading
+import time
 import tomllib
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query, Request
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
+from mission_control.activity.service import record_activity
+from mission_control.api.deps import get_session
 from mission_control.core.paths import is_within
 
 logger = logging.getLogger(__name__)
@@ -33,10 +44,45 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/check", tags=["check"])
 
 TASK_NAME = "Check daily engineering review"
-RUN_ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{6}$")
-REPO_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 DEFAULT_CONFIG_PATH = r"C:\Projects\check\ops\daily.toml"
 DEFAULT_RUNS_DIR = r"C:\Temp\check\runs"
+
+RUN_ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{6}$")
+FINDING_ID_RE = re.compile(r"^CHK-[0-9A-F]{12}$")
+REPO_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+
+FINDING_STATUSES = (
+    "OPEN",
+    "PENDING_APPLICATION",
+    "FIXED_UNVERIFIED",
+    "FIXED_VERIFIED",
+    "BLOCKED",
+)
+SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
+CONFIDENCES = ("high", "medium", "low")
+REPAIR_STATES = ("pending", "applied", "unverified", "failed", "blocked", "verified", "all")
+SAFE_CONFIG_FIELDS = {
+    "window.hours": "int",
+    "window.max_package_chars": "int",
+    "ai.max_calls": "int",
+    "ai.timeout": "int",
+    "run.timeout": "int",
+    "budgets.max_review_calls": "int",
+    "budgets.max_repair_calls": "int",
+    "budgets.max_verify_calls": "int",
+    "budgets.max_calls_per_repo": "int",
+    "budgets.max_spend_usd": "number",
+    "repair.max_attempts": "int",
+}
+
+_DISPATCH_LOCK = threading.Lock()
+_DISPATCH_RESERVED_UNTIL = 0.0
+_DISPATCH_SUBMITTED_AT = 0.0
+_REPO_CACHE: dict[str, Any] = {"key": None, "expires": 0.0, "paths": {}}
+_GIT_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+# --------------------------------------------------------------------------- basics
 
 
 def _env(name: str, default: str = "") -> str:
@@ -47,31 +93,112 @@ def _dsn() -> str:
     return _env("CHECK_DSN")
 
 
-def _runs_dir() -> Path:
-    return Path(_env("CHECK_RUNS_DIR", DEFAULT_RUNS_DIR))
-
-
 def _config_path() -> Path:
     return Path(_env("CHECK_CONFIG", DEFAULT_CONFIG_PATH))
 
 
-def _check_cmd() -> list[str]:
-    explicit = _env("CHECK_CMD")
-    if explicit:
-        return [explicit]
-    found = shutil.which("check")
-    if found:
-        return [found]
-    return [str(Path(__file__).resolve().parents[5] / "check" / "src" / "check" / "cli.py")]
-
-
 def _read_toml(path: Path) -> dict:
     try:
-        with open(path, "rb") as f:
-            data = tomllib.load(f)
+        with open(path, "rb") as handle:
+            data = tomllib.load(handle)
         return data if isinstance(data, dict) else {}
     except (OSError, tomllib.TOMLDecodeError):
         return {}
+
+
+def _read_config() -> dict:
+    return _read_toml(_config_path())
+
+
+def _section(cfg: dict, name: str) -> dict:
+    value = cfg.get(name, {})
+    return value if isinstance(value, dict) else {}
+
+
+def _runs_dir() -> Path:
+    explicit = _env("CHECK_RUNS_DIR")
+    if explicit:
+        return Path(explicit)
+    configured = _section(_read_config(), "run").get("dir")
+    if isinstance(configured, str) and configured.strip():
+        return Path(configured)
+    return Path(DEFAULT_RUNS_DIR)
+
+
+def _scan_config() -> dict:
+    return _section(_read_config(), "scan")
+
+
+def _configured_repos(cfg: dict | None = None) -> list[str]:
+    cfg = _read_config() if cfg is None else cfg
+    scan = _section(cfg, "scan")
+    include = [str(item).strip() for item in scan.get("include", []) if str(item).strip()]
+    excluded = {str(item) for item in scan.get("exclude", []) if isinstance(item, str)}
+    inactive = {str(item) for item in scan.get("inactive", []) if isinstance(item, str)}
+    if include:
+        return [name for name in include if name not in excluded and name not in inactive]
+    discovered = _repo_paths()
+    return sorted(name for name in discovered if name not in excluded and name not in inactive)
+
+
+def _mode(cfg: dict, repo: str | None = None) -> str:
+    repair = _section(cfg, "repair")
+    if not bool(repair.get("auto", False)):
+        return "review-only"
+    apply_to = repair.get("apply_to", [])
+    if isinstance(apply_to, list) and repo and repo in {str(item) for item in apply_to}:
+        return "auto-apply"
+    if isinstance(apply_to, list) and apply_to and repo is None and len(apply_to) > 0:
+        return "auto-apply"
+    return "repair-pending"
+
+
+def _safe_error(exc: BaseException) -> str:
+    text = f"{type(exc).__name__}: {exc}"
+    dsn = _dsn()
+    if dsn:
+        text = text.replace(dsn, "<CHECK_DSN>")
+    text = re.sub(r"(?i)(password\s*=\s*)[^\s]+", r"\1***", text)
+    return text[:400]
+
+
+def _unavailable(detail: str, exc: BaseException | None = None) -> dict:
+    if exc is not None:
+        logger.warning("check backend unavailable: %s", _safe_error(exc))
+    payload: dict[str, Any] = {
+        "available": False,
+        "detail": detail,
+        "error": _safe_error(exc) if exc is not None else None,
+    }
+    return payload
+
+
+def _audit(session: Session, *, title: str, detail: str, source_id: str | None = None,
+           metadata: dict[str, Any] | None = None) -> None:
+    """Record an operational action through Mission Control's activity trail.
+
+    Check's action has already succeeded at this point; an audit-write failure
+    is logged and must not turn a completed dispatch/configuration change into
+    a false error response.
+    """
+    try:
+        record_activity(
+            session,
+            event_type="integration_action",
+            title=title,
+            detail=detail,
+            source="check",
+            source_id=source_id,
+            metadata={"integration": "check", **(metadata or {})},
+            provenance="user",
+        )
+        session.commit()
+    except Exception as exc:  # noqa: BLE001 - audit is additive
+        try:
+            session.rollback()
+        except Exception:
+            pass
+        logger.warning("check audit write failed: %s", _safe_error(exc))
 
 
 def _connect():
@@ -81,109 +208,230 @@ def _connect():
     if not dsn:
         raise RuntimeError("CHECK_DSN is not set")
     return psycopg.connect(
-        dsn, options="-c default_transaction_read_only=on", connect_timeout=6
+        dsn,
+        options="-c default_transaction_read_only=on -c statement_timeout=8000",
+        connect_timeout=6,
+        application_name="mission-control-check",
     )
 
 
-def _query(sql: str, args: tuple = ()) -> list[dict]:
-    import psycopg
+def _query(sql: str, args: tuple | list = ()) -> list[dict]:
     from psycopg.rows import dict_row
 
-    with psycopg.connect(
-        _dsn(), options="-c default_transaction_read_only=on", connect_timeout=6
-    ) as conn:
+    with _connect() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
-            cur.execute(sql, args)
-            return [dict(r) for r in cur.fetchall()]
+            cur.execute(sql, tuple(args))
+            return [dict(row) for row in cur.fetchall()]
 
 
-def _status_payload() -> dict:
-    try:
-        rows = _query(
-            "SELECT id, started_at, finished_at, status, ai_cost_usd "
-            "FROM runs ORDER BY started_at DESC LIMIT 1"
-        )
-    except Exception as exc:  # noqa: BLE001 - degraded, not fatal
-        # Client-facing envelope stays stable; the cause is logged server-side
-        # so transient outages are diagnosable instead of silent.
-        logger.warning("check backend unavailable: %s: %s",
-                       type(exc).__name__, str(exc)[:300])
-        return {
-            "available": False,
-            "detail": "Check database is unreachable; showing no invented state.",
-            "error": f"{type(exc).__name__}: {str(exc)[:300]}",
-        }
-    latest = rows[0] if rows else None
-    # PID-aware: a stale lock file from a dead process must not report an
-    # active run. _check_lock() is defined below but resolved at call time.
-    try:
-        active = _check_lock() is not None
-    except Exception:
-        active = (_runs_dir() / ".lock").exists()
-    payload: dict = {
-        "available": True,
-        "detail": "Connected to the Check PostgreSQL ledger (read-only).",
-        "error": None,
-        "active_run": active,
-        "latest_run": latest,
-    }
-    return payload
-
-
-def _parse_cost(value: Any) -> float | None:
+def _ts(value: Any) -> float | None:
     if value is None:
         return None
     try:
-        return float(str(value).split()[0])
-    except (ValueError, IndexError):
+        return float(value)
+    except (TypeError, ValueError):
         return None
 
 
-def _scheduled_state() -> dict:
-    """Read-only view of the registered Windows task. Unknown when unreadable."""
-    if os.name != "nt":
-        return {"supported": False, "reason": "Windows Task Scheduler only"}
+def _as_int(value: Any, default: int | None = 0) -> int | None:
     try:
-        p = subprocess.run(
-            ["schtasks", "/query", "/TN", TASK_NAME, "/FO", "CSV", "/V"],
-            capture_output=True, text=True, timeout=30,
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _bool(value: Any) -> bool:
+    return bool(value) and str(value).lower() not in ("0", "false", "none")
+
+
+def _cost_info(value: Any) -> dict:
+    """Parse Check's honest cost string. Unknown stays unknown (never zero)."""
+    raw = None if value is None else str(value)
+    if raw is None or not raw.strip() or raw.strip().lower() in ("unknown", "n/a", "none"):
+        return {"raw": raw, "usd": None, "measured": False, "agent_steps": None}
+    match = re.match(r"^\s*([0-9]+(?:\.[0-9]+)?)", raw)
+    if not match:
+        return {"raw": raw, "usd": None, "measured": False, "agent_steps": None}
+    try:
+        usd = float(match.group(1))
+    except ValueError:
+        return {"raw": raw, "usd": None, "measured": False, "agent_steps": None}
+    steps_match = re.search(r"over\s+(\d+)\s+agent", raw, re.IGNORECASE)
+    return {
+        "raw": raw,
+        "usd": usd,
+        "measured": True,
+        "agent_steps": int(steps_match.group(1)) if steps_match else None,
+    }
+
+
+def _run_view(row: dict | None) -> dict | None:
+    if not row:
+        return None
+    data = dict(row)
+    started = _ts(data.get("started_at"))
+    finished = _ts(data.get("finished_at"))
+    duration = None
+    if started is not None and finished is not None and finished >= started:
+        duration = round(finished - started, 1)
+    data["duration_s"] = duration
+    data["cost"] = _cost_info(data.get("ai_cost_usd"))
+    return data
+
+
+def _summary_number(summary: dict, key: str, fallback: Any) -> Any:
+    value = summary.get(key)
+    return fallback if value is None else value
+
+
+# ----------------------------------------------------------------- repository access
+
+
+def _discover_repo_paths() -> dict[str, str]:
+    scan = _scan_config()
+    roots = [str(item) for item in scan.get("roots", []) if isinstance(item, str)]
+    excluded = {str(item) for item in scan.get("exclude_dirs", []) if isinstance(item, str)}
+    try:
+        max_depth = int(scan.get("max_depth", 2))
+    except (TypeError, ValueError):
+        max_depth = 2
+    key = (tuple(roots), tuple(sorted(excluded)), max_depth)
+    now = time.time()
+    if _REPO_CACHE.get("key") == key and float(_REPO_CACHE.get("expires", 0)) > now:
+        return dict(_REPO_CACHE.get("paths", {}))
+    found: dict[str, str] = {}
+    for root in roots:
+        root_path = Path(root)
+        if not root_path.is_dir():
+            continue
+        if (root_path / ".git").exists():
+            found.setdefault(root_path.name, str(root_path))
+        for dirpath, dirnames, _ in os.walk(root_path):
+            try:
+                rel = Path(dirpath).relative_to(root_path)
+            except ValueError:
+                continue
+            depth = 0 if str(rel) == "." else len(rel.parts)
+            dirnames[:] = [name for name in dirnames if name not in excluded]
+            if depth >= max_depth:
+                dirnames[:] = []
+                continue
+            for name in list(dirnames):
+                candidate = Path(dirpath) / name
+                if (candidate / ".git").exists():
+                    found.setdefault(name, str(candidate))
+                    dirnames.remove(name)
+    # Configured names whose directory was not under a scan root are still
+    # addressable, but their reachability is reported honestly.
+    include = [str(item) for item in scan.get("include", []) if isinstance(item, str)]
+    for name in include:
+        if name in found:
+            continue
+        for root in roots:
+            candidate = Path(root) / name
+            if candidate.is_dir():
+                found[name] = str(candidate)
+                break
+    _REPO_CACHE.update({"key": key, "expires": now + 20, "paths": found})
+    return found
+
+
+def _repo_paths(force: bool = False) -> dict[str, str]:
+    if force:
+        _REPO_CACHE["expires"] = 0
+    return _discover_repo_paths()
+
+
+def _repo_path(name: str) -> str | None:
+    if not REPO_NAME_RE.match(name or ""):
+        return None
+    return _repo_paths().get(name)
+
+
+def _git(repo_path: str | None, *args: str, timeout: int = 8) -> str | None:
+    if not repo_path:
+        return None
+    try:
+        result = subprocess.run(
+            ["git", "-C", repo_path, *args],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
         )
-        if p.returncode != 0:
-            return {"supported": True, "registered": False,
-                    "detail": (p.stderr or p.stdout).strip()[:300]}
-        lines = [ln for ln in p.stdout.splitlines() if ln.strip()]
-        header = [h.strip('"') for h in lines[0].split('","')] if lines else []
-        row: dict[str, str] = {}
-        if len(lines) > 1:
-            import csv as _csv
-
-            parsed = list(_csv.reader(lines[1:]))
-            if parsed:
-                row = dict(zip(header, parsed[0]))
-        def pick(*names: str) -> str:
-            for n in names:
-                if n in row and row[n]:
-                    return row[n]
-            return ""
-
-        return {
-            "supported": True,
-            "registered": True,
-            "status": pick("Status"),
-            "next_run": pick("Next Run Time"),
-            "last_run": pick("Last Run Time"),
-            "last_result": pick("Last Result"),
-        }
-    except Exception as exc:  # noqa: BLE001 - scheduler visibility is best-effort
-        return {"supported": True, "registered": None,
-                "detail": f"unreadable: {type(exc).__name__}: {exc}"[:200]}
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
 
 
-def _lock_held() -> bool:
+def _git_info(name: str, *, force: bool = False) -> dict:
+    path = _repo_path(name)
+    cached = _GIT_CACHE.get(name)
+    if not force and cached and cached[0] > time.time():
+        return dict(cached[1])
+    info: dict[str, Any] = {
+        "path": path,
+        "branch": None,
+        "head": None,
+        "head_full": None,
+        "dirty": None,
+        "last_commit_at": None,
+        "last_commit_subject": None,
+        "recent_commits": [],
+        "reachable": False,
+    }
+    if path:
+        branch = _git(path, "branch", "--show-current")
+        head = _git(path, "rev-parse", "--short", "HEAD")
+        head_full = _git(path, "rev-parse", "HEAD")
+        status = _git(path, "status", "--porcelain")
+        last = _git(path, "log", "-1", "--format=%ct%x1f%s")
+        commits_raw = _git(
+            path, "log", "-12", "--format=%h%x1f%ct%x1f%an%x1f%s"
+        )
+        recent = []
+        for line in (commits_raw or "").splitlines():
+            parts = line.split("\x1f", 3)
+            if len(parts) == 4:
+                recent.append(
+                    {
+                        "sha": parts[0],
+                        "timestamp": _ts(parts[1]),
+                        "author": parts[2],
+                        "subject": parts[3],
+                    }
+                )
+        info.update(
+            {
+                "branch": branch,
+                "head": head,
+                "head_full": head_full,
+                "dirty": bool(status),
+                "reachable": head_full is not None,
+                "recent_commits": recent,
+            }
+        )
+        if last:
+            last_parts = last.split("\x1f", 1)
+            info["last_commit_at"] = _ts(last_parts[0])
+            info["last_commit_subject"] = last_parts[1] if len(last_parts) > 1 else None
+    _GIT_CACHE[name] = (time.time() + 10, dict(info))
+    return info
+
+
+def _path_exists_relative(repo_path: str | None, rel: str) -> bool:
+    if not repo_path or not rel or rel.startswith(("/", "\\")) or ".." in Path(rel).parts:
+        return False
     try:
-        return (_runs_dir() / ".lock").exists()
+        candidate = (Path(repo_path) / rel).resolve(strict=False)
+        root = Path(repo_path).resolve(strict=False)
+        return is_within(candidate, root) and candidate.is_file()
     except OSError:
         return False
+
+
+# ------------------------------------------------------------------------ reports
 
 
 def _safe_run_dir(run_id: str) -> Path:
@@ -200,7 +448,7 @@ def _report_file(run_id: str, name: str) -> Path:
     if name not in ("summary.json", "SUMMARY.md"):
         raise ValueError(f"unsupported report file: {name!r}")
     path = _safe_run_dir(run_id) / name
-    if not path.is_file():
+    if not is_within(path, _runs_dir()) or not path.is_file():
         raise FileNotFoundError(f"missing report file: {name}")
     return path
 
@@ -209,256 +457,1053 @@ def _per_repo_file(run_id: str, name: str) -> Path:
     if not REPO_NAME_RE.match(name or ""):
         raise ValueError(f"invalid repository name: {name!r}")
     path = _safe_run_dir(run_id) / f"{name}.md"
-    if not path.is_file():
+    if not is_within(path, _runs_dir()) or not path.is_file():
         raise FileNotFoundError(f"missing repository report: {name}")
     return path
 
 
-class RunRequest(BaseModel):
-    repos: list[str] = []
-    review_only: bool = False
-    hours: int | None = None
+def _parse_repo_report(text: str) -> dict:
+    details: dict[str, Any] = {
+        "branch": None,
+        "head": None,
+        "commits": None,
+        "packages": None,
+        "files": None,
+        "lenses": [],
+        "partial": False,
+        "findings": 0,
+        "tests": None,
+    }
+    branch = re.search(r"Branch `([^`]*)`, HEAD `([^`]*)`", text)
+    if branch:
+        details["branch"] = branch.group(1) or None
+        details["head"] = branch.group(2) or None
+    coverage = re.search(
+        r"Commits in window:\s*(\d+)\.\s*Packages reviewed:\s*(\d+),\s*files:\s*(\d+)\.",
+        text,
+    )
+    if coverage:
+        details["commits"] = int(coverage.group(1))
+        details["packages"] = int(coverage.group(2))
+        details["files"] = int(coverage.group(3))
+    lenses = re.search(r"Lenses: ([^\.]+)\.", text)
+    if lenses:
+        details["lenses"] = [part.strip() for part in lenses.group(1).split(",") if part.strip()]
+    details["partial"] = "partial coverage" in text.lower() or "review partial" in text.lower()
+    details["findings"] = len(re.findall(r"^## CHK-[0-9A-F]{12}\b", text, re.MULTILINE))
+    tests = re.search(r"Tests:\s*(\d+) passed,\s*(\d+) failed,\s*(\d+) not run", text)
+    if tests:
+        details["tests"] = {
+            "passed": int(tests.group(1)),
+            "failed": int(tests.group(2)),
+            "not_run": int(tests.group(3)),
+        }
+    return details
 
 
-def _read_check_config() -> dict:
-    return _read_toml(_config_path())
-
-
-def _configured_repos() -> list[str]:
-    cfg = _read_check_config()
-    scan = cfg.get("scan", {}) if isinstance(cfg, dict) else {}
-    include = scan.get("include", [])
-    return [str(r) for r in include if isinstance(r, str)]
-
-
-def _git(repo_path: str, *args: str, timeout: int = 30) -> str | None:
+def _report_metrics(run_id: str | None) -> dict:
+    empty = {
+        "available": False,
+        "reason": "run has no report directory",
+        "summary": None,
+        "repos": {},
+        "partial_repos": [],
+        "files": [],
+    }
+    if not run_id or not RUN_ID_RE.match(run_id):
+        return empty
     try:
-        p = subprocess.run(
-            ["git", "-C", repo_path, *args],
-            capture_output=True, text=True, timeout=timeout,
+        directory = _safe_run_dir(run_id)
+    except ValueError as exc:
+        return {**empty, "reason": str(exc)}
+    if not directory.is_dir():
+        return empty
+    summary_path = directory / "summary.json"
+    if not is_within(summary_path, _runs_dir()) or not summary_path.is_file():
+        return {**empty, "reason": "summary.json is missing"}
+    try:
+        data = json.loads(summary_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {**empty, "reason": f"summary.json unreadable: {type(exc).__name__}"}
+    if not isinstance(data, dict):
+        return {**empty, "reason": "summary.json is not an object"}
+    summary = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    repos_raw = data.get("repos") if isinstance(data.get("repos"), dict) else {}
+    repos: dict[str, dict] = {}
+    partial_repos: list[str] = []
+    for name, body in repos_raw.items():
+        if not isinstance(name, str) or not isinstance(body, str):
+            continue
+        parsed = _parse_repo_report(body)
+        repos[name] = parsed
+        if parsed.get("partial"):
+            partial_repos.append(name)
+    incomplete = summary.get("incomplete", []) if isinstance(summary.get("incomplete"), list) else []
+    for line in incomplete:
+        text = str(line)
+        match = re.match(r"^([A-Za-z0-9][A-Za-z0-9_.-]*):", text)
+        if match and match.group(1) not in partial_repos and "partial" in text.lower():
+            partial_repos.append(match.group(1))
+    files = sorted(
+        path.name
+        for path in directory.iterdir()
+        if path.is_file() and (path.name in ("SUMMARY.md", "summary.json") or path.name.endswith(".md"))
+    )
+    return {
+        "available": True,
+        "reason": None,
+        "summary": summary,
+        "repos": repos,
+        "partial_repos": sorted(set(partial_repos)),
+        "files": files,
+        "incomplete": [str(item) for item in incomplete],
+        "elapsed_s": summary.get("elapsed_s"),
+    }
+
+
+def _report_index(max_runs: int = 200) -> list[dict]:
+    rows = _query(
+        "SELECT * FROM runs ORDER BY started_at DESC LIMIT %s", (max_runs,)
+    )
+    index = []
+    for row in rows:
+        run = _run_view(row)
+        metrics = _report_metrics(str(row.get("id", "")))
+        index.append({"run": run, "metrics": metrics})
+    return index
+
+
+def _latest_review_by_repo(index: list[dict] | None = None) -> dict[str, dict]:
+    latest: dict[str, dict] = {}
+    for entry in index if index is not None else _report_index():
+        metrics = entry["metrics"]
+        for repo, coverage in metrics.get("repos", {}).items():
+            item = latest.setdefault(
+                repo,
+                {
+                    "run": entry["run"],
+                    "coverage": coverage,
+                    "partial": repo in metrics.get("partial_repos", []),
+                    "metrics": metrics,
+                    "successful_run": None,
+                },
+            )
+            if entry["run"].get("status") == "completed" and item["successful_run"] is None:
+                item["successful_run"] = entry["run"]
+    return latest
+
+
+# -------------------------------------------------------------------- scheduler/lock
+
+
+def _scheduled_state() -> dict:
+    if os.name != "nt":
+        return {"supported": False, "reason": "Windows Task Scheduler only"}
+    try:
+        result = subprocess.run(
+            ["schtasks", "/query", "/TN", TASK_NAME, "/FO", "CSV", "/V"],
+            capture_output=True,
+            text=True,
+            timeout=30,
         )
-    except (OSError, subprocess.TimeoutExpired):
+        if result.returncode != 0:
+            return {
+                "supported": True,
+                "registered": False,
+                "task": TASK_NAME,
+                "detail": (result.stderr or result.stdout).strip()[:300],
+            }
+        reader = csv.DictReader(result.stdout.splitlines())
+        row = next(reader, None) or {}
+        last_result = row.get("Last Result", "")
+        last_result_ok = None
+        if last_result not in (None, ""):
+            try:
+                last_result_ok = int(str(last_result).strip()) == 0
+            except ValueError:
+                last_result_ok = False
+        state = str(row.get("Scheduled Task State", ""))
+        task_to_run = row.get("Task To Run") or None
+        if task_to_run:
+            task_to_run = task_to_run.rstrip('"')
+        return {
+            "supported": True,
+            "registered": True,
+            "task": TASK_NAME,
+            "task_path": row.get("TaskName", f"\\{TASK_NAME}"),
+            "enabled": state.strip().lower() == "enabled",
+            "state": state or None,
+            "status": row.get("Status") or None,
+            "next_run": row.get("Next Run Time") or None,
+            "last_run": row.get("Last Run Time") or None,
+            "last_result": last_result or None,
+            "last_result_ok": last_result_ok,
+            "logon_mode": row.get("Logon Mode") or None,
+            "run_as": row.get("Run As User") or None,
+            "task_to_run": task_to_run,
+            "start_in": row.get("Start In") or None,
+        }
+    except Exception as exc:  # noqa: BLE001 - visibility is best-effort
+        return {
+            "supported": True,
+            "registered": None,
+            "task": TASK_NAME,
+            "detail": f"unreadable: {type(exc).__name__}: {exc}"[:200],
+        }
+
+
+def _check_lock() -> dict | None:
+    path = _runs_dir() / ".lock"
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+        age = max(0.0, time.time() - path.stat().st_mtime)
+    except OSError:
         return None
-    if p.returncode != 0:
+    try:
+        pid = int(text.split()[0])
+    except (ValueError, IndexError):
+        return {"held": True, "pid": None, "alive": None, "age_s": round(age, 1)}
+    alive = False
+    try:
+        import psutil
+
+        if psutil.pid_exists(pid):
+            try:
+                parts = psutil.Process(pid).cmdline()
+            except Exception:  # noqa: BLE001 - process detail may be unavailable
+                parts = []
+            looks_like_check = False
+            for index, part in enumerate(parts):
+                name = part.replace("/", "\\").rsplit("\\", 1)[-1].lower()
+                if name in ("check", "check.exe"):
+                    looks_like_check = True
+                    break
+                if part.lower().endswith("check.cli"):
+                    looks_like_check = True
+                    break
+                if part.lower() == "-m" and index + 1 < len(parts) and parts[index + 1].lower() == "check.cli":
+                    looks_like_check = True
+                    break
+                if part.lower().endswith("\\check\\src\\check\\cli.py"):
+                    looks_like_check = True
+                    break
+            # A recycled PID must not resurrect a stale lock. Only treat the
+            # holder as live when process details are unavailable or the
+            # command line looks like Check; otherwise the next run clears it.
+            alive = (not parts) or looks_like_check
+    except Exception:  # noqa: BLE001
+        try:
+            os.kill(pid, 0)
+            alive = True
+        except OSError:
+            alive = False
+    if not alive:
         return None
-    return p.stdout.strip() or None
+    return {"held": True, "pid": pid, "alive": True, "age_s": round(age, 1)}
+
+
+def _stale_lock() -> dict | None:
+    path = _runs_dir() / ".lock"
+    if not path.exists():
+        return None
+    if _check_lock() is not None:
+        return None
+    try:
+        age = max(0.0, time.time() - path.stat().st_mtime)
+    except OSError:
+        age = None
+    return {"path": str(path), "age_s": round(age, 1) if age is not None else None}
+
+
+def _progress_for(run_id: str | None) -> dict:
+    if not run_id or not RUN_ID_RE.match(run_id):
+        return {"available": False}
+    path = _safe_run_dir(run_id) / "progress.json"
+    if not path.is_file():
+        return {"available": False, "note": "Check has not written repository checkpoints yet."}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"available": False, "note": "progress.json is unreadable."}
+    if not isinstance(raw, dict):
+        return {"available": False}
+    done = sorted(name for name, state in raw.items() if state == "done")
+    return {
+        "available": True,
+        "checkpoints_done": len(raw),
+        "repos_done": done,
+        "note": "Check records per-repository completion, not a progress percentage.",
+    }
+
+
+# ------------------------------------------------------------------------ attention
+
+
+def _attention_items(*, schedule: dict | None = None, latest: dict | None = None) -> list[dict]:
+    items: list[dict] = []
+    schedule = schedule if schedule is not None else _scheduled_state()
+    try:
+        critical = _query(
+            "SELECT id, repo, title, severity, status FROM findings "
+            "WHERE status IN ('OPEN','BLOCKED') AND severity IN ('CRITICAL','HIGH') "
+            "ORDER BY CASE severity WHEN 'CRITICAL' THEN 0 ELSE 1 END, last_seen DESC LIMIT 3"
+        )
+        for finding in critical:
+            items.append(
+                {
+                    "severity": "critical" if finding["severity"] == "CRITICAL" else "warning",
+                    "kind": "high_severity_open",
+                    "text": f"{finding['severity']} {str(finding['status']).lower()} finding {finding['id']} in {finding['repo']}: {finding['title']}"[:240],
+                    "tab": "findings",
+                    "filter": {"repo": finding["repo"], "severity": finding["severity"]},
+                }
+            )
+        pending = _query(
+            "SELECT count(*) AS n FROM findings WHERE status='PENDING_APPLICATION'"
+        )
+        if pending and int(pending[0].get("n") or 0):
+            items.append(
+                {
+                    "severity": "warning",
+                    "kind": "pending_repairs",
+                    "text": f"{int(pending[0]['n'])} independently verified repair(s) await application.",
+                    "tab": "repairs",
+                    "filter": {"state": "pending"},
+                }
+            )
+        if latest is None:
+            latest_rows = _query(
+                "SELECT id, status, started_at, finished_at FROM runs ORDER BY started_at DESC LIMIT 1"
+            )
+            latest = latest_rows[0] if latest_rows else None
+        if latest:
+            status = str(latest.get("status", ""))
+            if status not in ("completed", "running"):
+                items.append(
+                    {
+                        "severity": "critical",
+                        "kind": "latest_run_failed",
+                        "text": f"Latest Check execution {latest['id']} ended {status}.",
+                        "tab": "history",
+                        "filter": {"status": status},
+                    }
+                )
+            if status == "running" and _check_lock() is None:
+                items.append(
+                    {
+                        "severity": "warning",
+                        "kind": "run_without_lock",
+                        "text": f"Run {latest['id']} is marked running but holds no single-run lock.",
+                        "tab": "history",
+                        "filter": {"status": "running"},
+                    }
+                )
+        stale = _stale_lock()
+        if stale:
+            items.append(
+                {
+                    "severity": "info",
+                    "kind": "stale_lock",
+                    "text": "A stale Check lock file is present; the next Check run will treat it as dead and continue.",
+                    "tab": "settings",
+                    "filter": {},
+                }
+            )
+        if latest:
+            metrics = _report_metrics(str(latest.get("id", "")))
+            if metrics.get("available") and metrics.get("partial_repos"):
+                repos = metrics["partial_repos"]
+                items.append(
+                    {
+                        "severity": "info",
+                        "kind": "partial_coverage",
+                        "text": f"Latest execution recorded partial review coverage for {len(repos)} repository(ies): {', '.join(repos[:4])}{'…' if len(repos) > 4 else ''}.",
+                        "tab": "repositories",
+                        "filter": {"review_status": "partial"},
+                    }
+                )
+            budget_lines = [
+                line for line in metrics.get("incomplete", [])
+                if "budget" in line.lower() or "deadline" in line.lower() or "timed out" in line.lower()
+            ]
+            if budget_lines:
+                items.append(
+                    {
+                        "severity": "warning",
+                        "kind": "execution_limit",
+                        "text": f"Latest execution hit an execution limit ({len(budget_lines)} recorded event(s)); coverage is partial.",
+                        "tab": "history",
+                        "filter": {},
+                    }
+                )
+        if schedule.get("registered") and schedule.get("last_result_ok") is False:
+            items.append(
+                {
+                    "severity": "critical",
+                    "kind": "scheduler_failure",
+                    "text": f"Windows Task Scheduler last result for '{TASK_NAME}' was {schedule.get('last_result')}.",
+                    "tab": "settings",
+                    "filter": {},
+                }
+            )
+        cfg = _read_config()
+        ai = _section(cfg, "ai")
+        apply_to = _section(cfg, "repair").get("apply_to", [])
+        if isinstance(apply_to, list) and "check" in {str(item).lower() for item in apply_to}:
+            items.append(
+                {
+                    "severity": "critical",
+                    "kind": "self_application_authority",
+                    "text": "Check's repair.apply_to includes 'check'. Remove this self-application authority before any run.",
+                    "tab": "settings",
+                    "filter": {},
+                }
+            )
+        if not str(ai.get("backend", "")).strip():
+            items.append(
+                {
+                    "severity": "warning",
+                    "kind": "ai_route_missing",
+                    "text": "Check has no AI execution backend configured.",
+                    "tab": "settings",
+                    "filter": {},
+                }
+            )
+    except Exception as exc:  # noqa: BLE001 - attention is additive, not fatal
+        logger.warning("check attention query failed: %s", _safe_error(exc))
+    return items
+
+
+# ------------------------------------------------------------------ finding/repair views
+
+
+def _repair_state(row: dict) -> str:
+    status = str(row.get("status", ""))
+    if status == "FIXED_VERIFIED":
+        return "applied"
+    if status == "PENDING_APPLICATION":
+        return "pending"
+    if status == "FIXED_UNVERIFIED":
+        return "unverified"
+    if status == "BLOCKED":
+        return "blocked"
+    if int(row.get("attempts") or 0) > 0:
+        return "failed"
+    return "none"
+
+
+def _finding_view(row: dict) -> dict:
+    data = dict(row)
+    state = _repair_state(data)
+    data["repair_state"] = state
+    data["repair_verified"] = state in ("pending", "applied")
+    data["repair_applied"] = state == "applied"
+    data["is_design_question"] = _bool(data.get("design_question"))
+    data["is_high_confidence"] = str(data.get("confidence", "")).lower() == "high"
+    data["is_low_confidence"] = str(data.get("confidence", "")).lower() == "low"
+    data["status_history_available"] = False
+    return data
+
+
+def _repair_view(row: dict) -> dict:
+    data = _finding_view(row)
+    state = data["repair_state"]
+    data.update(
+        {
+            "state": state,
+            "verified": state in ("pending", "applied"),
+            "applied": state == "applied",
+            # The repair branch is discovered from the candidate commit in the
+            # repository; finding.run_id may point to an earlier observation.
+            "candidate_branch": None,
+            "baseline_revision": data.get("rev"),
+            "repair_revision": data.get("repair_commit"),
+            "summary": (data.get("repair_note") or "")[:1000],
+            "verification": (data.get("verify_note") or "")[:1000],
+        }
+    )
+    return data
+
+
+def _repair_candidate_clause() -> str:
+    return (
+        "(repair_commit IS NOT NULL OR attempts > 0 OR status IN "
+        "('FIXED_UNVERIFIED','PENDING_APPLICATION','FIXED_VERIFIED','BLOCKED'))"
+    )
+
+
+def _repair_counts() -> dict:
+    try:
+        rows = _query(f"SELECT status, attempts FROM findings WHERE {_repair_candidate_clause()}")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("check repair counts failed: %s", _safe_error(exc))
+        return {
+            "verified": None,
+            "applied": None,
+            "pending": None,
+            "unverified": None,
+            "failed": None,
+            "blocked": None,
+            "available": False,
+        }
+    counts = {
+        "verified": 0,
+        "applied": 0,
+        "pending": 0,
+        "unverified": 0,
+        "failed": 0,
+        "blocked": 0,
+        "available": True,
+    }
+    for row in rows:
+        state = _repair_state(row)
+        if state == "none":
+            continue
+        counts[state] = counts.get(state, 0) + 1
+        if state in ("pending", "applied"):
+            counts["verified"] += 1
+    return counts
+
+
+def _findings_counts() -> dict:
+    counts = {
+        "total": 0,
+        "open": 0,
+        "blocked": 0,
+        "pending": 0,
+        "applied": 0,
+        "high_confidence_open": 0,
+        "design_questions": 0,
+        "low_confidence_open": 0,
+        "by_status": {},
+        "by_severity": {},
+        "available": True,
+    }
+    try:
+        for row in _query(
+            "SELECT status, severity, confidence, design_question, count(*) AS n "
+            "FROM findings GROUP BY status, severity, confidence, design_question"
+        ):
+            n = int(row.get("n") or 0)
+            status = str(row.get("status", ""))
+            severity = str(row.get("severity", ""))
+            counts["total"] += n
+            counts["by_status"][status] = counts["by_status"].get(status, 0) + n
+            counts["by_severity"][severity] = counts["by_severity"].get(severity, 0) + n
+            if status == "OPEN":
+                counts["open"] += n
+                if _bool(row.get("design_question")):
+                    counts["design_questions"] += n
+                else:
+                    if str(row.get("confidence", "")).lower() == "high":
+                        counts["high_confidence_open"] += n
+                    if str(row.get("confidence", "")).lower() == "low":
+                        counts["low_confidence_open"] += n
+            if status == "BLOCKED":
+                counts["blocked"] += n
+            if status == "PENDING_APPLICATION":
+                counts["pending"] += n
+            if status == "FIXED_VERIFIED":
+                counts["applied"] += n
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("check finding counts failed: %s", _safe_error(exc))
+        counts["available"] = False
+    return counts
+
+
+# ----------------------------------------------------------------------- API models
+
+
+class RunDispatch(BaseModel):
+    repos: list[str] = Field(default_factory=list)
+    review_only: bool = False
+    hours: int | None = Field(default=None, ge=1, le=720)
+    allow_apply: bool = False
+
+
+class ConfigUpdate(BaseModel):
+    values: dict[str, Any] = Field(default_factory=dict)
+
+
+# -------------------------------------------------------------------------- status
 
 
 @router.get("/status")
 def status() -> dict:
-    """Availability, latest run, active-run flag, schedule visibility, config."""
-    base = _status_payload()
-    if base.get("available"):
-        base["attention"] = _attention_items()
-    else:
-        base["attention"] = []
-    cfg = _read_check_config()
-    ai = cfg.get("ai", {}) if isinstance(cfg, dict) else {}
-    window = cfg.get("window", {}) if isinstance(cfg, dict) else {}
-    budgets = cfg.get("budgets", {}) if isinstance(cfg, dict) else {}
-    repair = cfg.get("repair", {}) if isinstance(cfg, dict) else {}
-    base["configuration"] = {
+    """Availability, active run, latest ledger row, schedule and configuration."""
+    try:
+        rows = _query(
+            "SELECT * FROM runs ORDER BY started_at DESC LIMIT 1"
+        )
+    except Exception as exc:  # noqa: BLE001
+        payload = _unavailable("Check database is unreachable; showing no invented state.", exc)
+        payload.update(
+            {
+                "active_run": None,
+                "latest_run": None,
+                "configuration": _configuration_summary(_read_config()),
+                "schedule": _scheduled_state(),
+                "attention": [],
+                "dispatch_pending": False,
+            }
+        )
+        return payload
+    latest = _run_view(rows[0] if rows else None)
+    lock = _check_lock()
+    cfg = _read_config()
+    schedule_state = _scheduled_state()
+    run_id = None
+    if latest and str(latest.get("status")) == "running":
+        run_id = str(latest.get("id"))
+    dispatch_pending = time.time() < _DISPATCH_RESERVED_UNTIL
+    if dispatch_pending and lock:
+        dispatch_pending = False
+    if dispatch_pending and latest and _DISPATCH_SUBMITTED_AT:
+        latest_started = _ts(latest.get("started_at"))
+        if latest_started is not None and latest_started >= _DISPATCH_SUBMITTED_AT - 2:
+            dispatch_pending = False
+    return {
+        "available": True,
+        "detail": "Connected to the Check PostgreSQL ledger (read-only).",
+        "error": None,
+        "active_run": lock,
+        "dispatch_pending": dispatch_pending,
+        "stale_lock": _stale_lock(),
+        "latest_run": latest,
+        "progress": _progress_for(run_id) if run_id else {"available": False},
+        "configuration": _configuration_summary(cfg),
+        "schedule": schedule_state,
+        "attention": _attention_items(schedule=schedule_state, latest=latest),
+    }
+
+
+def _configuration_summary(cfg: dict) -> dict:
+    ai = _section(cfg, "ai")
+    window = _section(cfg, "window")
+    budgets = _section(cfg, "budgets")
+    repair = _section(cfg, "repair")
+    scan = _section(cfg, "scan")
+    return {
         "hours": window.get("hours", 48),
-        "backend": (cfg.get("store", {}) or {}).get("backend", "postgres")
-        if isinstance(cfg, dict) else "postgres",
-        "model": ai.get("model", ""),
+        "mode": _mode(cfg),
         "repair_auto": bool(repair.get("auto", False)),
-        "apply_to": repair.get("apply_to", []),
-        "mode": ("repair-pending" if repair.get("auto", False)
-                 else "review-only") if not repair.get("apply_to") else "auto-apply",
+        "apply_to": repair.get("apply_to", []) if isinstance(repair.get("apply_to", []), list) else [],
+        "model": ai.get("model", ""),
+        "backend": ai.get("backend", ""),
+        "configured_repositories": len(_configured_repos(cfg)),
         "budgets": {
-            "max_calls": (cfg.get("ai", {}) or {}).get("max_calls", 0),
+            "max_calls": ai.get("max_calls", 0),
             "max_review_calls": budgets.get("max_review_calls", 0),
             "max_repair_calls": budgets.get("max_repair_calls", 0),
             "max_verify_calls": budgets.get("max_verify_calls", 0),
+            "max_calls_per_repo": budgets.get("max_calls_per_repo", 0),
             "max_spend_usd": budgets.get("max_spend_usd", 0),
         },
+        "scan_roots": scan.get("roots", []),
+        "config_path": str(_config_path()),
     }
-    base["schedule"] = _scheduled_state()
-    return base
 
 
-def _attention_items() -> list[dict]:
-    """Things that genuinely require author attention. Empty is a valid result."""
-    items: list[dict] = []
-    try:
-        crit = _query(
-            "SELECT id, repo, title FROM findings WHERE status='OPEN' "
-            "AND severity IN ('CRITICAL') ORDER BY last_seen DESC LIMIT 5"
-        )
-        for f in crit:
-            items.append({"kind": "critical_open",
-                          "text": f"CRITICAL open finding {f['id']} in {f['repo']}: {f['title']}"[:200]})
-        pending = _query(
-            "SELECT count(*) AS n FROM findings WHERE status='PENDING_APPLICATION'"
-        )
-        if pending and pending[0].get("n"):
-            items.append({"kind": "pending_repairs",
-                          "text": f"{pending[0]['n']} verified repairs await application (repair-pending)"})
-        failed = _query(
-            "SELECT id, status, finished_at FROM runs WHERE status NOT IN ('completed') "
-            "ORDER BY started_at DESC LIMIT 1"
-        )
-        if failed:
-            items.append({"kind": "run_failed",
-                          "text": f"latest run {failed[0]['id']} ended {failed[0]['status']}"})
-    except Exception:
-        pass
-    return items
+# ------------------------------------------------------------------------ overview
 
 
 @router.get("/overview")
 def overview() -> dict:
-    """One-screen numbers: latest run, findings, repairs, cost."""
+    """Outcome measures for the latest execution plus current ledger totals."""
     try:
-        runs = _query(
-            "SELECT id, started_at, finished_at, status, hours, repos_discovered, repos_reviewed, "
-            "findings, fixed_verified, pending, unresolved, "
-            "tests_passed, tests_failed, ai_calls, ai_cost_usd "
-            "FROM runs ORDER BY started_at DESC LIMIT 1"
+        latest_rows = _query("SELECT * FROM runs ORDER BY started_at DESC LIMIT 1")
+        finished_rows = _query(
+            "SELECT * FROM runs WHERE finished_at IS NOT NULL ORDER BY started_at DESC LIMIT 1"
+        )
+        cost_rows = _query("SELECT started_at, ai_cost_usd FROM runs")
+        findings = _query(
+            "SELECT * FROM findings ORDER BY "
+            "CASE status WHEN 'BLOCKED' THEN 0 WHEN 'OPEN' THEN 1 "
+            "WHEN 'PENDING_APPLICATION' THEN 2 ELSE 3 END, last_seen DESC LIMIT 6"
+        )
+        repairs = _query(
+            f"SELECT * FROM findings WHERE {_repair_candidate_clause()} "
+            "ORDER BY CASE status WHEN 'PENDING_APPLICATION' THEN 0 "
+            "WHEN 'FIXED_VERIFIED' THEN 1 WHEN 'BLOCKED' THEN 2 ELSE 3 END, "
+            "last_seen DESC LIMIT 6"
         )
     except Exception as exc:  # noqa: BLE001
-        return {"available": False, "detail": "Check database is unreachable.",
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
-    latest = runs[0] if runs else None
-    counts = {"by_status": {}, "by_severity": {}}
-    try:
-        for r in _query("SELECT status, count(*) AS n FROM findings GROUP BY status"):
-            counts["by_status"][str(r["status"])] = int(r["n"] or 0)
-        for r in _query("SELECT severity, count(*) AS n FROM findings GROUP BY severity"):
-            counts["by_severity"][str(r["severity"])] = int(r["n"] or 0)
-    except Exception:
-        counts = {"by_status": {}, "by_severity": {}}
-    total_cost, measured = 0.0, 0
-    try:
-        for r in _query("SELECT ai_cost_usd FROM runs"):
-            c = _parse_cost(r.get("ai_cost_usd"))
-            if c is not None:
-                total_cost += c
-                measured += 1
-    except Exception:
-        pass
+        return _unavailable("Check database is unreachable; no overview state is invented.", exc)
+
+    latest = _run_view(latest_rows[0] if latest_rows else None)
+    latest_finished = _run_view(finished_rows[0] if finished_rows else None)
+    schedule_state = _scheduled_state()
+    execution = latest_finished or latest
+    metrics = _report_metrics(str(execution.get("id"))) if execution else _report_metrics(None)
+    counts = _findings_counts()
+    repairs_counts = _repair_counts()
+    total_measured = 0.0
+    total_unknown = 0
+    today_measured = 0.0
+    today_unknown = 0
+    today_start = time.mktime(datetime.now().astimezone().replace(
+        hour=0, minute=0, second=0, microsecond=0
+    ).timetuple())
+    for row in cost_rows:
+        info = _cost_info(row.get("ai_cost_usd"))
+        if info["measured"]:
+            total_measured += float(info["usd"] or 0)
+        else:
+            total_unknown += 1
+        started = _ts(row.get("started_at"))
+        if started is not None and started >= today_start:
+            if info["measured"]:
+                today_measured += float(info["usd"] or 0)
+            else:
+                today_unknown += 1
+    latest_info = _cost_info(execution.get("ai_cost_usd")) if execution else None
+    summary = metrics.get("summary") or {}
+    totals = {
+        "repositories_discovered": _summary_number(summary, "repos_discovered", execution.get("repos_discovered") if execution else None),
+        "repositories_with_changes": summary.get("repos_with_changes"),
+        "repositories_reviewed": _summary_number(summary, "repos_reviewed", execution.get("repos_reviewed") if execution else None),
+        "repositories_partial": len(metrics.get("partial_repos", [])),
+        "commits_reviewed": summary.get("commits_reviewed"),
+        "files_reviewed": summary.get("files_reviewed"),
+        "findings_discovered": _summary_number(summary, "findings", execution.get("findings") if execution else None),
+        "tests_passed": _summary_number(summary, "tests_passed", execution.get("tests_passed") if execution else None),
+        "tests_failed": _summary_number(summary, "tests_failed", execution.get("tests_failed") if execution else None),
+        "tests_not_run": _summary_number(summary, "tests_notrun", execution.get("tests_notrun") if execution else None),
+        "ai_calls": _summary_number(summary, "ai_calls", execution.get("ai_calls") if execution else None),
+        "duration_s": summary.get("elapsed_s") if summary.get("elapsed_s") is not None else (execution.get("duration_s") if execution else None),
+        "confirmed_defects": counts.get("high_confidence_open", 0),
+        "design_questions": counts.get("design_questions", 0),
+        "unresolved": counts.get("open", 0) + counts.get("blocked", 0),
+        "verified_repairs": repairs_counts.get("verified"),
+        "pending_applications": repairs_counts.get("pending"),
+        "applied_repairs": repairs_counts.get("applied"),
+        "blocked_repairs": repairs_counts.get("blocked"),
+        "failed_repairs": repairs_counts.get("failed"),
+    }
     return {
         "available": True,
+        "detail": "Latest completed Check execution and live ledger totals.",
         "latest_run": latest,
+        "latest_finished_run": latest_finished,
+        "latest_run_is_active": bool(latest and latest_finished and latest.get("id") != latest_finished.get("id")),
+        "report": {
+            "available": metrics.get("available"),
+            "reason": metrics.get("reason"),
+            "partial_repos": metrics.get("partial_repos", []),
+            "incomplete": metrics.get("incomplete", []),
+            "files": metrics.get("files", []),
+        },
         "counts": counts,
-        "repairs": _repair_counts(),
-        "cost": {"total_measured": round(total_cost, 4), "runs_measured": measured,
-                 "note": "unknown costs are excluded, never zero-filled"},
-        "attention": _attention_items(),
+        "repairs": repairs_counts,
+        "totals": totals,
+        "cost": {
+            "latest": latest_info,
+            "today": {
+                "measured_usd": round(today_measured, 4),
+                "unknown_runs": today_unknown,
+            },
+            "total": {
+                "measured_usd": round(total_measured, 4),
+                "unknown_runs": total_unknown,
+                "runs": len(cost_rows),
+            },
+            "note": "Measured values come from Check's own run records. Unknown costs are excluded, never zero-filled.",
+        },
+        "recent_findings": [_finding_view(row) for row in findings],
+        "recent_repairs": [_repair_view(row) for row in repairs],
+        "attention": _attention_items(schedule=schedule_state, latest=latest),
+        "schedule": schedule_state,
     }
 
 
-def _repair_counts() -> dict:
-    """Repair states over actual repair candidates (repair_commit present).
+# -------------------------------------------------------------------- repositories
 
-    Consistent with GET /repairs, which only lists findings that have a
-    repair commit. OPEN findings without a repair attempt are not failures;
-    they are simply unrepaired, so they must not inflate the failed count.
-    """
+
+def _review_status(review: dict | None, enabled: bool, open_findings: int) -> str:
+    if not enabled:
+        return "disabled"
+    if review and (review.get("partial") or review.get("run", {}).get("status") != "completed"):
+        return "partial"
+    if review:
+        return "reviewed"
+    return "not_reviewed"
+
+
+def _repo_item(name: str, cfg: dict, aggregate: dict, reviews: dict, *, force_git: bool = False) -> dict:
+    scan = _section(cfg, "scan")
+    include = [str(item) for item in scan.get("include", []) if isinstance(item, str)]
+    excluded = {str(item) for item in scan.get("exclude", []) if isinstance(item, str)}
+    inactive = {str(item) for item in scan.get("inactive", []) if isinstance(item, str)}
+    enabled = name not in excluded and name not in inactive and (not include or name in include)
+    git = _git_info(name, force=force_git)
+    review = reviews.get(name)
+    agg = aggregate.get(name, {})
+    open_n = int(agg.get("open_n") or 0)
+    return {
+        "name": name,
+        "path": git.get("path"),
+        "branch": git.get("branch"),
+        "head": git.get("head"),
+        "head_full": git.get("head_full"),
+        "dirty": git.get("dirty"),
+        "reachable": git.get("reachable", False),
+        "enabled": enabled,
+        "configured": name in include if include else enabled,
+        "included": name in include if include else enabled,
+        "mode": _mode(cfg, name),
+        "priority": None,
+        "priority_note": "Check has no repository priority field; no priority is invented.",
+        "last_review": review.get("run", {}).get("started_at") if review else None,
+        "last_review_run": review.get("run", {}).get("id") if review else None,
+        "last_review_status": review.get("run", {}).get("status") if review else None,
+        "last_successful_review": (
+            review.get("successful_run", {}).get("started_at") if review else None
+        ),
+        "review_status": _review_status(review, enabled, open_n),
+        "coverage": review.get("coverage") if review else None,
+        "recent_activity": {
+            "last_commit_at": git.get("last_commit_at"),
+            "last_commit_subject": git.get("last_commit_subject"),
+        },
+        "open_findings": open_n,
+        "pending_repairs": int(agg.get("pending_n") or 0),
+        "applied_repairs": int(agg.get("applied_n") or 0),
+        "failed_repairs": int(agg.get("failed_n") or 0),
+        "blocked_repairs": int(agg.get("blocked_n") or 0),
+        "last_seen": agg.get("last_seen"),
+        "latest_execution_cost": None,
+        "latest_execution_cost_note": "Check records cost per execution, not per repository.",
+        "operational_status": "reachable" if git.get("reachable") else "unreachable",
+    }
+
+
+def _repo_aggregate() -> dict:
     try:
         rows = _query(
-            "SELECT status, attempts FROM findings WHERE repair_commit IS NOT NULL")
-    except Exception:
-        return {"verified": 0, "applied": 0, "pending": 0, "failed": 0, "blocked": 0}
-    counts = {"verified": 0, "applied": 0, "pending": 0, "failed": 0, "blocked": 0}
-    for r in rows:
-        status = str(r.get("status", ""))
-        attempts = int(r.get("attempts") or 0)
-        if status == "FIXED_VERIFIED":
-            counts["applied"] += 1
-            counts["verified"] += 1
-        elif status == "PENDING_APPLICATION":
-            counts["pending"] += 1
-            counts["verified"] += 1
-        elif status == "BLOCKED":
-            counts["blocked"] += 1
-        elif attempts > 0:
-            counts["failed"] += 1
-    return counts
+            "SELECT repo, "
+            "count(*) FILTER (WHERE status='OPEN') AS open_n, "
+            "count(*) FILTER (WHERE status='PENDING_APPLICATION') AS pending_n, "
+            "count(*) FILTER (WHERE status='FIXED_VERIFIED') AS applied_n, "
+            "count(*) FILTER (WHERE status='BLOCKED') AS blocked_n, "
+            "count(*) FILTER (WHERE status='OPEN' AND attempts > 0) AS failed_n, "
+            "max(last_seen) AS last_seen "
+            "FROM findings GROUP BY repo"
+        )
+        return {str(row["repo"]): row for row in rows if row.get("repo")}
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("check repository aggregate failed: %s", _safe_error(exc))
+        return {}
 
 
 @router.get("/repositories")
-def repositories(q: str = Query(default=""), mode: str = Query(default=""),
-                 has_unresolved: bool | None = Query(default=None),
-                 limit: int = Query(default=100, ge=1, le=500),
-                 offset: int = Query(default=0, ge=0)) -> dict:
-    """Configured repos merged with live git state and ledger aggregates."""
-    try:
-        names = _configured_repos()
-    except Exception as exc:  # noqa: BLE001
-        return {"available": False, "detail": "Check configuration unreadable.",
-                "error": f"{type(exc).__name__}: {str(exc)[:200]}", "items": [], "total": 0}
-    try:
-        agg = {r["repo"]: r for r in _query(
-            "SELECT repo, count(*) FILTER (WHERE status='OPEN') AS open_n, "
-            "count(*) FILTER (WHERE status='PENDING_APPLICATION') AS pending_n, "
-            "max(last_seen) AS last_seen FROM findings GROUP BY repo")}
-    except Exception:
-        agg = {}
-    items = []
-    for name in names:
-        path = str(Path(r"C:\Projects") / name)
-        branch = _git(path, "branch", "--show-current")
-        head = _git(path, "rev-parse", "--short", "HEAD")
-        configured = {"mode": "repair-pending"}
-        a = agg.get(name, {})
-        items.append({
-            "name": name, "path": path, "branch": branch, "head": head,
-            "configured": True, "mode": configured["mode"],
-            "open_findings": int(a.get("open_n") or 0),
-            "pending_repairs": int(a.get("pending_n") or 0),
-            "last_seen": a.get("last_seen"),
-            "reachable": branch is not None,
-        })
+def repositories(
+    q: str = Query(default=""),
+    mode: str = Query(default=""),
+    review_status: str = Query(default=""),
+    has_unresolved: bool | None = Query(default=None),
+    enabled: bool | None = Query(default=None),
+    include_disabled: bool = Query(default=False),
+    sort: str = Query(default="name"),
+    direction: str = Query(default="asc"),
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> dict:
+    """Repositories Check can see; excluded entries are opt-in to keep reads light."""
+    cfg = _read_config()
+    if not cfg:
+        return {
+            **_unavailable("Check configuration is unreadable."),
+            "items": [],
+            "total": 0,
+            "note": "Repository paths and modes come from Check's TOML configuration.",
+        }
+    discovered = _repo_paths()
+    configured = _configured_repos(cfg)
+    all_names = sorted(set(discovered) | set(configured))
+    scan = _section(cfg, "scan")
+    include = [str(item) for item in scan.get("include", []) if isinstance(item, str)]
+    excluded = {str(item) for item in scan.get("exclude", []) if isinstance(item, str)}
+    inactive = {str(item) for item in scan.get("inactive", []) if isinstance(item, str)}
+
+    def repo_enabled(name: str) -> bool:
+        return name not in excluded and name not in inactive and (not include or name in include)
+
+    if not include_disabled:
+        all_names = [name for name in all_names if repo_enabled(name)]
+    aggregate = _repo_aggregate()
+    reviews = _latest_review_by_repo()
+    items = [_repo_item(name, cfg, aggregate, reviews) for name in all_names]
     if q:
-        ql = q.lower()
-        items = [i for i in items if ql in i["name"].lower()]
+        query = q.lower()
+        items = [item for item in items if query in item["name"].lower()]
     if mode:
-        items = [i for i in items if i["mode"] == mode]
+        items = [item for item in items if item["mode"] == mode]
+    if review_status:
+        items = [item for item in items if item["review_status"] == review_status]
     if has_unresolved is not None:
-        items = [i for i in items
-                 if (i["open_findings"] > 0) == has_unresolved]
+        items = [item for item in items if (item["open_findings"] > 0) == has_unresolved]
+    if enabled is not None:
+        items = [item for item in items if item["enabled"] == enabled]
+    sort_key = sort if sort in {
+        "name", "open_findings", "pending_repairs", "applied_repairs",
+        "last_review", "review_status", "mode",
+    } else "name"
+    reverse = direction.lower() == "desc"
+
+    def key(item: dict):
+        value = item.get(sort_key)
+        if value is None:
+            value = "" if sort_key in ("name", "review_status", "mode", "last_review") else -1
+        return value
+
+    items.sort(key=key, reverse=reverse)
     total = len(items)
-    return {"available": True, "items": items[offset:offset + limit], "total": total,
-            "limit": limit, "offset": offset}
+    return {
+        "available": True,
+        "items": items[offset:offset + limit],
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "include_disabled": include_disabled,
+        "note": "Priority is not a Check field. Per-repository cost is not recorded by Check. Excluded repositories are hidden by default.",
+    }
 
 
 @router.get("/repositories/{name}")
 def repository_detail(name: str) -> dict:
     if not REPO_NAME_RE.match(name or ""):
         raise HTTPException(status_code=422, detail="invalid repository name")
-    if name not in _configured_repos():
-        raise HTTPException(status_code=404, detail="repository is not in Check's configured set")
-    path = str(Path(r"C:\Projects") / name)
-    log = _git(path, "log", "--oneline", "-8")
-    commits = log.splitlines() if log else []
+    cfg = _read_config()
+    discovered = _repo_paths()
+    if name not in discovered and name not in _configured_repos(cfg):
+        # A finding may retain a repository that has since been removed from
+        # configuration. That is still a real ledger record and worth showing.
+        try:
+            exists = _query("SELECT 1 FROM findings WHERE repo=%s LIMIT 1", (name,))
+        except Exception as exc:  # noqa: BLE001
+            return _unavailable("Check database is unreachable.", exc)
+        if not exists:
+            raise HTTPException(status_code=404, detail="repository is not known to Check")
+    aggregate = _repo_aggregate()
+    reviews = _latest_review_by_repo()
+    item = _repo_item(name, cfg, aggregate, reviews, force_git=True)
     try:
         findings = _query(
-            "SELECT id, severity, status, title, path, check_key, confidence, lens, "
-            "first_seen, last_seen, attempts FROM findings WHERE repo=%s "
-            "ORDER BY last_seen DESC LIMIT 50", (name,))
+            "SELECT * FROM findings WHERE repo=%s ORDER BY last_seen DESC LIMIT 100",
+            (name,),
+        )
         repairs = _query(
-            "SELECT id, status, title, repair_commit, substr(COALESCE(repair_note,''),1,300) AS repair_note, "
-            "substr(COALESCE(verify_note,''),1,300) AS verify_note FROM findings "
-            "WHERE repo=%s AND repair_commit IS NOT NULL ORDER BY last_seen DESC LIMIT 50", (name,))
+            f"SELECT * FROM findings WHERE repo=%s AND {_repair_candidate_clause()} "
+            "ORDER BY last_seen DESC LIMIT 100",
+            (name,),
+        )
+        finding_runs = _query(
+            "SELECT DISTINCT run_id FROM findings WHERE repo=%s AND run_id IS NOT NULL "
+            "ORDER BY run_id DESC LIMIT 50",
+            (name,),
+        )
     except Exception as exc:  # noqa: BLE001
-        return {"available": False, "detail": "Check database is unreachable.",
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
-    return {"available": True, "name": name, "path": path,
-            "branch": _git(path, "branch", "--show-current"),
-            "head": _git(path, "rev-parse", "--short", "HEAD"),
-            "recent_commits": commits, "findings": findings, "repairs": repairs}
+        return _unavailable("Check database is unreachable.", exc)
+    index = _report_index(max_runs=100)
+    history = []
+    seen_runs = set()
+    for entry in index:
+        metrics = entry["metrics"]
+        if name in metrics.get("repos", {}) or name in metrics.get("partial_repos", []):
+            run = entry["run"]
+            history.append(
+                {
+                    "run": run,
+                    "coverage": metrics["repos"].get(name),
+                    "partial": name in metrics.get("partial_repos", []),
+                }
+            )
+            seen_runs.add(run.get("id"))
+    for row in finding_runs:
+        run_id = row.get("run_id")
+        if not run_id or run_id in seen_runs:
+            continue
+        run_rows = _query("SELECT * FROM runs WHERE id=%s", (run_id,))
+        if run_rows:
+            history.append({"run": _run_view(run_rows[0]), "coverage": None, "partial": False})
+    history.sort(key=lambda entry: entry["run"].get("started_at") or 0, reverse=True)
+    report_links = [
+        {"run_id": entry["run"]["id"], "report": f"/api/check/reports/{entry['run']['id']}"}
+        for entry in history[:10]
+    ]
+    lock = _check_lock()
+    blockers = []
+    if not item["enabled"]:
+        blockers.append("Repository is excluded or not included in Check's configured set.")
+    if not item["reachable"]:
+        blockers.append("Repository path is missing or not a readable Git working tree.")
+    if lock:
+        blockers.append(f"A Check run is already active (pid {lock.get('pid')}).")
+    return {
+        "available": True,
+        "repository": item,
+        "recent_commits": _git_info(name).get("recent_commits", []),
+        "findings": [_finding_view(row) for row in findings],
+        "repairs": [_repair_view(row) for row in repairs],
+        "outstanding": [
+            _finding_view(row) for row in findings if row.get("status") in ("OPEN", "BLOCKED")
+        ],
+        "execution_history": history[:20],
+        "reports": report_links,
+        "configuration": {
+            "enabled": item["enabled"],
+            "included": item["included"],
+            "mode": item["mode"],
+            "priority": None,
+            "review_window_hours": _section(cfg, "window").get("hours"),
+            "apply_to": _section(cfg, "repair").get("apply_to", []),
+            "note": "Repository configuration is owned by Check; this view does not duplicate it.",
+        },
+        "actions": {
+            "can_run": not blockers,
+            "blockers": blockers,
+            "run_endpoint": "/api/check/runs",
+            "run_repos": [name],
+        },
+        "limitations": [
+            "Check stores findings and repair notes, not a full status-transition history.",
+            "Check records AI cost per execution, not per repository.",
+            "Check has no repository priority field.",
+            "Applying a verified repair is not exposed by Check's current CLI; this view never merges branches.",
+        ],
+    }
+
+
+# ------------------------------------------------------------------------ findings
 
 
 @router.get("/findings")
-def findings(repo: str = Query(default=""), severity: str = Query(default=""),
-             status: str = Query(default=""), confidence: str = Query(default=""),
-             q: str = Query(default=""), since: str = Query(default=""),
-             limit: int = Query(default=100, ge=1, le=500),
-             offset: int = Query(default=0, ge=0)) -> dict:
+def findings(
+    repo: str = Query(default=""),
+    severity: str = Query(default=""),
+    status: str = Query(default=""),
+    confidence: str = Query(default=""),
+    finding_type: str = Query(default=""),
+    repair: str = Query(default=""),
+    q: str = Query(default=""),
+    date_field: str = Query(default="last_seen"),
+    date_from: str = Query(default=""),
+    date_to: str = Query(default=""),
+    sort: str = Query(default="last_seen"),
+    direction: str = Query(default="desc"),
+    limit: int = Query(default=50, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> dict:
+    if repo and not REPO_NAME_RE.match(repo):
+        raise HTTPException(status_code=422, detail="invalid repository name")
+    if severity and severity.upper() not in SEVERITIES:
+        raise HTTPException(status_code=422, detail="invalid severity")
+    if status and status.upper() not in FINDING_STATUSES:
+        raise HTTPException(status_code=422, detail="invalid finding status")
+    if confidence and confidence.lower() not in CONFIDENCES:
+        raise HTTPException(status_code=422, detail="invalid confidence")
     clauses: list[str] = []
-    args: list = []
+    args: list[Any] = []
     if repo:
         clauses.append("repo=%s")
         args.append(repo)
@@ -471,168 +1516,532 @@ def findings(repo: str = Query(default=""), severity: str = Query(default=""),
     if confidence:
         clauses.append("confidence=%s")
         args.append(confidence.lower())
-    if since:
-        clauses.append("last_seen >= %s")
-        try:
-            args.append(float(since))
-        except ValueError:
-            args.append(0.0)
+    if finding_type == "defect":
+        clauses.append("COALESCE(design_question,0)=0")
+    elif finding_type == "design_question":
+        clauses.append("COALESCE(design_question,0)<>0")
+    elif finding_type == "high_confidence":
+        clauses.append("confidence='high' AND COALESCE(design_question,0)=0")
+    elif finding_type == "low_confidence":
+        clauses.append("confidence='low'")
+    elif finding_type:
+        raise HTTPException(status_code=422, detail="invalid finding type")
+    if repair == "available":
+        clauses.append("(repair_commit IS NOT NULL OR attempts > 0)")
+    elif repair == "pending":
+        clauses.append("status='PENDING_APPLICATION'")
+    elif repair == "applied":
+        clauses.append("status='FIXED_VERIFIED'")
+    elif repair == "failed":
+        clauses.append("status NOT IN ('PENDING_APPLICATION','FIXED_VERIFIED') AND attempts > 0")
+    elif repair == "none":
+        clauses.append("repair_commit IS NULL AND COALESCE(attempts,0)=0")
+    elif repair:
+        raise HTTPException(status_code=422, detail="invalid repair filter")
     if q:
-        clauses.append("(title ILIKE %s OR path ILIKE %s OR check_key ILIKE %s)")
-        args.extend([f"%{q}%"] * 3)
+        clauses.append("(title ILIKE %s OR path ILIKE %s OR check_key ILIKE %s OR repo ILIKE %s)")
+        args.extend([f"%{q}%"] * 4)
+    field = date_field if date_field in ("first_seen", "last_seen") else "last_seen"
+    if date_from:
+        epoch = _date_epoch(date_from)
+        if epoch is None:
+            raise HTTPException(status_code=422, detail="invalid date_from")
+        clauses.append(f"{field} >= %s")
+        args.append(epoch)
+    if date_to:
+        epoch = _date_epoch(date_to, end_of_day=True)
+        if epoch is None:
+            raise HTTPException(status_code=422, detail="invalid date_to")
+        clauses.append(f"{field} <= %s")
+        args.append(epoch)
     where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+    sort_key = sort if sort in {
+        "last_seen", "first_seen", "severity", "confidence", "repo", "status", "title"
+    } else "last_seen"
+    if sort_key == "severity":
+        order = (
+            "CASE severity WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1 "
+            "WHEN 'MEDIUM' THEN 2 ELSE 3 END"
+        )
+    else:
+        order = sort_key
+    reverse = direction.lower() != "asc"
     try:
         total = _query(f"SELECT count(*) AS n FROM findings{where}", tuple(args))
         rows = _query(
-            "SELECT id, repo, rev, severity, confidence, design_question, status, path, "
-            "check_key, title, lens, first_seen, last_seen, attempts "
-            f"FROM findings{where} ORDER BY last_seen DESC LIMIT %s OFFSET %s",
-            tuple(args) + (limit, offset))
+            f"SELECT * FROM findings{where} ORDER BY {order} "
+            f"{'DESC' if reverse else 'ASC'} NULLS LAST LIMIT %s OFFSET %s",
+            tuple(args) + (limit, offset),
+        )
     except Exception as exc:  # noqa: BLE001
-        return {"available": False, "detail": "Check database is unreachable.",
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}",
-                "items": [], "total": 0}
-    return {"available": True, "items": rows,
-            "total": int(total[0]["n"]) if total else 0,
-            "limit": limit, "offset": offset}
+        return {
+            **_unavailable("Check database is unreachable.", exc),
+            "items": [],
+            "total": 0,
+            "limit": limit,
+            "offset": offset,
+        }
+    return {
+        "available": True,
+        "items": [_finding_view(row) for row in rows],
+        "total": int(total[0]["n"]) if total else 0,
+        "limit": limit,
+        "offset": offset,
+        "statuses": list(FINDING_STATUSES),
+        "severities": list(SEVERITIES),
+        "note": "Confirmed here means Check recorded a non-design question with high confidence; it is not a human adjudication.",
+    }
+
+
+def _date_epoch(value: str, *, end_of_day: bool = False) -> float | None:
+    try:
+        parsed = datetime.strptime(value, "%Y-%m-%d").astimezone()
+    except (TypeError, ValueError):
+        return None
+    if end_of_day:
+        parsed = parsed.replace(hour=23, minute=59, second=59, microsecond=999999)
+    return parsed.timestamp()
 
 
 @router.get("/findings/{finding_id}")
 def finding_detail(finding_id: str) -> dict:
-    if not re.match(r"^CHK-[0-9A-F]{12}$", finding_id or ""):
+    if not FINDING_ID_RE.match(finding_id or ""):
         raise HTTPException(status_code=422, detail="invalid finding id")
     try:
         rows = _query("SELECT * FROM findings WHERE id=%s", (finding_id,))
     except Exception as exc:  # noqa: BLE001
-        return {"available": False, "detail": "Check database is unreachable.",
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        return _unavailable("Check database is unreachable.", exc)
     if not rows:
         raise HTTPException(status_code=404, detail="finding not found")
-    f = rows[0]
-    run = None
-    try:
-        rr = _query("SELECT id, started_at, finished_at, status FROM runs WHERE id=%s",
-                    (f.get("run_id"),))
-        run = rr[0] if rr else None
-    except Exception:
-        run = None
-    return {"available": True, "finding": f, "run": run,
-            "verification": {"verify_note": f.get("verify_note"),
-                             "test_evidence": "see linked run report"},
-            "report": f"/api/check/reports/{f.get('run_id')}" if f.get("run_id") else None}
-
-
-def _repair_row(f: dict) -> dict:
-    status = str(f.get("status", ""))
-    if status == "FIXED_VERIFIED":
-        state, applied = "applied", True
-    elif status == "PENDING_APPLICATION":
-        state, applied = "pending", False
-    elif status == "BLOCKED":
-        state, applied = "blocked", False
-    elif int(f.get("attempts") or 0) > 0:
-        state, applied = "failed", False
-    else:
-        state, applied = "unverified", False
+    row = dict(rows[0])
+    finding = _finding_view(row)
+    run_rows: list[dict] = []
+    if row.get("run_id"):
+        try:
+            run_rows = _query("SELECT * FROM runs WHERE id=%s", (row.get("run_id"),))
+        except Exception:  # noqa: BLE001
+            run_rows = []
+    run = _run_view(run_rows[0]) if run_rows else None
+    repo_path = _repo_path(str(row.get("repo", "")))
+    metrics = _report_metrics(str(row.get("run_id", "")))
+    repo_report = metrics.get("repos", {}).get(str(row.get("repo", "")))
     return {
-        "id": f["id"], "repo": f["repo"], "title": f.get("title"),
-        "severity": f.get("severity"), "state": state, "applied": applied,
-        "run_id": f.get("run_id"), "commit": f.get("repair_commit"),
-        "summary": (f.get("repair_note") or "")[:500],
-        "verification": (f.get("verify_note") or "")[:500],
-        "target": f.get("path"),
+        "available": True,
+        "finding": finding,
+        "run": run,
+        "repository": {
+            "name": row.get("repo"),
+            "path": repo_path,
+            "report": f"/api/check/repositories/{row.get('repo')}",
+        },
+        "repair": _repair_view(row) if _repair_state(row) != "none" else None,
+        "evidence": {
+            "description": row.get("detail"),
+            "reproduction": row.get("reproduction"),
+            "source_path": row.get("path"),
+            "source_available": _path_exists_relative(repo_path, str(row.get("path", ""))),
+            "check_key": row.get("check_key"),
+            "revision": row.get("rev"),
+            "report_coverage": repo_report,
+        },
+        "report": {
+            "run_id": row.get("run_id"),
+            "endpoint": f"/api/check/reports/{row.get('run_id')}" if row.get("run_id") else None,
+        },
+        "history": [],
+        "history_note": "Check stores first/last observation only; no status-transition history exists in its ledger.",
+        "dispositions": {
+            "supported": False,
+            "note": "Check has no CLI disposition command for findings. Mission Control does not edit finding status.",
+        },
+        "qualification": _qualification_summary(),
     }
 
 
+# ------------------------------------------------------------------------- repairs
+
+
 @router.get("/repairs")
-def repairs(state: str = Query(default=""), repo: str = Query(default=""),
-            limit: int = Query(default=100, ge=1, le=500),
-            offset: int = Query(default=0, ge=0)) -> dict:
-    wanted = {s.strip() for s in state.split(",") if s.strip()} if state else set()
+def repairs(
+    state: str = Query(default=""),
+    repo: str = Query(default=""),
+    q: str = Query(default=""),
+    sort: str = Query(default="last_seen"),
+    direction: str = Query(default="desc"),
+    limit: int = Query(default=50, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+) -> dict:
     if repo and not REPO_NAME_RE.match(repo):
         raise HTTPException(status_code=422, detail="invalid repository name")
-    try:
-        rows = _query(
-            "SELECT id, repo, title, severity, status, run_id, path, repair_commit, "
-            "repair_note, verify_note, attempts, first_seen, last_seen FROM findings "
-            "WHERE repair_commit IS NOT NULL ORDER BY last_seen DESC LIMIT 500")
-    except Exception as exc:  # noqa: BLE001
-        return {"available": False, "detail": "Check database is unreachable.",
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}",
-                "items": [], "total": 0}
-    items = [_repair_row(dict(r)) for r in rows]
+    wanted = {item.strip() for item in state.split(",") if item.strip()} if state else set()
+    if wanted and not wanted.issubset(set(REPAIR_STATES)):
+        raise HTTPException(status_code=422, detail="invalid repair state")
+    clauses = [_repair_candidate_clause()]
+    args: list[Any] = []
     if repo:
-        items = [i for i in items if i["repo"] == repo]
-    if wanted:
-        items = [i for i in items if i["state"] in wanted]
-    total = len(items)
-    return {"available": True, "items": items[offset:offset + limit], "total": total,
-            "limit": limit, "offset": offset,
-            "note": "Applying a verified repair is not offered here: it requires "
-                    "explicit author authorization outside Mission Control."}
+        clauses.append("repo=%s")
+        args.append(repo)
+    if q:
+        clauses.append(
+            "(title ILIKE %s OR repair_note ILIKE %s OR verify_note ILIKE %s OR repo ILIKE %s)"
+        )
+        args.extend([f"%{q}%"] * 4)
+    state_clauses: list[str] = []
+    if "all" not in wanted and wanted:
+        for item in wanted:
+            if item == "pending":
+                state_clauses.append("status='PENDING_APPLICATION'")
+            elif item == "applied":
+                state_clauses.append("status='FIXED_VERIFIED'")
+            elif item == "unverified":
+                state_clauses.append("status='FIXED_UNVERIFIED'")
+            elif item == "blocked":
+                state_clauses.append("status='BLOCKED'")
+            elif item == "failed":
+                state_clauses.append(
+                    "status NOT IN ('PENDING_APPLICATION','FIXED_VERIFIED','FIXED_UNVERIFIED','BLOCKED') AND attempts > 0"
+                )
+            elif item == "verified":
+                state_clauses.append("status IN ('PENDING_APPLICATION','FIXED_VERIFIED')")
+        clauses.append("(" + " OR ".join(state_clauses) + ")")
+    where = " WHERE " + " AND ".join(clauses)
+    sort_key = sort if sort in {"last_seen", "first_seen", "severity", "repo", "status"} else "last_seen"
+    order = (
+        "CASE severity WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END"
+        if sort_key == "severity" else sort_key
+    )
+    try:
+        total = _query(f"SELECT count(*) AS n FROM findings{where}", tuple(args))
+        rows = _query(
+            f"SELECT * FROM findings{where} ORDER BY {order} "
+            f"{'ASC' if direction.lower() == 'asc' else 'DESC'} NULLS LAST LIMIT %s OFFSET %s",
+            tuple(args) + (limit, offset),
+        )
+    except Exception as exc:  # noqa: BLE001
+        return {
+            **_unavailable("Check database is unreachable.", exc),
+            "items": [],
+            "total": 0,
+            "limit": limit,
+            "offset": offset,
+        }
+    return {
+        "available": True,
+        "items": [_repair_view(row) for row in rows],
+        "total": int(total[0]["n"]) if total else 0,
+        "limit": limit,
+        "offset": offset,
+        "states": list(REPAIR_STATES),
+        "note": "Pending and applied are distinct. A verified repair is not counted as applied until Check's own application path succeeds.",
+        "application": {
+            "supported": False,
+            "reason": "Check's CLI has no post-hoc repair-apply command. Mission Control will not merge branches or bypass Check's gates.",
+        },
+    }
+
+
+def _repair_git_evidence(row: dict) -> dict:
+    name = str(row.get("repo", ""))
+    commit = str(row.get("repair_commit") or "")
+    path = _repo_path(name)
+    evidence: dict[str, Any] = {
+        "available": False,
+        "reason": None,
+        "branch_exists": None,
+        "candidate_branch": None,
+        "changed_files": [],
+        "diff": "",
+        "target_head": None,
+        "target_branch": None,
+        "target_dirty": None,
+        "blockers": [],
+    }
+    if not path:
+        evidence["reason"] = "repository path is not available"
+        return evidence
+    target_branch = _git(path, "branch", "--show-current")
+    target_head = _git(path, "rev-parse", "--short", "HEAD")
+    target_dirty = bool(_git(path, "status", "--porcelain"))
+    evidence.update(
+        {
+            "target_head": target_head,
+            "target_branch": target_branch,
+            "target_dirty": target_dirty,
+        }
+    )
+    if not commit or commit in ("no-changes", "commit-failed"):
+        evidence["reason"] = "no candidate commit was recorded"
+        return evidence
+    resolved = _git(path, "rev-parse", "--verify", f"{commit}^{{commit}}")
+    if not resolved:
+        evidence["reason"] = "candidate commit is not present in the repository"
+        return evidence
+    branches = _git(path, "branch", "--contains", commit, "--format=%(refname:short)")
+    candidate_branch = None
+    for branch in (branches or "").splitlines():
+        branch = branch.strip()
+        if branch.startswith("check/") and branch.endswith(f"/{name}"):
+            candidate_branch = branch
+            break
+    evidence["candidate_branch"] = candidate_branch
+    evidence["branch_exists"] = bool(candidate_branch)
+    files = _git(path, "show", "--format=", "--name-only", commit)
+    evidence["changed_files"] = [line for line in (files or "").splitlines() if line.strip()]
+    diff = _git(path, "show", "--format=", "--no-ext-diff", "--no-color", "--unified=3", commit)
+    evidence["diff"] = (diff or "")[:120000]
+    baseline = str(row.get("rev") or "")
+    applied = str(row.get("status", "")) == "FIXED_VERIFIED"
+    if not applied and baseline and target_head and not (
+        target_head == baseline or target_head.startswith(baseline) or baseline.startswith(target_head)
+    ):
+        evidence["blockers"].append(
+            "Target revision has changed since the repair baseline; Check must revalidate before application."
+        )
+    if not applied and target_dirty:
+        evidence["blockers"].append(
+            "Target working tree has uncommitted changes; application would be unsafe."
+        )
+    if not applied and not evidence["branch_exists"]:
+        evidence["blockers"].append("Candidate repair branch is not present locally.")
+    evidence["available"] = True
+    return evidence
 
 
 @router.get("/repairs/{repair_id}")
 def repair_detail(repair_id: str) -> dict:
-    if not re.match(r"^CHK-[0-9A-F]{12}$", repair_id or ""):
+    if not FINDING_ID_RE.match(repair_id or ""):
         raise HTTPException(status_code=422, detail="invalid repair id")
     try:
-        rows = _query("SELECT * FROM findings WHERE id=%s AND repair_commit IS NOT NULL",
-                      (repair_id,))
+        rows = _query("SELECT * FROM findings WHERE id=%s", (repair_id,))
     except Exception as exc:  # noqa: BLE001
-        return {"available": False, "detail": "Check database is unreachable.",
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        return _unavailable("Check database is unreachable.", exc)
     if not rows:
         raise HTTPException(status_code=404, detail="repair not found")
-    f = dict(rows[0])
-    item = _repair_row(f)
-    proof: dict = {"changed_files": [], "test_output": "", "diff": ""}
-    try:
-        for line in _run_log_tail(str(f.get("run_id", ""))):
-            proof["test_output"] += line
-    except Exception:
-        proof["test_output"] = ""
-    return {"available": True, "repair": item, "evidence": {
-        "before": {"rev": f.get("rev")}, "commit": f.get("repair_commit"),
-        "test_evidence": proof["test_output"][:4000],
-        "verification": f.get("verify_note")},
-        "warning": "This repair is shown for inspection only."}
+    row = dict(rows[0])
+    if _repair_state(row) == "none":
+        raise HTTPException(status_code=404, detail="finding has no recorded repair attempt")
+    git_evidence = _repair_git_evidence(row)
+    run_id = str(row.get("run_id") or "")
+    branch = git_evidence.get("candidate_branch")
+    if isinstance(branch, str) and branch.startswith("check/"):
+        branch_run = branch.split("/", 2)[1]
+        if RUN_ID_RE.match(branch_run):
+            run_id = branch_run
+    run = None
+    if run_id:
+        run_rows = _query("SELECT * FROM runs WHERE id=%s", (run_id,))
+        run = _run_view(run_rows[0]) if run_rows else None
+    metrics = _report_metrics(run_id)
+    repair = _repair_view(row)
+    repair["candidate_branch"] = git_evidence.get("candidate_branch")
+    repair["branch_exists"] = git_evidence.get("branch_exists")
+    return {
+        "available": True,
+        "repair": repair,
+        "finding": _finding_view(row),
+        "run": run,
+        "repository": {
+            "name": row.get("repo"),
+            "path": _repo_path(str(row.get("repo", ""))),
+            "report": f"/api/check/repositories/{row.get('repo')}",
+        },
+        "evidence": {
+            "before": {
+                "revision": row.get("rev"),
+                "description": row.get("detail"),
+                "reproduction": row.get("reproduction"),
+            },
+            "after": {
+                "summary": row.get("repair_note"),
+                "verification": row.get("verify_note"),
+                "commit": row.get("repair_commit"),
+            },
+            "report": f"/api/check/reports/{run_id}" if run_id else None,
+            "report_available": metrics.get("available"),
+            "test_output": None,
+            "test_output_note": "Check does not persist per-repair test output in its ledger or reports.",
+        },
+        "git": git_evidence,
+        "application": {            "supported": False,
+            "reason": "Check's CLI has no post-hoc repair-apply operation. Mission Control will not merge a branch or bypass Check's target/verification gates.",
+            "requirements_if_applied_by_check": [
+                "Target revision matches the repair baseline.",
+                "Target working tree is clean and unchanged.",
+                "Repository is explicitly authorized in repair.apply_to.",
+                "Candidate identity and verification evidence are still valid.",
+                "Check's existing application gates pass.",
+            ],
+        },
+        "warning": "This repair is displayed for inspection only. No branch, working tree or finding status can be changed from this page.",
+    }
 
 
-def _run_log_tail(run_id: str, limit: int = 60) -> list[str]:
-    if not RUN_ID_RE.match(run_id or ""):
-        return []
-    path = _safe_run_dir(run_id) / "SUMMARY.md"
-    try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
-        return []
-    return lines[-limit:]
+# ------------------------------------------------------------------------- history
 
 
 @router.get("/history")
-def history(status: str = Query(default=""), limit: int = Query(default=50, ge=1, le=200),
-            offset: int = Query(default=0, ge=0)) -> dict:
-    clauses, args = [], []
+def history(
+    status: str = Query(default=""),
+    repo: str = Query(default=""),
+    date_from: str = Query(default=""),
+    date_to: str = Query(default=""),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+) -> dict:
+    clauses: list[str] = []
+    args: list[Any] = []
     if status:
         clauses.append("status=%s")
         args.append(status)
+    if date_from:
+        epoch = _date_epoch(date_from)
+        if epoch is None:
+            raise HTTPException(status_code=422, detail="invalid date_from")
+        clauses.append("started_at >= %s")
+        args.append(epoch)
+    if date_to:
+        epoch = _date_epoch(date_to, end_of_day=True)
+        if epoch is None:
+            raise HTTPException(status_code=422, detail="invalid date_to")
+        clauses.append("started_at <= %s")
+        args.append(epoch)
+    if repo:
+        if not REPO_NAME_RE.match(repo):
+            raise HTTPException(status_code=422, detail="invalid repository name")
+        run_ids: set[str] = set()
+        try:
+            for row in _query(
+                "SELECT DISTINCT run_id FROM findings WHERE repo=%s AND run_id IS NOT NULL",
+                (repo,),
+            ):
+                run_ids.add(str(row["run_id"]))
+        except Exception as exc:  # noqa: BLE001
+            return {
+                **_unavailable("Check database is unreachable.", exc),
+                "items": [],
+                "total": 0,
+            }
+        for entry in _report_index(max_runs=200):
+            if repo in entry["metrics"].get("repos", {}):
+                run_ids.add(str(entry["run"].get("id")))
+        if not run_ids:
+            return {
+                "available": True,
+                "items": [],
+                "total": 0,
+                "limit": limit,
+                "offset": offset,
+                "note": "No execution records contain this repository.",
+            }
+        clauses.append("id = ANY(%s)")
+        args.append(sorted(run_ids))
     where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
     try:
         total = _query(f"SELECT count(*) AS n FROM runs{where}", tuple(args))
         rows = _query(
-            "SELECT id, started_at, finished_at, status, hours, repos_discovered, "
-            "repos_reviewed, findings, fixed_verified, pending, unresolved, "
-            "tests_passed, tests_failed, ai_calls, ai_cost_usd "
-            f"FROM runs{where} ORDER BY started_at DESC LIMIT %s OFFSET %s",
-            tuple(args) + (limit, offset))
+            f"SELECT * FROM runs{where} ORDER BY started_at DESC LIMIT %s OFFSET %s",
+            tuple(args) + (limit, offset),
+        )
     except Exception as exc:  # noqa: BLE001
-        return {"available": False, "detail": "Check database is unreachable.",
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}",
-                "items": [], "total": 0}
-    return {"available": True, "items": rows,
-            "total": int(total[0]["n"]) if total else 0,
-            "limit": limit, "offset": offset}
+        return {
+            **_unavailable("Check database is unreachable.", exc),
+            "items": [],
+            "total": 0,
+            "limit": limit,
+            "offset": offset,
+        }
+    items = []
+    for row in rows:
+        run = _run_view(row)
+        metrics = _report_metrics(str(run.get("id")))
+        summary = metrics.get("summary") or {}
+        run["report_available"] = metrics.get("available")
+        run["report_reason"] = metrics.get("reason")
+        run["commits_reviewed"] = summary.get("commits_reviewed")
+        run["files_reviewed"] = summary.get("files_reviewed")
+        run["repos_with_changes"] = summary.get("repos_with_changes")
+        run["partial"] = bool(metrics.get("incomplete"))
+        run["partial_repos"] = metrics.get("partial_repos", [])
+        run["duration_s"] = run.get("duration_s") or (
+            round(float(summary["elapsed_s"]), 1) if summary.get("elapsed_s") is not None else None
+        )
+        run["trigger"] = None
+        items.append(run)
+    return {
+        "available": True,
+        "items": items,
+        "total": int(total[0]["n"]) if total else 0,
+        "limit": limit,
+        "offset": offset,
+        "note": "Check's ledger does not record whether a run was scheduled or manual, nor its execution mode; those values are shown as unknown rather than guessed.",
+    }
+
+
+@router.get("/history/analytics")
+def history_analytics(days: int = Query(default=30, ge=1, le=365)) -> dict:
+    since = time.time() - days * 86400
+    try:
+        rows = _query(
+            "SELECT * FROM runs WHERE started_at >= %s ORDER BY started_at ASC", (since,)
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _unavailable("Check database is unreachable.", exc)
+    daily: dict[str, dict] = {}
+    for row in rows:
+        run = _run_view(row)
+        started = _ts(run.get("started_at"))
+        if started is None:
+            continue
+        day = datetime.fromtimestamp(started).astimezone().date().isoformat()
+        bucket = daily.setdefault(
+            day,
+            {
+                "date": day,
+                "runs": 0,
+                "cost_measured_usd": 0.0,
+                "cost_unknown_runs": 0,
+                "findings": 0,
+                "verified_repairs": 0,
+                "applied_repairs": 0,
+                "outstanding": 0,
+                "repos_discovered": 0,
+                "repos_reviewed": 0,
+                "duration_s": 0.0,
+            },
+        )
+        bucket["runs"] += 1
+        info = _cost_info(run.get("ai_cost_usd"))
+        if info["measured"]:
+            bucket["cost_measured_usd"] += float(info["usd"] or 0)
+        else:
+            bucket["cost_unknown_runs"] += 1
+        bucket["findings"] += int(run.get("findings") or 0)
+        bucket["verified_repairs"] += int(run.get("pending") or 0) + int(run.get("fixed_verified") or 0)
+        bucket["applied_repairs"] += int(run.get("fixed_verified") or 0)
+        bucket["outstanding"] = int(run.get("unresolved") or 0)
+        bucket["repos_discovered"] = max(bucket["repos_discovered"], int(run.get("repos_discovered") or 0))
+        bucket["repos_reviewed"] = max(bucket["repos_reviewed"], int(run.get("repos_reviewed") or 0))
+        bucket["duration_s"] += float(run.get("duration_s") or 0)
+    series = []
+    for day in sorted(daily):
+        bucket = daily[day]
+        bucket["cost_measured_usd"] = round(bucket["cost_measured_usd"], 4)
+        bucket["duration_s"] = round(bucket["duration_s"], 1)
+        discovered = bucket["repos_discovered"]
+        bucket["review_coverage_pct"] = (
+            round(100.0 * bucket["repos_reviewed"] / discovered, 1) if discovered else None
+        )
+        series.append(bucket)
+    return {
+        "available": True,
+        "days": days,
+        "series": series,
+        "sufficient": len(rows) >= 2,
+        "note": "Charts use actual runs in the selected period. Missing cost remains unknown. No historical data is fabricated.",
+    }
+
+
+# ------------------------------------------------------------------------- reports
 
 
 @router.get("/reports/latest")
@@ -640,11 +2049,10 @@ def report_latest() -> dict:
     try:
         rows = _query("SELECT id FROM runs ORDER BY started_at DESC LIMIT 1")
     except Exception as exc:  # noqa: BLE001
-        return {"available": False, "detail": "Check database is unreachable.",
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        return _unavailable("Check database is unreachable.", exc)
     if not rows:
         return {"available": True, "detail": "no runs recorded yet", "report": None}
-    return report_for(rows[0]["id"])
+    return report_for(str(rows[0]["id"]))
 
 
 @router.get("/reports/{run_id}")
@@ -654,23 +2062,23 @@ def report_for(run_id: str) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     if not directory.is_dir():
-        # A ledger row without a report directory on disk is not a report.
         raise HTTPException(status_code=404, detail=f"no report directory for run {run_id}")
-    summary: dict = {}
-    summary_path = directory / "summary.json"
-    if summary_path.is_file():
-        try:
-            summary = json.loads(summary_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            summary = {}
-    files = sorted(p.name for p in directory.glob("*.md") if p.is_file())
-    return {"available": True, "run_id": run_id, "summary": summary, "files": files}
+    metrics = _report_metrics(run_id)
+    return {
+        "available": metrics.get("available", directory.is_dir()),
+        "run_id": run_id,
+        "summary": metrics.get("summary") or {},
+        "repos": metrics.get("repos") or {},
+        "partial_repos": metrics.get("partial_repos") or [],
+        "incomplete": metrics.get("incomplete") or [],
+        "files": metrics.get("files") or [],
+        "reason": metrics.get("reason"),
+    }
 
 
 @router.get("/reports/{run_id}/file")
 def report_file(run_id: str, name: str = Query(...)) -> dict:
-    """Read a single report artefact. Constrained to the run's directory and
-    to report file types; no arbitrary filesystem access."""
+    """Read one report artefact inside the run directory; no arbitrary paths."""
     try:
         if name in ("summary.json", "SUMMARY.md"):
             path = _report_file(run_id, name)
@@ -683,31 +2091,51 @@ def report_file(run_id: str, name: str = Query(...)) -> dict:
         raise HTTPException(status_code=422, detail=str(exc))
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
-    return {"available": True, "run_id": run_id, "name": name, "content": content[:200000]}
+    return {
+        "available": True,
+        "run_id": run_id,
+        "name": name,
+        "content": content[:300000],
+        "truncated": len(content) > 300000,
+    }
+
+
+# -------------------------------------------------------------------- configuration
 
 
 @router.get("/config")
 def check_config() -> dict:
-    cfg = _read_check_config()
+    cfg = _read_config()
     if not cfg:
-        return {"available": False, "detail": "Check configuration unreadable.",
-                "source": str(_config_path())}
-    ai = cfg.get("ai", {})
-    window = cfg.get("window", {})
-    budgets = cfg.get("budgets", {})
-    repair = cfg.get("repair", {})
-    scan = cfg.get("scan", {})
-    store = cfg.get("store", {})
+        return {
+            "available": False,
+            "detail": "Check configuration unreadable.",
+            "source": str(_config_path()),
+        }
+    ai = _section(cfg, "ai")
+    window = _section(cfg, "window")
+    budgets = _section(cfg, "budgets")
+    repair = _section(cfg, "repair")
+    scan = _section(cfg, "scan")
+    store = _section(cfg, "store")
+    run = _section(cfg, "run")
     return {
         "available": True,
         "source": str(_config_path()),
-        "window_hours": window.get("hours"),
-        "max_package_chars": window.get("max_package_chars"),
-        "max_calls": ai.get("max_calls"),
-        "model": ai.get("model"),
-        "verify_model": ai.get("verify_model"),
-        "auto_approve_tools": ai.get("auto_approve"),
-        "backend_note": "model/provider details live with the AI execution route, not here",
+        "mode": _mode(cfg),
+        "window": {
+            "hours": window.get("hours"),
+            "max_package_chars": window.get("max_package_chars"),
+        },
+        "ai": {
+            "backend": ai.get("backend"),
+            "model": ai.get("model"),
+            "verify_model": ai.get("verify_model"),
+            "timeout": ai.get("timeout"),
+            "max_calls": ai.get("max_calls"),
+            "auto_approve": ai.get("auto_approve"),
+            "note": "Provider credentials are held by the AI route and are never returned here.",
+        },
         "budgets": {
             "max_review_calls": budgets.get("max_review_calls", 0),
             "max_repair_calls": budgets.get("max_repair_calls", 0),
@@ -716,51 +2144,56 @@ def check_config() -> dict:
             "max_spend_usd": budgets.get("max_spend_usd", 0),
             "reserve_verify": budgets.get("reserve_verify", True),
         },
-        "repair": {"auto": repair.get("auto", False),
-                   "apply_to": repair.get("apply_to", []),
-                   "max_attempts": repair.get("max_attempts", 0)},
-        "scan": {"roots": scan.get("roots", []),
-                 "include": scan.get("include", []),
-                 "exclude": scan.get("exclude", []),
-                 "max_depth": scan.get("max_depth", 0)},
-        "store": {"backend": store.get("backend", "postgres"),
-                  "note": "connection strings are never exposed; see CHECK_DSN"},
-        "note": "Modes are derived: auto-apply iff apply_to is non-empty; "
-                "repair-pending iff repair.auto with empty apply_to.",
+        "repair": {
+            "auto": bool(repair.get("auto", False)),
+            "apply_to": repair.get("apply_to", []) if isinstance(repair.get("apply_to", []), list) else [],
+            "max_attempts": repair.get("max_attempts", 0),
+            "push": bool(repair.get("push", False)),
+            "note": "repair.apply_to is an explicit application authority. Mission Control shows it read-only and does not grant it.",
+        },
+        "scan": {
+            "roots": scan.get("roots", []),
+            "include": scan.get("include", []),
+            "exclude": scan.get("exclude", []),
+            "exclude_dirs": scan.get("exclude_dirs", []),
+            "inactive": scan.get("inactive", []),
+            "max_depth": scan.get("max_depth", 0),
+        },
+        "run": {
+            "dir": run.get("dir"),
+            "concurrency": run.get("concurrency"),
+            "timeout": run.get("timeout"),
+        },
+        "store": {
+            "backend": store.get("backend", "postgres"),
+            "dsn_env": store.get("dsn_env", "CHECK_DSN"),
+            "note": "Connection strings are never exposed; the environment variable name is configuration, not a credential.",
+        },
+        "editable": {
+            "supported": True,
+            "fields": sorted(SAFE_CONFIG_FIELDS),
+            "note": "Only bounded execution settings are editable. Repair application authority, model route, discovery scope and storage are read-only.",
+        },
+        "applies": "next execution",
+        "restart_required": False,
     }
 
 
-def _check_lock() -> dict | None:
-    """Return lock info if a Check run currently holds the single-run lock."""
-    path = _runs_dir() / ".lock"
-    try:
-        text = path.read_text(encoding="utf-8").strip()
-    except OSError:
-        return None
-    try:
-        pid = int(text.split()[0])
-    except (ValueError, IndexError):
-        return {"held": True, "pid": None, "alive": None}
-    try:
-        import psutil
-
-        alive = psutil.pid_exists(pid)
-    except Exception:
-        try:
-            import os as _os
-            _os.kill(pid, 0)
-            alive = True
-        except OSError:
-            alive = False
-    if not alive:
-        return None
-    return {"held": True, "pid": pid, "alive": True}
-
-
-class RunDispatch(BaseModel):
-    repos: list[str] = []
-    review_only: bool = False
-    hours: int | None = None
+def _validate_config_values(values: dict[str, Any]) -> None:
+    if not isinstance(values, dict) or not values:
+        raise HTTPException(status_code=422, detail="values must be a non-empty object")
+    if len(values) > 20:
+        raise HTTPException(status_code=422, detail="at most 20 settings may be changed at once")
+    for key, value in values.items():
+        expected = SAFE_CONFIG_FIELDS.get(key)
+        if expected is None:
+            raise HTTPException(status_code=422, detail=f"setting is not editable: {key}")
+        if expected == "int":
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise HTTPException(status_code=422, detail=f"{key} must be an integer")
+        elif expected == "number":
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise HTTPException(status_code=422, detail=f"{key} must be a number")
 
 
 def _resolve_check_cmd() -> list[str]:
@@ -770,171 +2203,332 @@ def _resolve_check_cmd() -> list[str]:
     found = shutil.which("check")
     if found:
         return [found]
-    raise RuntimeError("check entry point not found (set CHECK_CMD)")
+    return [sys.executable, "-m", "check.cli"]
 
 
-ALLOWED_OPS = {"run", "resume"}
-
-
-@router.post("/runs")
-def dispatch_run(body: RunDispatch) -> dict:
-    """Start a Check run detached. Never blocks on the run itself.
-
-    Single-run lock is authoritative: a live lock file yields 409 and the
-    runner itself would exit 3. Repairs always land PENDING (apply_to is
-    empty in the active configuration); nothing auto-applies from here.
-    """
-    for r in body.repos:
-        if not REPO_NAME_RE.match(r or ""):
-            raise HTTPException(status_code=422, detail=f"invalid repository name: {r!r}")
-    allowed = set(_configured_repos())
-    unknown = [r for r in body.repos if r not in allowed]
-    if unknown:
-        raise HTTPException(
-            status_code=422,
-            detail=f"repositories not in Check's configured set: {unknown}")
-    if body.hours is not None and not 1 <= body.hours <= 720:
-        raise HTTPException(status_code=422, detail="hours must be 1..720")
-    lock = _check_lock()
-    if lock:
-        raise HTTPException(status_code=409, detail="a Check run is already active")
+@router.post("/config")
+def update_check_config(body: ConfigUpdate, session: Session = Depends(get_session)) -> dict:
+    _validate_config_values(body.values)
+    argv = _resolve_check_cmd() + [
+        "--config", str(_config_path()),
+        "config", "set", "--json", json.dumps(body.values, sort_keys=True),
+    ]
     try:
-        cmd = _resolve_check_cmd()
-    except RuntimeError as exc:
-        raise HTTPException(status_code=409, detail=str(exc))
-    argv = list(cmd) + ["--config", str(_config_path()), "run"]
-    for r in body.repos:
-        argv += ["--repo", r]
-    if body.hours:
-        argv += ["--hours", str(body.hours)]
-    if body.review_only:
-        argv += ["--review-only"]
-    log_path = _runs_dir() / f"mc-dispatch-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.log"
-    try:
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        log = open(log_path, "w", encoding="utf-8")
-    except OSError as exc:
-        raise HTTPException(status_code=409, detail=f"cannot write dispatch log: {exc}")
-    try:
-        proc = subprocess.Popen(
-            argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-            close_fds=True,
-            creationflags=0x08000000 if os.name == "nt" else 0,
-            start_new_session=(os.name != "nt"),
+        result = subprocess.run(
+            argv, capture_output=True, text=True, timeout=45, stdin=subprocess.DEVNULL
         )
-        try:
-            log.close()
-        except OSError:
-            pass
-    except Exception as exc:  # noqa: BLE001 - launch failure is a job outcome
-        try:
-            log.close()
-        except OSError:
-            pass
-        raise HTTPException(status_code=409, detail=f"failed to start check: {exc}")
-    return {"accepted": True, "pid": proc.pid, "log": str(log_path),
-            "mode": "review-only" if body.review_only else "repair-pending",
-            "note": "Track progress via /api/check/status; the new run appears "
-                    "in history once it writes its first checkpoint."}
-
-
-@router.post("/runs/resume")
-def resume_run() -> dict:
-    """Resume an interrupted run (`check resume`). Same safety posture as dispatch."""
-    lock = _check_lock()
-    if lock:
-        raise HTTPException(status_code=409, detail="a Check run is already active")
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise HTTPException(status_code=409, detail=f"could not run Check config command: {exc}")
+    if result.returncode != 0:
+        message = (result.stderr or result.stdout).strip()[-1000:]
+        raise HTTPException(status_code=422, detail=message or "Check rejected the configuration change")
     try:
-        cmd = _resolve_check_cmd()
-    except RuntimeError as exc:
-        raise HTTPException(status_code=409, detail=str(exc))
-    argv = list(cmd) + ["--config", str(_config_path()), "resume"]
-    log_path = _runs_dir() / f"mc-resume-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.log"
-    try:
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        log = open(log_path, "w", encoding="utf-8")
-    except OSError as exc:
-        raise HTTPException(status_code=409, detail=f"cannot write dispatch log: {exc}")
-    try:
-        proc = subprocess.Popen(
-            argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-            close_fds=True,
-            creationflags=0x08000000 if os.name == "nt" else 0,
-            start_new_session=(os.name != "nt"),
-        )
-        try:
-            log.close()
-        except OSError:
-            pass
-    except Exception as exc:  # noqa: BLE001 - launch failure is a job outcome
-        try:
-            log.close()
-        except OSError:
-            pass
-        raise HTTPException(status_code=409, detail=f"failed to start check: {exc}")
-    return {"accepted": True, "pid": proc.pid, "log": str(log_path), "mode": "resume"}
+        payload = json.loads(result.stdout)
+    except ValueError:
+        raise HTTPException(status_code=502, detail="Check returned an unreadable configuration confirmation")
+    changed = ",".join(sorted(body.values))
+    _audit(
+        session,
+        title="Check configuration updated",
+        detail=f"Bounded Check settings updated through check config set: {changed}.",
+        metadata={"changed": sorted(body.values), "path": str(_config_path())},
+    )
+    return {"ok": True, "check": payload, "applies": "next execution"}
 
 
-@router.post("/schedule/pause")
-def schedule_pause() -> dict:
-    return _schedule_set(False)
-
-
-@router.post("/schedule/enable")
-def schedule_enable() -> dict:
-    return _schedule_set(True)
-
-
-def _schedule_set(enable: bool) -> dict:
-    if os.name != "nt":
-        raise HTTPException(status_code=409, detail="Windows Task Scheduler only")
-    action = "/enable" if enable else "/disable"
-    try:
-        p = subprocess.run(
-            ["schtasks", "/change", "/TN", TASK_NAME, action],
-            capture_output=True, text=True, timeout=60,
-        )
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=409, detail=f"scheduler unreachable: {exc}")
-    if p.returncode != 0:
-        raise HTTPException(
-            status_code=409,
-            detail=f"scheduler refused: {(p.stderr or p.stdout).strip()[:300]}")
-    return {"ok": True, "enabled": enable, "task": TASK_NAME}
+# ----------------------------------------------------------------------- cost/qual
 
 
 @router.get("/costs/summary")
 def costs_summary(days: int = Query(default=30, ge=1, le=365)) -> dict:
+    since = time.time() - days * 86400
     try:
         rows = _query(
-            "SELECT ai_cost_usd FROM runs WHERE started_at >= %s",
-            (datetime.now(timezone.utc).timestamp() - days * 86400,))
+            "SELECT * FROM runs WHERE started_at >= %s ORDER BY started_at ASC", (since,)
+        )
     except Exception as exc:  # noqa: BLE001
-        return {"available": False, "detail": "Check database is unreachable.",
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        return _unavailable("Check database is unreachable.", exc)
     total, measured, unknown = 0.0, 0, 0
-    for r in rows:
-        c = _parse_cost(r.get("ai_cost_usd"))
-        if c is None:
-            unknown += 1
-        else:
-            total += c
+    by_day: dict[str, dict] = {}
+    findings = 0
+    repairs = 0
+    for row in rows:
+        info = _cost_info(row.get("ai_cost_usd"))
+        day = datetime.fromtimestamp(float(row.get("started_at") or 0)).astimezone().date().isoformat()
+        bucket = by_day.setdefault(day, {"date": day, "measured_usd": 0.0, "unknown_runs": 0, "runs": 0})
+        bucket["runs"] += 1
+        if info["measured"]:
+            total += float(info["usd"] or 0)
             measured += 1
-    return {"available": True, "days": days, "total_measured": round(total, 4),
-            "runs_measured": measured, "runs_unknown": unknown,
-            "note": "unknown costs are excluded, never zero-filled"}
+            bucket["measured_usd"] += float(info["usd"] or 0)
+        else:
+            unknown += 1
+            bucket["unknown_runs"] += 1
+        findings += int(row.get("findings") or 0)
+        repairs += int(row.get("fixed_verified") or 0) + int(row.get("pending") or 0)
+    for bucket in by_day.values():
+        bucket["measured_usd"] = round(bucket["measured_usd"], 4)
+    return {
+        "available": True,
+        "days": days,
+        "total_measured": round(total, 4),
+        "runs_measured": measured,
+        "runs_unknown": unknown,
+        "runs": len(rows),
+        "by_day": [by_day[day] for day in sorted(by_day)],
+        "findings_observed": findings,
+        "verified_repairs_observed": repairs,
+        "cost_per_finding_usd": round(total / findings, 4) if findings and measured else None,
+        "cost_per_verified_repair_usd": round(total / repairs, 4) if repairs and measured else None,
+        "by_repository": None,
+        "by_model": None,
+        "attribution_note": "Check records cost per execution only; repository and model attribution are unavailable and are not estimated.",
+        "note": "Unknown costs are excluded, never zero-filled.",
+    }
+
+
+def _qualification_summary() -> dict:
+    return {
+        "precision": {
+            "value": 0.83,
+            "scope": "frozen corpus, blind review (CHECK-02)",
+            "note": "5/6 relevant findings confirmed in the recorded evaluation.",
+        },
+        "recall_corpus": {
+            "value": 0.50,
+            "scope": "original frozen corpus (10 defect cases)",
+            "note": "The 70% target was missed; this remains an open limitation.",
+        },
+        "recall_heldout": {
+            "value": 0.25,
+            "scope": "4 unseen held-out cases",
+            "note": "The 70% target was missed; CHECK-04B did not establish a general recall gain.",
+        },
+        "known_weakness": "silent missing-operation defects",
+        "known_limitation": "model nondeterminism",
+        "caveat": (
+            "A clean Check report does not prove a repository is defect-free. "
+            "Precision and recall are historical qualification measurements on a small corpus, "
+            "not live defect rates."
+        ),
+    }
 
 
 @router.get("/qualifications")
 def qualifications() -> dict:
-    return {
-        "available": True,
-        "precision": {"value": 0.83, "scope": "frozen corpus, blind review",
-                      "note": "CHECK-02: 5/6 relevant findings confirmed"},
-        "recall_corpus": {"value": 0.50, "scope": "frozen corpus (10 defect cases)",
-                          "note": "target 70% was missed; open limitation"},
-        "recall_heldout": {"value": 0.25, "scope": "4 unseen cases",
-                           "note": "target 70% was missed; open limitation"},
-        "caveat": "A clean Check report does not prove a repository is defect-free. "
-                  "Recall was measured on a small corpus; treat coverage as indicative.",
-    }
+    return {"available": True, **_qualification_summary()}
+
+
+# ----------------------------------------------------------------------- dispatch
+
+
+def _validate_dispatch(body: RunDispatch) -> tuple[list[str], dict]:
+    repos: list[str] = []
+    for name in body.repos:
+        if not REPO_NAME_RE.match(name or ""):
+            raise HTTPException(status_code=422, detail=f"invalid repository name: {name!r}")
+        if name not in repos:
+            repos.append(name)
+    cfg = _read_config()
+    allowed = set(_configured_repos(cfg))
+    unknown = [name for name in repos if name not in allowed]
+    if unknown:
+        raise HTTPException(
+            status_code=422,
+            detail=f"repositories not in Check's configured set: {unknown}",
+        )
+    repair = _section(cfg, "repair")
+    apply_to = repair.get("apply_to", []) if isinstance(repair.get("apply_to", []), list) else []
+    if not body.review_only and apply_to and not body.allow_apply:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Check is configured for auto-apply on at least one repository. "
+                "Retry with explicit allow_apply=true after reviewing the authorised targets."
+            ),
+        )
+    return repos, cfg
+
+
+def _spawn_check(argv: list[str], log_prefix: str) -> tuple[int, str, str]:
+    log_path = _runs_dir() / f"{log_prefix}-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.log"
+    try:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log = open(log_path, "w", encoding="utf-8")
+    except OSError as exc:
+        raise HTTPException(status_code=409, detail=f"cannot write dispatch log: {exc}")
+    try:
+        proc = subprocess.Popen(
+            argv,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            close_fds=True,
+            creationflags=0x08000000 if os.name == "nt" else 0,
+            start_new_session=(os.name != "nt"),
+        )
+        try:
+            log.close()
+        except OSError:
+            pass
+    except Exception as exc:  # noqa: BLE001 - launch failure is a job outcome
+        try:
+            log.close()
+        except OSError:
+            pass
+        raise HTTPException(status_code=409, detail=f"failed to start check: {exc}")
+    return proc.pid, str(log_path), str(log_path)
+
+
+@router.post("/runs")
+def dispatch_run(body: RunDispatch, session: Session = Depends(get_session)) -> dict:
+    """Start Check's own CLI detached; Check's single-run lock stays authoritative."""
+    global _DISPATCH_RESERVED_UNTIL, _DISPATCH_SUBMITTED_AT
+    repos, cfg = _validate_dispatch(body)
+    if not _DISPATCH_LOCK.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail="another Mission Control dispatch is in progress")
+    try:
+        if time.time() < _DISPATCH_RESERVED_UNTIL:
+            raise HTTPException(status_code=409, detail="a Check dispatch was just submitted; wait for its lock")
+        lock = _check_lock()
+        if lock:
+            raise HTTPException(
+                status_code=409,
+                detail=f"a Check run is already active (pid {lock.get('pid')})",
+            )
+        argv = _resolve_check_cmd() + ["--config", str(_config_path()), "run"]
+        for name in repos:
+            argv += ["--repo", name]
+        if body.hours:
+            argv += ["--hours", str(body.hours)]
+        if body.review_only:
+            argv += ["--review-only"]
+        dispatch_id = uuid.uuid4().hex[:12]
+        _DISPATCH_SUBMITTED_AT = time.time()
+        pid, log_path, _ = _spawn_check(argv, f"mc-dispatch-{dispatch_id}")
+        _DISPATCH_RESERVED_UNTIL = time.time() + 15
+        mode = "review-only" if body.review_only else _mode(cfg)
+        _audit(
+            session,
+            title="Check run dispatched",
+            detail=(
+                f"Mode {mode}; repositories {', '.join(repos) if repos else 'all configured'}; "
+                f"review window {body.hours if body.hours is not None else _section(cfg, 'window').get('hours')} hours."
+            ),
+            source_id=dispatch_id,
+            metadata={
+                "dispatch_id": dispatch_id,
+                "mode": mode,
+                "repositories": repos or _configured_repos(cfg),
+                "hours": body.hours,
+                "review_only": body.review_only,
+                "allow_apply": body.allow_apply,
+                "pid": pid,
+            },
+        )
+        return {
+            "accepted": True,
+            "dispatch_id": dispatch_id,
+            "pid": pid,
+            "log": log_path,
+            "mode": mode,
+            "repositories": repos or _configured_repos(cfg),
+            "hours": body.hours if body.hours is not None else _section(cfg, "window").get("hours"),
+            "run_id": None,
+            "note": (
+                "Check is running independently. Its execution id appears in history when "
+                "the runner writes its first ledger checkpoint. Check's own lock prevents duplicates."
+            ),
+        }
+    finally:
+        _DISPATCH_LOCK.release()
+
+
+@router.post("/runs/resume")
+def resume_run(session: Session = Depends(get_session)) -> dict:
+    global _DISPATCH_RESERVED_UNTIL, _DISPATCH_SUBMITTED_AT
+    if not _DISPATCH_LOCK.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail="another Mission Control dispatch is in progress")
+    try:
+        if time.time() < _DISPATCH_RESERVED_UNTIL:
+            raise HTTPException(status_code=409, detail="a Check dispatch was just submitted")
+        lock = _check_lock()
+        if lock:
+            raise HTTPException(
+                status_code=409,
+                detail=f"a Check run is already active (pid {lock.get('pid')})",
+            )
+        try:
+            latest = _query("SELECT id, status FROM runs ORDER BY started_at DESC LIMIT 1")
+        except Exception as exc:  # noqa: BLE001
+            return _unavailable("Check database is unreachable.", exc)
+        if not latest or str(latest[0].get("status")) != "interrupted":
+            raise HTTPException(status_code=409, detail="no interrupted latest run to resume")
+        argv = _resolve_check_cmd() + ["--config", str(_config_path()), "resume"]
+        dispatch_id = uuid.uuid4().hex[:12]
+        _DISPATCH_SUBMITTED_AT = time.time()
+        pid, log_path, _ = _spawn_check(argv, f"mc-resume-{dispatch_id}")
+        _DISPATCH_RESERVED_UNTIL = time.time() + 15
+        _audit(
+            session,
+            title="Check run resumed",
+            detail=f"Resumed interrupted Check run {latest[0]['id']}.",
+            source_id=dispatch_id,
+            metadata={"dispatch_id": dispatch_id, "run_id": latest[0]["id"], "pid": pid},
+        )
+        return {
+            "accepted": True,
+            "dispatch_id": dispatch_id,
+            "pid": pid,
+            "log": log_path,
+            "mode": "resume",
+            "run_id": latest[0]["id"],
+            "note": "Check is resuming its latest interrupted run.",
+        }
+    finally:
+        _DISPATCH_LOCK.release()
+
+
+# ----------------------------------------------------------------------- schedule
+
+
+@router.get("/schedule")
+def schedule() -> dict:
+    return _scheduled_state()
+
+
+@router.post("/schedule/pause")
+def schedule_pause(session: Session = Depends(get_session)) -> dict:
+    return _schedule_set(False, session)
+
+
+@router.post("/schedule/enable")
+def schedule_enable(session: Session = Depends(get_session)) -> dict:
+    return _schedule_set(True, session)
+
+
+def _schedule_set(enable: bool, session: Session) -> dict:
+    if os.name != "nt":
+        raise HTTPException(status_code=409, detail="Windows Task Scheduler only")
+    action = "/enable" if enable else "/disable"
+    try:
+        result = subprocess.run(
+            ["schtasks", "/change", "/TN", TASK_NAME, action],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=409, detail=f"scheduler unreachable: {exc}")
+    if result.returncode != 0:
+        raise HTTPException(
+            status_code=409,
+            detail=f"scheduler refused: {(result.stderr or result.stdout).strip()[:300]}",
+        )
+    _audit(
+        session,
+        title=f"Check schedule {'enabled' if enable else 'paused'}",
+        detail=f"Windows Task Scheduler task '{TASK_NAME}' was {'enabled' if enable else 'paused'}.",
+        metadata={"task": TASK_NAME, "enabled": enable},
+    )
+    return {"ok": True, "enabled": enable, "task": TASK_NAME, "schedule": _scheduled_state()}

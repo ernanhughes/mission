@@ -1,0 +1,279 @@
+{
+  "captured_at": "2026-12-04T00:15:33Z",
+  "base": "http://127.0.0.1:8791",
+  "console_errors": [],
+  "page_errors": [],
+  "dispatch": {
+    "accepted": true,
+    "dispatch_id": "82ec6194a127",
+    "pid": 6056,
+    "log": "C:\\Temp\\check\\runs\\mc-dispatch-82ec6194a127-20261204-001536.log",
+    "mode": "review-only",
+    "repositories": [
+      "improve"
+    ],
+    "hours": 1,
+    "run_id": null,
+    "note": "Check is running independently. Its execution id appears in history when the runner writes its first ledger checkpoint. Check's own lock prevents duplicates."
+  },
+  "overview_screenshot": "C:\\Projects\\mission\\docs\\acceptance\\check-05\\12-dispatch-active.png",
+  "run_id": "2026-12-04_001537",
+  "run": {
+    "available": true,
+    "items": [
+      {
+        "id": "2026-12-04_001537",
+        "started_at": 1796343337.2396562,
+        "finished_at": 1796343337.475652,
+        "status": "completed",
+        "hours": 1,
+        "repos_discovered": 44,
+        "repos_reviewed": 1,
+        "findings": 0,
+        "fixed_verified": 0,
+        "pending": 0,
+        "unresolved": 0,
+        "tests_passed": 0,
+        "tests_failed": 0,
+        "tests_notrun": 0,
+        "ai_calls": 0,
+        "ai_cost_usd": "unknown",
+        "commits_reviewed": 0,
+        "files_reviewed": 0,
+        "duration_s": 0.2,
+        "cost": {
+          "raw": "unknown",
+          "usd": null,
+          "measured": false,
+          "agent_steps": null
+        },
+        "report_available": true,
+        "report_reason": null,
+        "repos_with_changes": 0,
+        "partial": false,
+        "partial_repos": [],
+        "trigger": null
+      },
+      {
+        "id": "2026-12-03_224410",
+        "started_at": 1796337850.8518553,
+        "finished_at": 1796343004.6255941,
+        "status": "completed",
+        "hours": 48,
+        "repos_discovered": 44,
+        "repos_reviewed": 8,
+        "findings": 20,
+        "fixed_verified": 0,
+        "pending": 0,
+        "unresolved": 20,
+        "tests_passed": 9,
+        "tests_failed": 11,
+        "tests_notrun": 0,
+        "ai_calls": 46,
+        "ai_cost_usd": "0.3435 (measured over 725 agent steps)",
+        "commits_reviewed": 13,
+        "files_reviewed": 43,
+        "duration_s": 5153.8,
+        "cost": {
+          "raw": "0.3435 (measured over 725 agent steps)",
+          "usd": 0.3435,
+          "measured": true,
+          "agent_steps": 725
+        },
+        "report_available": true,
+        "report_reason": null,
+        "repos_with_changes": 8,
+        "partial": true,
+        "partial_repos": [
+          "workbench"
+        ],
+        "trigger": null
+      },
+      {
+        "id": "2026-11-30_225518",
+        "started_at": 1796079318.536185,
+        "finished_at": 1796079318.710436,
+        "status": "completed",
+        "hours": 48,
+        "repos_discovered": 44,
+        "repos_reviewed": 0,
+        "findings": 0,
+        "fixed_verified": 0,
+        "pending": 0,
+        "unresolved": 0,
+        "tests_passed": 0,
+        "tests_failed": 0,
+        "tests_notrun": 0,
+        "ai_calls": 0,
+        "ai_cost_usd": "unknown",
+        "commits_reviewed": 0,
+        "files_reviewed": 0,
+        "duration_s": 0.2,
+        "cost": {
+          "raw": "unknown",
+          "usd": null,
+          "measured": false,
+          "agent_steps": null
+        },
+        "report_available": true,
+        "report_reason": null,
+        "repos_with_changes": 0,
+        "partial": false,
+        "partial_repos": [],
+        "trigger": null
+      },
+      {
+        "id": "2026-11-30_182706",
+        "started_at": 1796063226.208337,
+        "finished_at": 1796072219.2179186,
+        "status": "interrupted",
+        "hours": 48,
+        "repos_discovered": 44,
+        "repos_reviewed": 1,
+        "findings": 15,
+        "fixed_verified": 0,
+        "pending": 0,
+        "unresolved": 15,
+        "tests_passed": 0,
+        "tests_failed": 6,
+        "tests_notrun": 0,
+        "ai_calls": 25,
+        "ai_cost_usd": "0.1033 (measured over 212 agent steps)",
+        "commits_reviewed": 2,
+        "files_reviewed": 43,
+        "duration_s": 8993.0,
+        "cost": {
+          "raw": "0.1033 (measured over 212 agent steps)",
+          "usd": 0.1033,
+          "measured": true,
+          "agent_steps": 212
+        },
+        "report_available": true,
+        "report_reason": null,
+        "repos_with_changes": 1,
+        "partial": true,
+        "partial_repos": [
+          "alive"
+        ],
+        "trigger": null
+      },
+      {
+        "id": "2026-11-30_154106",
+        "started_at": 1796053266.355495,
+        "finished_at": 1796054914.0397248,
+        "status": "completed",
+        "hours": 48,
+        "repos_discovered": 44,
+        "repos_reviewed": 8,
+        "findings": 18,
+        "fixed_verified": 0,
+        "pending": 0,
+        "unresolved": 18,
+        "tests_passed": 4,
+        "tests_failed": 0,
+        "tests_notrun": 0,
+        "ai_calls": 38,
+        "ai_cost_usd": "0.1217 (measured over 242 agent steps)",
+        "commits_reviewed": 54,
+        "files_reviewed": 93,
+        "duration_s": 1647.7,
+        "cost": {
+          "raw": "0.1217 (measured over 242 agent steps)",
+          "usd": 0.1217,
+          "measured": true,
+          "agent_steps": 242
+        },
+        "report_available": true,
+        "report_reason": null,
+        "repos_with_changes": 8,
+        "partial": true,
+        "partial_repos": [
+          "alive",
+          "capsule",
+          "improve",
+          "next",
+          "rein",
+          "workbench",
+          "worker",
+          "writer"
+        ],
+        "trigger": null
+      }
+    ],
+    "total": 5,
+    "limit": 20,
+    "offset": 0,
+    "note": "Check's ledger does not record whether a run was scheduled or manual, nor its execution mode; those values are shown as unknown rather than guessed."
+  },
+  "report": {
+    "available": true,
+    "run_id": "2026-12-04_001537",
+    "summary": {
+      "run_id": "2026-12-04_001537",
+      "hours": 1,
+      "status": "completed",
+      "elapsed_s": 0.23012757301330566,
+      "ai_calls": 0,
+      "ai_cost_usd": "unknown",
+      "incomplete": [],
+      "repos_discovered": 44,
+      "repos_reviewed": 1,
+      "findings": 0,
+      "fixed_verified": 0,
+      "pending": 0,
+      "unresolved": 0,
+      "tests_passed": 0,
+      "tests_failed": 0,
+      "tests_notrun": 0,
+      "commits_reviewed": 0,
+      "files_reviewed": 0,
+      "repos_with_changes": 0
+    },
+    "repos": {
+      "improve": {
+        "branch": "main",
+        "head": "745d0ca2ed6383c4daeaac0623ab899a93c9fe43",
+        "commits": 0,
+        "packages": 0,
+        "files": 0,
+        "lenses": [],
+        "partial": false,
+        "findings": 0,
+        "tests": {
+          "passed": 0,
+          "failed": 0,
+          "not_run": 0
+        }
+      }
+    },
+    "partial_repos": [],
+    "incomplete": [],
+    "files": [
+      "SUMMARY.md",
+      "improve.md",
+      "summary.json"
+    ],
+    "reason": null
+  },
+  "report_file": {
+    "available": true,
+    "run_id": "2026-12-04_001537",
+    "name": "SUMMARY.md",
+    "content": "# CHECK \u2014 Daily Engineering Report\n\nRun: `2026-12-04_001537`\nReview window: previous 1 hours\nStatus: completed\n\nRepositories discovered: 44\nRepositories with changes: 0\nRepositories reviewed: 1\n\nCommits reviewed: 0\nFiles reviewed: 0\n\nFindings: 0\nRepairs verified and applied: 0\nRepairs pending application: 0\nUnresolved: 0\n\nTests passed: 0\nTests failed: 0\nTests not run: 0\n\nAI calls: 0\nAI cost: unknown\nElapsed: 0s\n\n## Per-repository\n\n- improve: # improve\n\nNo findings.\n\n",
+    "truncated": false
+  },
+  "history_screenshot": "C:\\Projects\\mission\\docs\\acceptance\\check-05\\13-history-after-dispatch.png",
+  "repository_before": {
+    "head": "745d0ca2ed6383c4daeaac0623ab899a93c9fe43",
+    "branch": "main",
+    "status": ""
+  },
+  "repository_after": {
+    "head": "745d0ca2ed6383c4daeaac0623ab899a93c9fe43",
+    "branch": "main",
+    "status": ""
+  },
+  "repository_unchanged": true,
+  "console_error_count": 0,
+  "page_error_count": 0
+}

@@ -1,0 +1,45 @@
+{
+  "url": "http://127.0.0.1:8791",
+  "console_errors": [],
+  "page_errors": [],
+  "screenshots": [
+    "docs/acceptance/check-05/01-overview.png",
+    "docs/acceptance/check-05/02-repositories.png",
+    "docs/acceptance/check-05/03-repository-detail.png",
+    "docs/acceptance/check-05/04-finding-detail.png",
+    "docs/acceptance/check-05/05-repairs-pending.png",
+    "docs/acceptance/check-05/06-repair-detail.png",
+    "docs/acceptance/check-05/07-history.png",
+    "docs/acceptance/check-05/08-report.png",
+    "docs/acceptance/check-05/09-settings.png",
+    "docs/acceptance/check-05/10-overview-narrow.png",
+    "docs/acceptance/check-05/11-repairs-narrow.png"
+  ],
+  "checks": {
+    "navigation_link": 1,
+    "active_run_banner": 0,
+    "overview_title": "Check",
+    "repository_rows": 8,
+    "repository_first": "alive",
+    "repository_detail": "alive",
+    "finding_rows": 25,
+    "finding_detail": "writer.cmd stop masks unhealthy/starting/conflict as success",
+    "finding_has_reproduction": 1,
+    "pending_repair_rows": 1,
+    "repair_detail": "raw_bytes range does not bound raw_response size",
+    "repair_has_verification": 1,
+    "repair_has_changed_files": 1,
+    "repair_has_blockers": 1,
+    "history_rows": 5,
+    "report_dialog": "Report 2026-12-04_001537",
+    "schedule_text": 1,
+    "qualification_visible": 1,
+    "narrow_overflow": {
+      "doc": 390,
+      "viewport": 390
+    },
+    "console_errors": 0,
+    "page_errors": 0
+  }
+}
+

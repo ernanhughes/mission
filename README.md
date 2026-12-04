@@ -23,6 +23,7 @@ Mission Control is a local-first control centre for an existing ecosystem of AI 
 - **Writer decision queue (MC-WRITER-02)** - Writer findings grouped by code and severity into a prioritized queue, Workbench-owned Confirm/Dismiss/Defer state read back read-only, and an exact-finding deep link that opens the passage in Workbench. The queue is a reading order, not a score.
 - **Living Book reading room (MC-LIVING-BOOK-01)** - open a book's actual manuscript in Mission Control with a persistent ALIVE companion. Chapter text and images are read-only; ALIVE owns reading state, annotations, living notes and governed model sessions. Distillation and Language are connected. Quality evidence (Mission prose evaluations, Writer readability, technical verification, publication readiness and Artifact Load) is supplied as separate, labelled measures; no composite score is invented and `NOT_RUN` is never shown as zero.
 - **Evidence adapters** - Language, Inference, Math, live read-only Next, Work JSON CLI, CoCoder artifacts, Writer editing reports and Worker health. Unavailable integrations are shown as unavailable; they are not filled with sample data.
+- **Check engineering maintenance (CHECK-05)** - a first-class Check workspace over Check's PostgreSQL ledger: overnight outcome, repositories with per-repository review dispatch, findings, repair candidates and evidence, execution history/cost, and bounded settings. Check remains the execution engine and sole ledger writer; Mission Control never applies repairs or edits finding status.
 - **Grounded daily briefing** - deterministic by default. Optional OpenAI-compatible AI interpretation only after explicit configuration, consent and request. AI remains advisory.
 - **Local API and OpenAPI docs** - FastAPI at `/api/*` and `/docs`.
 
@@ -235,6 +236,56 @@ docker build -t mission-control/sandbox-python:3.13 `
 Docker Desktop must be running for experiment execution. If it is unavailable,
 workflow creation fails with a clear diagnostic; Mission Control will not fall
 back to executing generated code on Windows.
+
+## Check engineering maintenance (CHECK-05)
+
+Check answers a different question from the rest of the ecosystem: **what is
+wrong with recent engineering work, and can it be corrected?** Mission Control
+is the interface; Check remains the execution engine, ledger owner and repair
+authority.
+
+Open **Check** under **Engines**. The six sections are:
+
+- **Overview** - actual last completed execution, active-run state, review
+  coverage, findings, verified/pending/applied repairs, cost, attention items,
+  recent findings/repairs and a guarded run control.
+- **Repositories** - configured repositories first (with excluded repositories
+  available by explicit toggle), live branch/HEAD, coverage, unresolved counts,
+  review status and a review-only dispatch for one repository.
+- **Findings** - the authoritative ledger with repository, severity, status,
+  confidence, type, repair and date filters; detail includes the retained
+  description, reproduction, source location and report link.
+- **Repairs** - prepared/verified/pending/applied/failed/blocked states kept
+  distinct; detail shows the candidate commit, actual branch (discovered from
+  the commit), diff, verification note, target state and recorded blockers.
+- **History** - executions with coverage, findings, repairs, tests, cost and
+  retained reports, plus real-data charts for the last 30 days.
+- **Settings** - read-only mode/repair authority/discovery/AI/store
+  configuration, the existing Windows task state, bounded execution settings
+  written atomically through Check, and operational limitations.
+
+Boundaries:
+
+- Reads use Check's PostgreSQL schema through short read-only transactions.
+  Mission Control never migrates or writes Check's schema.
+- Manual execution starts Check's own CLI detached. Check's single-run lock is
+  authoritative; a live lock returns `409` and duplicate dispatch is prevented.
+- Mission Control has no repair-apply endpoint. Check's current CLI has no
+  post-hoc apply operation; a verified repair stays pending and any later
+  application must revalidate target revision, working-tree state, candidate
+  identity, verification evidence and authorisation.
+- The daily schedule is Check's existing Windows task ("Check daily engineering
+  review"). Pause/enable address that exact task; Mission Control does not
+  create a second scheduler or alter the task principal.
+- Editable settings are limited to the execution envelope (window, budgets,
+  timeouts, attempts). Repair `apply_to`, model routing, discovery scope and
+  storage remain read-only in Mission Control. Changes apply to the next run,
+  without a restart.
+- Repository priority, per-repository cost, finding status-transition history
+  and new-versus-recurring classification are not stored by Check; the UI says
+  so rather than inventing values.
+
+See [CHECK-05 results and acceptance evidence](docs/CHECK-05-RESULTS.md).
 
 ## Requirements
 
