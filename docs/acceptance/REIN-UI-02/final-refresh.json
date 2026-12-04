@@ -1,0 +1,371 @@
+{
+ "available": true,
+ "reason": "ok",
+ "contract": "rein-refresh-status-v1",
+ "assessment": {
+  "available": true,
+  "status": "historical",
+  "contract": "rein-mc-readonly-v1",
+  "digest": "81f185647eb167d2",
+  "observed_at": "2026-11-30",
+  "age": "3 days old",
+  "source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved",
+  "coverage": {
+   "repos_inventoried": 43,
+   "repos_profiled": 43,
+   "attention_records": 46,
+   "portfolio_records": 43,
+   "workflow_records": 11
+  },
+  "refreshed_by_this_operation": false,
+  "note": "Refresh performs read-only HEAD observation only; it does not re-run assessment."
+ },
+ "latest_success": {
+  "contract": "rein-readonly-refresh-v1",
+  "status": "completed",
+  "started_at": "2026-12-03T23:43:24.503177+00:00",
+  "finished_at": "2026-12-03T23:43:24.724097+00:00",
+  "observed_at": "2026-12-03",
+  "source": "REIN-10 lane A/F bounded read-only campaign; scheduler job job-89795318; git HEAD observation only",
+  "activation": {
+   "read_only_scheduling": "active",
+   "continuous_readonly": "active",
+   "protected_execution": "blocked",
+   "hosted_investigation": "blocked",
+   "v3_promotion": "blocked"
+  },
+  "coverage": {
+   "campaign": "bounded-6",
+   "requested": 6,
+   "succeeded": 6,
+   "failed": 0,
+   "repo_total_in_snapshot": 43,
+   "assessment_performed": false,
+   "inventory_refreshed": false,
+   "models_invoked": false,
+   "investigations_executed": false,
+   "repairs_executed": false
+  },
+  "job": {
+   "id": "job-89795318",
+   "state": "done",
+   "attempts": 6
+  },
+  "repos": [
+   {
+    "repo": "next",
+    "head": "4d971f5",
+    "previous_head": "e86c5b3",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "writer",
+    "head": "bd6b6f0f1",
+    "previous_head": "051dcdc5",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "translator",
+    "head": "d714a20",
+    "previous_head": "c4fbd39",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "alive",
+    "head": "3e78eb52",
+    "previous_head": "cb5c4438",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "stephanie",
+    "head": "bf5d2cf2",
+    "previous_head": "6de43420",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "bookbuilder",
+    "head": "c243eb1",
+    "previous_head": "1a65c10",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   }
+  ],
+  "errors": [],
+  "digest": "fd1b15709cbe1e1c",
+  "refresh_id": "rein-refresh-95bfcd037dff",
+  "recorded_at": "2026-12-03T23:43:24.736564+00:00",
+  "assessment": {
+   "available": true,
+   "status": "historical",
+   "contract": "rein-mc-readonly-v1",
+   "digest": "81f185647eb167d2",
+   "observed_at": "2026-11-30",
+   "age": "3 days old",
+   "source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved",
+   "coverage": {
+    "repos_inventoried": 43,
+    "repos_profiled": 43,
+    "attention_records": 46,
+    "portfolio_records": 43,
+    "workflow_records": 11
+   },
+   "refreshed_by_this_operation": false,
+   "note": "Refresh performs read-only HEAD observation only; it does not re-run assessment."
+  },
+  "snapshot_file_untouched": true
+ },
+ "last_attempt": {
+  "contract": "rein-readonly-refresh-v1",
+  "status": "completed",
+  "started_at": "2026-12-03T23:43:24.503177+00:00",
+  "finished_at": "2026-12-03T23:43:24.724097+00:00",
+  "observed_at": "2026-12-03",
+  "source": "REIN-10 lane A/F bounded read-only campaign; scheduler job job-89795318; git HEAD observation only",
+  "activation": {
+   "read_only_scheduling": "active",
+   "continuous_readonly": "active",
+   "protected_execution": "blocked",
+   "hosted_investigation": "blocked",
+   "v3_promotion": "blocked"
+  },
+  "coverage": {
+   "campaign": "bounded-6",
+   "requested": 6,
+   "succeeded": 6,
+   "failed": 0,
+   "repo_total_in_snapshot": 43,
+   "assessment_performed": false,
+   "inventory_refreshed": false,
+   "models_invoked": false,
+   "investigations_executed": false,
+   "repairs_executed": false
+  },
+  "job": {
+   "id": "job-89795318",
+   "state": "done",
+   "attempts": 6
+  },
+  "repos": [
+   {
+    "repo": "next",
+    "head": "4d971f5",
+    "previous_head": "e86c5b3",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "writer",
+    "head": "bd6b6f0f1",
+    "previous_head": "051dcdc5",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "translator",
+    "head": "d714a20",
+    "previous_head": "c4fbd39",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "alive",
+    "head": "3e78eb52",
+    "previous_head": "cb5c4438",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "stephanie",
+    "head": "bf5d2cf2",
+    "previous_head": "6de43420",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "bookbuilder",
+    "head": "c243eb1",
+    "previous_head": "1a65c10",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   }
+  ],
+  "errors": [],
+  "digest": "fd1b15709cbe1e1c",
+  "refresh_id": "rein-refresh-95bfcd037dff",
+  "recorded_at": "2026-12-03T23:43:24.736564+00:00",
+  "assessment": {
+   "available": true,
+   "status": "historical",
+   "contract": "rein-mc-readonly-v1",
+   "digest": "81f185647eb167d2",
+   "observed_at": "2026-11-30",
+   "age": "3 days old",
+   "source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved",
+   "coverage": {
+    "repos_inventoried": 43,
+    "repos_profiled": 43,
+    "attention_records": 46,
+    "portfolio_records": 43,
+    "workflow_records": 11
+   },
+   "refreshed_by_this_operation": false,
+   "note": "Refresh performs read-only HEAD observation only; it does not re-run assessment."
+  },
+  "snapshot_file_untouched": true
+ },
+ "previous": {
+  "contract": "rein-readonly-refresh-v1",
+  "status": "completed",
+  "started_at": "2026-12-03T23:40:05.911912+00:00",
+  "finished_at": "2026-12-03T23:40:06.157023+00:00",
+  "observed_at": "2026-12-03",
+  "source": "REIN-10 lane A/F bounded read-only campaign; scheduler job job-89952179; git HEAD observation only",
+  "activation": {
+   "read_only_scheduling": "active",
+   "continuous_readonly": "active",
+   "protected_execution": "blocked",
+   "hosted_investigation": "blocked",
+   "v3_promotion": "blocked"
+  },
+  "coverage": {
+   "campaign": "bounded-6",
+   "requested": 6,
+   "succeeded": 6,
+   "failed": 0,
+   "repo_total_in_snapshot": 43,
+   "assessment_performed": false,
+   "inventory_refreshed": false,
+   "models_invoked": false,
+   "investigations_executed": false,
+   "repairs_executed": false
+  },
+  "job": {
+   "id": "job-89952179",
+   "state": "done",
+   "attempts": 6
+  },
+  "repos": [
+   {
+    "repo": "next",
+    "head": "4d971f5",
+    "previous_head": "e86c5b3",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "writer",
+    "head": "bd6b6f0f1",
+    "previous_head": "051dcdc5",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "translator",
+    "head": "d714a20",
+    "previous_head": "c4fbd39",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "alive",
+    "head": "3e78eb52",
+    "previous_head": "cb5c4438",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "stephanie",
+    "head": "bf5d2cf2",
+    "previous_head": "6de43420",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   },
+   {
+    "repo": "bookbuilder",
+    "head": "c243eb1",
+    "previous_head": "1a65c10",
+    "head_changed": true,
+    "status": "observed",
+    "error": ""
+   }
+  ],
+  "errors": [],
+  "digest": "fd1b15709cbe1e1c",
+  "refresh_id": "rein-refresh-bfc0ac588c4a",
+  "recorded_at": "2026-12-03T23:40:06.166508+00:00",
+  "assessment": {
+   "available": true,
+   "status": "historical",
+   "contract": "rein-mc-readonly-v1",
+   "digest": "81f185647eb167d2",
+   "observed_at": "2026-11-30",
+   "age": "3 days old",
+   "source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved",
+   "coverage": {
+    "repos_inventoried": 43,
+    "repos_profiled": 43,
+    "attention_records": 46,
+    "portfolio_records": 43,
+    "workflow_records": 11
+   },
+   "refreshed_by_this_operation": false,
+   "note": "Refresh performs read-only HEAD observation only; it does not re-run assessment."
+  },
+  "snapshot_file_untouched": true
+ },
+ "age": "Same day",
+ "displayed_assessment_age": "3 days old",
+ "status_text": "Read-only observation recorded. The displayed assessment itself was not re-run.",
+ "last_attempt_failed": false,
+ "old_evidence_presented_as_current": false,
+ "can_refresh": true,
+ "cannot_refresh_reason": null,
+ "restrictions": {
+  "read_only_head_observation": true,
+  "inventory_refreshed": false,
+  "assessment_refreshed": false,
+  "investigations_executed": false,
+  "models_invoked": false,
+  "repairs_executed": false,
+  "repository_writes": false,
+  "coverage": {
+   "campaign": "bounded-6",
+   "repos": [
+    "next",
+    "writer",
+    "translator",
+    "alive",
+    "stephanie",
+    "bookbuilder"
+   ],
+   "assessment_snapshot_unchanged": true
+  }
+ },
+ "source": {
+  "refresh_runner": "C:\\Projects\\rein\\scripts\\readonly_refresh.py",
+  "refresh_store": "C:\\Projects\\rein\\evidence-local\\refresh-jobs",
+  "assessment_snapshot": "C:\\Projects\\mission\\backend\\mission_control\\rein_data\\rein_snapshot.json"
+ }
+}

@@ -13,17 +13,27 @@ from typing import Any, Literal
 from urllib.parse import urlsplit
 
 import httpx
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import desc, select
+from sqlalchemy.orm import Session
 
 from mission_control import models as orm
+from mission_control.api.deps import get_session
 from mission_control.api.worker_runtime import _base_url
+from mission_control.harness_book_purpose import (
+    CANDIDATE_BINDINGS,
+    candidate_scope_preflight,
+    confirmed_harness_book_purpose,
+    verify_registered_candidate_source,
+)
 
 router = APIRouter(prefix="/api/harness", tags=["harness"])
 MAX_TIMEOUT_MS = 60_000
 MAX_OUTPUT_TOKENS = 2_048
 STRATEGY_IDS = {"direct.v1", "structured.v1", "corrective.v1", "adaptive.v1"}
 IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$")
+PROJECT_PROFILE_IDS = ("mission", "worker", "harness")
 
 
 def _worker_base(request: Request) -> str:
@@ -80,12 +90,26 @@ def _envelope_service(request: Request):
 
 
 def _canonical_project_key(value: str | None) -> str:
-    """Shared basename identity for project comparison (W9 F10 reuse).
+    """Legacy basename key for display/history compatibility only.
 
-    ``Projects/ai`` and ``ai`` share a canonical key; distinct basenames
-    never match (no fuzzy association — exact basename equality only).
+    Never use this value as a cultivation authorization identity. Callers must
+    detect registered-project collisions before using it for historical reads.
     """
     return (value or "").replace("\\", "/").rstrip("/").rsplit("/", 1)[-1].strip().lower()
+
+
+def _resolve_registered_project_id(value: str | None, project_ids: list[str]) -> tuple[str | None, bool]:
+    """Resolve exact registered IDs first; report basename alias collisions."""
+    if not value:
+        return None, False
+    exact = [project_id for project_id in project_ids if project_id == value]
+    if exact:
+        return exact[0], False
+    key = _canonical_project_key(value)
+    matches = [project_id for project_id in project_ids if _canonical_project_key(project_id) == key]
+    if len(matches) > 1:
+        return None, True
+    return (matches[0], False) if matches else (None, False)
 
 
 def _correlate_rows(request: Request, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -116,6 +140,201 @@ def _correlate_rows(request: Request, rows: list[dict[str, Any]]) -> list[dict[s
                                 "objective_id": envelope.objective_ref, "project_key": episode.project_key})
         out.append({**row, "mission_correlation": correlation})
     return out
+
+
+def _project_profile(session: Session, project_id: str) -> dict[str, Any]:
+    """Return a read-only, provenance-labelled profile for a governed project.
+
+    Project descriptions are observations from Mission metadata, not owner
+    intent. Only a confirmed SoftwareCharter is surfaced as authoritative
+    purpose. Book profiles get an explicit candidate-only action policy.
+    """
+    project = session.get(orm.Project, project_id)
+    if project is None:
+        return {"project_id": project_id, "state": "unknown", "decision": {
+            "allowed_effects": [], "canonical_source_mutation": False,
+            "execution": "blocked", "reason": "Project is not registered in Mission."}}
+
+    book = session.scalar(select(orm.Book).where(orm.Book.project_id == project_id))
+    # SoftwareCharter is an application contract, not a book-purpose source.
+    charter = None if book is not None else session.scalar(
+        select(orm.SoftwareCharter)
+        .where(orm.SoftwareCharter.project_id == project_id)
+        .order_by(desc(orm.SoftwareCharter.revision))
+    )
+    repositories = session.execute(
+        select(orm.Repository, orm.ProjectRepository.role)
+        .join(orm.ProjectRepository, orm.ProjectRepository.repository_id == orm.Repository.id)
+        .where(orm.ProjectRepository.project_id == project_id)
+        .order_by(orm.ProjectRepository.role, orm.Repository.name)
+    ).all()
+    observed_repositories = [
+        {"repository_id": repo.id, "name": repo.name, "role": role,
+         "head": repo.commit_hash, "branch": repo.branch, "dirty": repo.dirty,
+         "last_observed_at": repo.last_observed_at, "accessible": repo.accessible}
+        for repo, role in repositories
+    ]
+    confirmed_charter = charter is not None and charter.status == "confirmed"
+    intent = {
+        "status": "confirmed" if confirmed_charter else "unknown",
+        "source": f"software_charter:{charter.id}" if confirmed_charter else None,
+        "revision": charter.revision if confirmed_charter else None,
+        "purpose": charter.purpose if confirmed_charter else None,
+        "constraints": list(charter.constraints or []) if confirmed_charter else [],
+        "acceptance": list(charter.acceptance or []) if confirmed_charter else [],
+        "non_goals": list(charter.non_goals or []) if confirmed_charter else [],
+    }
+    if book is not None and project_id == "harness":
+        purpose = confirmed_harness_book_purpose()
+        intent = {
+            "status": purpose["status"],
+            "authority": purpose["authority"],
+            "source": purpose["source"],
+            "confirmation_record": purpose["confirmation_record"],
+            "revision": purpose["revision"],
+            "purpose": purpose["purpose"],
+            "educational_objectives": purpose["educational_objectives"],
+            "engineering_relationship": purpose["engineering_relationship"],
+            "editorial_principles": purpose["editorial_principles"],
+            "quality_objective": purpose["quality_objective"],
+            "non_goals": purpose["non_goals"],
+            "cultivation_policy": purpose["cultivation_policy"],
+        }
+    base = {
+        "project_id": project.id,
+        "state": "observed",
+        "identity": {"name": project.name, "kind": project.kind, "status": project.status},
+        "intent": intent,
+        "unconfirmed_metadata": {"description": project.description,
+                                 "source": f"mission_project:{project.id}",
+                                 "authority": "descriptive_metadata_not_owner_intent"},
+        "observations": {"updated_at": project.updated_at,
+                         "repositories": observed_repositories},
+    }
+    if book is not None:
+        base["book"] = {"book_id": book.id, "title": book.title, "status": book.status,
+                        "quality_review_state": book.quality_review_state,
+                        "manuscript_configured": bool(book.manuscript_paths)}
+        base["decision"] = {
+            "allowed_effects": ["candidate_artifact"],
+            "canonical_source_mutation": False,
+            "execution": "blocked_pending_har02b_authorization",
+            "reason": "Book work is candidate-only; live execution requires the separate HARNESS-02B gate.",
+        }
+    else:
+        base["decision"] = {
+            "allowed_effects": ["read_only_profile"],
+            "canonical_source_mutation": False,
+            "execution": "not_a_book_cultivation_target",
+            "reason": "This application profile cannot be used as a book-cultivation target.",
+        }
+    return base
+
+
+@router.get("/project-understanding")
+def project_understanding(session: Session = Depends(get_session)) -> dict[str, Any]:
+    """Read the three HARNESS profiles without reading manuscript content."""
+    profiles = [_project_profile(session, project_id) for project_id in PROJECT_PROFILE_IDS]
+    book_profile = next(row for row in profiles if row["project_id"] == "harness")
+    # This deterministic gate makes project kind and ownership affect the
+    # permitted action. Unknown book intent or profile never upgrades access.
+    book_eligible = (book_profile.get("state") == "observed"
+                     and book_profile.get("identity", {}).get("kind") == "book"
+                     and book_profile.get("decision", {}).get("allowed_effects") == ["candidate_artifact"])
+    return {
+        "schema_version": "mission.harness-project-understanding.v1",
+        "profiles": profiles,
+        "cultivation_gate": {
+            "project_id": "harness",
+            "status": "preflight_only" if book_eligible else "blocked",
+            "permitted_effect": "candidate_artifact" if book_eligible else None,
+            "canonical_source_mutation": False,
+            "live_execution": "requires_har02b_authorization",
+            "intent_authoritative": book_profile.get("intent", {}).get("status") == "confirmed",
+            "purpose_revision": book_profile.get("intent", {}).get("revision"),
+        },
+    }
+
+
+class CultivationPreflightRequest(BaseModel):
+    """Read-only validation of one fixed shortlist item; never dispatches."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    candidate_id: Literal[
+        "candidate-06-stale-base",
+        "candidate-17-durable-journal",
+        "candidate-27-route-admission",
+    ]
+    purpose_revision: str = Field(min_length=1, max_length=32)
+
+
+@router.post("/cultivation/preflight")
+def cultivation_preflight(
+    payload: CultivationPreflightRequest,
+    session: Session = Depends(get_session),
+) -> dict[str, Any]:
+    """Bind fixed candidate scope and source bytes, without returning text or dispatching."""
+    project = session.get(orm.Project, "harness")
+    book = session.scalar(select(orm.Book).where(orm.Book.project_id == "harness"))
+    if project is None or book is None or project.kind != "book":
+        raise HTTPException(409, detail={
+            "code": "HARNESS_PROJECT_UNVERIFIED",
+            "message": "The Harness book is not registered with an authoritative book identity.",
+            "dispatch_started": False,
+        })
+
+    scope = candidate_scope_preflight(
+        candidate_id=payload.candidate_id,
+        purpose_revision=payload.purpose_revision,
+        candidate_effects=["candidate_artifact"],
+    )
+    if not scope.get("allowed"):
+        raise HTTPException(409, detail={
+            "code": "CULTIVATION_SCOPE_REJECTED",
+            "reason": scope.get("reason"),
+            "dispatch_started": False,
+        })
+
+    roots = [str(path) for path in (book.manuscript_paths or []) if isinstance(path, str) and path]
+    roots.extend(
+        str(repo.path)
+        for repo, _role in session.execute(
+            select(orm.Repository, orm.ProjectRepository.role)
+            .join(orm.ProjectRepository, orm.ProjectRepository.repository_id == orm.Repository.id)
+            .where(orm.ProjectRepository.project_id == "harness")
+        ).all()
+        if isinstance(repo.path, str) and repo.path
+    )
+    source = verify_registered_candidate_source(payload.candidate_id, roots)
+    if not source.get("verified"):
+        raise HTTPException(409, detail={
+            "code": "CULTIVATION_SOURCE_REJECTED",
+            "reason": source.get("reason"),
+            "dispatch_started": False,
+        })
+
+    binding = CANDIDATE_BINDINGS[payload.candidate_id]
+    return {
+        "schema_version": "mission.harness-cultivation-preflight.v1",
+        "state": "preflight_only",
+        "project_id": "harness",
+        "purpose_revision": scope["purpose_revision"],
+        "candidate_id": payload.candidate_id,
+        "chapter_id": binding["chapter_id"],
+        "finding_id": binding["finding_id"],
+        "writer_report_id": binding["report_id"],
+        "writer_report_fingerprint": binding["report_fingerprint"],
+        "source": {key: source[key] for key in ("source_path", "source_sha256")},
+        "objective": scope["educational_objective"],
+        "evaluation_rubric": scope["evaluation_rubric"],
+        "allowed_effects": ["candidate_artifact"],
+        "canonical_source_mutation": False,
+        "dispatch_authorized": False,
+        "dispatch_started": False,
+        "blocker": "HARNESS_02B_REQUIRED",
+        "message": "This preflight verifies a fixed candidate binding only. HARNESS-02B authorization is required before any Worker request.",
+    }
 
 
 @router.get("/catalogue")
@@ -183,10 +402,15 @@ async def executions(request: Request, episode_id: str | None = None,
             raise HTTPException(503, detail="Project registry is unavailable")
         with database.session() as session:
             known = {p.id for p in session.query(orm.Project).all()}
-        if project_key not in known and _canonical_project_key(project_key) not in {
-                _canonical_project_key(k) for k in known}:
+        resolved_project_id, ambiguous = _resolve_registered_project_id(project_key, list(known))
+        if ambiguous:
+            raise HTTPException(409, detail={
+                "code": "PROJECT_IDENTITY_AMBIGUOUS",
+                "message": "The project key matches multiple registered project identities; use an exact project ID.",
+            })
+        if resolved_project_id is None:
             raise HTTPException(404, detail=f"Unknown project '{project_key}': no such project in the Mission registry")
-        wanted = _canonical_project_key(project_key)
+        wanted = _canonical_project_key(resolved_project_id)
         rows = [row for row in rows
                 if row.get("mission_correlation", {}).get("status") == "verified"
                 and _canonical_project_key(row.get("mission_correlation", {}).get("project_key")) == wanted]
@@ -292,38 +516,79 @@ async def launch(payload: HarnessLaunch, request: Request) -> dict[str, Any]:
             or objective.get("status") != "current" or not isinstance(objective.get("text"), str)
             or not objective["text"].strip()):
         raise HTTPException(422, detail="Selected objective is not verified as part of the selected episode")
+    episode_project_key = episode.get("project_key")
+    database = getattr(request.app.state, "database", None)
+    if database is not None:
+        with database.session() as session:
+            registered_ids = [row.id for row in session.scalars(select(orm.Project)).all()]
+    else:
+        registered_ids = []
+    resolved_project_id, ambiguous_project = _resolve_registered_project_id(
+        episode_project_key, registered_ids
+    )
+    if ambiguous_project:
+        raise HTTPException(409, detail={
+            "code": "PROJECT_IDENTITY_AMBIGUOUS",
+            "message": "The episode project key matches multiple registered identities; execution is refused.",
+        })
+    if resolved_project_id == "harness" or episode_project_key == "harness":
+        raise HTTPException(409, detail={
+            "code": "HARNESS_02B_REQUIRED",
+            "message": "The Harness book profile permits candidate-only work; live execution requires the separate HARNESS-02B authorization.",
+        })
+    if resolved_project_id is None and _canonical_project_key(episode_project_key) == "harness":
+        raise HTTPException(409, detail={
+            "code": "PROJECT_IDENTITY_UNVERIFIED",
+            "message": "A Harness-like project basename could not be resolved to one registered project; execution is refused.",
+        })
     if payload.project_key is not None and episode.get("project_key") != payload.project_key:
         raise HTTPException(422, detail="Selected episode is outside the requested project scope")
 
-    base = _worker_base(request)
-    timeout = httpx.Timeout(5.0, connect=1.0)
-    async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
-        strategies_doc = await _get(client, base, "/v1/strategies")
-        models_doc = await _get(client, base, "/v1/models/catalogue")
-        strategies = strategies_doc.get("strategies", []) if isinstance(strategies_doc, dict) else []
-        models = models_doc.get("approved", []) if isinstance(models_doc, dict) else []
-        policies = models_doc.get("policies", {}) if isinstance(models_doc, dict) else {}
-        strategy = next((row for row in strategies if isinstance(row, dict) and row.get("key") == payload.strategy_id), None)
-        route = next((row for row in models if isinstance(row, dict) and row.get("id") == payload.model_route), None)
-        policy = policies.get(payload.policy) if isinstance(policies, dict) else None
-        if strategy is None:
-            raise HTTPException(422, detail="Strategy is not present in the current Worker catalogue")
-        if not isinstance(route, dict) or route.get("economic_tier") != "free" or route.get("data_policy") != "local_only":
-            raise HTTPException(422, detail="H6 launcher permits only configured free local-only model routes")
-        if not isinstance(policy, dict) or payload.model_route not in policy.get("routes", []) or policy.get("required_data_policy") != "local_only":
-            raise HTTPException(422, detail="Selected policy does not authorize this local-only route")
-        if not isinstance(policy.get("attempts_per_route"), int) or policy["attempts_per_route"] < 1 or policy["attempts_per_route"] > 2:
-            raise HTTPException(422, detail="Selected policy exceeds the H6 two-attempt bound")
+    try:
+        base = _worker_base(request)
+        timeout = httpx.Timeout(5.0, connect=1.0)
+        async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
+            strategies_doc = await _get(client, base, "/v1/strategies")
+            models_doc = await _get(client, base, "/v1/models/catalogue")
+            strategies = strategies_doc.get("strategies", []) if isinstance(strategies_doc, dict) else []
+            models = models_doc.get("approved", []) if isinstance(models_doc, dict) else []
+            policies = models_doc.get("policies", {}) if isinstance(models_doc, dict) else {}
+            strategy = next((row for row in strategies if isinstance(row, dict) and row.get("key") == payload.strategy_id), None)
+            route = next((row for row in models if isinstance(row, dict) and row.get("id") == payload.model_route), None)
+            policy = policies.get(payload.policy) if isinstance(policies, dict) else None
+            if strategy is None:
+                raise HTTPException(422, detail="Strategy is not present in the current Worker catalogue")
+            if not isinstance(route, dict) or route.get("economic_tier") != "free" or route.get("data_policy") != "local_only":
+                raise HTTPException(422, detail="H6 launcher permits only configured free local-only model routes")
+            if not isinstance(policy, dict) or payload.model_route not in policy.get("routes", []) or policy.get("required_data_policy") != "local_only":
+                raise HTTPException(422, detail="Selected policy does not authorize this local-only route")
+            if not isinstance(policy.get("attempts_per_route"), int) or policy["attempts_per_route"] < 1 or policy["attempts_per_route"] > 2:
+                raise HTTPException(422, detail="Selected policy exceeds the H6 two-attempt bound")
+    except HTTPException as exc:
+        if exc.status_code < 500:
+            raise
+        raise HTTPException(exc.status_code, detail={
+            "code": "WORKER_PREFLIGHT_FAILED",
+            "message": "Worker preflight failed before envelope registration and dispatch.",
+            "dispatch_started": False,
+        }) from exc
 
         # Existing Work Envelope is the pre-execution authorization record and
         # its digest makes retries with the same submission ID idempotent.
-        envelope = _envelope_service(request).register_envelope(
-            episode_id=payload.episode_id, objective_id=payload.objective_id,
-            scope=f"worker-harness:{payload.submission_id}:{payload.strategy_id}:{payload.model_route}:{payload.policy}",
-            acceptance_criteria=f"User-confirmed bounded Worker execution {payload.submission_id}",
-            acceptance_policy_ref="h6-human-review.v1", programme_id="HARNESS-EVOLUTION-01",
-            stage_id="H6", actor=payload.actor, authorization_note=payload.authorization_note,
-        )
+        try:
+            envelope = _envelope_service(request).register_envelope(
+                episode_id=payload.episode_id, objective_id=payload.objective_id,
+                scope=f"worker-harness:{payload.submission_id}:{payload.strategy_id}:{payload.model_route}:{payload.policy}",
+                acceptance_criteria=f"User-confirmed bounded Worker execution {payload.submission_id}",
+                acceptance_policy_ref="h6-human-review.v1", programme_id="HARNESS-EVOLUTION-01",
+                stage_id="H6", actor=payload.actor, authorization_note=payload.authorization_note,
+            )
+        except Exception as exc:
+            raise HTTPException(503, detail={
+                "code": "ENVELOPE_AUTHORIZATION_FAILED",
+                "message": "Work Outcome authorization failed before Worker dispatch.",
+                "dispatch_started": False,
+            }) from exc
         if envelope.get("status") == "duplicate":
             raise HTTPException(409, detail={"code": "DUPLICATE_SUBMISSION", "envelope_id": envelope.get("envelope_id"),
                                                "message": "This submission ID was already authorized; no second Worker request was sent."})
@@ -342,8 +607,11 @@ async def launch(payload: HarnessLaunch, request: Request) -> dict[str, Any]:
             "metadata": {"operation_id": envelope.get("envelope_id")},
         }
         try:
-            response = await client.post(f"{base}/v1/work", json=worker_request,
-                                         timeout=httpx.Timeout(payload.timeout_ms / 1000 + 5, connect=1.0))
+            async with httpx.AsyncClient(trust_env=False) as worker_client:
+                response = await worker_client.post(
+                    f"{base}/v1/work", json=worker_request,
+                    timeout=httpx.Timeout(payload.timeout_ms / 1000 + 5, connect=1.0),
+                )
         except httpx.TimeoutException as exc:
             raise HTTPException(504, detail={"code": "WORKER_OUTCOME_UNKNOWN", "envelope_id": envelope.get("envelope_id"),
                                                 "message": "Worker timed out; request may have reached execution. Do not retry under a new submission ID."}) from exc

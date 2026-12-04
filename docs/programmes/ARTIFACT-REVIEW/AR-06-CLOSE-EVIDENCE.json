@@ -1,0 +1,1837 @@
+{
+  "schema": "ar06.close.live-evidence/1",
+  "started_at": "2026-12-03T17:59:44.745219+00:00",
+  "project_id": "ar04a-r2-isolated-distillation",
+  "chapter_id": "06-chapter.md",
+  "task_ids": {
+    "generate": "ar06-close-20261203T175944Z-generate",
+    "critique": "ar06-close-20261203T175944Z-critique",
+    "proposal": "ar06-close-20261203T175944Z-proposal"
+  },
+  "source": {
+    "book_id": "c4c0d29b-cfa0-56a6-9c23-37fc014dfde3",
+    "capture_ref": "5b1eb8aa-9645-4de3-86a9-38eadacdcaaa",
+    "source_mode": "live",
+    "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+    "canonical_path": "06-chapter.md",
+    "selected_start": 899,
+    "selected_end": 1100,
+    "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+    "selected_text": "The choice matters because different signals preserve different information.\nIt also matters because a more complicated signal is not automatically a better\nteacher. This chapter's central question is:",
+    "word_count": 4075,
+    "offset_basis": "alive_markdown_body",
+    "markdown_sha256": "ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014",
+    "canonical_file_path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+    "canonical_start": 1462,
+    "canonical_end": 1663,
+    "canonical_offset_basis": "canonical_utf8_text_with_front_matter"
+  },
+  "generation": {
+    "task_id": "ar06-close-20261203T175944Z-generate",
+    "worker_request_id": "wrq_2787b50161f7464215dc90cc5ac66530",
+    "worker": {
+      "requested": {
+        "route": "default_deepseek_go",
+        "provider": "pi",
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "policy": "default",
+        "role": "generator"
+      },
+      "observed": {
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "id": "opencode-go/deepseek-v4.1-flash",
+        "family": "deepseek",
+        "family_source": "verified_mapping",
+        "mapping_version": "worker-families/2026-10-13-longcat",
+        "matches_request": true
+      },
+      "execution_id": "10144c78-5b19-4088-83d8-e157fcbaa206",
+      "status": "SUCCEEDED",
+      "provider": "pi",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "failure_domain": "pi",
+      "response": "{\"candidates\":[{\"text\":\"The choice matters because different signals preserve different information. It also matters because a more complicated signal is not necessarily a better teacher. This chapter's central question is:\",\"rationale\":\"Changes “automatically” to “necessarily,” stating the logical point more precisely without altering the two-part rationale or the transition.\"},{\"text\":\"The choice matters because different signals preserve different information. It also matters because greater signal complexity does not by itself make a better teacher. This chapter's central question is:\",\"rationale\":\"Recasts “more complicated signal” as “greater signal complexity” and “not automatically” as “does not by itself,” tightening the claim while keeping the information-versus-teacher-quality distinction.\"},{\"text\":\"The choice matters for two reasons: different signals preserve different information, and a more complicated signal is not automatically a better teacher. This chapter's central question is:\",\"rationale\":\"Combines the two rationales into one clearly enumerated sentence while preserving the distinction and the direct lead-in to the chapter’s central question.\"}]}",
+      "usage": {
+        "input_tokens": 212,
+        "output_tokens": 1069,
+        "reasoning_tokens": 851,
+        "cached_read_tokens": 0,
+        "cache_write_tokens": 0,
+        "total_tokens": 1281,
+        "raw": {
+          "input": 212,
+          "output": 1069,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 851,
+          "totalTokens": 1281,
+          "cost": {
+            "input": 3.18e-05,
+            "output": 0.0006414,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0.0006732,
+            "totalFromProvider": false
+          }
+        }
+      },
+      "cost": {
+        "amount": 0.0006731999999999999,
+        "currency": "USD",
+        "economic_tier": "subscription",
+        "kind": "estimated",
+        "status": "known",
+        "amount_known": true,
+        "low_usd": 0.0006731999999999999,
+        "high_usd": 0.0006731999999999999,
+        "basis": "flat",
+        "schedule": "opencode-go-catalogue-2026-11-08",
+        "pricing_schedule": "opencode-go-catalogue-2026-11-08",
+        "source": "OpenCode model catalogue (opencode.ai/docs/console/models)",
+        "observed_at": "2026-11-08",
+        "effective_from": "2026-11-08",
+        "verification": "catalogue_observed",
+        "conditions": [
+          "Published Go accounting rate; not an invoice or billed charge."
+        ]
+      },
+      "latency_ms": 13397,
+      "attempts": [
+        {
+          "requested_model": "opencode-go/deepseek-v4.1-flash",
+          "observed": {
+            "provider": "opencode-go",
+            "model": "deepseek-v4.1-flash",
+            "id": "opencode-go/deepseek-v4.1-flash",
+            "family": "deepseek",
+            "family_source": "verified_mapping",
+            "mapping_version": "worker-families/2026-10-13-longcat",
+            "matches_request": true
+          },
+          "route": "default_deepseek_go",
+          "provider": "pi",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "transport": "pi-rpc",
+          "failure_domain": "pi",
+          "started_at": "2026-12-03T17:59:47.304Z",
+          "latency_ms": 13396,
+          "status": "SUCCEEDED",
+          "provider_state_ref": "provider-state-c24dbff2-bff5-4377-a2f8-527754f97b93",
+          "request_dispatched": true,
+          "request_admitted": "YES",
+          "inference_executed": "UNKNOWN",
+          "usage": {
+            "input_tokens": 212,
+            "output_tokens": 1069,
+            "reasoning_tokens": 851,
+            "cached_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "total_tokens": 1281,
+            "raw": {
+              "input": 212,
+              "output": 1069,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 851,
+              "totalTokens": 1281,
+              "cost": {
+                "input": 3.18e-05,
+                "output": 0.0006414,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.0006732,
+                "totalFromProvider": false
+              }
+            }
+          },
+          "cost": {
+            "amount": 0.0006731999999999999,
+            "currency": "USD",
+            "economic_tier": "subscription",
+            "kind": "estimated",
+            "status": "known",
+            "amount_known": true,
+            "low_usd": 0.0006731999999999999,
+            "high_usd": 0.0006731999999999999,
+            "basis": "flat",
+            "schedule": "opencode-go-catalogue-2026-11-08",
+            "pricing_schedule": "opencode-go-catalogue-2026-11-08",
+            "source": "OpenCode model catalogue (opencode.ai/docs/console/models)",
+            "observed_at": "2026-11-08",
+            "effective_from": "2026-11-08",
+            "verification": "catalogue_observed",
+            "conditions": [
+              "Published Go accounting rate; not an invoice or billed charge."
+            ]
+          }
+        }
+      ],
+      "fallback_path": [
+        "default_deepseek_go"
+      ],
+      "execution_state": "MODEL_OUTPUT_OBSERVED",
+      "stop_batch": false,
+      "provider_state_ref": "provider-state-c24dbff2-bff5-4377-a2f8-527754f97b93",
+      "provider_events": [
+        {
+          "schema_version": "provider-event.v1",
+          "event_id": "60d484ed-b2ec-46e8-8de2-e2b56c802cb8",
+          "type": "MODEL_PREFLIGHT",
+          "observed_at": "2026-12-03T17:59:47.303Z",
+          "execution_id": "10144c78-5b19-4088-83d8-e157fcbaa206",
+          "provider_state_ref": "provider-state-ba8218ee-1c95-47da-b31a-23acc68c63b0",
+          "previous": "UNKNOWN",
+          "current": "UNKNOWN",
+          "provider": "pi",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "failure_domain": "pi",
+          "observed_from": "backoff_elapsed",
+          "quota_state": "UNKNOWN",
+          "retry_at": null
+        },
+        {
+          "schema_version": "provider-event.v1",
+          "event_id": "5c2174ae-1681-4bef-a644-ef76a3d3621b",
+          "type": "PROVIDER_STATE_CHANGED",
+          "observed_at": "2026-12-03T18:00:00.700Z",
+          "execution_id": "10144c78-5b19-4088-83d8-e157fcbaa206",
+          "provider_state_ref": "provider-state-c24dbff2-bff5-4377-a2f8-527754f97b93",
+          "previous": "UNKNOWN",
+          "current": "AVAILABLE",
+          "provider": "pi",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "failure_domain": "pi",
+          "observed_from": "runtime_response",
+          "quota_state": "UNKNOWN",
+          "retry_at": null
+        }
+      ],
+      "provider_states": [
+        {
+          "schema_version": "provider-state.v1",
+          "provider_state_id": "provider-state-ba8218ee-1c95-47da-b31a-23acc68c63b0",
+          "provider": "pi",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "failure_domain": "pi",
+          "scope": "model",
+          "observed_at": "2026-12-03T09:47:10.711Z",
+          "observed_from": "backoff_elapsed",
+          "status": "UNKNOWN",
+          "authentication": "UNKNOWN",
+          "model_available": "UNKNOWN",
+          "request_admissible": "UNKNOWN",
+          "quota_state": "UNKNOWN",
+          "quota_windows": [],
+          "reset_at": null,
+          "retry_at": null,
+          "retry_source": "NONE",
+          "extra_credit_usd": null,
+          "extra_usage": "UNKNOWN",
+          "last_provider_error": {
+            "type": "empty_output",
+            "observed_at": "2026-12-03T09:42:04.311Z",
+            "http_status": null
+          }
+        },
+        {
+          "schema_version": "provider-state.v1",
+          "provider_state_id": "provider-state-c24dbff2-bff5-4377-a2f8-527754f97b93",
+          "provider": "pi",
+          "model": "opencode-go/deepseek-v4.1-flash",
+          "failure_domain": "pi",
+          "scope": "model",
+          "observed_at": "2026-12-03T18:00:00.700Z",
+          "observed_from": "runtime_response",
+          "status": "AVAILABLE",
+          "authentication": "UNKNOWN",
+          "model_available": "AVAILABLE",
+          "request_admissible": "UNKNOWN",
+          "quota_state": "UNKNOWN",
+          "quota_windows": [],
+          "reset_at": null,
+          "retry_at": null,
+          "retry_source": "NONE",
+          "extra_credit_usd": null,
+          "extra_usage": "UNKNOWN",
+          "last_provider_error": null
+        }
+      ],
+      "provider_warnings": [
+        "Provider quota is not observed; request admissibility remains unknown unless blocked by runtime evidence."
+      ],
+      "selection": {
+        "role": "generator",
+        "policy": "default",
+        "prior_families": [],
+        "ordered_routes": [
+          "default_deepseek_go"
+        ],
+        "distinct_route_count": 0,
+        "independence_required": false,
+        "same_family_fallback": false
+      },
+      "independence": {
+        "required": false,
+        "state": "not_required",
+        "prior_families": []
+      }
+    },
+    "candidates": [
+      {
+        "candidate_id": "ar06-close-20261203T175944Z-generate:0",
+        "text": "The choice matters because different signals preserve different information. It also matters because a more complicated signal is not necessarily a better teacher. This chapter's central question is:",
+        "rationale": "Changes “automatically” to “necessarily,” stating the logical point more precisely without altering the two-part rationale or the transition.",
+        "status": "unaccepted",
+        "sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d"
+      },
+      {
+        "candidate_id": "ar06-close-20261203T175944Z-generate:1",
+        "text": "The choice matters because different signals preserve different information. It also matters because greater signal complexity does not by itself make a better teacher. This chapter's central question is:",
+        "rationale": "Recasts “more complicated signal” as “greater signal complexity” and “not automatically” as “does not by itself,” tightening the claim while keeping the information-versus-teacher-quality distinction.",
+        "status": "unaccepted",
+        "sha256": "b187ee7cb5ed74d4fd699cfc342da460cf818e6c77be45008cef76b9e0f28295"
+      },
+      {
+        "candidate_id": "ar06-close-20261203T175944Z-generate:2",
+        "text": "The choice matters for two reasons: different signals preserve different information, and a more complicated signal is not automatically a better teacher. This chapter's central question is:",
+        "rationale": "Combines the two rationales into one clearly enumerated sentence while preserving the distinction and the direct lead-in to the chapter’s central question.",
+        "status": "unaccepted",
+        "sha256": "57cbd6dac3a70803796ea9286bad3846d313788c6f1326ebaac29dce6d0e9096"
+      }
+    ],
+    "budget": {
+      "cap_usd": 5.0,
+      "estimated_usd": 0.01316795,
+      "reserved_usd": 0.0,
+      "calls": [
+        {
+          "call_id": "wrq_fb882954395eaf70ad580a705b5eda23",
+          "operation": "synthetic_muse_qualification",
+          "worker_request_id": "wrq_fb882954395eaf70ad580a705b5eda23",
+          "execution_id": "eaa4e99c-93da-4fea-be5f-61be0f10f18e",
+          "estimated_usd": 0.0002211,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_37a528cbc45a94e7364624a793ddf596",
+          "operation": "synthetic_deepseek_prompt_check",
+          "worker_request_id": "wrq_37a528cbc45a94e7364624a793ddf596",
+          "execution_id": "333f4d45-ff03-44f4-ad28-9ce7b953fc6d",
+          "estimated_usd": 0.00018195,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_e1ad67cbf9a88189bf3b9b451bf51a0f",
+          "operation": "synthetic_deepseek_line_edit",
+          "worker_request_id": "wrq_e1ad67cbf9a88189bf3b9b451bf51a0f",
+          "execution_id": "8077be4b-820b-4319-9f81-44d9b4a601e6",
+          "estimated_usd": 0.00011145,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_fd76ac54bde384c9db6a3f8736b14a01",
+          "operation": "synthetic_haiku_line_edit",
+          "worker_request_id": "wrq_fd76ac54bde384c9db6a3f8736b14a01",
+          "execution_id": "ba4c7373-e821-4de9-8cc6-9e720d583b19",
+          "estimated_usd": 0.0013505,
+          "status": "settled",
+          "note": "Conservative upper estimate; tier was unknown."
+        },
+        {
+          "call_id": "wrq_d44c6ece7a0b6995e02a6ab6ab6c1b76",
+          "operation": "synthetic_deepseek_three_alternatives",
+          "worker_request_id": "wrq_d44c6ece7a0b6995e02a6ab6ab6c1b76",
+          "execution_id": "9e052e9a-a9ed-49ca-93fe-9701ee48eae9",
+          "estimated_usd": 0.00039,
+          "status": "settled"
+        },
+        {
+          "call_id": "fc917a22e3194eee913d7261c48832eb:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.000996,
+          "worker_request_id": "wrq_fbfd2366711bf50773df364e99811b23",
+          "execution_id": "c88582a0-c57e-495b-803a-5c51a5c0ebf9"
+        },
+        {
+          "call_id": "81a0315ef36a4707939169b57723b6df:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00024040000000000002,
+          "worker_request_id": "wrq_16b163813fd8af884e411254f9d4b540",
+          "execution_id": "2206f293-9369-4e9f-8dc5-4ec247e49824"
+        },
+        {
+          "call_id": "fb78706d-6e97-4c6c-9ae3-ede84d2089c9:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0011602499999999998,
+          "worker_request_id": "wrq_993f0b2b264285c478cd3ba11a545f47",
+          "execution_id": "218fb8a9-4689-49f2-8e4d-784dd3013621"
+        },
+        {
+          "call_id": "be5a949c-f4cc-4e93-b941-e9b842efbef5:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00025655000000000003,
+          "worker_request_id": "wrq_179527b0d37d872273010fee86f65cc7",
+          "execution_id": "585e3cea-5f82-49b7-a9db-1491b2a5d755"
+        },
+        {
+          "call_id": "9d4ff32b-9137-45f1-8e95-6a1dd8cf0414:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00137865,
+          "worker_request_id": "wrq_704e341eba45dce68c63916b3f940f6a",
+          "execution_id": "6b33d51b-6f3d-4bf1-8b6c-d50b0412a6fe"
+        },
+        {
+          "call_id": "a9db0c03-5bc9-4d89-bdc9-be49648be7fc:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0003212,
+          "worker_request_id": "wrq_a0beb3ebd11167d00f14b3be475bad99",
+          "execution_id": "fcd167b6-f1bb-4b43-8444-ad79fa39b678"
+        },
+        {
+          "call_id": "e826ee5f-69ab-45b3-9436-198e64c71994:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00025895,
+          "worker_request_id": "wrq_dceed5102afa9fe256154388ce539c40",
+          "execution_id": "495a82a5-f7f9-4bef-a27e-801cad4491c7"
+        },
+        {
+          "call_id": "a6c15d43-6506-4fb3-9af8-5ef411a5a697:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0005993999999999999,
+          "worker_request_id": "wrq_1b0ee723ca7d7c4fc1231fe82ad5fbaf",
+          "execution_id": "b22511da-e6ac-4ecd-98d0-b30ee7a1e25c",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "631fe797d85d624d55a34a856974206cebb90875913311db24fb0ec0a19b6a9a",
+          "task_id": "a6c15d43-6506-4fb3-9af8-5ef411a5a697",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash"
+        },
+        {
+          "call_id": "f9ff1948-390c-4ca7-876b-b729f6095f4d:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00020094999999999998,
+          "worker_request_id": "wrq_6287cee575eccb125327f4ec99a76425",
+          "execution_id": "35d922a7-6f96-4f88-bc18-951148849506",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "da01bb529731599ce96cd34ae34441461de2333f29d9a3e3417b1f8902081ba1",
+          "task_id": "f9ff1948-390c-4ca7-876b-b729f6095f4d",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "194d5c0e-049a-42ef-92ec-ded2ae9b6911:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0005346,
+          "worker_request_id": "wrq_bceceda5d23f4dfe7cdb53d2a0e948a9",
+          "execution_id": "a8f2f43a-5994-4662-a1bc-0c483dcf4153",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "631fe797d85d624d55a34a856974206cebb90875913311db24fb0ec0a19b6a9a",
+          "task_id": "194d5c0e-049a-42ef-92ec-ded2ae9b6911",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "264928ff38f9d5fbc1140662b0034a1806931146dd1c28c8c038e079b6847a54",
+            "595de92b7097ec0cefd7056a8433c18b3202c014905eb2d88735183bbfee3f50",
+            "3750469d5ed39086d1b0cb9b24ce1efbd1de86f0792f852acc6159fa1af8d846"
+          ]
+        },
+        {
+          "call_id": "25972806-9051-40db-9bdd-fa7f414be7eb:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00016380000000000002,
+          "worker_request_id": "wrq_13ce767b332d5c212e76129d971b4071",
+          "execution_id": "94219edd-a93d-461a-9c93-3e5494685a95",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "264928ff38f9d5fbc1140662b0034a1806931146dd1c28c8c038e079b6847a54",
+          "task_id": "25972806-9051-40db-9bdd-fa7f414be7eb",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "ar06-live-temp-edits-01:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0012631499999999998,
+          "worker_request_id": "wrq_5e10a4a0129dadf3ef3167df3958e3fe",
+          "execution_id": "9e12b249-2bc5-46a3-b310-0fdd490b6978",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "instruction_sha256": "2c9fe2d527524e822882c6ad84cac8a7447bb438e257c5b72970212228e518bf",
+          "task_id": "ar06-live-temp-edits-01",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "3a653cff3e55484adcd9abf182b959509ecd77713c5c035fded5746e48de856d",
+            "0db486a7e3b8bfe52ec5b549ba4ac2dbfae58ef7500cfeb3b30ad0495f38d772",
+            "f66ba7e08899c7368cf044d4aee7c7d34c32d41d28e73e9b5f0b620d51c1515b"
+          ]
+        },
+        {
+          "call_id": "ar06-live-temp-critique-01:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00038615,
+          "worker_request_id": "wrq_b2a40824b1bd849b3da04e9a5440050c",
+          "execution_id": "66f01677-a5dc-4726-b5aa-172e3d8a2615",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "candidate_sha256": "3a653cff3e55484adcd9abf182b959509ecd77713c5c035fded5746e48de856d",
+          "task_id": "ar06-live-temp-critique-01",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "gen-06-temperature-objective-20261202:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0022898999999999997,
+          "worker_request_id": "wrq_4cefe4dd55fdeaaa7c7fe89d87e6dd49",
+          "execution_id": "f09c9dad-7e23-4fd2-a789-ef5acbb2752d",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "instruction_sha256": "095388ef83617f9d515428556ba80a8d06fd7834671a3060c2a65892654f30ca",
+          "task_id": "gen-06-temperature-objective-20261202",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "4b028eb68868779f29a2853971da575d41291060674f133723912ecfb45d70fb",
+            "4421045dd95cbda5dc7db4e56e68a85af9724f82d35baa877f62765c6fa4563a",
+            "7c8b537a6d97c1aef5f9ceb5be99cb7c96ee3680c4c387edc189c94ae5d04f4d"
+          ]
+        },
+        {
+          "call_id": "crit-ar04a-r2-06-4348-4921-01:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0001898,
+          "worker_request_id": "wrq_51c4b3b9e65127598ecf821d0aaaaeab",
+          "execution_id": "5240e4a5-1dfa-4e5c-9f3c-2e9efa0c5d3f",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "candidate_sha256": "4b028eb68868779f29a2853971da575d41291060674f133723912ecfb45d70fb",
+          "task_id": "crit-ar04a-r2-06-4348-4921-01",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "ar06-close-20261203T175944Z-generate:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0006731999999999999,
+          "worker_request_id": "wrq_2787b50161f7464215dc90cc5ac66530",
+          "execution_id": "10144c78-5b19-4088-83d8-e157fcbaa206",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "7b2d09b815c1859dff6bed193344b2333db313f0480f086a6569a9207491e913",
+          "task_id": "ar06-close-20261203T175944Z-generate",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d",
+            "b187ee7cb5ed74d4fd699cfc342da460cf818e6c77be45008cef76b9e0f28295",
+            "57cbd6dac3a70803796ea9286bad3846d313788c6f1326ebaac29dce6d0e9096"
+          ]
+        }
+      ]
+    }
+  },
+  "critique": {
+    "worker_request_id": "wrq_4c4346107c2ac1cfce0edc0372b19510",
+    "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d",
+    "critic": {
+      "requested": {
+        "route": "default_luna_go",
+        "provider": "pi",
+        "model": "opencode-go/gpt-6-luna",
+        "policy": "default",
+        "role": "reviewer"
+      },
+      "observed": {
+        "provider": "opencode-go",
+        "model": "gpt-6-luna",
+        "id": "opencode-go/gpt-6-luna",
+        "family": "gpt",
+        "family_source": "verified_mapping",
+        "mapping_version": "worker-families/2026-10-13-longcat",
+        "matches_request": true
+      },
+      "execution_id": "0b1a14f4-1863-43ac-86e8-265af3c6d0ec",
+      "status": "SUCCEEDED",
+      "provider": "pi",
+      "model": "opencode-go/gpt-6-luna",
+      "failure_domain": "pi",
+      "response": "{\"issues\":[\"“Not necessarily” is close to “not automatically,” but slightly shifts the nuance; retaining the original wording would be more faithful.\",\"The edit removes the newline after the first sentence, which may erase an intended paragraph break.\"],\"meaning_preserved\":true,\"protected_content_preserved\":true,\"recommendation\":\"revise\"}",
+      "usage": {
+        "input_tokens": 174,
+        "output_tokens": 647,
+        "reasoning_tokens": 574,
+        "cached_read_tokens": 0,
+        "cache_write_tokens": 0,
+        "total_tokens": 821,
+        "raw": {
+          "input": 174,
+          "output": 647,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "reasoning": 574,
+          "totalTokens": 821,
+          "cost": {
+            "input": 1.7400000000000003e-05,
+            "output": 0.0003235,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0.0003409,
+            "totalFromProvider": false
+          }
+        }
+      },
+      "cost": {
+        "amount": 0,
+        "currency": "USD",
+        "economic_tier": "subscription",
+        "kind": "estimated",
+        "status": "range",
+        "amount_known": false,
+        "low_usd": 0.0003409,
+        "high_usd": 0.00052005,
+        "basis": "tiered",
+        "schedule": "opencode-go-catalogue-2026-11-08",
+        "pricing_schedule": "opencode-go-catalogue-2026-11-08",
+        "source": "OpenCode model catalogue (opencode.ai/docs/console/models)",
+        "observed_at": "2026-11-08",
+        "effective_from": "2026-11-08",
+        "verification": "catalogue_observed",
+        "conditions": [
+          "Published Go accounting rate; not an invoice or billed charge.",
+          "Context length selects the tier when reported; otherwise Worker reports a range."
+        ],
+        "note": "Context length was not reported; the estimate spans the published pricing tiers."
+      },
+      "latency_ms": 5042,
+      "attempts": [
+        {
+          "requested_model": "opencode-go/gpt-6-luna",
+          "observed": {
+            "provider": "opencode-go",
+            "model": "gpt-6-luna",
+            "id": "opencode-go/gpt-6-luna",
+            "family": "gpt",
+            "family_source": "verified_mapping",
+            "mapping_version": "worker-families/2026-10-13-longcat",
+            "matches_request": true
+          },
+          "route": "default_luna_go",
+          "provider": "pi",
+          "model": "opencode-go/gpt-6-luna",
+          "transport": "pi-rpc",
+          "failure_domain": "pi",
+          "started_at": "2026-12-03T18:00:03.461Z",
+          "latency_ms": 5041,
+          "status": "SUCCEEDED",
+          "provider_state_ref": "provider-state-7906a255-fdb9-47a9-9c37-4905abdb15f3",
+          "request_dispatched": true,
+          "request_admitted": "YES",
+          "inference_executed": "UNKNOWN",
+          "usage": {
+            "input_tokens": 174,
+            "output_tokens": 647,
+            "reasoning_tokens": 574,
+            "cached_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "total_tokens": 821,
+            "raw": {
+              "input": 174,
+              "output": 647,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "reasoning": 574,
+              "totalTokens": 821,
+              "cost": {
+                "input": 1.7400000000000003e-05,
+                "output": 0.0003235,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0.0003409,
+                "totalFromProvider": false
+              }
+            }
+          },
+          "cost": {
+            "amount": 0,
+            "currency": "USD",
+            "economic_tier": "subscription",
+            "kind": "estimated",
+            "status": "range",
+            "amount_known": false,
+            "low_usd": 0.0003409,
+            "high_usd": 0.00052005,
+            "basis": "tiered",
+            "schedule": "opencode-go-catalogue-2026-11-08",
+            "pricing_schedule": "opencode-go-catalogue-2026-11-08",
+            "source": "OpenCode model catalogue (opencode.ai/docs/console/models)",
+            "observed_at": "2026-11-08",
+            "effective_from": "2026-11-08",
+            "verification": "catalogue_observed",
+            "conditions": [
+              "Published Go accounting rate; not an invoice or billed charge.",
+              "Context length selects the tier when reported; otherwise Worker reports a range."
+            ],
+            "note": "Context length was not reported; the estimate spans the published pricing tiers."
+          }
+        }
+      ],
+      "fallback_path": [
+        "default_luna_go"
+      ],
+      "execution_state": "MODEL_OUTPUT_OBSERVED",
+      "stop_batch": false,
+      "provider_state_ref": "provider-state-7906a255-fdb9-47a9-9c37-4905abdb15f3",
+      "provider_events": [
+        {
+          "schema_version": "provider-event.v1",
+          "event_id": "93a8694f-458e-44da-b238-aa0c7cbf3688",
+          "type": "MODEL_PREFLIGHT",
+          "observed_at": "2026-12-03T18:00:03.461Z",
+          "execution_id": "0b1a14f4-1863-43ac-86e8-265af3c6d0ec",
+          "provider_state_ref": "provider-state-3b4c5abb-1551-419e-bbef-1216f91a3020",
+          "previous": "AVAILABLE",
+          "current": "AVAILABLE",
+          "provider": "pi",
+          "model": "opencode-go/gpt-6-luna",
+          "failure_domain": "pi",
+          "observed_from": "runtime_response",
+          "quota_state": "UNKNOWN",
+          "retry_at": null
+        },
+        {
+          "schema_version": "provider-event.v1",
+          "event_id": "726a8d39-7f3a-4a5e-b661-ac164765b430",
+          "type": "PROVIDER_STATE_OBSERVED",
+          "observed_at": "2026-12-03T18:00:08.502Z",
+          "execution_id": "0b1a14f4-1863-43ac-86e8-265af3c6d0ec",
+          "provider_state_ref": "provider-state-7906a255-fdb9-47a9-9c37-4905abdb15f3",
+          "previous": "AVAILABLE",
+          "current": "AVAILABLE",
+          "provider": "pi",
+          "model": "opencode-go/gpt-6-luna",
+          "failure_domain": "pi",
+          "observed_from": "runtime_response",
+          "quota_state": "UNKNOWN",
+          "retry_at": null
+        }
+      ],
+      "provider_states": [
+        {
+          "schema_version": "provider-state.v1",
+          "provider_state_id": "provider-state-3b4c5abb-1551-419e-bbef-1216f91a3020",
+          "provider": "pi",
+          "model": "opencode-go/gpt-6-luna",
+          "failure_domain": "pi",
+          "scope": "model",
+          "observed_at": "2026-12-03T12:41:44.709Z",
+          "observed_from": "runtime_response",
+          "status": "AVAILABLE",
+          "authentication": "UNKNOWN",
+          "model_available": "AVAILABLE",
+          "request_admissible": "UNKNOWN",
+          "quota_state": "UNKNOWN",
+          "quota_windows": [],
+          "reset_at": null,
+          "retry_at": null,
+          "retry_source": "NONE",
+          "extra_credit_usd": null,
+          "extra_usage": "UNKNOWN",
+          "last_provider_error": null
+        },
+        {
+          "schema_version": "provider-state.v1",
+          "provider_state_id": "provider-state-7906a255-fdb9-47a9-9c37-4905abdb15f3",
+          "provider": "pi",
+          "model": "opencode-go/gpt-6-luna",
+          "failure_domain": "pi",
+          "scope": "model",
+          "observed_at": "2026-12-03T18:00:08.502Z",
+          "observed_from": "runtime_response",
+          "status": "AVAILABLE",
+          "authentication": "UNKNOWN",
+          "model_available": "AVAILABLE",
+          "request_admissible": "UNKNOWN",
+          "quota_state": "UNKNOWN",
+          "quota_windows": [],
+          "reset_at": null,
+          "retry_at": null,
+          "retry_source": "NONE",
+          "extra_credit_usd": null,
+          "extra_usage": "UNKNOWN",
+          "last_provider_error": null
+        }
+      ],
+      "provider_warnings": [
+        "Provider quota is not observed; request admissibility remains unknown unless blocked by runtime evidence."
+      ],
+      "selection": {
+        "role": "reviewer",
+        "policy": "default",
+        "prior_families": [],
+        "ordered_routes": [
+          "default_luna_go"
+        ],
+        "distinct_route_count": 0,
+        "independence_required": false,
+        "same_family_fallback": false
+      },
+      "independence": {
+        "required": false,
+        "state": "not_required",
+        "prior_families": []
+      }
+    },
+    "critique": {
+      "issues": [
+        "“Not necessarily” is close to “not automatically,” but slightly shifts the nuance; retaining the original wording would be more faithful.",
+        "The edit removes the newline after the first sentence, which may erase an intended paragraph break."
+      ],
+      "meaning_preserved": true,
+      "protected_content_preserved": true,
+      "recommendation": "revise"
+    },
+    "budget": {
+      "cap_usd": 5.0,
+      "estimated_usd": 0.013688,
+      "reserved_usd": 0.0,
+      "calls": [
+        {
+          "call_id": "wrq_fb882954395eaf70ad580a705b5eda23",
+          "operation": "synthetic_muse_qualification",
+          "worker_request_id": "wrq_fb882954395eaf70ad580a705b5eda23",
+          "execution_id": "eaa4e99c-93da-4fea-be5f-61be0f10f18e",
+          "estimated_usd": 0.0002211,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_37a528cbc45a94e7364624a793ddf596",
+          "operation": "synthetic_deepseek_prompt_check",
+          "worker_request_id": "wrq_37a528cbc45a94e7364624a793ddf596",
+          "execution_id": "333f4d45-ff03-44f4-ad28-9ce7b953fc6d",
+          "estimated_usd": 0.00018195,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_e1ad67cbf9a88189bf3b9b451bf51a0f",
+          "operation": "synthetic_deepseek_line_edit",
+          "worker_request_id": "wrq_e1ad67cbf9a88189bf3b9b451bf51a0f",
+          "execution_id": "8077be4b-820b-4319-9f81-44d9b4a601e6",
+          "estimated_usd": 0.00011145,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_fd76ac54bde384c9db6a3f8736b14a01",
+          "operation": "synthetic_haiku_line_edit",
+          "worker_request_id": "wrq_fd76ac54bde384c9db6a3f8736b14a01",
+          "execution_id": "ba4c7373-e821-4de9-8cc6-9e720d583b19",
+          "estimated_usd": 0.0013505,
+          "status": "settled",
+          "note": "Conservative upper estimate; tier was unknown."
+        },
+        {
+          "call_id": "wrq_d44c6ece7a0b6995e02a6ab6ab6c1b76",
+          "operation": "synthetic_deepseek_three_alternatives",
+          "worker_request_id": "wrq_d44c6ece7a0b6995e02a6ab6ab6c1b76",
+          "execution_id": "9e052e9a-a9ed-49ca-93fe-9701ee48eae9",
+          "estimated_usd": 0.00039,
+          "status": "settled"
+        },
+        {
+          "call_id": "fc917a22e3194eee913d7261c48832eb:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.000996,
+          "worker_request_id": "wrq_fbfd2366711bf50773df364e99811b23",
+          "execution_id": "c88582a0-c57e-495b-803a-5c51a5c0ebf9"
+        },
+        {
+          "call_id": "81a0315ef36a4707939169b57723b6df:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00024040000000000002,
+          "worker_request_id": "wrq_16b163813fd8af884e411254f9d4b540",
+          "execution_id": "2206f293-9369-4e9f-8dc5-4ec247e49824"
+        },
+        {
+          "call_id": "fb78706d-6e97-4c6c-9ae3-ede84d2089c9:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0011602499999999998,
+          "worker_request_id": "wrq_993f0b2b264285c478cd3ba11a545f47",
+          "execution_id": "218fb8a9-4689-49f2-8e4d-784dd3013621"
+        },
+        {
+          "call_id": "be5a949c-f4cc-4e93-b941-e9b842efbef5:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00025655000000000003,
+          "worker_request_id": "wrq_179527b0d37d872273010fee86f65cc7",
+          "execution_id": "585e3cea-5f82-49b7-a9db-1491b2a5d755"
+        },
+        {
+          "call_id": "9d4ff32b-9137-45f1-8e95-6a1dd8cf0414:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00137865,
+          "worker_request_id": "wrq_704e341eba45dce68c63916b3f940f6a",
+          "execution_id": "6b33d51b-6f3d-4bf1-8b6c-d50b0412a6fe"
+        },
+        {
+          "call_id": "a9db0c03-5bc9-4d89-bdc9-be49648be7fc:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0003212,
+          "worker_request_id": "wrq_a0beb3ebd11167d00f14b3be475bad99",
+          "execution_id": "fcd167b6-f1bb-4b43-8444-ad79fa39b678"
+        },
+        {
+          "call_id": "e826ee5f-69ab-45b3-9436-198e64c71994:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00025895,
+          "worker_request_id": "wrq_dceed5102afa9fe256154388ce539c40",
+          "execution_id": "495a82a5-f7f9-4bef-a27e-801cad4491c7"
+        },
+        {
+          "call_id": "a6c15d43-6506-4fb3-9af8-5ef411a5a697:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0005993999999999999,
+          "worker_request_id": "wrq_1b0ee723ca7d7c4fc1231fe82ad5fbaf",
+          "execution_id": "b22511da-e6ac-4ecd-98d0-b30ee7a1e25c",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "631fe797d85d624d55a34a856974206cebb90875913311db24fb0ec0a19b6a9a",
+          "task_id": "a6c15d43-6506-4fb3-9af8-5ef411a5a697",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash"
+        },
+        {
+          "call_id": "f9ff1948-390c-4ca7-876b-b729f6095f4d:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00020094999999999998,
+          "worker_request_id": "wrq_6287cee575eccb125327f4ec99a76425",
+          "execution_id": "35d922a7-6f96-4f88-bc18-951148849506",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "da01bb529731599ce96cd34ae34441461de2333f29d9a3e3417b1f8902081ba1",
+          "task_id": "f9ff1948-390c-4ca7-876b-b729f6095f4d",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "194d5c0e-049a-42ef-92ec-ded2ae9b6911:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0005346,
+          "worker_request_id": "wrq_bceceda5d23f4dfe7cdb53d2a0e948a9",
+          "execution_id": "a8f2f43a-5994-4662-a1bc-0c483dcf4153",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "631fe797d85d624d55a34a856974206cebb90875913311db24fb0ec0a19b6a9a",
+          "task_id": "194d5c0e-049a-42ef-92ec-ded2ae9b6911",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "264928ff38f9d5fbc1140662b0034a1806931146dd1c28c8c038e079b6847a54",
+            "595de92b7097ec0cefd7056a8433c18b3202c014905eb2d88735183bbfee3f50",
+            "3750469d5ed39086d1b0cb9b24ce1efbd1de86f0792f852acc6159fa1af8d846"
+          ]
+        },
+        {
+          "call_id": "25972806-9051-40db-9bdd-fa7f414be7eb:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00016380000000000002,
+          "worker_request_id": "wrq_13ce767b332d5c212e76129d971b4071",
+          "execution_id": "94219edd-a93d-461a-9c93-3e5494685a95",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "264928ff38f9d5fbc1140662b0034a1806931146dd1c28c8c038e079b6847a54",
+          "task_id": "25972806-9051-40db-9bdd-fa7f414be7eb",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "ar06-live-temp-edits-01:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0012631499999999998,
+          "worker_request_id": "wrq_5e10a4a0129dadf3ef3167df3958e3fe",
+          "execution_id": "9e12b249-2bc5-46a3-b310-0fdd490b6978",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "instruction_sha256": "2c9fe2d527524e822882c6ad84cac8a7447bb438e257c5b72970212228e518bf",
+          "task_id": "ar06-live-temp-edits-01",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "3a653cff3e55484adcd9abf182b959509ecd77713c5c035fded5746e48de856d",
+            "0db486a7e3b8bfe52ec5b549ba4ac2dbfae58ef7500cfeb3b30ad0495f38d772",
+            "f66ba7e08899c7368cf044d4aee7c7d34c32d41d28e73e9b5f0b620d51c1515b"
+          ]
+        },
+        {
+          "call_id": "ar06-live-temp-critique-01:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00038615,
+          "worker_request_id": "wrq_b2a40824b1bd849b3da04e9a5440050c",
+          "execution_id": "66f01677-a5dc-4726-b5aa-172e3d8a2615",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "candidate_sha256": "3a653cff3e55484adcd9abf182b959509ecd77713c5c035fded5746e48de856d",
+          "task_id": "ar06-live-temp-critique-01",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "gen-06-temperature-objective-20261202:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0022898999999999997,
+          "worker_request_id": "wrq_4cefe4dd55fdeaaa7c7fe89d87e6dd49",
+          "execution_id": "f09c9dad-7e23-4fd2-a789-ef5acbb2752d",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "instruction_sha256": "095388ef83617f9d515428556ba80a8d06fd7834671a3060c2a65892654f30ca",
+          "task_id": "gen-06-temperature-objective-20261202",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "4b028eb68868779f29a2853971da575d41291060674f133723912ecfb45d70fb",
+            "4421045dd95cbda5dc7db4e56e68a85af9724f82d35baa877f62765c6fa4563a",
+            "7c8b537a6d97c1aef5f9ceb5be99cb7c96ee3680c4c387edc189c94ae5d04f4d"
+          ]
+        },
+        {
+          "call_id": "crit-ar04a-r2-06-4348-4921-01:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0001898,
+          "worker_request_id": "wrq_51c4b3b9e65127598ecf821d0aaaaeab",
+          "execution_id": "5240e4a5-1dfa-4e5c-9f3c-2e9efa0c5d3f",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "candidate_sha256": "4b028eb68868779f29a2853971da575d41291060674f133723912ecfb45d70fb",
+          "task_id": "crit-ar04a-r2-06-4348-4921-01",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "ar06-close-20261203T175944Z-generate:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0006731999999999999,
+          "worker_request_id": "wrq_2787b50161f7464215dc90cc5ac66530",
+          "execution_id": "10144c78-5b19-4088-83d8-e157fcbaa206",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "7b2d09b815c1859dff6bed193344b2333db313f0480f086a6569a9207491e913",
+          "task_id": "ar06-close-20261203T175944Z-generate",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d",
+            "b187ee7cb5ed74d4fd699cfc342da460cf818e6c77be45008cef76b9e0f28295",
+            "57cbd6dac3a70803796ea9286bad3846d313788c6f1326ebaac29dce6d0e9096"
+          ]
+        },
+        {
+          "call_id": "ar06-close-20261203T175944Z-critique:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00052005,
+          "worker_request_id": "wrq_4c4346107c2ac1cfce0edc0372b19510",
+          "execution_id": "0b1a14f4-1863-43ac-86e8-265af3c6d0ec",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d",
+          "task_id": "ar06-close-20261203T175944Z-critique",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        }
+      ]
+    }
+  },
+  "proposal": {
+    "status": "proposal_retained",
+    "source": {
+      "canonical_path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+      "sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "capture_ref": "5b1eb8aa-9645-4de3-86a9-38eadacdcaaa",
+      "source_mode": "live"
+    },
+    "generation": {
+      "worker_request_id": "wrq_2787b50161f7464215dc90cc5ac66530",
+      "model": "deepseek-v4.1-flash",
+      "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d"
+    },
+    "critique": {
+      "worker_request_id": "wrq_4c4346107c2ac1cfce0edc0372b19510",
+      "model": "gpt-6-luna",
+      "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d"
+    },
+    "workbench": {
+      "conversation_id": "20261203-180010-e14c",
+      "resumed": false,
+      "duplicate": false,
+      "proposal": {
+        "id": "rs-20992e3440e34a85",
+        "item_id": "c1",
+        "pid": "P3",
+        "base": "2297f94f",
+        "replacement": "The choice matters because different signals preserve different information. It also matters because a more complicated signal is not necessarily a better teacher. This chapter's central question is:",
+        "rationale": "Improve precision and readability while preserving the argument, the distinction between information preserved and teacher quality, and the transition to the chapter's central question.",
+        "errors": [],
+        "original": "The choice matters because different signals preserve different information.\nIt also matters because a more complicated signal is not automatically a better\nteacher. This chapter's central question is:",
+        "path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+        "status": "pending",
+        "commit": null,
+        "checks": [
+          {
+            "name": "proposal_valid",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "structure_unchanged",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "only_target_changed",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "numbers_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "links_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "code_spans_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "length_delta",
+            "status": "pass",
+            "detail": "28 -> 28 words (0%)"
+          }
+        ],
+        "bound": {
+          "source": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "replacement": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d"
+        },
+        "operation": null,
+        "undo_commit": null,
+        "scope_pids": [
+          "P3"
+        ],
+        "scope_revision": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+        "scope_shas": {
+          "P3": "2297f94f"
+        },
+        "origin": "mission-review-studio-worker@1",
+        "editorial": null,
+        "applied": {},
+        "provenance": {
+          "schema": "mission.review-studio-candidate-provenance/1",
+          "admission": "Workbench matched original text to this current pinned conversation paragraph",
+          "project_id": "ar04a-r2-isolated-distillation",
+          "book_id": "c4c0d29b-cfa0-56a6-9c23-37fc014dfde3",
+          "source": {
+            "mode": "live",
+            "alive_capture_ref": "5b1eb8aa-9645-4de3-86a9-38eadacdcaaa",
+            "alive_source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "canonical_path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+            "repository_revision": "66b720f5ce9af134b0ef3e2717a7c17b6e184ded",
+            "workbench_raw_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "workbench_text_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "paragraph_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063"
+          },
+          "instruction_sha256": "7b2d09b815c1859dff6bed193344b2333db313f0480f086a6569a9207491e913",
+          "generation": {
+            "worker_request_id": "wrq_2787b50161f7464215dc90cc5ac66530",
+            "model": "deepseek-v4.1-flash",
+            "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d"
+          },
+          "critique": {
+            "worker_request_id": "wrq_4c4346107c2ac1cfce0edc0372b19510",
+            "model": "gpt-6-luna",
+            "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d"
+          },
+          "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d",
+          "idempotency_key": "ar06-close-20261203T175944Z-proposal",
+          "request_sha256": "2672f58ce29eff33e03433e80ac8a21befee6c5949c46f7798bb8f6b2f4f994d"
+        },
+        "diff": "--- current\n+++ proposed\n@@ -1,3 +1 @@\n-The choice matters because different signals preserve different information.\n-It also matters because a more complicated signal is not automatically a better\n-teacher. This chapter's central question is:+The choice matters because different signals preserve different information. It also matters because a more complicated signal is not necessarily a better teacher. This chapter's central question is:\n",
+        "checks_state": "pass",
+        "turn": null,
+        "candidate_validation": null,
+        "application_gate": null,
+        "blocked": false,
+        "candidate_verdict": null,
+        "candidate_verdict_current": false
+      }
+    },
+    "budget": {
+      "cap_usd": 5.0,
+      "estimated_usd": 0.013688,
+      "reserved_usd": 0.0,
+      "calls": [
+        {
+          "call_id": "wrq_fb882954395eaf70ad580a705b5eda23",
+          "operation": "synthetic_muse_qualification",
+          "worker_request_id": "wrq_fb882954395eaf70ad580a705b5eda23",
+          "execution_id": "eaa4e99c-93da-4fea-be5f-61be0f10f18e",
+          "estimated_usd": 0.0002211,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_37a528cbc45a94e7364624a793ddf596",
+          "operation": "synthetic_deepseek_prompt_check",
+          "worker_request_id": "wrq_37a528cbc45a94e7364624a793ddf596",
+          "execution_id": "333f4d45-ff03-44f4-ad28-9ce7b953fc6d",
+          "estimated_usd": 0.00018195,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_e1ad67cbf9a88189bf3b9b451bf51a0f",
+          "operation": "synthetic_deepseek_line_edit",
+          "worker_request_id": "wrq_e1ad67cbf9a88189bf3b9b451bf51a0f",
+          "execution_id": "8077be4b-820b-4319-9f81-44d9b4a601e6",
+          "estimated_usd": 0.00011145,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_fd76ac54bde384c9db6a3f8736b14a01",
+          "operation": "synthetic_haiku_line_edit",
+          "worker_request_id": "wrq_fd76ac54bde384c9db6a3f8736b14a01",
+          "execution_id": "ba4c7373-e821-4de9-8cc6-9e720d583b19",
+          "estimated_usd": 0.0013505,
+          "status": "settled",
+          "note": "Conservative upper estimate; tier was unknown."
+        },
+        {
+          "call_id": "wrq_d44c6ece7a0b6995e02a6ab6ab6c1b76",
+          "operation": "synthetic_deepseek_three_alternatives",
+          "worker_request_id": "wrq_d44c6ece7a0b6995e02a6ab6ab6c1b76",
+          "execution_id": "9e052e9a-a9ed-49ca-93fe-9701ee48eae9",
+          "estimated_usd": 0.00039,
+          "status": "settled"
+        },
+        {
+          "call_id": "fc917a22e3194eee913d7261c48832eb:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.000996,
+          "worker_request_id": "wrq_fbfd2366711bf50773df364e99811b23",
+          "execution_id": "c88582a0-c57e-495b-803a-5c51a5c0ebf9"
+        },
+        {
+          "call_id": "81a0315ef36a4707939169b57723b6df:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00024040000000000002,
+          "worker_request_id": "wrq_16b163813fd8af884e411254f9d4b540",
+          "execution_id": "2206f293-9369-4e9f-8dc5-4ec247e49824"
+        },
+        {
+          "call_id": "fb78706d-6e97-4c6c-9ae3-ede84d2089c9:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0011602499999999998,
+          "worker_request_id": "wrq_993f0b2b264285c478cd3ba11a545f47",
+          "execution_id": "218fb8a9-4689-49f2-8e4d-784dd3013621"
+        },
+        {
+          "call_id": "be5a949c-f4cc-4e93-b941-e9b842efbef5:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00025655000000000003,
+          "worker_request_id": "wrq_179527b0d37d872273010fee86f65cc7",
+          "execution_id": "585e3cea-5f82-49b7-a9db-1491b2a5d755"
+        },
+        {
+          "call_id": "9d4ff32b-9137-45f1-8e95-6a1dd8cf0414:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00137865,
+          "worker_request_id": "wrq_704e341eba45dce68c63916b3f940f6a",
+          "execution_id": "6b33d51b-6f3d-4bf1-8b6c-d50b0412a6fe"
+        },
+        {
+          "call_id": "a9db0c03-5bc9-4d89-bdc9-be49648be7fc:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0003212,
+          "worker_request_id": "wrq_a0beb3ebd11167d00f14b3be475bad99",
+          "execution_id": "fcd167b6-f1bb-4b43-8444-ad79fa39b678"
+        },
+        {
+          "call_id": "e826ee5f-69ab-45b3-9436-198e64c71994:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00025895,
+          "worker_request_id": "wrq_dceed5102afa9fe256154388ce539c40",
+          "execution_id": "495a82a5-f7f9-4bef-a27e-801cad4491c7"
+        },
+        {
+          "call_id": "a6c15d43-6506-4fb3-9af8-5ef411a5a697:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0005993999999999999,
+          "worker_request_id": "wrq_1b0ee723ca7d7c4fc1231fe82ad5fbaf",
+          "execution_id": "b22511da-e6ac-4ecd-98d0-b30ee7a1e25c",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "631fe797d85d624d55a34a856974206cebb90875913311db24fb0ec0a19b6a9a",
+          "task_id": "a6c15d43-6506-4fb3-9af8-5ef411a5a697",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash"
+        },
+        {
+          "call_id": "f9ff1948-390c-4ca7-876b-b729f6095f4d:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00020094999999999998,
+          "worker_request_id": "wrq_6287cee575eccb125327f4ec99a76425",
+          "execution_id": "35d922a7-6f96-4f88-bc18-951148849506",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "da01bb529731599ce96cd34ae34441461de2333f29d9a3e3417b1f8902081ba1",
+          "task_id": "f9ff1948-390c-4ca7-876b-b729f6095f4d",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "194d5c0e-049a-42ef-92ec-ded2ae9b6911:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0005346,
+          "worker_request_id": "wrq_bceceda5d23f4dfe7cdb53d2a0e948a9",
+          "execution_id": "a8f2f43a-5994-4662-a1bc-0c483dcf4153",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "631fe797d85d624d55a34a856974206cebb90875913311db24fb0ec0a19b6a9a",
+          "task_id": "194d5c0e-049a-42ef-92ec-ded2ae9b6911",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "264928ff38f9d5fbc1140662b0034a1806931146dd1c28c8c038e079b6847a54",
+            "595de92b7097ec0cefd7056a8433c18b3202c014905eb2d88735183bbfee3f50",
+            "3750469d5ed39086d1b0cb9b24ce1efbd1de86f0792f852acc6159fa1af8d846"
+          ]
+        },
+        {
+          "call_id": "25972806-9051-40db-9bdd-fa7f414be7eb:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00016380000000000002,
+          "worker_request_id": "wrq_13ce767b332d5c212e76129d971b4071",
+          "execution_id": "94219edd-a93d-461a-9c93-3e5494685a95",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "264928ff38f9d5fbc1140662b0034a1806931146dd1c28c8c038e079b6847a54",
+          "task_id": "25972806-9051-40db-9bdd-fa7f414be7eb",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "ar06-live-temp-edits-01:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0012631499999999998,
+          "worker_request_id": "wrq_5e10a4a0129dadf3ef3167df3958e3fe",
+          "execution_id": "9e12b249-2bc5-46a3-b310-0fdd490b6978",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "instruction_sha256": "2c9fe2d527524e822882c6ad84cac8a7447bb438e257c5b72970212228e518bf",
+          "task_id": "ar06-live-temp-edits-01",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "3a653cff3e55484adcd9abf182b959509ecd77713c5c035fded5746e48de856d",
+            "0db486a7e3b8bfe52ec5b549ba4ac2dbfae58ef7500cfeb3b30ad0495f38d772",
+            "f66ba7e08899c7368cf044d4aee7c7d34c32d41d28e73e9b5f0b620d51c1515b"
+          ]
+        },
+        {
+          "call_id": "ar06-live-temp-critique-01:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00038615,
+          "worker_request_id": "wrq_b2a40824b1bd849b3da04e9a5440050c",
+          "execution_id": "66f01677-a5dc-4726-b5aa-172e3d8a2615",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "candidate_sha256": "3a653cff3e55484adcd9abf182b959509ecd77713c5c035fded5746e48de856d",
+          "task_id": "ar06-live-temp-critique-01",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "gen-06-temperature-objective-20261202:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0022898999999999997,
+          "worker_request_id": "wrq_4cefe4dd55fdeaaa7c7fe89d87e6dd49",
+          "execution_id": "f09c9dad-7e23-4fd2-a789-ef5acbb2752d",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "instruction_sha256": "095388ef83617f9d515428556ba80a8d06fd7834671a3060c2a65892654f30ca",
+          "task_id": "gen-06-temperature-objective-20261202",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "4b028eb68868779f29a2853971da575d41291060674f133723912ecfb45d70fb",
+            "4421045dd95cbda5dc7db4e56e68a85af9724f82d35baa877f62765c6fa4563a",
+            "7c8b537a6d97c1aef5f9ceb5be99cb7c96ee3680c4c387edc189c94ae5d04f4d"
+          ]
+        },
+        {
+          "call_id": "crit-ar04a-r2-06-4348-4921-01:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0001898,
+          "worker_request_id": "wrq_51c4b3b9e65127598ecf821d0aaaaeab",
+          "execution_id": "5240e4a5-1dfa-4e5c-9f3c-2e9efa0c5d3f",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "candidate_sha256": "4b028eb68868779f29a2853971da575d41291060674f133723912ecfb45d70fb",
+          "task_id": "crit-ar04a-r2-06-4348-4921-01",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "ar06-close-20261203T175944Z-generate:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0006731999999999999,
+          "worker_request_id": "wrq_2787b50161f7464215dc90cc5ac66530",
+          "execution_id": "10144c78-5b19-4088-83d8-e157fcbaa206",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "7b2d09b815c1859dff6bed193344b2333db313f0480f086a6569a9207491e913",
+          "task_id": "ar06-close-20261203T175944Z-generate",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d",
+            "b187ee7cb5ed74d4fd699cfc342da460cf818e6c77be45008cef76b9e0f28295",
+            "57cbd6dac3a70803796ea9286bad3846d313788c6f1326ebaac29dce6d0e9096"
+          ]
+        },
+        {
+          "call_id": "ar06-close-20261203T175944Z-critique:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00052005,
+          "worker_request_id": "wrq_4c4346107c2ac1cfce0edc0372b19510",
+          "execution_id": "0b1a14f4-1863-43ac-86e8-265af3c6d0ec",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d",
+          "task_id": "ar06-close-20261203T175944Z-critique",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        }
+      ]
+    }
+  },
+  "completed_at": "2026-12-03T18:00:12.630087+00:00",
+  "idempotency_retry": {
+    "http_status": 200,
+    "duplicate": true,
+    "conversation_id": "20261203-180010-e14c",
+    "proposal_id": "rs-20992e3440e34a85",
+    "proposal_status": "pending",
+    "budget": {
+      "cap_usd": 5.0,
+      "estimated_usd": 0.013688,
+      "reserved_usd": 0.0,
+      "calls": [
+        {
+          "call_id": "wrq_fb882954395eaf70ad580a705b5eda23",
+          "operation": "synthetic_muse_qualification",
+          "worker_request_id": "wrq_fb882954395eaf70ad580a705b5eda23",
+          "execution_id": "eaa4e99c-93da-4fea-be5f-61be0f10f18e",
+          "estimated_usd": 0.0002211,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_37a528cbc45a94e7364624a793ddf596",
+          "operation": "synthetic_deepseek_prompt_check",
+          "worker_request_id": "wrq_37a528cbc45a94e7364624a793ddf596",
+          "execution_id": "333f4d45-ff03-44f4-ad28-9ce7b953fc6d",
+          "estimated_usd": 0.00018195,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_e1ad67cbf9a88189bf3b9b451bf51a0f",
+          "operation": "synthetic_deepseek_line_edit",
+          "worker_request_id": "wrq_e1ad67cbf9a88189bf3b9b451bf51a0f",
+          "execution_id": "8077be4b-820b-4319-9f81-44d9b4a601e6",
+          "estimated_usd": 0.00011145,
+          "status": "settled"
+        },
+        {
+          "call_id": "wrq_fd76ac54bde384c9db6a3f8736b14a01",
+          "operation": "synthetic_haiku_line_edit",
+          "worker_request_id": "wrq_fd76ac54bde384c9db6a3f8736b14a01",
+          "execution_id": "ba4c7373-e821-4de9-8cc6-9e720d583b19",
+          "estimated_usd": 0.0013505,
+          "status": "settled",
+          "note": "Conservative upper estimate; tier was unknown."
+        },
+        {
+          "call_id": "wrq_d44c6ece7a0b6995e02a6ab6ab6c1b76",
+          "operation": "synthetic_deepseek_three_alternatives",
+          "worker_request_id": "wrq_d44c6ece7a0b6995e02a6ab6ab6c1b76",
+          "execution_id": "9e052e9a-a9ed-49ca-93fe-9701ee48eae9",
+          "estimated_usd": 0.00039,
+          "status": "settled"
+        },
+        {
+          "call_id": "fc917a22e3194eee913d7261c48832eb:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.000996,
+          "worker_request_id": "wrq_fbfd2366711bf50773df364e99811b23",
+          "execution_id": "c88582a0-c57e-495b-803a-5c51a5c0ebf9"
+        },
+        {
+          "call_id": "81a0315ef36a4707939169b57723b6df:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00024040000000000002,
+          "worker_request_id": "wrq_16b163813fd8af884e411254f9d4b540",
+          "execution_id": "2206f293-9369-4e9f-8dc5-4ec247e49824"
+        },
+        {
+          "call_id": "fb78706d-6e97-4c6c-9ae3-ede84d2089c9:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0011602499999999998,
+          "worker_request_id": "wrq_993f0b2b264285c478cd3ba11a545f47",
+          "execution_id": "218fb8a9-4689-49f2-8e4d-784dd3013621"
+        },
+        {
+          "call_id": "be5a949c-f4cc-4e93-b941-e9b842efbef5:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00025655000000000003,
+          "worker_request_id": "wrq_179527b0d37d872273010fee86f65cc7",
+          "execution_id": "585e3cea-5f82-49b7-a9db-1491b2a5d755"
+        },
+        {
+          "call_id": "9d4ff32b-9137-45f1-8e95-6a1dd8cf0414:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00137865,
+          "worker_request_id": "wrq_704e341eba45dce68c63916b3f940f6a",
+          "execution_id": "6b33d51b-6f3d-4bf1-8b6c-d50b0412a6fe"
+        },
+        {
+          "call_id": "a9db0c03-5bc9-4d89-bdc9-be49648be7fc:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0003212,
+          "worker_request_id": "wrq_a0beb3ebd11167d00f14b3be475bad99",
+          "execution_id": "fcd167b6-f1bb-4b43-8444-ad79fa39b678"
+        },
+        {
+          "call_id": "e826ee5f-69ab-45b3-9436-198e64c71994:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00025895,
+          "worker_request_id": "wrq_dceed5102afa9fe256154388ce539c40",
+          "execution_id": "495a82a5-f7f9-4bef-a27e-801cad4491c7"
+        },
+        {
+          "call_id": "a6c15d43-6506-4fb3-9af8-5ef411a5a697:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0005993999999999999,
+          "worker_request_id": "wrq_1b0ee723ca7d7c4fc1231fe82ad5fbaf",
+          "execution_id": "b22511da-e6ac-4ecd-98d0-b30ee7a1e25c",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "631fe797d85d624d55a34a856974206cebb90875913311db24fb0ec0a19b6a9a",
+          "task_id": "a6c15d43-6506-4fb3-9af8-5ef411a5a697",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash"
+        },
+        {
+          "call_id": "f9ff1948-390c-4ca7-876b-b729f6095f4d:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00020094999999999998,
+          "worker_request_id": "wrq_6287cee575eccb125327f4ec99a76425",
+          "execution_id": "35d922a7-6f96-4f88-bc18-951148849506",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "da01bb529731599ce96cd34ae34441461de2333f29d9a3e3417b1f8902081ba1",
+          "task_id": "f9ff1948-390c-4ca7-876b-b729f6095f4d",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "194d5c0e-049a-42ef-92ec-ded2ae9b6911:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0005346,
+          "worker_request_id": "wrq_bceceda5d23f4dfe7cdb53d2a0e948a9",
+          "execution_id": "a8f2f43a-5994-4662-a1bc-0c483dcf4153",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "631fe797d85d624d55a34a856974206cebb90875913311db24fb0ec0a19b6a9a",
+          "task_id": "194d5c0e-049a-42ef-92ec-ded2ae9b6911",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "264928ff38f9d5fbc1140662b0034a1806931146dd1c28c8c038e079b6847a54",
+            "595de92b7097ec0cefd7056a8433c18b3202c014905eb2d88735183bbfee3f50",
+            "3750469d5ed39086d1b0cb9b24ce1efbd1de86f0792f852acc6159fa1af8d846"
+          ]
+        },
+        {
+          "call_id": "25972806-9051-40db-9bdd-fa7f414be7eb:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00016380000000000002,
+          "worker_request_id": "wrq_13ce767b332d5c212e76129d971b4071",
+          "execution_id": "94219edd-a93d-461a-9c93-3e5494685a95",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "264928ff38f9d5fbc1140662b0034a1806931146dd1c28c8c038e079b6847a54",
+          "task_id": "25972806-9051-40db-9bdd-fa7f414be7eb",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "ar06-live-temp-edits-01:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0012631499999999998,
+          "worker_request_id": "wrq_5e10a4a0129dadf3ef3167df3958e3fe",
+          "execution_id": "9e12b249-2bc5-46a3-b310-0fdd490b6978",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "instruction_sha256": "2c9fe2d527524e822882c6ad84cac8a7447bb438e257c5b72970212228e518bf",
+          "task_id": "ar06-live-temp-edits-01",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "3a653cff3e55484adcd9abf182b959509ecd77713c5c035fded5746e48de856d",
+            "0db486a7e3b8bfe52ec5b549ba4ac2dbfae58ef7500cfeb3b30ad0495f38d772",
+            "f66ba7e08899c7368cf044d4aee7c7d34c32d41d28e73e9b5f0b620d51c1515b"
+          ]
+        },
+        {
+          "call_id": "ar06-live-temp-critique-01:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00038615,
+          "worker_request_id": "wrq_b2a40824b1bd849b3da04e9a5440050c",
+          "execution_id": "66f01677-a5dc-4726-b5aa-172e3d8a2615",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "candidate_sha256": "3a653cff3e55484adcd9abf182b959509ecd77713c5c035fded5746e48de856d",
+          "task_id": "ar06-live-temp-critique-01",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "gen-06-temperature-objective-20261202:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0022898999999999997,
+          "worker_request_id": "wrq_4cefe4dd55fdeaaa7c7fe89d87e6dd49",
+          "execution_id": "f09c9dad-7e23-4fd2-a789-ef5acbb2752d",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "instruction_sha256": "095388ef83617f9d515428556ba80a8d06fd7834671a3060c2a65892654f30ca",
+          "task_id": "gen-06-temperature-objective-20261202",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "4b028eb68868779f29a2853971da575d41291060674f133723912ecfb45d70fb",
+            "4421045dd95cbda5dc7db4e56e68a85af9724f82d35baa877f62765c6fa4563a",
+            "7c8b537a6d97c1aef5f9ceb5be99cb7c96ee3680c4c387edc189c94ae5d04f4d"
+          ]
+        },
+        {
+          "call_id": "crit-ar04a-r2-06-4348-4921-01:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0001898,
+          "worker_request_id": "wrq_51c4b3b9e65127598ecf821d0aaaaeab",
+          "execution_id": "5240e4a5-1dfa-4e5c-9f3c-2e9efa0c5d3f",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "84aaf056511482122db35c3afc261df0e14bfd2a17a8763da18448b0dab8279d",
+          "candidate_sha256": "4b028eb68868779f29a2853971da575d41291060674f133723912ecfb45d70fb",
+          "task_id": "crit-ar04a-r2-06-4348-4921-01",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        },
+        {
+          "call_id": "ar06-close-20261203T175944Z-generate:generate",
+          "operation": "generate",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.0006731999999999999,
+          "worker_request_id": "wrq_2787b50161f7464215dc90cc5ac66530",
+          "execution_id": "10144c78-5b19-4088-83d8-e157fcbaa206",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "instruction_sha256": "7b2d09b815c1859dff6bed193344b2333db313f0480f086a6569a9207491e913",
+          "task_id": "ar06-close-20261203T175944Z-generate",
+          "requested_model": "default_deepseek_go",
+          "observed_model": "deepseek-v4.1-flash",
+          "candidate_sha256s": [
+            "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d",
+            "b187ee7cb5ed74d4fd699cfc342da460cf818e6c77be45008cef76b9e0f28295",
+            "57cbd6dac3a70803796ea9286bad3846d313788c6f1326ebaac29dce6d0e9096"
+          ]
+        },
+        {
+          "call_id": "ar06-close-20261203T175944Z-critique:critique",
+          "operation": "critique",
+          "reserved_usd": 0.0,
+          "status": "settled",
+          "estimated_usd": 0.00052005,
+          "worker_request_id": "wrq_4c4346107c2ac1cfce0edc0372b19510",
+          "execution_id": "0b1a14f4-1863-43ac-86e8-265af3c6d0ec",
+          "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "selected_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063",
+          "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d",
+          "task_id": "ar06-close-20261203T175944Z-critique",
+          "requested_model": "default_luna_go",
+          "observed_model": "gpt-6-luna"
+        }
+      ]
+    }
+  },
+  "restart_recovery": {
+    "first_attempt": "failed to address the proposal because workbench.cmd overrode WORKBENCH_HOME with the repository path",
+    "fix": "workbench.cmd preserves an existing home; app-lifecycle.ps1 resolves persisted User/Machine Workbench home, book root, project and books root for the managed service",
+    "clean_shell_verification": "mc restart workbench from a shell with WORKBENCH_HOME, WORKBENCH_BOOK_ROOT, WORKBENCH_PROJECT and WORKBENCH_BOOKS_ROOT removed; the process recovered with persisted User values and the proposal read back pending",
+    "verified_at": "2026-12-03"
+  },
+  "independent_review": {
+    "verdict": "PASS WITH CONDITIONS",
+    "reviewed_at": "2026-12-03",
+    "conditions_resolved": [
+      "evidence offset basis corrected and canonical offsets recorded",
+      "ALIVE markdown_sha256 verified in _source and deterministic test added",
+      "managed restart resolved from persisted User values and verified from a clean shell",
+      "exact passage and invalid span deterministic assertions added"
+    ],
+    "conditions_remaining": [
+      "full browser-driven selection-to-critique walkthrough not run; proposal readback screenshot captured",
+      "Stephanie-originated chat turn not run",
+      "pending-proposal Workbench persistence is live-verified, not independently unit-tested in Mission"
+    ]
+  },
+  "browser_readback": {
+    "verified_at": "2026-12-03",
+    "url": "http://127.0.0.1:8790/review-studio?project=ar04a-r2-isolated-distillation&chapter=06-chapter.md&proposal_conversation_id=20261203-180010-e14c&proposal_id=rs-20992e3440e34a85",
+    "state": "pending",
+    "screenshot": "docs/acceptance/AR-06-CLOSE/review-studio-pending-proposal.jpeg"
+  }
+}

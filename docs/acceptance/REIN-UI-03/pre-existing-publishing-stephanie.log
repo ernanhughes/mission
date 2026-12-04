@@ -1,0 +1,1171 @@
+
+ RUN  v5.0.5 C:/Projects/mission/frontend
+
+ Γ¥» src/test/StephaniePanel.test.tsx (5 tests | 3 failed) 341ms
+   Γ¥» Mission Control Stephanie panel (5)
+     ├ù posts the bounded versioned context to the existing SIS iframe 141ms
+     ├ù replaces the active context and discards it when the panel closes 49ms
+     ├ù reposts context after the iframe completes a redirect or reload 54ms
+ Γ¥» src/test/Publishing.test.tsx (10 tests | 3 failed) 4760ms
+   Γ¥» BookPublishingPage (8)
+     ├ù shows source-bound Chapter Knowledge observations and opens the selected Stephanie process 1019ms
+     ├ù opens the same Chapter 03 in Workbench's normal writing view 1019ms
+     ├ù renders Writer unavailability without presenting an empty successful count 1018ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 6 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/test/Publishing.test.tsx > BookPublishingPage > shows source-bound Chapter Knowledge observations and opens the selected Stephanie process
+TestingLibraryElementError: Unable to find an element with the text: 42 signals or matches. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+ Γ¥» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ Γ¥» src/test/Publishing.test.tsx:243:25
+    241|     const user = userEvent.setup();
+    242|     renderBookPage("/projects/distillation/publishing?tab=chapter-editΓÇª
+    243|     expect(await screen.findByText("42 signals or matches")).toBeInTheΓÇª
+       |                         ^
+    244|     expect(await screen.findByText("Authoritative source identity")).tΓÇª
+    245|     expect(await screen.findByText("AVAILABLE")).toBeInTheDocument();
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/6]ΓÄ»
+
+ FAIL  src/test/Publishing.test.tsx > BookPublishingPage > opens the same Chapter 03 in Workbench's normal writing view
+TestingLibraryElementError: Unable to find role="button" and name "Open Chapter 03 in Workbench"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+ Γ¥» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ Γ¥» src/test/Publishing.test.tsx:270:35
+    268|     const user = userEvent.setup();
+    269|     renderBookPage("/projects/distillation/publishing?tab=chapter-editΓÇª
+    270|     await user.click(await screen.findByRole("button", { name: "Open CΓÇª
+       |                                   ^
+    271|     await screen.findByText("Workbench opened at Chapter 03");
+    272|     expect(calls.some((call) => call.path === "/api/applications/workbΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/6]ΓÄ»
+
+ FAIL  src/test/Publishing.test.tsx > BookPublishingPage > renders Writer unavailability without presenting an empty successful count
+TestingLibraryElementError: Unable to find an element with the text: Writer metadata validation. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+ Γ¥» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ Γ¥» src/test/Publishing.test.tsx:292:32
+    290|     });
+    291|     renderBookPage("/projects/distillation/publishing?tab=chapter-editΓÇª
+    292|     const card = (await screen.findByText("Writer metadata validation"ΓÇª
+       |                                ^
+    293|     expect(within(card).getByText("UNAVAILABLE")).toBeInTheDocument();
+    294|     expect(within(card).getByText("injected Writer outage")).toBeInTheΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[3/6]ΓÄ»
+
+ FAIL  src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > posts the bounded versioned context to the existing SIS iframe
+AssertionError: expected 'http://127.0.0.1:8767/stephanie' to be 'http://127.0.0.1:8766/stephanie' // Object.is equality
+
+Expected: "http://127.0.0.1:8766/stephanie"
+Received: "http://127.0.0.1:8767/stephanie"
+
+ Γ¥» src/test/StephaniePanel.test.tsx:28:39
+     26|     fireEvent.click(screen.getByRole("button", {name:"Open Writer commΓÇª
+     27|     const frame = await screen.findByTitle("Stephanie prompt generatorΓÇª
+     28|     expect(frame.getAttribute("src")).toBe("http://127.0.0.1:8766/stepΓÇª
+       |                                       ^
+     29|     expect(frame.getAttribute("allow")).toBe("clipboard-write");
+     30|     const postMessage = vi.spyOn(frame.contentWindow!, "postMessage");
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[4/6]ΓÄ»
+
+ FAIL  src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > replaces the active context and discards it when the panel closes
+AssertionError: expected last "Mock" call to have been called with [ ObjectContaining{ΓÇª}, ΓÇª(1) ]
+
+- Expected
++ Received
+
+@@ -10,7 +10,7 @@
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "schema_version": "stephanie.context.v1",
+      "subject": "mission",
+      "view": "project-detail",
+    },
+-   "http://127.0.0.1:8766",
++   "http://127.0.0.1:8767",
+  ]
+
+ Γ¥» src/test/StephaniePanel.test.tsx:45:25
+     43|     fireEvent.load(frame);
+     44|     fireEvent.click(screen.getByRole("button", {name:"Switch context"}ΓÇª
+     45|     expect(postMessage).toHaveBeenLastCalledWith(expect.objectContainiΓÇª
+       |                         ^
+     46|     expect(screen.getByLabelText("Stephanie contextual assistant")).toΓÇª
+     47|     fireEvent.click(screen.getByRole("button", {name:"Close panel"}));
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[5/6]ΓÄ»
+
+ FAIL  src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > reposts context after the iframe completes a redirect or reload
+AssertionError: expected "Mock" to be called with arguments: [ ObjectContaining{ΓÇª}, ΓÇª(1) ]
+
+Received:
+
+  1st Mock call:
+
+  [
+-   ObjectContaining {
++   {
++     "application": "mission",
++     "context_type": "repository",
++     "correlation_id": "f295145a-2fd5-43e0-85f0-b5a237cbea59",
++     "document_state": "not_applicable",
++     "event_id": "38d3eae3-af96-4b64-9579-7c49ef759090",
++     "event_type": "stephanie.open",
++     "requested_mode": "generate_prompt",
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++     "schema_version": "stephanie.context.v1",
+      "subject": "writer",
++     "view": "commit-details",
+    },
+-   "http://127.0.0.1:8766",
++   "http://127.0.0.1:8767",
+  ]
+
+
+Number of calls: 1
+
+ Γ¥» src/test/StephaniePanel.test.tsx:59:25
+     57|     postMessage.mockClear();
+     58|     fireEvent.load(frame);
+     59|     expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ΓÇª
+       |                         ^
+     60|   });
+     61|
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[6/6]ΓÄ»
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 9 passed (15)
+   Start at  01:56:52
+   Duration  5.88s (tests 73%, environment 18%, import 4%, setup 4%, transform 1%)
+

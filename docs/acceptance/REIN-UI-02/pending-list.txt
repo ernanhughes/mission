@@ -1,0 +1,18 @@
+next — Methodological defect
+Pending
+REPAIR
+STALE EVIDENCE
+portfolio:next
+created 12/3/2026, 11:20:24 PM
+snapshot 81f185647eb167d2
+next @ e86c5b3
+
+Repository revision changed (e86c5b3 -> 4d971f5); the recorded evidence may not describe the current tree.
+
+The recorded portfolio verdict "methodological_defect" identifies a defect that requires a scoped repair and regression evidence. Recorded evidence: INV-001 D 21/43=0.4884, repair approval_pending
+
+Not approved. No dispatch or execution route.
+
+Reopen
+Copy prompt
+Dispatch preview

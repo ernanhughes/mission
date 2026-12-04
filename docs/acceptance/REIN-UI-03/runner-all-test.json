@@ -1,0 +1,460 @@
+{
+ "contract": "rein-readonly-refresh-v1",
+ "status": "completed",
+ "started_at": "2026-12-04T02:06:13.612631+00:00",
+ "finished_at": "2026-12-04T02:06:15.305633+00:00",
+ "observed_at": "2026-12-04",
+ "source": "REIN-10 lane A/F bounded read-only campaign; sequential scheduler batches; git HEAD observation only",
+ "activation": {
+  "read_only_scheduling": "active",
+  "continuous_readonly": "active",
+  "protected_execution": "blocked",
+  "hosted_investigation": "blocked",
+  "v3_promotion": "blocked"
+ },
+ "coverage": {
+  "campaign": "portfolio-accessible-batches",
+  "requested": 43,
+  "succeeded": 43,
+  "failed": 0,
+  "batches": 4,
+  "batch_size": 12,
+  "repo_total_in_snapshot": 43,
+  "skipped_unavailable_or_unsupported": 0,
+  "assessment_performed": false,
+  "inventory_refreshed": false,
+  "models_invoked": false,
+  "investigations_executed": false,
+  "repairs_executed": false
+ },
+ "jobs": [
+  {
+   "index": 1,
+   "job_id": "job-83699086",
+   "state": "done",
+   "attempts": 12,
+   "repos": [
+    "ai",
+    "aitest",
+    "alive",
+    "bookbuilder",
+    "capsule",
+    "clearport",
+    "clipper-ai",
+    "cocoder",
+    "codeai",
+    "cortex",
+    "dynamic",
+    "evidence-repair"
+   ],
+   "observed": 12
+  },
+  {
+   "index": 2,
+   "job_id": "job-62677967",
+   "state": "done",
+   "attempts": 12,
+   "repos": [
+    "fine-tuning",
+    "hugo-bookkit",
+    "improve",
+    "inspect",
+    "llm-capture",
+    "mission",
+    "movies",
+    "music",
+    "next",
+    "possibility",
+    "praxis",
+    "progress"
+   ],
+   "observed": 12
+  },
+  {
+   "index": 3,
+   "job_id": "job-01601033",
+   "state": "done",
+   "attempts": 12,
+   "repos": [
+    "reader",
+    "rein",
+    "sidecar",
+    "smarter",
+    "spec-gap-experiment",
+    "stephanie",
+    "steward",
+    "tmy",
+    "translator",
+    "verity",
+    "video",
+    "work"
+   ],
+   "observed": 12
+  },
+  {
+   "index": 4,
+   "job_id": "job-68132211",
+   "state": "done",
+   "attempts": 7,
+   "repos": [
+    "workbench",
+    "worker",
+    "worker-smoke",
+    "writer",
+    "youtube-videos",
+    "zeromodel",
+    "zeromodel-demos"
+   ],
+   "observed": 7
+  }
+ ],
+ "job": null,
+ "repos": [
+  {
+   "repo": "ai",
+   "head": "6a559a9",
+   "previous_head": "6a559a9",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "aitest",
+   "head": "433888b",
+   "previous_head": "433888b",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "alive",
+   "head": "3e78eb52",
+   "previous_head": "cb5c4438",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "bookbuilder",
+   "head": "c243eb1",
+   "previous_head": "1a65c10",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "capsule",
+   "head": "82a4669",
+   "previous_head": "928208e",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "clearport",
+   "head": "231bcbe",
+   "previous_head": "69d362b",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "clipper-ai",
+   "head": "e322374",
+   "previous_head": "e322374",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "cocoder",
+   "head": "ee56056",
+   "previous_head": "3ddfef6",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "codeai",
+   "head": "2571fde",
+   "previous_head": "2571fde",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "cortex",
+   "head": "54fa194",
+   "previous_head": "54fa194",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "dynamic",
+   "head": "4eb437b",
+   "previous_head": "8a7c96b",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "evidence-repair",
+   "head": "2b80cfa",
+   "previous_head": "2b80cfa",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "fine-tuning",
+   "head": "13aab7e",
+   "previous_head": "6f0d944",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "hugo-bookkit",
+   "head": "c64dcc0",
+   "previous_head": "c64dcc0",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "improve",
+   "head": "745d0ca",
+   "previous_head": "579abed",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "inspect",
+   "head": "b880993",
+   "previous_head": "a9371ff",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "llm-capture",
+   "head": "3fb7958",
+   "previous_head": "5929275",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "mission",
+   "head": "9070595",
+   "previous_head": "5dc9f8f",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "movies",
+   "head": "67aa16f",
+   "previous_head": "67aa16f",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "music",
+   "head": "d35a8f8",
+   "previous_head": "d35a8f8",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "next",
+   "head": "4d971f5",
+   "previous_head": "e86c5b3",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "possibility",
+   "head": "c9cc3ff",
+   "previous_head": "c9cc3ff",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "praxis",
+   "head": "cc79961",
+   "previous_head": "cc79961",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "progress",
+   "head": "a0a2292",
+   "previous_head": "71c4bac",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "reader",
+   "head": "229c00f",
+   "previous_head": "6c6f356",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "rein",
+   "head": "0d37eab",
+   "previous_head": "83b6b68",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "sidecar",
+   "head": "abaa139",
+   "previous_head": "abaa139",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "smarter",
+   "head": "6499d6f",
+   "previous_head": "6499d6f",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "spec-gap-experiment",
+   "head": "9ddc615",
+   "previous_head": "9ddc615",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "stephanie",
+   "head": "bf5d2cf2",
+   "previous_head": "6de43420",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "steward",
+   "head": "20565d0",
+   "previous_head": "20565d0",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "tmy",
+   "head": "81b477f",
+   "previous_head": "975b6a9",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "translator",
+   "head": "d714a20",
+   "previous_head": "c4fbd39",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "verity",
+   "head": "3f05060",
+   "previous_head": "3f05060",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "video",
+   "head": "04ab03b",
+   "previous_head": "cee211f",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "work",
+   "head": "99f555f",
+   "previous_head": "25cf49d",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "workbench",
+   "head": "9fe6386",
+   "previous_head": "ddba0fc",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "worker",
+   "head": "b588d80",
+   "previous_head": "1e50158",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "worker-smoke",
+   "head": "ccde888",
+   "previous_head": "ccde888",
+   "head_changed": false,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "writer",
+   "head": "47f6f647d",
+   "previous_head": "051dcdc5",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "youtube-videos",
+   "head": "52582b0",
+   "previous_head": "4d46995",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "zeromodel",
+   "head": "282e921",
+   "previous_head": "6387c85",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  },
+  {
+   "repo": "zeromodel-demos",
+   "head": "2c73e79",
+   "previous_head": "278bca1",
+   "head_changed": true,
+   "status": "observed",
+   "error": ""
+  }
+ ],
+ "errors": [],
+ "digest": "02178ae5b56b502c"
+}

@@ -1,0 +1,41 @@
+OPPORTUNITY · MISSION
+Local FastAPI service, health check and backend restart
+UNDERUTILIZED-CANDIDATE
+PROPOSED
+STALE SOURCE
+Record id
+opportunity:api-health-restart
+Repository / revision
+mission · e98884497fd3c34fbb4a89604a9aca587a00bf5c
+Current consumer
+Not recorded by the Inspect source
+Not recorded by the Inspect opportunity projection.
+Potential consumer
+Not recorded
+Integration gap
+implemented but no usage recipe recorded
+Status
+proposed · confidence low
+Expected outcome
+Not recorded.
+Provenance
+2026-11-30 assessment snapshot; individual record source is separate from the displayed snapshot. Revision/staleness come from the Mission consumer manifest when available.
+Evidence
+underutilised-candidate opportunities.json
+
+implemented but no usage recipe recorded
+
+Dependencies
+None recorded by the source.
+Blockers / unknowns
+None recorded; absence is not verification.
+Existing proposal refs
+
+No governed proposal reference matched this record. No binding is inferred.
+
+source changed since inspection; working tree dirty
+
+Generate pending action
+Close
+
+This row is read-only source data. Generating an action only builds a local prompt; saving is pending-only.

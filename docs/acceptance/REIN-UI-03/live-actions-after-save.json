@@ -1,0 +1,145 @@
+{
+  "available": true,
+  "reason": "ok",
+  "contract": "rein-action-proposal-v1",
+  "items": [
+    {
+      "id": "rein-action-237d60a5dedd9957",
+      "schema_version": "rein-action-proposal-v1",
+      "source_kind": "capability",
+      "source_finding_id": "next:read-only-research-export",
+      "source_snapshot_digest": "81f185647eb167d2",
+      "source_snapshot_observed_at": "2026-11-30",
+      "source_snapshot_source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved",
+      "source_state": "tested-not-demonstrated",
+      "repository": "next",
+      "revision": "d8208b0a8e0648c576f8128d55f9d1942950d867",
+      "category": "INTEGRATE",
+      "title": "Bridge Next's research export to Work's import contract",
+      "description": "Next emits next-research-export-v1; Work validates next-discovery-export-v1 and no producer for that schema was found.\n\nPotential consumer: work. Work can ingest research findings from a versioned Next export without a hand-authored bridging file, and duplicate imports remain idempotent.",
+      "evidence": [
+        "C:/Projects/next/next/export.py: EXPORT_SCHEMA = next-research-export-v1; build_export emits opportunities/runs/decisions.",
+        "C:/Projects/work/work/integrations.py: validate_next requires next-discovery-export-v1 with findings[] and RESEARCH_FINDING classification.",
+        "C:/Projects/work/docs/NEXT_CONTRACT.md: Work documents that it found no matching Next export command.",
+        "C:/Projects/next/experiments/dynamic-intelligence/DI-00/DI-00-INVENTORY.md: DI-00 records the adjacent consumer/schema mismatch."
+      ],
+      "engineering_prompt": "# REIN engineering action prompt\n\n**Source finding:** capability `next:read-only-research-export`\n**Project / repository:** next\n**Revision:** d8208b0a8e0648c576f8128d55f9d1942950d867\n**Observed snapshot:** 2026-11-30; source: REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved; digest: `81f185647eb167d2`\n**Recorded state:** `tested-not-demonstrated`\n**Derived category:** `INTEGRATE`\n\n## Why this matters\nNext emits next-research-export-v1; Work validates next-discovery-export-v1 and no producer for that schema was found.\n\nPotential consumer: work. Work can ingest research findings from a versioned Next export without a hand-authored bridging file, and duplicate imports remain idempotent.\n\n## Evidence\n- C:/Projects/next/next/export.py: EXPORT_SCHEMA = next-research-export-v1; build_export emits opportunities/runs/decisions.\n- C:/Projects/work/work/integrations.py: validate_next requires next-discovery-export-v1 with findings[] and RESEARCH_FINDING classification.\n- C:/Projects/work/docs/NEXT_CONTRACT.md: Work documents that it found no matching Next export command.\n- C:/Projects/next/experiments/dynamic-intelligence/DI-00/DI-00-INVENTORY.md: DI-00 records the adjacent consumer/schema mismatch.\n\n## Scope\nWork only from source capability `next:read-only-research-export` and the named snapshot. Do not broaden the scope without a new finding.\n\n## Dependencies\n- Next export implementation\n- Work import validator\n- A shared fixture at pinned revisions\n\n## Blockers\n- No import has been executed.\n- The two schemas represent different concepts; a mapping may lose fields.\n- This is a proposed integration; no consumer or producer change was made.\n\n## Restrictions\n- REIN is read-only: do not execute, deploy, purchase, approve, or write back to REIN or Mission Control from this prompt.\n- Do not call a model automatically, create a competing proposal store, or invent records.\n- Do not treat inventory/profile/plan presence as verification; preserve negative and incomplete findings.\n- Treat the snapshot as historical; verify current repository state before acting.\n\n## Required permissions\n- Human review before any action\n- No write, execute, dispatch, or model call during pending retention\n\n## Completion criteria\n- `work import-next` accepts a Next-produced export from a pinned revision.\n- Re-importing the same export creates zero duplicate findings/versions.\n- Unknown or non-research records remain rejected with an explicit reason.\n\n## Retention status\nSave as a pending REIN action proposal. Pending is not approval and has no dispatch route.\nThis preview is local only. Nothing is executed by generating or retaining it.\n\n<!-- Bridge Next's research export to Work's import contract -->",
+      "dependencies": [
+        "Next export implementation",
+        "Work import validator",
+        "A shared fixture at pinned revisions"
+      ],
+      "blockers": [
+        "No import has been executed.",
+        "The two schemas represent different concepts; a mapping may lose fields.",
+        "This is a proposed integration; no consumer or producer change was made."
+      ],
+      "required_permissions": [
+        "Human review before any action",
+        "No write, execute, dispatch, or model call during pending retention"
+      ],
+      "expected_outcome": "Work can ingest research findings from a versioned Next export without a hand-authored bridging file, and duplicate imports remain idempotent.",
+      "acceptance_criteria": [
+        "`work import-next` accepts a Next-produced export from a pinned revision.",
+        "Re-importing the same export creates zero duplicate findings/versions.",
+        "Unknown or non-research records remain rejected with an explicit reason."
+      ],
+      "status": "pending",
+      "status_actor": "local-operator",
+      "status_reason": "created as pending; not approved",
+      "status_changed_at": "2026-12-04T01:51:16.301809+00:00",
+      "created_by": "local-operator",
+      "created_at": "2026-12-04T01:51:16.301809+00:00",
+      "updated_at": "2026-12-04T01:51:16.301809+00:00",
+      "approval": {
+        "approved": false,
+        "dispatchable": false,
+        "note": "Pending retention is not approval and has no execution route."
+      },
+      "stale": true,
+      "reasons": [
+        "Repository revision changed (d8208b0a8e0648c576f8128d55f9d1942950d867 -> 4d971f5); the recorded evidence may not describe the current tree.",
+        "A later read-only observation (2026-12-04) exists than the source assessment (2026-11-30); re-read before acting."
+      ],
+      "current_digest": "81f185647eb167d2",
+      "current_revision": "4d971f5",
+      "latest_refresh_observed_at": "2026-12-04"
+    },
+    {
+      "id": "rein-action-4958b1cea2ee5aab",
+      "schema_version": "rein-action-proposal-v1",
+      "source_kind": "portfolio",
+      "source_finding_id": "next",
+      "source_snapshot_digest": "81f185647eb167d2",
+      "source_snapshot_observed_at": "2026-11-30",
+      "source_snapshot_source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved",
+      "source_state": "methodological_defect",
+      "repository": "next",
+      "revision": "e86c5b3",
+      "category": "REPAIR",
+      "title": "next — Methodological defect",
+      "description": "The recorded portfolio verdict \"methodological_defect\" identifies a defect that requires a scoped repair and regression evidence.\n\nRecorded evidence: INV-001 D 21/43=0.4884, repair approval_pending",
+      "evidence": [
+        "INV-001 D 21/43=0.4884, repair approval_pending",
+        "Recorded state: methodological_defect",
+        "Affected project: next"
+      ],
+      "engineering_prompt": "# REIN engineering action prompt\n\n**Source finding:** portfolio `next`\n**Project / repository:** next\n**Observed snapshot:** 2026-11-30; source: REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved; digest: `81f185647eb167d2`\n**Recorded state:** `methodological_defect`\n**Derived category:** `REPAIR`\n\n## Reason\nThe recorded portfolio verdict \"methodological_defect\" identifies a defect that requires a scoped repair and regression evidence.\n\n## Evidence note\nINV-001 D 21/43=0.4884, repair approval_pending\n\n## Scope\nRepository next at revision e86c5b3. Review only the recorded verdict, detail, and coverage depth; any repair must be separately scoped.\n\n## Restrictions\n- REIN is read-only: do not execute, deploy, purchase, approve, or write back to REIN or Mission Control from this prompt.\n- Do not call a model automatically, create a competing proposal store, or invent records.\n- Do not treat inventory/profile presence as verification; preserve negative and incomplete findings.\n- Keep changes limited to the named repository/finding and preserve unrelated uncommitted work.\n- Treat the snapshot as historical; verify current repository state before acting.\n\n## Required tests and evidence\n- Add or identify a regression test that fails on the recorded defect and passes after the repair.\n- Record the affected revision before and after the change, plus the exact test command and result.\n- Attach the evidence note or artifact that supports the repaired state.\n\n## Completion criteria\n- The defect is fixed, the regression test passes, and the evidence is attached.\n- The repository verdict is supported by reproduced evidence at the named revision.\n- The REIN snapshot is refreshed from actual operational records; it is not hand-edited.\n\n## Retention status\nPending proposal retention: BLOCKED — no qualified REIN action store contract.\nThis preview is local only. Nothing has been persisted or executed.\n\n<!-- next — Methodological defect -->\n\n## Acceptance run edit\n- edited during REIN-UI-02 live acceptance",
+      "dependencies": [
+        "Derived: failing regression test and affected revision"
+      ],
+      "blockers": [],
+      "required_permissions": [
+        "Human review before any repository change",
+        "No write during pending retention"
+      ],
+      "expected_outcome": "The defect is fixed, the regression test passes, and the evidence is attached.",
+      "acceptance_criteria": [
+        "The defect is fixed, the regression test passes, and the evidence is attached.",
+        "The repository verdict is supported by reproduced evidence at the named revision.",
+        "The REIN snapshot is refreshed from actual operational records; it is not hand-edited.",
+        "Add or identify a regression test that fails on the recorded defect and passes after the repair.",
+        "Record the affected revision before and after the change, plus the exact test command and result.",
+        "Attach the evidence note or artifact that supports the repaired state."
+      ],
+      "status": "pending",
+      "status_actor": "local-operator",
+      "status_reason": "acceptance check: reopen pending",
+      "status_changed_at": "2026-12-03T23:24:42.877406+00:00",
+      "created_by": "local-operator",
+      "created_at": "2026-12-03T23:20:24.543106+00:00",
+      "updated_at": "2026-12-03T23:24:42.877406+00:00",
+      "approval": {
+        "approved": false,
+        "dispatchable": false,
+        "note": "Pending retention is not approval and has no execution route."
+      },
+      "stale": true,
+      "reasons": [
+        "Repository revision changed (e86c5b3 -> 4d971f5); the recorded evidence may not describe the current tree.",
+        "A later read-only observation (2026-12-04) exists than the source assessment (2026-11-30); re-read before acting."
+      ],
+      "current_digest": "81f185647eb167d2",
+      "current_revision": "4d971f5",
+      "latest_refresh_observed_at": "2026-12-04"
+    }
+  ],
+  "total": 2,
+  "counts": {
+    "pending": 2,
+    "deferred": 0,
+    "rejected": 0,
+    "stale": 2
+  },
+  "restrictions": {
+    "approval_states": false,
+    "dispatch": false,
+    "repository_writes": false,
+    "model_calls": false,
+    "commands_executed": false,
+    "note": "Pending is not approval. This store cannot execute, dispatch, or write a target."
+  },
+  "current_digest": "81f185647eb167d2",
+  "current_observed_at": "2026-11-30",
+  "current_source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved"
+}

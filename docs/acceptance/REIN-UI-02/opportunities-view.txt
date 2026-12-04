@@ -1,0 +1,509 @@
+OPPORTUNITIES
+Individual capability and opportunity records
+
+Rows come from the actual Inspect ecosystem outputs. Current consumer is not recorded by that source and is shown as null rather than guessed.
+
+545 capability records
+393 tested-not-demonstrated
+104 opportunities
+UNDERUTILISED CAPABILITY RECORDS
+393
+UNDERUTILISED CANDIDATES
+80
+OPPORTUNITY RECORDS
+104
+PROJECTED INDIVIDUAL ROWS
+652
+Individual opportunity and research inventories are not exposed by rein-mc-readonly-v1.
+This view is a separate read-only projection of the actual Inspect outputs (2026-11-25T13:27:53Z; 2026-11-23T21:34:41Z). Current consumer is null because the source has no consumer mapping.
+Search individual records
+Record kind
+All record kinds
+Capabilities
+Opportunities
+Record repository
+All repositories
+ai
+aitest
+cortex
+inspect
+mission
+next
+praxis
+steward
+tmy
+work
+worker
+writer
+Record status
+All statuses
+known-broken
+proposed
+source-inspected-only
+tested-not-demonstrated
+unknown
+600 OF 600
+RECORD	REPOSITORY	CLASSIFICATION	INTEGRATION GAP / EVIDENCE	STATUS	PROPOSAL REFS	
+ACTIONS
+
+
+Local FastAPI service, health check and backend restart
+opportunity:api-health-restart
+	mission
+e98884497fd3c34fbb4a89604a9aca587a00bf5c
+	UNDERUTILIZED-CANDIDATE	implemented but no usage recipe recorded	PROPOSED
+stale source
+	
+None matched
+	Inspect
+
+Application readiness, health probes and start-if-needed
+opportunity:app-readiness-ensure-open
+	mission
+e98884497fd3c34fbb4a89604a9aca587a00bf5c
+	UNDERUTILIZED-CANDIDATE	implemented but no usage recipe recorded	PROPOSED
+stale source
+	
+None matched
+	Inspect
+
+Language, Inference and Math book evidence adapters
+opportunity:book-adapters
+	mission
+e98884497fd3c34fbb4a89604a9aca587a00bf5c
+	UNDERUTILIZED-CANDIDATE	implemented but no usage recipe recorded	PROPOSED
+stale source
+	
+None matched
+	Inspect
+
+No test exercises the CLI, which is why the broken report flags went unnoticed
+opportunity:opp-cli-dispatch-untested-a3d87b
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	EVALUATION-GAP	No CLI test fixture with a temporary store and argv exists, and the script/test boundary is only enforced by collect_ignore.	PROPOSED	
+None matched
+	Inspect
+
+Most CLI commands are undocumented in both the module docstring and the operator README
+opportunity:opp-cli-surface-undocumented-bd7215
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	UNDOCUMENTED	No command reference is generated from or checked against build_parser().	PROPOSED	
+None matched
+	Inspect
+
+Composition discovery and the frontier queue are adjacent capabilities with no connecting step
+opportunity:opp-compose-to-frontier-hook-e8c9bf
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	COMPOSITION	Missing orchestration: generate_frontier_candidates needs components plus compatibility-unknown pairs, both of which composition_engine already has in memory.	PROPOSED	
+None matched
+	Inspect
+
+The decision lifecycle is only half-wired: EXPERIMENT/ADOPT/DEFER are unreachable and the lifecycle helpers are dead code
+opportunity:opp-decision-lifecycle-unenforced-e0a548
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	MISSING-INTEGRATION	No writer for EXPERIMENT/ADOPT/DEFER and no call site for should_recommend or advance_status.	PROPOSED	
+None matched
+	Inspect
+
+`next explore` is documented as a distinct search mode but is behaviourally identical to `next scan`
+opportunity:opp-explore-mode-alias-df9437
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	DOCS-DRIFT	Command name and documentation imply mode selection that the pipeline does not implement.	PROPOSED	
+None matched
+	Inspect
+
+The versioned export contract omits research discoveries, frontier investigations and experiment plans
+opportunity:opp-export-omits-research-f2c76a
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	MISSING-INTEGRATION	Contract coverage gap; no schema version bump has accompanied the Research Frontier additions, while the store schema is at v17.	PROPOSED	
+None matched
+	Inspect
+
+Frontier CLI documented with subcommand syntax that the parser rejects
+opportunity:opp-frontier-cli-syntax-drift-b3c901
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	DOCS-DRIFT	Two documentation files describe a positional-subcommand design that next/cli.py never implemented.	PROPOSED	
+None matched
+	Inspect
+
+Nothing ever writes a frontier hypothesis, so the queue is permanently empty
+opportunity:opp-frontier-queue-no-producer-c04d17
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	BROKEN-INCOMPLETE	Missing call site between frontier candidate generation and store.upsert_frontier_hypothesis.	PROPOSED	
+None matched
+	Inspect
+
+The frontier hypothesis queue has no dashboard surface, and its CLI read path is broken
+opportunity:opp-frontier-queue-no-ui-d51a08
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	INACCESSIBLE	Missing UI and handler for an implemented queue and its promotion workflow.	PROPOSED	
+None matched
+	Inspect
+
+budget.max_inference_usd_per_run is documented and configurable but no code reads it
+opportunity:opp-inference-budget-knob-inert-ac6142
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	DOCS-DRIFT	Dead configuration field presented as a cost guard in a file whose comment says 'Budget: keep discovery small for validation'.	PROPOSED	
+None matched
+	Inspect
+
+Two measurement modules have no consumer beyond their own unit tests
+opportunity:opp-measurement-modules-unused-d6b7ae
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	UNDERUTILIZED-CANDIDATE	No runner or report consumes frontier or work validation metrics, so the frontier queue's usefulness cannot be measured even once the queue has data.	PROPOSED	
+None matched
+	Inspect
+
+pyproject points at a README that does not exist at the repository root, and package data excludes templates/static
+opportunity:opp-packaging-readme-and-templates-9b5f30
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	BROKEN-INCOMPLETE	Missing root README.md and missing package-data configuration.	PROPOSED	
+None matched
+	Inspect
+
+The PostgreSQL backend and the SQLite-to-PostgreSQL migration have no tests
+opportunity:opp-postgres-backend-untested-b4e98c
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	EVALUATION-GAP	No test harness for the PostgreSQL path: no golden-translation tests for db._translate and no migration test against a throwaway database.	PROPOSED	
+None matched
+	Inspect
+
+`next report --validated` and `next report --frontier` raise NameError
+opportunity:opp-report-queue-flags-nameerror-a17e42
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	BROKEN-INCOMPLETE	next/cli.py imports five of the seven renderers in next/report.py and references the two missing names in an untested code path.	PROPOSED	
+None matched
+	Inspect
+
+Research Frontier discoveries never enter the opportunity/decision lifecycle
+opportunity:opp-research-frontier-no-bridge-f1b659
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	MISSING-INTEGRATION	No conversion function and no shared status mapping between research_discoveries and opportunities.	PROPOSED	
+None matched
+	Inspect
+
+`next review <id>` is documented as the critic view but prints only the opportunity summary
+opportunity:opp-review-cli-hides-critic-f70c19
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	BROKEN-INCOMPLETE	Implementation stops at the opportunity row instead of joining the analysis tables.	PROPOSED	
+None matched
+	Inspect
+
+Third-party runtime dependencies are undeclared, and the CLI import chain needs requests
+opportunity:opp-undeclared-runtime-deps-8a4e2f
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	BROKEN-INCOMPLETE	Packaging metadata does not describe the import graph, and one hard import (requests) sits directly on the default CLI path.	PROPOSED	
+None matched
+	Inspect
+
+Multiple complete copies of the next package are committed inside the repository
+opportunity:opp-vendored-next-copies-c5fa9d
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	DUPLICATE-OVERLAP	Experiment artefacts such as agent workspaces and audit sandboxes vendor the source they were run against instead of referencing a commit.	PROPOSED	
+None matched
+	Inspect
+
+The web.py module docstring route table omits roughly half of the live routes
+opportunity:opp-web-docstring-routes-stale-ce8326
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	DOCS-DRIFT	Manual duplication of the route list with no check.	PROPOSED	
+None matched
+	Inspect
+
+Mechanism, transfer, critic and composition analyses are persisted but never read back
+opportunity:opp-write-only-analysis-tables-e62b73
+	next
+d8208b0a8e0648c576f8128d55f9d1942950d867
+	BROKEN-INCOMPLETE	Read path missing between the analysis tables and both surfaces: the dossier CLI and the opportunity detail template.	PROPOSED	
+None matched
+	Inspect
+
+Diagnosis capability advertises a diagnose() entry point that does not exist
+opportunity:opp-diagnosis-entrypoint-3c9f75
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DOCS-DRIFT	A reader looking for a single diagnose() function finds nothing and may re-implement the transport incorrectly.	PROPOSED	
+None matched
+	Inspect
+
+Capability inventory names a reuse_value symbol that does not exist
+opportunity:opp-economics-symbol-2b7d41
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DOCS-DRIFT	A caller following the inventory cannot import the named function.	PROPOSED	
+None matched
+	Inspect
+
+The effectiveness decision has no downstream consumer
+opportunity:opp-effectiveness-no-consumer-6f1b3d
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	MISSING-INTEGRATION	The system's core output stops at a local artifact; acting on it is manual and outside the repository.	PROPOSED	
+None matched
+	Inspect
+
+Goal-ingestion example mixes goal_from_next_resource with the selector's argument
+opportunity:opp-goal-ingest-signature-8a4d20
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DOCS-DRIFT	A caller would pass an unsupported keyword and never reach the selector logic.	PROPOSED	
+None matched
+	Inspect
+
+Two modules render 'raw history' with different inputs and provenance
+opportunity:opp-history-renderers-dup-c7a213
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DUPLICATE-OVERLAP	A caller cannot tell from the name whether history is frozen test evidence or live operational experience.	PROPOSED	
+None matched
+	Inspect
+
+JSONL store example calls read(), but the class exposes read_all()
+opportunity:opp-jsonl-read-1f5c68
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DOCS-DRIFT	A single method name mismatch blocks the documented read path.	PROPOSED	
+None matched
+	Inspect
+
+Much of the behaviour cannot be verified in a clean checkout
+opportunity:opp-live-gated-verification-b8e261
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	INACCESSIBLE	There is no committed recorded-fixture harness that replays representative MC/Pi payloads through the same code paths for ordinary CI.	PROPOSED	
+None matched
+	Inspect
+
+Two manifest_digest implementations exist in different modules
+opportunity:opp-manifest-digest-duplicate-e4a508
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DUPLICATE-OVERLAP	Frozen artifacts rely on two subtly different encoders, so a manifest cannot be freely moved between the two paths without a re-freeze.	PROPOSED	
+None matched
+	Inspect
+
+The MCP surface exposes Mission Control reads but not the effectiveness path
+opportunity:opp-mcp-surface-asymmetry-0a9c47
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	MISSING-INTEGRATION	The most governed part of Praxis (abstaining comparison) is unreachable from the agent interface that the project is currently promoting.	PROPOSED	
+None matched
+	Inspect
+
+Research docs still claim the MCP server exposes six tools
+opportunity:opp-mcp-toolcount-6a1f0c
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DOCS-DRIFT	Documentation has not been updated as the tool list grew from six to ten.	PROPOSED	
+None matched
+	Inspect
+
+Comparisons report thresholds and counts but no uncertainty estimate
+opportunity:opp-no-significance-test-9d40f2
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	EVALUATION-GAP	Threshold-only comparison can still overstate a noisy difference once the sample gate is passed.	PROPOSED	
+None matched
+	Inspect
+
+Documented paired Writer comparison signature does not match the function
+opportunity:opp-paired-record-signature-9c3e52
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DOCS-DRIFT	The usage example and the signature disagree on arity and on whether thresholds are frozen inputs.	PROPOSED	
+None matched
+	Inspect
+
+Preflight findings are not invoked by the execution paths they are meant to protect
+opportunity:opp-preflight-not-wired-1c6d5b
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	COMPOSITION	Duplicated validation logic, and richer findings (placeholders, unregistered repo, runtime history) can be missed even when preflight is available.	PROPOSED	
+None matched
+	Inspect
+
+Preflight example omits a required timeout argument
+opportunity:opp-preflight-signature-7e2b93
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DOCS-DRIFT	Example and signature diverge in both a required argument and a keyword name.	PROPOSED	
+None matched
+	Inspect
+
+Two Recipe contracts coexist and one is deprecated
+opportunity:opp-recipe-duplicate-d2b96f
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DUPLICATE-OVERLAP	Ambiguity about which type a new consumer should use, and risk of storing incompatible artifacts.	PROPOSED	
+None matched
+	Inspect
+
+Runner example omits the required initial payload
+opportunity:opp-runner-initial-input-5b0e84
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DOCS-DRIFT	The example cannot run; it would also obscure the payload contract that every capability implementation expects.	PROPOSED	
+None matched
+	Inspect
+
+Governed scoped-audit example uses a parameter name the code does not accept
+opportunity:opp-scoped-audit-arg-4d8a17
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	DOCS-DRIFT	The profile-centric description hides the book-scoped checks that make the audit 'governed'.	PROPOSED	
+None matched
+	Inspect
+
+The canonical evidence-to-decision pipeline exists only as separate steps
+opportunity:opp-single-pipeline-5a2e08
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	COMPOSITION	The assembly knowledge is duplicated across scripts, so a new experiment can silently skip validation or use unfrozen thresholds.	PROPOSED	
+None matched
+	Inspect
+
+The learning policy is exercised only by the vertical slice
+opportunity:opp-underused-policy-3e7a90
+	praxis
+9cbc59038d38bc37d1093c4f236497fdb3f22715
+	UNDERUTILIZED-CANDIDATE	A working learning component sits outside every active flow, so its value is unmeasured.	PROPOSED	
+None matched
+	Inspect
+
+Configure the agent command and timeout in TOML
+opportunity:opp-agent-command-not-configured-12d13b
+	steward
+5cfc9224ad34027757ab3907e4f19bee4d0314a3
+	MISSING-INTEGRATION	No config schema field, no validation, no documented agent CLI contract (argv, stdin framing, expected exit codes).	PROPOSED	
+None matched
+	Inspect
+
+Implement attempt recording for retries and escalations
+opportunity:opp-attempt-history-writer-14914b
+	steward
+5cfc9224ad34027757ab3907e4f19bee4d0314a3
+	BROKEN-INCOMPLETE	Missing attempt API, retry orchestration and provenance capture.	PROPOSED	
+None matched
+	Inspect
+
+Test the sync, status, watch, worktree and runner paths
+opportunity:opp-core-path-test-coverage-14412d
+	steward
+5cfc9224ad34027757ab3907e4f19bee4d0314a3
+	EVALUATION-GAP	Missing test files and fixtures; no CI configuration is present either.	PROPOSED	
+None matched
+	Inspect
+
+Compose a complete task run from the existing primitives
+opportunity:opp-full-run-composition-147146
+	steward
+5cfc9224ad34027757ab3907e4f19bee4d0314a3
+	COMPOSITION	Missing orchestrator, validation executor, commit/push publication, worktree cleanup and failure-path bookkeeping.	PROPOSED	
+None matched
+	Inspect
+
+Implement the GitHub issue task transport spec
+opportunity:opp-github-transport-missing-14413e
+	steward
+5cfc9224ad34027757ab3907e4f19bee4d0314a3
+	MISSING-INTEGRATION	Missing adapter package, authentication/credential configuration, idempotent claim mechanism and label transition code.	PROPOSED	
+None matched
+	Inspect
+
+Document the ledger task/run/report API
+opportunity:opp-ledger-api-undocumented-13513d
+	steward
+5cfc9224ad34027757ab3907e4f19bee4d0314a3
+	UNDOCUMENTED	No ledger-API reference, no worked sequence, no precondition list (repositories row before tasks, tasks row before runs, runs row before reports).	PROPOSED	
+None matched
+	Inspect
+
+Introduce a ledger schema version and migration path
+opportunity:opp-ledger-schema-migration-135146
+	steward
+5cfc9224ad34027757ab3907e4f19bee4d0314a3
+	BROKEN-INCOMPLETE	Missing version marker, migration step list and a startup check.	PROPOSED	
+None matched
+	Inspect
+
+Expose the orchestration primitives through one entry point
+opportunity:opp-orchestration-primitives-cli-144138
+	steward
+5cfc9224ad34027757ab3907e4f19bee4d0314a3
+	INACCESSIBLE	Missing orchestrator/service method and CLI wiring; the primitives have never been composed.	PROPOSED	
+None matched
+	Inspect
+Show more (50 of 600)
+Derived workflow leads
+
+Derived from recorded workflow statuses; not a substitute for the individual Inspect records above.
+
+Open workflows
+Research discovery -> governed book improvement
+W1 ·
+Test Qualified
+Production approval and independent semantic review not executed; test-only approval path used.
+Research discovery -> governed book improvement (second workflow)
+W1-C07-002 ·
+Approval Pending
+Pending author approval; no production application.
+Research -> pending Stephanie capability proposal
+W2-C07-001 ·
+Pending Capability Approval
+Author approval and independent verification required; no implementation authorised.
+Research -> bounded W2 experiment
+W2-C08-experiment ·
+Regression
+Independent verification blocked; Arm C not reproduced.
+Autonomous public research discovery
+DISC-C08-discovery ·
+7 Admitted
+Abstract/teaser-level evidence; no independent review.
+Oracle-memory experiment (Worker only)
+W2-C09-experiment ·
+Benefit Marginal Ceiling
+Independent verification blocked; ceiling effects; gate admitted 2 stale (model overrode)
+Derived portfolio leads
+
+Non-inventoried portfolio verdicts that are eligible for a scoped prompt.
+
+Open investigations
+alive cb5c4438
+Justified — caveated
+· deep
+EXP-04 blinding caveats
+bookbuilder 1a65c10
+Unresolved + gap
+· deep
+numbered report not found
+next e86c5b3
+Methodological defect
+· deep
+INV-001 D 21/43=0.4884, repair approval_pending
+stephanie 6de43420
+Unresolved
+· deep
+needs session re-exec
+writer 051dcdc5
+Justified — blocked
+· deep
+QUOTE-01 16/16, verbatim blocked

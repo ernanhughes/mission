@@ -1,0 +1,142 @@
+[
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/rein",
+  "resource_type": "document"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/assets/index-Cc_0uV_B.js",
+  "resource_type": "script"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/assets/index-B7TLsdjA.css",
+  "resource_type": "stylesheet"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/applications/workbench",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/status",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/portfolio",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/investigations",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/operations",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/refresh",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/coverage",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/queue?limit=250",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/actions?limit=250",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/dispatch",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/health",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/rein?view=actions",
+  "resource_type": "document"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/assets/index-Cc_0uV_B.js",
+  "resource_type": "script"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/assets/index-B7TLsdjA.css",
+  "resource_type": "stylesheet"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/applications/workbench",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/status",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/portfolio",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/investigations",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/operations",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/refresh",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/coverage",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/queue?limit=250",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/actions?limit=250",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/rein/dispatch",
+  "resource_type": "fetch"
+ },
+ {
+  "method": "GET",
+  "url": "http://127.0.0.1:8790/api/health",
+  "resource_type": "fetch"
+ }
+]

@@ -1,0 +1,49 @@
+[aitest] mission: adaptive policy, hard deadline 300s, job-object supervised
+...................                                                      [100%]
+
+AI TEST ΓÇö mission
+
+
+
+Discovered:             19
+
+Selected:               19
+
+Executed:               19
+
+Passed:                 19
+
+Failed:                 0
+
+Skipped:                0
+
+Quarantined:            0
+
+Deferred:               0
+
+
+
+Foreground duration:    12.6s
+
+
+
+Selected scope: FULL_PASS
+
+Receipt: exe_7395a8162c2f4ea7
+
+
+
+============================== warnings summary ===============================
+
+.venv\Lib\site-packages\fastapi\testclient.py:1
+
+  C:\Projects\mission\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+19 passed, 1 warning in 12.68s
+

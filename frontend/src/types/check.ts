@@ -53,6 +53,7 @@ export type CheckCounts = {
   blocked: number;
   pending: number;
   applied: number;
+  stale?: number;
   high_confidence_open: number;
   design_questions: number;
   low_confidence_open: number;

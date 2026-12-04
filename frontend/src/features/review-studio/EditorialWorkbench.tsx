@@ -29,7 +29,7 @@ type Generated = {
   candidates: Candidate[];
   budget?: { cap_usd?: number; estimated_usd?: number; reserved_usd?: number };
 };
-type Critique = { task_id?: string; worker_request_id?: string; candidate_sha256?: string; critique: { issues?: string[]; meaning_preserved?: boolean; protected_content_preserved?: boolean; recommendation?: string }; budget?: Generated["budget"]; critic?: { observed?: { model?: string }; cost?: { high_usd?: number; status?: string } } };
+type Critique = { task_id?: string; worker_request_id?: string; candidate_sha256?: string; critique: { issues?: string[]; clarity?: number; technical_accuracy?: number; meaning_preserved?: boolean; reader_comprehension?: number; authorial_voice?: number; formatting?: number; protected_content_preserved?: boolean; genuinely_preferable?: boolean; recommendation?: string }; budget?: Generated["budget"]; critic?: { observed?: { model?: string }; cost?: { high_usd?: number; status?: string } } };
 export type ProposalEvidence = {
   binding: Binding;
   instruction: string;
@@ -271,7 +271,8 @@ export function EditorialWorkbench(props: {
         </button>)}
       </section> : null}
       {critique && critique.candidate_sha256 ? <section className="review-critique-result" aria-label="Independent critique"><div className="review-panel-heading"><strong>Independent critique</strong><Tag>{critique.critique.recommendation || "reviewed"}</Tag></div>
-        <p>Meaning preserved: {String(critique.critique.meaning_preserved ?? "not assessed")} · Protected content preserved: {String(critique.critique.protected_content_preserved ?? "not assessed")}</p>
+        <p>Meaning preserved: {String(critique.critique.meaning_preserved ?? "not assessed")} · Protected content preserved: {String(critique.critique.protected_content_preserved ?? "not assessed")} · Genuinely preferable: {String(critique.critique.genuinely_preferable ?? "not assessed")}</p>
+        <p className="muted small">Rubric (1-5): clarity {critique.critique.clarity ?? "—"} · technical accuracy {critique.critique.technical_accuracy ?? "—"} · reader comprehension {critique.critique.reader_comprehension ?? "—"} · authorial voice {critique.critique.authorial_voice ?? "—"} · formatting {critique.critique.formatting ?? "—"}</p>
         {critique.critique.issues?.length ? <ul>{critique.critique.issues.map((issue, index) => <li key={`${index}:${issue}`}>{issue}</li>)}</ul> : <p>No issues reported.</p>}
         <small>Reviewer: {critique.critic?.observed?.model || "model identity unavailable"} · allowance estimate up to ${Number(critique.critic?.cost?.high_usd || 0).toFixed(6)} · Worker request {critique.worker_request_id || "unavailable"}. This is advice, not acceptance.</small>
       </section> : null}

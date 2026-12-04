@@ -12,11 +12,12 @@ from mission_control.persistence.seed import seed_defaults
 
 def test_migrations_are_repeatable_and_create_expected_tables(runtime: RuntimeSettings) -> None:
     database = Database(runtime)
-    # MC-INSPECT-04: 053 adds inspect_runs; 054 adds AITEST quality evidence.
+    # MC-INSPECT-04: 053 adds inspect_runs; 054 adds AITEST quality evidence;
+    # 055 adds the REIN pending-only action store.
     # In-flight workstreams contribute 041-052 (work outcome + AITEST tables).
-    assert apply_migrations(database) == list(range(1, 40)) + list(range(41, 55))
+    assert apply_migrations(database) == list(range(1, 40)) + list(range(41, 56))
     assert apply_migrations(database) == []
-    assert schema_version(database) == 54
+    assert schema_version(database) == 55
     with database.engine.connect() as connection:
         tables = {
             row[0]
@@ -139,6 +140,8 @@ def test_migrations_are_repeatable_and_create_expected_tables(runtime: RuntimeSe
         "aitest_issues",
         "aitest_events_seen",
         "inspect_runs",
+        "rein_action_proposals",
+        "rein_action_events",
     }:
         assert expected in tables
     database.dispose()

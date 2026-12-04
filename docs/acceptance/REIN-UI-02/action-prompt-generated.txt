@@ -1,0 +1,39 @@
+# REIN engineering action prompt
+
+**Source finding:** portfolio `next`
+**Project / repository:** next
+**Observed snapshot:** 2026-11-30; source: REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved; digest: `81f185647eb167d2`
+**Recorded state:** `methodological_defect`
+**Derived category:** `REPAIR`
+
+## Reason
+The recorded portfolio verdict "methodological_defect" identifies a defect that requires a scoped repair and regression evidence.
+
+## Evidence note
+INV-001 D 21/43=0.4884, repair approval_pending
+
+## Scope
+Repository next at revision e86c5b3. Review only the recorded verdict, detail, and coverage depth; any repair must be separately scoped.
+
+## Restrictions
+- REIN is read-only: do not execute, deploy, purchase, approve, or write back to REIN or Mission Control from this prompt.
+- Do not call a model automatically, create a competing proposal store, or invent records.
+- Do not treat inventory/profile presence as verification; preserve negative and incomplete findings.
+- Keep changes limited to the named repository/finding and preserve unrelated uncommitted work.
+- Treat the snapshot as historical; verify current repository state before acting.
+
+## Required tests and evidence
+- Add or identify a regression test that fails on the recorded defect and passes after the repair.
+- Record the affected revision before and after the change, plus the exact test command and result.
+- Attach the evidence note or artifact that supports the repaired state.
+
+## Completion criteria
+- The defect is fixed, the regression test passes, and the evidence is attached.
+- The repository verdict is supported by reproduced evidence at the named revision.
+- The REIN snapshot is refreshed from actual operational records; it is not hand-edited.
+
+## Retention status
+Pending proposal retention: BLOCKED — no qualified REIN action store contract.
+This preview is local only. Nothing has been persisted or executed.
+
+<!-- next — Methodological defect -->

@@ -1,0 +1,19 @@
+ATTENTION FINDING
+Independent Review
+Blocked
+DERIVED: REVIEW
+OPEN / ACTION NEEDED
+Finding id
+independent-review
+Exact state
+blocked
+Affected project
+Not inferable from the snapshot
+Snapshot
+2026-11-30 · source REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved · digest 81f185647eb167d2
+Recorded evidence / next action
+
+Reviewer packet prepared; no independent reviewer available; no self-evaluation substituted
+
+Draft engineering prompt
+Close

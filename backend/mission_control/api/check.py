@@ -57,6 +57,7 @@ FINDING_STATUSES = (
     "FIXED_UNVERIFIED",
     "FIXED_VERIFIED",
     "BLOCKED",
+    "STALE",
 )
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 CONFIDENCES = ("high", "medium", "low")
@@ -927,8 +928,8 @@ def _repair_view(row: dict) -> dict:
 
 def _repair_candidate_clause() -> str:
     return (
-        "(repair_commit IS NOT NULL OR attempts > 0 OR status IN "
-        "('FIXED_UNVERIFIED','PENDING_APPLICATION','FIXED_VERIFIED','BLOCKED'))"
+        "(status <> 'STALE' AND (repair_commit IS NOT NULL OR attempts > 0 OR status IN "
+        "('FIXED_UNVERIFIED','PENDING_APPLICATION','FIXED_VERIFIED','BLOCKED')))"
     )
 
 
@@ -972,6 +973,7 @@ def _findings_counts() -> dict:
         "blocked": 0,
         "pending": 0,
         "applied": 0,
+        "stale": 0,
         "high_confidence_open": 0,
         "design_questions": 0,
         "low_confidence_open": 0,
@@ -1005,6 +1007,8 @@ def _findings_counts() -> dict:
                 counts["pending"] += n
             if status == "FIXED_VERIFIED":
                 counts["applied"] += n
+            if status == "STALE":
+                counts["stale"] += n
     except Exception as exc:  # noqa: BLE001
         logger.warning("check finding counts failed: %s", _safe_error(exc))
         counts["available"] = False
@@ -1117,7 +1121,7 @@ def overview() -> dict:
         )
         cost_rows = _query("SELECT started_at, ai_cost_usd FROM runs")
         findings = _query(
-            "SELECT * FROM findings ORDER BY "
+            "SELECT * FROM findings WHERE status <> 'STALE' ORDER BY "
             "CASE status WHEN 'BLOCKED' THEN 0 WHEN 'OPEN' THEN 1 "
             "WHEN 'PENDING_APPLICATION' THEN 2 ELSE 3 END, last_seen DESC LIMIT 6"
         )
@@ -1389,7 +1393,8 @@ def repository_detail(name: str) -> dict:
     item = _repo_item(name, cfg, aggregate, reviews, force_git=True)
     try:
         findings = _query(
-            "SELECT * FROM findings WHERE repo=%s ORDER BY last_seen DESC LIMIT 100",
+            "SELECT * FROM findings WHERE repo=%s AND status <> 'STALE' "
+            "ORDER BY last_seen DESC LIMIT 100",
             (name,),
         )
         repairs = _query(
@@ -1513,6 +1518,9 @@ def findings(
     if status:
         clauses.append("status=%s")
         args.append(status.upper())
+    else:
+        # Stale findings are retained for audit but are not current problems.
+        clauses.append("status <> 'STALE'")
     if confidence:
         clauses.append("confidence=%s")
         args.append(confidence.lower())

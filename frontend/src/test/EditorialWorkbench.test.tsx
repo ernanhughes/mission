@@ -26,7 +26,7 @@ describe("EditorialWorkbench", () => {
       });
       if (path === "/api/editorial-ai/critique" && method === "POST") return json({
         worker_request_id: "wrq-2", candidate_sha256: "d".repeat(64), critic: { observed: { model: "gpt-6-luna" }, cost: { high_usd: 0.0002 } },
-        critique: { issues: [], meaning_preserved: true, protected_content_preserved: true, recommendation: "accept" },
+        critique: { issues: [], clarity: 4, technical_accuracy: 5, meaning_preserved: true, reader_comprehension: 4, authorial_voice: 3, formatting: 4, protected_content_preserved: true, genuinely_preferable: true, recommendation: "accept" },
       });
       return apiError(404, `Unexpected request ${method} ${path}`);
     });
@@ -48,6 +48,7 @@ describe("EditorialWorkbench", () => {
     expect(screen.getByLabelText("Working revision")).toHaveProperty("value", "A second distinct revision.");
     fireEvent.click(screen.getByRole("button", { name: "Run independent critique" }));
     expect(await screen.findByText(/Meaning preserved: true/)).toBeTruthy();
+    expect(screen.getByText(/Rubric \(1-5\): clarity 4 · technical accuracy 5/)).toBeTruthy();
     expect(screen.getByText(/gpt-6-luna/)).toBeTruthy();
     expect(calls.find((call) => call.path === "/api/editorial-ai/critique")?.body).toMatchObject({ ...binding, candidate: "A second distinct revision." });
     fireEvent.change(screen.getByLabelText("Working revision"), { target: { value: "A human-refined second revision." } });
@@ -72,7 +73,7 @@ describe("EditorialWorkbench", () => {
         { candidate_id: "restored-3", text: "Restored alternative three.", rationale: "Third.", status: "draft" },
       ] },
       critique: { worker_request_id: "wrq-critique-restored", candidate_sha256: "e".repeat(64), critic: { observed: { model: "gpt-6-luna" } },
-        critique: { issues: [], meaning_preserved: true, protected_content_preserved: true, recommendation: "accept" } },
+        critique: { issues: [], clarity: 4, technical_accuracy: 5, meaning_preserved: true, reader_comprehension: 4, authorial_voice: 3, formatting: 4, protected_content_preserved: true, genuinely_preferable: true, recommendation: "accept" } },
     }));
     mockFetch(({ path }) => path === "/api/editorial-ai/capabilities"
       ? json({ available: true, budget: { cap_usd: 5, estimated_usd: 0.01, reserved_usd: 0 } })
@@ -152,7 +153,7 @@ describe("EditorialWorkbench", () => {
     await act(async () => {
       delayed.resolve?.(json({
         worker_request_id: "wrq-critique-one", candidate_sha256: "a".repeat(64),
-        critique: { issues: [], meaning_preserved: true, protected_content_preserved: true, recommendation: "accept" },
+        critique: { issues: [], clarity: 4, technical_accuracy: 5, meaning_preserved: true, reader_comprehension: 4, authorial_voice: 3, formatting: 4, protected_content_preserved: true, genuinely_preferable: true, recommendation: "accept" },
       }));
     });
     await waitFor(() => expect(screen.queryByLabelText("Independent critique")).toBeNull());

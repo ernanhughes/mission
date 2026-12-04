@@ -1,0 +1,269 @@
+RESEARCH
+Research outcomes and retrieval evidence
+
+Actual research outcome records are shown below. The snapshot still exposes only aggregate discovery counts; no discovery candidates are fabricated.
+
+15 outcome records
+15 verification-blocked
+RESEARCH DISCOVERIES
+9
+RESEARCH OUTCOMES
+15
+W2 EXPERIMENTS
+4
+RETRIEVAL EVAL QUERIES
+32
+Individual research records are not exposed by rein-mc-readonly-v1.
+The snapshot contains only aggregate discovery/outcome counts. The rows below are actual outcome records from research-outcomes.jsonl; no discovery-candidate list is invented.
+Individual research outcome records
+
+Actual JSONL records written by the research campaigns. Negative dispositions are preserved exactly.
+
+15 RECORDS
+Research disposition
+All dispositions
+BENEFIT_DEMONSTRATED_IN_PILOT
+NO_BENEFIT
+NO_CHANGE
+PENDING_ASSESSMENT
+REGRESSION
+15 OF 15
+discovery-arxiv:2611.32445
+NO_CHANGE
+BOOKS_AND_STEPHANIE
+VERIFICATION BLOCKED
+arxiv:2611.32445
+2026-11-30T11:58:36.171989+00:00
+model not recorded
+
+Not established.
+
+Inspect
+discovery-arxiv:2611.37375
+NO_CHANGE
+BOOKS_AND_STEPHANIE
+VERIFICATION BLOCKED
+arxiv:2611.37375
+2026-11-30T11:58:36.170905+00:00
+model not recorded
+
+Not established.
+
+Inspect
+discovery-arxiv:2611.36048
+NO_CHANGE
+BOOKS_AND_STEPHANIE
+VERIFICATION BLOCKED
+arxiv:2611.36048
+2026-11-30T11:58:36.169837+00:00
+model not recorded
+
+Not established.
+
+Inspect
+discovery-arxiv:2611.37359
+NO_CHANGE
+BOOKS_AND_STEPHANIE
+VERIFICATION BLOCKED
+arxiv:2611.37359
+2026-11-30T11:58:36.168622+00:00
+model not recorded
+
+Not established.
+
+Inspect
+discovery-arxiv:2611.35786
+NO_CHANGE
+BOOKS_AND_STEPHANIE
+VERIFICATION BLOCKED
+arxiv:2611.35786
+2026-11-30T11:58:36.167318+00:00
+model not recorded
+
+GUI-JEV reports grounded action selection that avoids explicit reasoning latency.
+
+Inspect
+discovery-arxiv:2611.32660
+PENDING_ASSESSMENT
+BOOKS_AND_STEPHANIE
+VERIFICATION BLOCKED
+arxiv:2611.32660
+2026-11-30T11:58:36.165214+00:00
+model not recorded
+
+Bathys describes deep search agents trained with verifiable question synthesis, post-training and online RL.
+
+Inspect
+discovery-arxiv:2611.36935
+PENDING_ASSESSMENT
+BOOKS_AND_STEPHANIE
+VERIFICATION BLOCKED
+arxiv:2611.36935
+2026-11-30T11:58:36.163158+00:00
+model not recorded
+
+G-Skill proposes persistent task-specific state-transition graphs as the representation of accumulated skill experience, rather than standalone skills.
+
+Inspect
+W2-C08-real-001
+REGRESSION
+STEPHANIE
+VERIFICATION BLOCKED
+arxiv:2611.35707v1
+2026-11-30T11:58:36.160150+00:00
+qwen2.5:1.5b
+
+Existing AI-memory integration improves repeated-task reuse; a reflective lesson reduces stale reuse.
+
+Inspect
+W2-C10Q-cal-001
+BENEFIT_DEMONSTRATED_IN_PILOT
+STEPHANIE
+VERIFICATION BLOCKED
+memory-benchmark-qualification
+2026-11-30
+model not recorded
+
+Randomised-identity tasks discriminate memory use: existing recall beats no-memory by >=20pp with A<=60%
+
+Inspect
+W2-C10Q-R1-oracle
+BENEFIT_DEMONSTRATED_IN_PILOT
+STEPHANIE
+VERIFICATION BLOCKED
+memory-benchmark-qualification
+2026-11-30
+model not recorded
+
+Oracle-selected relevant valid memory beats no-memory and existing recall on memory-dependent tasks
+
+Inspect
+W2-C10-real-001
+NO_BENEFIT
+STEPHANIE
+VERIFICATION BLOCKED
+memory-utility-interaction
+2026-11-30
+model not recorded
+
+Correct memory helps; stale harms; admission gate recovers; capable model changes pollution picture
+
+Inspect
+W2-C09-real-001
+BENEFIT_DEMONSTRATED_IN_PILOT
+STEPHANIE
+VERIFICATION BLOCKED
+arxiv:2611.35707v1
+2026-11-30
+model not recorded
+
+Correctly selected memory helps; irrelevant pollutes; stale regresses; selective admission recovers baseline
+
+Inspect
+RET-EVAL-C08-001
+REGRESSION
+IMPROVE
+VERIFICATION BLOCKED
+W1-RET-001 / W1-RET-002
+2026-11-30
+model not recorded
+
+Purpose-aware retrieval generalises across books and purposes.
+
+Inspect
+DISC-C09-B
+PENDING_ASSESSMENT
+BOOKS_AND_STEPHANIE
+VERIFICATION BLOCKED
+next-frontier:DISC-C09-B
+2026-11-30
+model not recorded
+
+Operator-triggered Next frontier run admits relevant research without manual IDs
+
+Inspect
+DISC-C09-A
+PENDING_ASSESSMENT
+BOOKS_AND_STEPHANIE
+VERIFICATION BLOCKED
+next-frontier:DISC-C09-A
+2026-11-30
+model not recorded
+
+Operator-triggered Next frontier run admits relevant research without manual IDs
+
+Inspect
+Derived research attention
+
+Attention records with research, benchmark, discovery, or report ids/notes. Showing up to 8; open Attention for all records.
+
+Open attention
+New Book Policy
+Implemented
+· historical
+graduated dispositions; single NOVEL_DIRECTION = research lead, not NEW_BOOK
+W2 C07 First Proposal
+Experiment Completed Regression
+· open
+Pending capability proposal W2-C07-real-001; bounded pilot executed and returned REGRESSION; no adoption.
+W2 C08 Experiment
+Regression
+· open
+W2-C08-real-001: 20 tasks, local qwen2.5:1.5b, $0. A 15/20; B 9/20; D 11/20. Arm C (TIMA reproduction) blocked. Negative result retained; independent verification blocke…
+DISC C08
+7 Admitted
+· historical
+Existing Next Research Frontier run c08b-20261130113546: 11 requests, 31 candidates, 7 admitted; 5 query empties and missing programmer_ie root retained; no manual paper…
+RET EVAL C08
+Regression
+· open
+Frozen 32-query/7-book evaluation: A MRR 0.582 vs C 0.5483; recall@3 0.625 vs 0.7188; held-out MRR delta -0.0121. Default retrieval unchanged.
+REPORT C08
+Published Read Only
+· historical
+Targeted Books/Stephanie research report: C:\Projects\next\reports\c08-research-report.md
+W2 C09 Experiment
+Benefit Marginal Ceiling
+· open
+Worker default_deepseek_go, 138 calls, accounting \.0139 (subscription, no out-of-pocket). A19 B18 C20 D19 E15 F20; heldout 6/6/6. Stale memory regresses (-4); irrelevan…
+DISC C09
+8 And 9 Admitted
+· historical
+Two operator-triggered runs, offsets 6/12, 11 requests each, no manual IDs, no inference. Overlapping C08 set re-admitted + AliceAI-Foundation (both) + quantum microscop…
+Derived research workflows
+
+Workflow names containing research, discovery, experiment, benchmark, oracle, or calibration. Showing up to 8; open Workflows for all records.
+
+Open workflows
+Research discovery -> governed book improvement
+W1 ·
+Test Qualified
+Production approval and independent semantic review not executed; test-only approval path used.
+Research discovery -> governed book improvement (second workflow)
+W1-C07-002 ·
+Approval Pending
+Pending author approval; no production application.
+Research -> pending Stephanie capability proposal
+W2-C07-001 ·
+Pending Capability Approval
+Author approval and independent verification required; no implementation authorised.
+Research -> bounded W2 experiment
+W2-C08-experiment ·
+Regression
+Independent verification blocked; Arm C not reproduced.
+Autonomous public research discovery
+DISC-C08-discovery ·
+7 Admitted
+Abstract/teaser-level evidence; no independent review.
+Oracle-memory experiment (Worker only)
+W2-C09-experiment ·
+Benefit Marginal Ceiling
+Independent verification blocked; ceiling effects; gate admitted 2 stale (model overrode)
+Autonomous discovery repeat A
+DISC-C09-A ·
+8 Admitted
+New IDs pending full assessment
+Autonomous discovery repeat B
+DISC-C09-B ·
+9 Admitted
+New IDs pending full assessment

@@ -1,0 +1,9 @@
+
+ RUN  v5.0.5 C:/Projects/mission/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  02:02:44
+   Duration  2.79s (tests 66%, environment 22%, import 5%, setup 4%, transform 2%)
+

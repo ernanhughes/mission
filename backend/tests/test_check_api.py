@@ -489,6 +489,32 @@ def test_findings_filters_sort_and_detail(client, check_env):
     assert client.get("/api/check/findings/CHK-999999999999").status_code == 404
 
 
+@needs_check_db
+def test_stale_findings_are_retained_but_not_current(client, check_env):
+    _seed_run()
+    _seed_finding("CHK-AAAAAAAAAAAA", "mc-test-alpha", "STALE", "HIGH",
+                  title="Retired observation", attempts=2,
+                  repair_note="repair attempt failed")
+    _seed_finding("CHK-BBBBBBBBBBBB", "mc-test-alpha", "OPEN", "HIGH",
+                  title="Current observation")
+
+    current = client.get("/api/check/findings").json()
+    assert current["total"] == 1
+    assert [item["id"] for item in current["items"]] == ["CHK-BBBBBBBBBBBB"]
+
+    stale = client.get("/api/check/findings", params={"status": "STALE"}).json()
+    assert stale["total"] == 1
+    assert [item["id"] for item in stale["items"]] == ["CHK-AAAAAAAAAAAA"]
+
+    repairs = client.get("/api/check/repairs").json()
+    assert [item["id"] for item in repairs["items"]] == []
+
+    overview = client.get("/api/check/overview").json()
+    recent_ids = {item["id"] for item in overview["recent_findings"]}
+    assert "CHK-AAAAAAAAAAAA" not in recent_ids
+    assert "CHK-BBBBBBBBBBBB" in recent_ids
+
+
 # ------------------------------------------------------------------------ repairs
 
 

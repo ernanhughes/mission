@@ -185,6 +185,39 @@ class RuntimeSettings:
             Path(r"C:\Projects\inspect"),
         )
     )
+    # Inspect ecosystem output (REIN-UI-02): individual capability and
+    # opportunity records. Read-only; REIN never writes this tree.
+    inspect_ecosystem_dir: Path = field(
+        default_factory=lambda: _env_path(
+            "MISSION_CONTROL_INSPECT_ECOSYSTEM_DIR",
+            Path(r"C:\Projects\inspect\output\ecosystem"),
+        )
+    )
+    # REIN checkout and its evidence-local store. The bounded refresh runner is
+    # a documented read-only script; it never runs detectors or models.
+    rein_checkout_dir: Path = field(
+        default_factory=lambda: _env_path(
+            "MISSION_CONTROL_REIN_CHECKOUT", Path(r"C:\Projects\rein")
+        )
+    )
+    rein_workspace_dir: Path = field(
+        default_factory=lambda: _env_path(
+            "MISSION_CONTROL_REIN_WORKSPACE", Path(r"C:\Projects")
+        )
+    )
+    rein_refresh_store: Path = field(
+        default_factory=lambda: _env_path(
+            "MISSION_CONTROL_REIN_REFRESH_STORE",
+            Path(r"C:\Projects\rein\evidence-local\refresh-jobs"),
+        )
+    )
+    # Individual research outcomes actually written by the REIN campaigns.
+    rein_research_outcomes: Path = field(
+        default_factory=lambda: _env_path(
+            "MISSION_CONTROL_REIN_RESEARCH_OUTCOMES",
+            Path(r"C:\Projects\next\research\outcomes\research-outcomes.jsonl"),
+        )
+    )
     # OpenCode usage database (MC-COST-01): read-only local SQLite copy of
     # OpenCode's own records. Mission Control never writes, migrates,
     # checkpoints or vacuums this file; it opens `mode=ro` per query.

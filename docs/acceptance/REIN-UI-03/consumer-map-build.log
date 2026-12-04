@@ -1,0 +1,20 @@
+{
+  "consumer_map": {
+    "capabilities": 545,
+    "with_usage_record": 291,
+    "with_observed_consumer": 11,
+    "with_potential_consumer": 6,
+    "no_observed_consumer": 534,
+    "observed_consumer_edges": 12,
+    "potential_consumer_links": 6,
+    "repositories": 12,
+    "integration_opportunities": 6
+  },
+  "integration_opportunities": {
+    "opportunities": 6,
+    "capabilities": 6,
+    "observed_consumers": 0,
+    "potential_consumers": 6
+  },
+  "out_dir": "C:\\Projects\\inspect\\output\\consumers\\mission"
+}

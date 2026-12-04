@@ -1,0 +1,312 @@
+{
+  "available": true,
+  "reason": "ok",
+  "contract": "rein-mc-readonly-v1",
+  "source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved",
+  "digest": "81f185647eb167d2",
+  "observed_at": "2026-11-30",
+  "items": [
+    {
+      "repo": "ai",
+      "head": "6a559a9",
+      "verdict": "inventoried",
+      "detail": "eval_files=5 claim_docs=5",
+      "depth": "survey"
+    },
+    {
+      "repo": "aitest",
+      "head": "433888b",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=4",
+      "depth": "survey"
+    },
+    {
+      "repo": "alive",
+      "head": "cb5c4438",
+      "verdict": "original_justified-caveated",
+      "detail": "EXP-04 blinding caveats",
+      "depth": "deep"
+    },
+    {
+      "repo": "bookbuilder",
+      "head": "1a65c10",
+      "verdict": "unresolved+gap",
+      "detail": "numbered report not found",
+      "depth": "deep"
+    },
+    {
+      "repo": "capsule",
+      "head": "928208e",
+      "verdict": "inventoried",
+      "detail": "eval_files=4 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "clearport",
+      "head": "69d362b",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "clipper-ai",
+      "head": "e322374",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "cocoder",
+      "head": "3ddfef6",
+      "verdict": "inventoried",
+      "detail": "eval_files=5 claim_docs=5",
+      "depth": "survey"
+    },
+    {
+      "repo": "codeai",
+      "head": "2571fde",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=1",
+      "depth": "survey"
+    },
+    {
+      "repo": "cortex",
+      "head": "54fa194",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "dynamic",
+      "head": "8a7c96b",
+      "verdict": "inventoried",
+      "detail": "eval_files=1 claim_docs=5",
+      "depth": "survey"
+    },
+    {
+      "repo": "evidence-repair",
+      "head": "2b80cfa",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "fine-tuning",
+      "head": "6f0d944",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "hugo-bookkit",
+      "head": "c64dcc0",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "improve",
+      "head": "579abed",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=2",
+      "depth": "survey"
+    },
+    {
+      "repo": "inspect",
+      "head": "a9371ff",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=1",
+      "depth": "survey"
+    },
+    {
+      "repo": "llm-capture",
+      "head": "5929275",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "mission",
+      "head": "5dc9f8f",
+      "verdict": "inventoried",
+      "detail": "eval_files=5 claim_docs=5",
+      "depth": "survey"
+    },
+    {
+      "repo": "movies",
+      "head": "67aa16f",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=4",
+      "depth": "survey"
+    },
+    {
+      "repo": "music",
+      "head": "d35a8f8",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "next",
+      "head": "e86c5b3",
+      "verdict": "methodological_defect",
+      "detail": "INV-001 D 21/43=0.4884, repair approval_pending",
+      "depth": "deep"
+    },
+    {
+      "repo": "possibility",
+      "head": "c9cc3ff",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "praxis",
+      "head": "cc79961",
+      "verdict": "inventoried",
+      "detail": "eval_files=4 claim_docs=5",
+      "depth": "survey"
+    },
+    {
+      "repo": "progress",
+      "head": "71c4bac",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "reader",
+      "head": "6c6f356",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "rein",
+      "head": "83b6b68",
+      "verdict": "inventoried",
+      "detail": "eval_files=5 claim_docs=5",
+      "depth": "survey"
+    },
+    {
+      "repo": "sidecar",
+      "head": "abaa139",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=1",
+      "depth": "survey"
+    },
+    {
+      "repo": "smarter",
+      "head": "6499d6f",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "spec-gap-experiment",
+      "head": "9ddc615",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=4",
+      "depth": "survey"
+    },
+    {
+      "repo": "stephanie",
+      "head": "6de43420",
+      "verdict": "unresolved",
+      "detail": "needs session re-exec",
+      "depth": "deep"
+    },
+    {
+      "repo": "steward",
+      "head": "20565d0",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "tmy",
+      "head": "975b6a9",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=2",
+      "depth": "survey"
+    },
+    {
+      "repo": "translator",
+      "head": "c4fbd39",
+      "verdict": "confirmed_clean",
+      "detail": "0 claims",
+      "depth": "deep"
+    },
+    {
+      "repo": "verity",
+      "head": "3f05060",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "video",
+      "head": "cee211f",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=5",
+      "depth": "survey"
+    },
+    {
+      "repo": "work",
+      "head": "25cf49d",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=3",
+      "depth": "survey"
+    },
+    {
+      "repo": "workbench",
+      "head": "ddba0fc",
+      "verdict": "inventoried",
+      "detail": "eval_files=3 claim_docs=5",
+      "depth": "survey"
+    },
+    {
+      "repo": "worker",
+      "head": "1e50158",
+      "verdict": "inventoried",
+      "detail": "eval_files=5 claim_docs=2",
+      "depth": "survey"
+    },
+    {
+      "repo": "worker-smoke",
+      "head": "ccde888",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "writer",
+      "head": "051dcdc5",
+      "verdict": "original_justified+blocked",
+      "detail": "QUOTE-01 16/16, verbatim blocked",
+      "depth": "deep"
+    },
+    {
+      "repo": "youtube-videos",
+      "head": "4d46995",
+      "verdict": "inventoried",
+      "detail": "eval_files=1 claim_docs=0",
+      "depth": "survey"
+    },
+    {
+      "repo": "zeromodel",
+      "head": "6387c85",
+      "verdict": "inventoried",
+      "detail": "eval_files=5 claim_docs=5",
+      "depth": "survey"
+    },
+    {
+      "repo": "zeromodel-demos",
+      "head": "278bca1",
+      "verdict": "inventoried",
+      "detail": "eval_files=0 claim_docs=0",
+      "depth": "survey"
+    }
+  ],
+  "total": 43
+}

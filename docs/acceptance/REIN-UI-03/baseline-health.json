@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "version": "0.1.0",
+  "database": "ok",
+  "schema_version": 55,
+  "ai_enabled": true,
+  "monitor_enabled": true
+}

@@ -1,0 +1,56 @@
+{
+ "available": true,
+ "reason": "ok",
+ "contract": "rein-dispatch-preview-v1",
+ "status": "blocked",
+ "route": null,
+ "dispatch_available": false,
+ "qualified_dispatch_routes": 0,
+ "approval_required": true,
+ "checks_at": "2026-12-03T23:43:29.118606+00:00",
+ "reason_text": "BLOCKED \u2014 no governed REIN action dispatch contract exists. Pending retention is not approval; no execution route is activated.",
+ "inspected_routes": [
+  {
+   "route": "Mission /api/work-envelopes",
+   "qualified": false,
+   "missing": "Requires an existing Work episode_id/objective and pre-authorised intent. A REIN action proposal has no episode/objective binding; registering one would invent that binding."
+  },
+  {
+   "route": "Worker POST /v1/work",
+   "qualified": false,
+   "missing": "Worker accepts a prompt but has no REIN action/approval contract, no binding to this pending proposal, and no repository-scoped acceptance record. Mission has no approved Worker dispatch adapter for REIN actions."
+  },
+  {
+   "route": "OpenCode session execution",
+   "qualified": false,
+   "missing": "No Mission-owned OpenCode launch contract for REIN actions; browser or shell execution is prohibited by the commission."
+  },
+  {
+   "route": "Manual clipboard handoff",
+   "qualified": true,
+   "is_dispatch": false,
+   "missing": null,
+   "note": "The operator may copy the prompt and work outside Mission Control. This is a handoff, not Mission dispatch, approval, or execution."
+  }
+ ],
+ "preview": {
+  "target": null,
+  "route": null,
+  "prompt_source": "saved REIN action proposal",
+  "resource_estimate": "Unknown; no dispatch route is qualified.",
+  "approval": "Not requested. Pending status cannot be treated as approval.",
+  "freshness": "Preview must state the source snapshot digest and observation age.",
+  "restrictions": [
+   "No model calls.",
+   "No repository writes, commands, repairs, deployments, or purchases.",
+   "No browser/shell execution.",
+   "No approval inference from a saved pending action."
+  ]
+ },
+ "safe_handoff": {
+  "available": true,
+  "route": "manual clipboard",
+  "is_dispatch": false,
+  "note": "Copying a prompt is allowed but executes nothing in Mission Control."
+ }
+}

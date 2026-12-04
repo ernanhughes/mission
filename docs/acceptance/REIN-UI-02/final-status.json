@@ -1,0 +1,29 @@
+{
+ "available": true,
+ "reason": "ok",
+ "contract": "rein-mc-readonly-v1",
+ "source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved",
+ "digest": "81f185647eb167d2",
+ "observed_at": "2026-11-30",
+ "counts": {
+  "repos_inventoried": 43,
+  "repos_profiled": 43,
+  "confirmed_defects": 3,
+  "integration_limitations": 2,
+  "repairs_pending": 0,
+  "corrected_evidence": 2,
+  "deferred_opportunities": 3,
+  "improvement_records": 26,
+  "underutilised_capabilities": 393,
+  "workflows_attempted": 13,
+  "workflows_component_demonstrated": 1,
+  "workflows_cross_system_executed": 2,
+  "workflows_test_qualified": 2,
+  "workflows_production_complete": 0,
+  "workflows_w2_proposals": 1,
+  "research_discoveries": 9,
+  "w2_experiments": 4,
+  "research_outcomes": 15,
+  "retrieval_eval_queries": 32
+ }
+}

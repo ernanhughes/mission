@@ -1,0 +1,2725 @@
+
+> mission-control-frontend@0.1.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v5.0.5 C:/Projects/mission/frontend
+
+ Γ£ô src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > attaches a project's indexed primary HEAD and never guesses latest 5ms
+ Γ£ô src/test/HarnessPage.test.tsx > Mission Harness > loads the Worker strategy catalogue and shows qualification as unasserted 336ms
+ Γ£ô src/test/Publishing.test.tsx > PublishingWorkbenchPage > lists all books with gate and blocker rollups 597ms
+ ├ù src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > posts the bounded versioned context to the existing SIS iframe 718ms
+   ΓåÆ expected 'http://127.0.0.1:8767/stephanie' to be 'http://127.0.0.1:8766/stephanie' // Object.is equality
+ Γ£ô src/test/CultivationPage.test.tsx > CultivationPage > shows seeded goals with labelled estimates, not invented counts 267ms
+ Γ£ô src/test/Publishing.test.tsx > PublishingWorkbenchPage > shows the identity inbox empty state when nothing conflicts 43ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > renders discovered/completed metrics and numeric sorting 781ms
+ Γ£ô src/test/PipelineProduction.test.tsx > pipelineStatus > keeps failed and stale as separate dimensions 8ms
+ Γ£ô src/test/PipelineProduction.test.tsx > pipelineStatus > maps every supported combination 1ms
+ Γ£ô src/test/PipelineProduction.test.tsx > pipelineStatus > never renders planned or unavailable stages as 0% complete 1ms
+ Γ£ô src/test/PipelineProduction.test.tsx > pipelineStatus > filters books by attention dimensions across visible stages only 1ms
+ ├ù src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > replaces the active context and discards it when the panel closes 225ms
+   ΓåÆ expected last "Mock" call to have been called with [ ObjectContaining{ΓÇª}, ΓÇª(1) ]
+ Γ£ô src/test/WorkbenchSidebarAction.test.tsx > WorkbenchSidebarAction > renders a prominent Open Workbench action with a stopped status 596ms
+ ├ù src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > reposts context after the iframe completes a redirect or reload 163ms
+   ΓåÆ expected "Mock" to be called with arguments: [ ObjectContaining{ΓÇª}, ΓÇª(1) ]
+
+Received:
+
+  1st Mock call:
+
+  [
+-   ObjectContaining {
++   {
++     "application": "mission",
++     "context_type": "repository",
++     "correlation_id": "f6c3d82a-993a-4236-b6b3-b2852181e71f",
++     "document_state": "not_applicable",
++     "event_id": "8b6bce65-9cb1-4da6-9253-954565e40bbd",
++     "event_type": "stephanie.open",
++     "requested_mode": "generate_prompt",
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++     "schema_version": "stephanie.context.v1",
+      "subject": "writer",
++     "view": "commit-details",
+    },
+-   "http://127.0.0.1:8766",
++   "http://127.0.0.1:8767",
+  ]
+
+
+Number of calls: 1
+
+ Γ£ô src/test/PipelineProduction.test.tsx > ProductionOverview > renders coverage per book and marks planned stages without percentages 767ms
+ Γ£ô src/test/ProjectPage.test.tsx > ProjectPage tabs > defaults to Overview with compact header and eleven tabs 799ms
+ Γ£ô src/test/WorkbenchSidebarAction.test.tsx > WorkbenchSidebarAction > describes an old healthy observation as stale instead of unavailable 79ms
+ Γ£ô src/test/ProjectTabs.test.tsx > Project workspace tabs > opens Overview by default with compact header 823ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > adds a Work Evaluation tab without breaking existing tabs 1045ms
+ Γ£ô src/test/WriterPage.test.tsx > WriterPage > restores the originating book and chapter from Review Studio 666ms
+ Γ£ô src/test/Publishing.test.tsx > BookPublishingPage > renders gates joined to evidence and the refresh action 305ms
+ Γ£ô src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > shows a recoverable unavailable state when the local host cannot be reached 232ms
+ Γ£ô src/test/ProjectPage.test.tsx > ProjectPage tabs > opens the Inspect tab with project state and history 162ms
+ Γ£ô src/test/WorkflowPage.test.tsx > WorkflowsPage > lists real workflow traces and links to their detail 739ms
+ Γ£ô src/test/ProjectTabs.test.tsx > Project workspace tabs > falls back to Overview for unknown tab identifiers 179ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > formats the exact text suggestion contract without changing source text 5ms
+ Γ£ô src/test/WriterPage.test.tsx > WriterPage > preserves independent subdimensions and shows NOT_RUN separately from a pass 381ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > loads overview read-only: no POST on tab open 167ms
+ Γ£ô src/test/CultivationPage.test.tsx > CultivationPage > loads goal detail and advances an item stage 881ms
+ Γ£ô src/test/PipelineProduction.test.tsx > ProductionOverview > filters books by attention dimensions 320ms
+ Γ£ô src/test/PostsTab.test.tsx > PostsTab > shows the Posts tab with summary, filters and scored list 1180ms
+ Γ£ô src/test/WorkbenchSidebarAction.test.tsx > WorkbenchSidebarAction > opens the existing service without a second launch when running 332ms
+ Γ£ô src/test/Publishing.test.tsx > BookPublishingPage > promotes a blocker to a follow-up without touching other books 369ms
+ Γ£ô src/test/PipelineProduction.test.tsx > ProductionOverview > shows loading, error and empty states 101ms
+ Γ£ô src/test/ApplicationsPage.test.tsx > ApplicationsPage > reports a failed launch without breaking the page 934ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > shows needs-attention first with honest labels 248ms
+ Γ£ô src/test/BookTab.test.tsx > BookTab chapter execution > starts a one-chapter prose review from the inventory 1238ms
+ Γ£ô src/test/PipelineProduction.test.tsx > ProductionOverview > selects a book when its row button is activated 180ms
+ Γ£ô src/test/SoftwareWorkspace.test.tsx > Projects software inventory > lists software workspaces by default and opens reconciliation 931ms
+ Γ£ô src/test/IntegrationWorkspacePage.test.tsx > IntegrationWorkspacePage > opens a real Next record and records a local-only decision 1392ms
+ Γ£ô src/test/WebsitesLayout.test.tsx > Layout HUD + navigation (MC-WEBSITES-CULTIVATION-01) > renders no floating Cultivation widget but keeps sidebar navigation 1079ms
+ Γ£ô src/test/ApplicationsPage.test.tsx > ApplicationsPage > shows reasons for disabled actions rather than silent disabled buttons 137ms
+ Γ£ô src/test/ImprovementPage.test.tsx > Improvement page > creates an inert Work Outcome proposal from a selected Mission finding 1570ms
+ Γ£ô src/test/PipelineProduction.test.tsx > ChapterMatrix > renders mixed states and failed+stale distinctly 110ms
+ Γ£ô src/test/ProjectTabs.test.tsx > Project workspace tabs > deep-links directly into Quality, Technical, Publishing, Work and Activity 553ms
+ Γ£ô src/test/Publishing.test.tsx > BookPublishingPage > organizes publishing into tabs with chapters and candidates 336ms
+ Γ£ô src/test/WebsitesLayout.test.tsx > WebsitesPage > lists discovered websites with type, path and launch availability 113ms
+ Γ£ô src/test/WebsitesLayout.test.tsx > WebsitesPage > shows an empty state when no websites are discovered 30ms
+ Γ£ô src/test/CollectionTab.test.tsx > CollectionTab > shows stats, queues and filters without inventing scores 992ms
+ Γ£ô src/test/WriterPage.test.tsx > WriterPage > drills into a chapter finding with its source locator and raw metrics 595ms
+ Γ£ô src/test/ImprovementPage.test.tsx > Improvement page > reports connected Worker state from the current catalogue 147ms
+ Γ£ô src/test/PipelineProduction.test.tsx > ChapterMatrix > hides concealed stage columns and inspects cells on demand 131ms
+ Γ£ô src/test/ProjectTabs.test.tsx > Project workspace tabs > shows tab badges for quality, calibration and work 107ms
+ Γ£ô src/test/BookTab.test.tsx > BookTab chapter execution > starts technical analysis through the technical campaign endpoint 285ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > filters episodes by completion state 382ms
+ Γ£ô src/test/PostsTab.test.tsx > PostsTab > opens article detail with dimensions, improvements and unanchored flags 569ms
+ Γ£ô src/test/ApplicationsPage.test.tsx > ApplicationsPage > offers Open for a running application in the card and the process list 345ms
+ Γ£ô src/test/PipelineProduction.test.tsx > StageEvidencePanel > presents result and freshness separately with digests and diagnostics 116ms
+ Γ£ô src/test/PipelineProduction.test.tsx > StageEvidencePanel > states explicitly that current editing is not applied editing 37ms
+ Γ£ô src/test/WorkbenchSidebarAction.test.tsx > WorkbenchSidebarAction > starts a stopped Workbench, shows Starting, then opens it 592ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > shows empty states honestly 121ms
+ Γ£ô src/test/WriterPage.test.tsx > WriterPage > groups repeated findings and links the representative to the exact Workbench finding 237ms
+ Γ£ô src/test/SoftwareWorkspace.test.tsx > Projects software inventory > registers eligible workspaces only with explicit confirmation 473ms
+ Γ£ô src/test/CultivationPage.test.tsx > CultivationPage > creates a goal through the modal 863ms
+ Γ£ô src/test/CultivationPage.test.tsx > CultivationHud > renders pinned progress with GET requests only 78ms
+ Γ£ô src/test/CollectionTab.test.tsx > CollectionTab > runs a deterministic Writer check on demand and shows the binding 334ms
+ Γ£ô src/test/PipelineProduction.test.tsx > StageEvidencePanel > queues an automatic retry and reports the execution id 149ms
+ Γ£ô src/test/WorkbenchSidebarAction.test.tsx > WorkbenchSidebarAction > shows an actionable failure with a logs link when startup fails 126ms
+ Γ£ô src/test/WorkbenchSidebarAction.test.tsx > WorkbenchSidebarAction > falls back to the current tab when the popup is blocked 137ms
+ Γ£ô src/test/IntegrationWorkspacePage.test.tsx > IntegrationWorkspacePage > renders Work qualification and preserves source-versus-local distinction 471ms
+ Γ£ô src/test/BookTab.test.tsx > BookTab chapter execution > queues deterministic MRI observation for the selected chapter 262ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > shows backend failures honestly 119ms
+ Γ£ô src/test/WebsitesLayout.test.tsx > WebsitesPage > launches Hugo, reuses the preview and stops it 466ms
+ Γ£ô src/test/ProjectTabs.test.tsx > Project workspace tabs > supports arrow-key movement between tabs 303ms
+ Γ£ô src/test/WriterPage.test.tsx > WriterPage > marks partial book evidence in the decision queue 135ms
+ Γ£ô src/test/CultivationPage.test.tsx > CultivationHud > expands to pinned skills without any model call 143ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > filters, selects and bulk-classifies 1324ms
+ Γ£ô src/test/PipelineProduction.test.tsx > StageEvidencePanel > distinguishes expected deterministic mode from genuine warnings 60ms
+ Γ£ô src/test/PipelineProduction.test.tsx > StageEvidencePanel > surfaces unexpected warnings as attention 34ms
+ Γ£ô src/test/BookTab.test.tsx > BookTab chapter execution > links to the Quality workspace filtered to the chapter 179ms
+ Γ£ô src/test/WriterPage.test.tsx > WriterPage > shows a truthful unavailable state when Writer is not configured 120ms
+ Γ£ô src/test/SoftwareWorkspace.test.tsx > Projects software inventory > keeps the legacy book list behind the All scope 256ms
+ Γ£ô src/test/CultivationPage.test.tsx > CultivationHud > shows the cycle indicator without advancing a reported snapshot 19ms
+ Γ£ô src/test/CultivationPage.test.tsx > Cultivation blue theme > clamps over-target progress to a full bar with an achieved state 95ms
+ Γ£ô src/test/CollectionTab.test.tsx > CollectionTab > shows human review state on the latest evaluation 251ms
+ Γ£ô src/test/ImprovementPage.test.tsx > Improvement page > requests a source-bound investigation only through an approved Mission proposal 578ms
+ Γ£ô src/test/CultivationPage.test.tsx > Cultivation blue theme > renders unknown progress as unknown, never as zero 63ms
+ Γ£ô src/test/PostsTab.test.tsx > PostsTab > records finding reviews and evaluates unevaluated articles 666ms
+ Γ£ô src/test/BookTab.test.tsx > BookTab chapter execution > blocks a second prose launch while a campaign is active 207ms
+ Γ£ô src/test/BookTab.test.tsx > BookTab chapter execution > starts a missing-chapter campaign from the inventory header 137ms
+ Γ£ô src/test/WorkflowPage.test.tsx > WorkflowDetailPage > shows the full trace and records a human accept decision 1400ms
+ Γ£ô src/test/WriterPage.test.tsx > WriterPage > lists book campaigns with chapter progress and no composite score 288ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > episode detail separates claims from verified outcomes 468ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > opens detail with preview, history and duplicate warning 490ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > is reachable from the real Mission Control route and Workspace navigation 1884ms
+ Γ£ô src/test/HarnessPage.test.tsx > Mission Harness > previews and submits an explicitly confirmed bounded Work Outcome request 2151ms
+ Γ£ô src/test/PipelineProduction.test.tsx > BooksPage production tab > defaults to the workspace and preserves existing behavior 464ms
+ Γ£ô src/test/IntegrationWorkspacePage.test.tsx > IntegrationWorkspacePage > runs the registered CoCoder review action for an allowed repository 569ms
+stderr | src/test/ProjectPage.test.tsx > ProjectPage tabs > keeps tab selection in the URL, supports deep links and falls back safely
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ProjectPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ Γ£ô src/test/ProjectPage.test.tsx > ProjectPage tabs > selects every tab and shows only the active workspace 1550ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > shows stale state distinctly from empty 121ms
+ Γ£ô src/test/WorkflowPage.test.tsx > WorkflowDetailPage > requires an explicit override when CoCoder reports an adverse review 246ms
+ Γ£ô src/test/CollectionTab.test.tsx > CollectionTab > opens the full post detail and navigates back 475ms
+ Γ£ô src/test/CollectionTab.test.tsx > CollectionTab > shows loading and error states 70ms
+ ├ù src/test/Publishing.test.tsx > BookPublishingPage > shows source-bound Chapter Knowledge observations and opens the selected Stephanie process 1042ms
+   ΓåÆ Unable to find an element with the text: 42 signals or matches. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"page-header"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-heading"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [0mPublishing[0m
+          [36m</span>[39m
+          [36m<h1>[39m
+            [0mAdversarial Mathematics[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mSource-backed account of what is verified, what is unknown, and which existing system can act next.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-actions"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"button button-ghost button-small"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/projects/distillation"[39m
+          [36m>[39m
+            [0mBack to project[0m
+          [36m</a>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"button button-secondary button-small"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-refresh-cw"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"14"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"14"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 3v5h-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 16H3v5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mRefresh evidence[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Publication sections"[39m
+        [33mclass[39m=[32m"harness-tabs"[39m
+        [33mrole[39m=[32m"tablist"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mOverview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mChapters[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEvidence[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEditorial[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mCandidates[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mReview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mPublish[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"empty-state"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"empty-icon"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-circle-slash"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"20"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"20"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"12"[39m
+              [33mcy[39m=[32m"12"[39m
+              [33mr[39m=[32m"10"[39m
+            [36m/>[39m
+            [36m<line[39m
+              [33mx1[39m=[32m"9"[39m
+              [33mx2[39m=[32m"15"[39m
+              [33my1[39m=[32m"15"[39m
+              [33my2[39m=[32m"9"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</div>[39m
+        [36m<h3>[39m
+          [0mChapter Editor is not configured for this book[0m
+        [36m</h3>[39m
+        [36m<p>[39m
+          [0mThe running Mission host has no registered Chapter Editor chapter for this project.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33maria-label[39m=[32m"Notifications"[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"toast-viewport"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"page-header"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-heading"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [0mPublishing[0m
+          [36m</span>[39m
+          [36m<h1>[39m
+            [0mAdversarial Mathematics[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mSource-backed account of what is verified, what is unknown, and which existing system can act next.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-actions"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"button button-ghost button-small"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/projects/distillation"[39m
+          [36m>[39m
+            [0mBack to project[0m
+          [36m</a>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"button button-secondary button-small"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-refresh-cw"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"14"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"14"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 3v5h-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 16H3v5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mRefresh evidence[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Publication sections"[39m
+        [33mclass[39m=[32m"harness-tabs"[39m
+        [33mrole[39m=[32m"tablist"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mOverview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mChapters[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEvidence[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEditorial[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mCandidates[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mReview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mPublish[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"empty-state"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"empty-icon"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-circle-slash"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"20"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"20"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"12"[39m
+              [33mcy[39m=[32m"12"[39m
+              [33mr[39m=[32m"10"[39m
+            [36m/>[39m
+            [36m<line[39m
+              [33mx1[39m=[32m"9"[39m
+              [33mx2[39m=[32m"15"[39m
+              [33my1[39m=[32m"15"[39m
+              [33my2[39m=[32m"9"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</div>[39m
+        [36m<h3>[39m
+          [0mChapter Editor is not configured for this book[0m
+        [36m</h3>[39m
+        [36m<p>[39m
+          [0mThe running Mission host has no registered Chapter Editor chapter for this project.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33maria-label[39m=[32m"Notifications"[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"toast-viewport"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ Γ£ô src/test/CollectionTab.test.tsx > CollectionTab > shows an empty state when the blog section is missing 33ms
+ Γ£ô src/test/ProjectPage.test.tsx > ProjectPage tabs > keeps tab selection in the URL, supports deep links and falls back safely 173ms
+ Γ£ô src/test/WriterPage.test.tsx > WriterPage > shows improvement intelligence with denominators and no composite score 296ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > loads organisation data with works and relationships 186ms
+ Γ£ô src/test/SoftwareWorkspace.test.tsx > Software project workspace > renders engineering tabs with honest unassessed quality 648ms
+ Γ£ô src/test/ApplicationsPage.test.tsx > ApplicationsPage > edits an application's registry configuration 1169ms
+ Γ£ô src/test/InspectPage.test.tsx > InspectPage > answers the five usability questions from the snapshot 2839ms
+ Γ£ô src/test/PipelineProduction.test.tsx > BooksPage production tab > persists hidden stages to localStorage 340ms
+ Γ£ô src/test/WriterPage.test.tsx > WriterPage > shows strategy evolution without promotion or composite scores 301ms
+ Γ£ô src/test/CultivationPage.test.tsx > Cultivation blue theme > groups goals under skills and filters by search 587ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > episode envelope tab is read-only: shows empty state without POST 503ms
+ Γ£ô src/test/IntegrationWorkspacePage.test.tsx > IntegrationWorkspacePage > copies a structured review package without invoking a model 445ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > previews renumbering without changing files 201ms
+ Γ£ô src/test/InspectPage.test.tsx > InspectPage > shows honest empty states when no snapshot is published 135ms
+ Γ£ô src/test/PipelineProduction.test.tsx > BooksPage production tab > fiction books keep the workspace without a production tab 146ms
+ Γ£ô src/test/PipelineProduction.test.tsx > BooksPage production tab > BookEditor still saves book state (existing behavior) 85ms
+ Γ£ô src/test/CultivationPage.test.tsx > Cultivation blue theme > opens a skill with its repository inventory using GET requests only 213ms
+ Γ£ô src/test/LivingBookPage.test.tsx > LivingBookPage > renders the manuscript, quality evidence and a grounded companion answer 3061ms
+ Γ£ô src/test/LivingBookPage.test.tsx > LivingBookPage > shows the explicit source approval flow when the book is not connected 77ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > opens a real Writer chapter through the ALIVE reader and links evidence only when hashes match 678ms
+ Γ£ô src/test/InspectPage.test.tsx > InspectPage > renders real export composition steps as text, never [object Object] 184ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > coverage view uses the read contract without invented numbers 268ms
+ Γ£ô src/test/LivingBookPage.test.tsx > LivingBookPage > states plainly when ALIVE is unavailable 41ms
+ Γ£ô src/test/ProjectTabs.test.tsx > Project workspace tabs > deep-links to a specific calibration packet and preserves drafts across tabs 1438ms
+ Γ£ô src/test/PipelineProduction.test.tsx > MaintenanceStrip > shows paused state with policy version and toggles it on 311ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > requires an explicit action to switch the registered ALIVE source to current mode 300ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > outstanding view prioritizes mandatory work 323ms
+ Γ£ô src/test/InspectPage.test.tsx > InspectPanel on ProjectPage > scopes the Inspect section to the mapped inspect project 340ms
+ Γ£ô src/test/SoftwareWorkspace.test.tsx > Software project workspace > proposes a charter from evidence and starts an evaluation with prompt preview 812ms
+ Γ£ô src/test/PipelineProduction.test.tsx > MaintenanceStrip > previews eligible work without dispatching 228ms
+ ├ù src/test/Publishing.test.tsx > BookPublishingPage > opens the same Chapter 03 in Workbench's normal writing view 1053ms
+   ΓåÆ Unable to find role="button" and name "Open Chapter 03 in Workbench"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"page-header"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-heading"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [0mPublishing[0m
+          [36m</span>[39m
+          [36m<h1>[39m
+            [0mAdversarial Mathematics[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mSource-backed account of what is verified, what is unknown, and which existing system can act next.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-actions"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"button button-ghost button-small"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/projects/distillation"[39m
+          [36m>[39m
+            [0mBack to project[0m
+          [36m</a>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"button button-secondary button-small"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-refresh-cw"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"14"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"14"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 3v5h-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 16H3v5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mRefresh evidence[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Publication sections"[39m
+        [33mclass[39m=[32m"harness-tabs"[39m
+        [33mrole[39m=[32m"tablist"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mOverview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mChapters[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEvidence[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEditorial[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mCandidates[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mReview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mPublish[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"empty-state"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"empty-icon"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-circle-slash"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"20"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"20"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"12"[39m
+              [33mcy[39m=[32m"12"[39m
+              [33mr[39m=[32m"10"[39m
+            [36m/>[39m
+            [36m<line[39m
+              [33mx1[39m=[32m"9"[39m
+              [33mx2[39m=[32m"15"[39m
+              [33my1[39m=[32m"15"[39m
+              [33my2[39m=[32m"9"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</div>[39m
+        [36m<h3>[39m
+          [0mChapter Editor is not configured for this book[0m
+        [36m</h3>[39m
+        [36m<p>[39m
+          [0mThe running Mission host has no registered Chapter Editor chapter for this project.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33maria-label[39m=[32m"Notifications"[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"toast-viewport"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"page-header"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-heading"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [0mPublishing[0m
+          [36m</span>[39m
+          [36m<h1>[39m
+            [0mAdversarial Mathematics[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mSource-backed account of what is verified, what is unknown, and which existing system can act next.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-actions"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"button button-ghost button-small"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/projects/distillation"[39m
+          [36m>[39m
+            [0mBack to project[0m
+          [36m</a>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"button button-secondary button-small"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-refresh-cw"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"14"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"14"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 3v5h-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 16H3v5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mRefresh evidence[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Publication sections"[39m
+        [33mclass[39m=[32m"harness-tabs"[39m
+        [33mrole[39m=[32m"tablist"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mOverview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mChapters[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEvidence[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEditorial[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mCandidates[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mReview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mPublish[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"empty-state"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"empty-icon"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-circle-slash"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"20"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"20"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"12"[39m
+              [33mcy[39m=[32m"12"[39m
+              [33mr[39m=[32m"10"[39m
+            [36m/>[39m
+            [36m<line[39m
+              [33mx1[39m=[32m"9"[39m
+              [33mx2[39m=[32m"15"[39m
+              [33my1[39m=[32m"15"[39m
+              [33my2[39m=[32m"9"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</div>[39m
+        [36m<h3>[39m
+          [0mChapter Editor is not configured for this book[0m
+        [36m</h3>[39m
+        [36m<p>[39m
+          [0mThe running Mission host has no registered Chapter Editor chapter for this project.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33maria-label[39m=[32m"Notifications"[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"toast-viewport"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ Γ£ô src/test/ImprovementPage.test.tsx > Improvement page > requires a separate reviewed decision and matching envelope before dispatch 1560ms
+ Γ£ô src/test/SoftwareWorkspace.test.tsx > Software project workspace > shows commit activity and context readiness per repository 216ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > groups identical assertions and keeps member counts visible 260ms
+ Γ£ô src/test/PipelineProduction.test.tsx > MaintenanceStrip > lists recent failures needing attention 130ms
+ Γ£ô src/test/CultivationPage.test.tsx > Cultivation blue theme > pins a skill and creates a new one without touching goals 684ms
+ Γ£ô src/test/CultivationPage.test.tsx > Cultivation blue theme > shows the reconciliation notice when the source disagrees with the baseline 78ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > requests reviews and records effectiveness without touching the script 930ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > controls panel is read-only until clicked: no POST on open 196ms
+ Γ£ô src/test/HarnessPage.test.tsx > Mission Harness > carries exact project scope from the project Harness into the launch request 1587ms
+ Γ£ô src/test/HarnessPage.test.tsx > Mission Harness > does not label executions comparable when temperature and reasoning conditions are unknown 58ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > overview surfaces stale evaluations 137ms
+ Γ£ô src/test/InspectPage.test.tsx > InspectPage operational panel > lists every inventory project with filters and starts the primary action 676ms
+ Γ£ô src/test/PipelineProduction.test.tsx > Matrix automatic stages and per-book pause > marks automatic stages and pauses a book on request 570ms
+ Γ£ô src/test/HarnessPage.test.tsx > Mission Harness > labels Worker episode identity as unverified in the Decisions view 60ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > loads intelligence coverage and starts a batch 382ms
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > proposals tab is read-only until clicked: no POST on open 208ms
+ Γ£ô src/test/InspectPage.test.tsx > InspectPage operational panel > shows running jobs with cancel 261ms
+ Γ£ô src/test/HarnessPage.test.tsx > Mission Harness > keeps Worker disconnection visible while leaving navigation usable 139ms
+ Γ£ô src/test/HarnessPage.test.tsx > Mission Harness > shows an empty project history with counts instead of an error 34ms
+ Γ£ô src/test/HarnessPage.test.tsx > Mission Harness > shows Worker unavailability instead of zero executions when the ledger is unreadable 59ms
+ Γ£ô src/test/HarnessPage.test.tsx > Mission Harness > shows unknown projects as unknown instead of an empty history 22ms
+ Γ£ô src/test/LivingBookPage.test.tsx > runs the narrow improvement journey without writing the book 1486ms
+ ├ù src/test/Publishing.test.tsx > BookPublishingPage > renders Writer unavailability without presenting an empty successful count 1039ms
+   ΓåÆ Unable to find an element with the text: Writer metadata validation. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"page-header"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-heading"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [0mPublishing[0m
+          [36m</span>[39m
+          [36m<h1>[39m
+            [0mAdversarial Mathematics[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mSource-backed account of what is verified, what is unknown, and which existing system can act next.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-actions"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"button button-ghost button-small"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/projects/distillation"[39m
+          [36m>[39m
+            [0mBack to project[0m
+          [36m</a>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"button button-secondary button-small"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-refresh-cw"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"14"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"14"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 3v5h-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 16H3v5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mRefresh evidence[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Publication sections"[39m
+        [33mclass[39m=[32m"harness-tabs"[39m
+        [33mrole[39m=[32m"tablist"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mOverview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mChapters[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEvidence[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEditorial[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mCandidates[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mReview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mPublish[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"empty-state"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"empty-icon"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-circle-slash"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"20"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"20"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"12"[39m
+              [33mcy[39m=[32m"12"[39m
+              [33mr[39m=[32m"10"[39m
+            [36m/>[39m
+            [36m<line[39m
+              [33mx1[39m=[32m"9"[39m
+              [33mx2[39m=[32m"15"[39m
+              [33my1[39m=[32m"15"[39m
+              [33my2[39m=[32m"9"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</div>[39m
+        [36m<h3>[39m
+          [0mChapter Editor is not configured for this book[0m
+        [36m</h3>[39m
+        [36m<p>[39m
+          [0mThe running Mission host has no registered Chapter Editor chapter for this project.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33maria-label[39m=[32m"Notifications"[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"toast-viewport"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"page-header"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-heading"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"eyebrow"[39m
+          [36m>[39m
+            [0mPublishing[0m
+          [36m</span>[39m
+          [36m<h1>[39m
+            [0mAdversarial Mathematics[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mSource-backed account of what is verified, what is unknown, and which existing system can act next.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"page-actions"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"button button-ghost button-small"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/projects/distillation"[39m
+          [36m>[39m
+            [0mBack to project[0m
+          [36m</a>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"button button-secondary button-small"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-refresh-cw"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"14"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"14"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 3v5h-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 16H3v5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mRefresh evidence[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Publication sections"[39m
+        [33mclass[39m=[32m"harness-tabs"[39m
+        [33mrole[39m=[32m"tablist"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mOverview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mChapters[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEvidence[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mEditorial[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mCandidates[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mReview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"button button-small button-ghost"[39m
+          [33mrole[39m=[32m"tab"[39m
+        [36m>[39m
+          [0mPublish[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"empty-state"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"empty-icon"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-circle-slash"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"20"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"20"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"12"[39m
+              [33mcy[39m=[32m"12"[39m
+              [33mr[39m=[32m"10"[39m
+            [36m/>[39m
+            [36m<line[39m
+              [33mx1[39m=[32m"9"[39m
+              [33mx2[39m=[32m"15"[39m
+              [33my1[39m=[32m"15"[39m
+              [33my2[39m=[32m"9"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</div>[39m
+        [36m<h3>[39m
+          [0mChapter Editor is not configured for this book[0m
+        [36m</h3>[39m
+        [36m<p>[39m
+          [0mThe running Mission host has no registered Chapter Editor chapter for this project.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33maria-label[39m=[32m"Notifications"[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"toast-viewport"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ Γ£ô src/test/WorkEvaluation.test.tsx > Work Evaluation tab > generates a corrective commission from a group and previews it 569ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > generates and opens a synthesis with freshness 593ms
+ Γ£ô src/test/CultivationPage.test.tsx > Cultivation blue theme > submits qualification with a required rationale 1198ms
+ Γ£ô src/test/IntegrationWorkspacePage.test.tsx > IntegrationWorkspacePage > opens a contextual chat, sends, and preserves model attribution 2186ms
+ Γ£ô src/test/Publishing.test.tsx > BookPublishingPage > requires a human reviewer before recording approval 445ms
+ Γ£ô src/test/IntegrationWorkspacePage.test.tsx > IntegrationWorkspacePage > starts a stopped engine once and refreshes its integration 169ms
+ Γ£ô src/test/CostPage.test.tsx > CostPage > loads cost from GET endpoints only and shows recorded vs allowance 445ms
+ Γ£ô src/test/CostPage.test.tsx > CostPage > shows unavailable source explicitly instead of zeros 59ms
+ Γ£ô src/test/CultivationPage.test.tsx > Cultivation blue theme > shows the GitHub-backed applications inventory with summary, not an empty state 381ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > loads candidates and promotes an accepted one 502ms
+ Γ£ô src/test/IntegrationWorkspacePage.test.tsx > IntegrationWorkspacePage > does not start an engine that is already running 72ms
+ Γ£ô src/test/ScriptsPage.test.tsx > Scripts library > requires approval binding before apply 221ms
+ Γ£ô src/test/CostPage.test.tsx > CostPage > sorts top consumers without new fetches and labels billing routes 400ms
+ Γ£ô src/test/CostPage.test.tsx > CostPage > survives a stale backend that omits MC-COST-02 fields 114ms
+ Γ£ô src/test/CostPage.test.tsx > CostPage > shows advisory efficiency recommendations with evidence links 81ms
+ Γ£ô src/test/IntegrationWorkspacePage.test.tsx > IntegrationWorkspacePage > shows a launch failure with retry and logs, then recovers 313ms
+ Γ£ô src/test/IntegrationWorkspacePage.test.tsx > IntegrationWorkspacePage > does not start an engine with no launch definition 126ms
+ Γ£ô src/test/IntegrationWorkspacePage.test.tsx > IntegrationWorkspacePage > retries only the data refresh after a successful start 180ms
+ Γ£ô src/test/Publishing.test.tsx > BookPublishingPage > requests chapter improvement only after explicit human authorization 1067ms
+ Γ£ô src/test/IntegrationsPage.test.tsx > IntegrationsPage > shows real diagnostics, modes and registered actions 662ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > keeps manual passage work in the browser and exposes exact-text export without applying 2815ms
+ Γ£ô src/test/WriterEvaluations.test.tsx > Writer evaluations layer > shows Writer specialist evidence beside prose measures without merging 846ms
+ Γ£ô src/test/WriterEvaluations.test.tsx > Writer evaluations layer > degrades to an empty state instead of inventing evidence 98ms
+ Γ£ô src/test/HomePage.test.tsx > HomePage > renders the three priority books, resume checkpoint and outcomes from the API 692ms
+ Γ£ô src/test/CheckPage.test.tsx > CheckPage > renders overview stats, attention, and recent findings 429ms
+ Γ£ô src/test/CheckPage.test.tsx > CheckPage > shows an explicit unavailable state instead of invented data 49ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > reports browser-session storage failure instead of claiming the draft was saved 421ms
+ Γ£ô src/test/IntegrationsPage.test.tsx > IntegrationsPage > tests a connection and refreshes the read model through the API 500ms
+ Γ£ô src/test/CommandPalette.test.tsx > CommandPalette > searches integrated sources and keeps the source visible 1014ms
+ Γ£ô src/test/IntegrationsPage.test.tsx > IntegrationsPage > does not expose secret-like configuration fields 93ms
+ Γ£ô src/test/HomePage.test.tsx > HomePage > persists priority reordering through the books reorder endpoint 320ms
+ Γ£ô src/test/EditorialWorkbench.test.tsx > EditorialWorkbench > generates source-bound alternatives, selects a candidate, and runs an independent critique 724ms
+ Γ£ô src/test/EditorialWorkbench.test.tsx > EditorialWorkbench > restores generated alternatives, selected candidate, critique and operation from the browser session 80ms
+ Γ£ô src/test/HomePage.test.tsx > HomePage > shows an empty state when no checkpoint exists 102ms
+ Γ£ô src/test/InboxPage.test.tsx > InboxPage > unifies Next and Work items without losing source identity 398ms
+stderr | src/test/EditorialWorkbench.test.tsx > EditorialWorkbench > ignores a late generation response after the selected passage has changed
+An update to EditorialWorkbench inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to EditorialWorkbench inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to EditorialWorkbench inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > keeps findings explicitly unanchored when the Writer fingerprint is stale 169ms
+ Γ£ô src/test/CheckPage.test.tsx > CheckPage > switches to the repositories tab and lists repos 203ms
+ Γ£ô src/test/DailyReview.test.tsx > Daily Project Review > shows project tabs with counts and requires a project selection 696ms
+ Γ£ô src/test/DailyReview.test.tsx > Daily Project Review > shows an empty state when nothing was indexed that day 79ms
+Not implemented: navigation to another Document
+ Γ£ô src/test/InboxPage.test.tsx > InboxPage > records a decision locally through the source-scoped endpoint 240ms
+ Γ£ô src/test/InboxPage.test.tsx > InboxPage > shows an explicit empty state when no source has pending work 46ms
+ Γ£ô src/test/EditorialWorkbench.test.tsx > EditorialWorkbench > ignores a late generation response after the selected passage has changed 126ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > shows source unavailability without replacing it with sample content 97ms
+ Γ£ô src/test/CommandPalette.test.tsx > CommandPalette > runs a registered refresh command rather than a browser-supplied shell command 403ms
+ Γ£ô src/test/EditorialWorkbench.test.tsx > EditorialWorkbench > does not attach a late critique to a newly selected candidate 225ms
+ Γ£ô src/test/CheckPage.test.tsx > CheckPage > dispatches a review-only run with the selected repos 198ms
+ Γ£ô src/test/CheckPage.test.tsx > CheckPage > states that applying repairs is not available in Mission Control 104ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > surfaces malformed Writer and ALIVE responses explicitly 129ms
+ Γ£ô src/test/ProjectPage.test.tsx > ProjectPage tabs > saves a checkpoint and completes a task through the API 4468ms
+ Γ£ô src/test/BooksPage.test.tsx > BooksPage > selects a book and shows its persisted workspace 680ms
+ Γ£ô src/test/BooksPage.test.tsx > BooksPage > shows an empty state when no book workspaces exist 34ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > rejects malformed chapter content instead of passing it to the renderer 167ms
+ Γ£ô src/test/BlogAwards.test.tsx > Blog publishing awards (MC-WEBSITES-CULTIVATION-01) > shows lifetime count, weekly award ladder and the latest two posts 348ms
+ Γ£ô src/test/BlogAwards.test.tsx > Blog publishing awards (MC-WEBSITES-CULTIVATION-01) > weekly goal shares the same authoritative observation via the period link 103ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > preserves deep links when selecting another artifact 147ms
+ Γ£ô src/test/ReviewStudioPage.test.tsx > ReviewStudioPage > shows a registered ALIVE chapter when Writer has no report 95ms
+ Γ£ô src/test/SearchPage.test.tsx > SearchPage > searches multiple real source systems and keeps attribution 446ms
+ Γ£ô src/test/SearchPage.test.tsx > SearchPage > filters results by source without merging records 153ms
+ Γ£ô src/test/SearchPage.test.tsx > SearchPage > requires at least two characters before searching 18ms
+ Γ£ô src/test/BookMarkdownSourceSelection.test.tsx > BookMarkdown source paragraph selection > maps repeated rendered paragraphs to distinct exact Unicode source spans across CRLF 253ms
+ Γ£ô src/test/BookMarkdownSourceSelection.test.tsx > BookMarkdown source paragraph selection > keeps block constructs without paragraph spans unmappable and supports keyboard selection 63ms
+ Γ£ô src/test/BookMarkdownSourceSelection.test.tsx > BookMarkdown source paragraph selection > leaves indented code, setext headings, higher headings, raw HTML and malformed tables unmappable 25ms
+ Γ£ô src/test/BookMarkdownSourceSelection.test.tsx > BookMarkdown source paragraph selection > does not expose a selectable source span without a valid source digest 7ms
+ Γ£ô src/test/ensureApplicationOpen.test.ts > ensureApplicationStarted > coalesces concurrent start requests for the same engine 14ms
+ Γ£ô src/test/ensureApplicationOpen.test.ts > navigateSameTab > preserves a validated application URL and requested chapter hash 2ms
+ Γ£ô src/test/WorkerRuntimePanel.test.tsx > Worker runtime panel > shows honest unavailable without breaking workspace 229ms
+ Γ£ô src/test/ProjectPage.test.tsx > ProjectPage tabs > renders manuscript quality with real scorecards, history and workbench handoff 534ms
+ Γ£ô src/test/WorkerRuntimePanel.test.tsx > Worker runtime panel > shows cached availability and unknown costs explicitly 90ms
+ Γ£ô src/test/QualityMap.test.tsx > quality map reader > groups prose by exact section spans and exposes keyboard-activatable dimension cells 287ms
+ Γ£ô src/test/QualityMap.test.tsx > quality map reader > renders a readable text equivalent and a selected-passage provenance detail 145ms
+ Γ£ô src/test/ProjectPage.test.tsx > ProjectPage tabs > drives evidence-completeness coverage, gaps and author decisions 273ms
+ Γ£ô src/test/ProjectPage.test.tsx > ProjectPage tabs > drives publication readiness gates, issues and author approval 604ms
+ Γ£ô src/test/ProjectPage.test.tsx > ProjectPage tabs > drives calibration review with rubric, provenance and states 634ms
+ Γ£ô src/test/ProjectPage.test.tsx > ProjectPage tabs > surfaces quotation and numbers verification on quality findings 53ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 6 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/test/Publishing.test.tsx > BookPublishingPage > shows source-bound Chapter Knowledge observations and opens the selected Stephanie process
+TestingLibraryElementError: Unable to find an element with the text: 42 signals or matches. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+ Γ¥» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ Γ¥» src/test/Publishing.test.tsx:243:25
+    241|     const user = userEvent.setup();
+    242|     renderBookPage("/projects/distillation/publishing?tab=chapter-editΓÇª
+    243|     expect(await screen.findByText("42 signals or matches")).toBeInTheΓÇª
+       |                         ^
+    244|     expect(await screen.findByText("Authoritative source identity")).tΓÇª
+    245|     expect(await screen.findByText("AVAILABLE")).toBeInTheDocument();
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/6]ΓÄ»
+
+ FAIL  src/test/Publishing.test.tsx > BookPublishingPage > opens the same Chapter 03 in Workbench's normal writing view
+TestingLibraryElementError: Unable to find role="button" and name "Open Chapter 03 in Workbench"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+ Γ¥» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ Γ¥» src/test/Publishing.test.tsx:270:35
+    268|     const user = userEvent.setup();
+    269|     renderBookPage("/projects/distillation/publishing?tab=chapter-editΓÇª
+    270|     await user.click(await screen.findByRole("button", { name: "Open CΓÇª
+       |                                   ^
+    271|     await screen.findByText("Workbench opened at Chapter 03");
+    272|     expect(calls.some((call) => call.path === "/api/applications/workbΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/6]ΓÄ»
+
+ FAIL  src/test/Publishing.test.tsx > BookPublishingPage > renders Writer unavailability without presenting an empty successful count
+TestingLibraryElementError: Unable to find an element with the text: Writer metadata validation. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="page"
+    >
+      <header
+        class="page-header"
+      >
+        <div
+          class="page-heading"
+        >
+          <span
+            class="eyebrow"
+          >
+            Publishing
+          </span>
+          <h1>
+            Adversarial Mathematics
+          </h1>
+          <p>
+            Source-backed account of what is verified, what is unknown, and which existing system can act next.
+          </p>
+        </div>
+        <div
+          class="page-actions"
+        >
+          <a
+            class="button button-ghost button-small"
+            data-discover="true"
+            href="/projects/distillation"
+          >
+            Back to project
+          </a>
+          <button
+            class="button button-secondary button-small"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-refresh-cw"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+              />
+              <path
+                d="M21 3v5h-5"
+              />
+              <path
+                d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+              />
+              <path
+                d="M8 16H3v5"
+              />
+            </svg>
+             
+            Refresh evidence
+          </button>
+        </div>
+      </header>
+      <div
+        aria-label="Publication sections"
+        class="harness-tabs"
+        role="tablist"
+      >
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Overview
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Chapters
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Evidence
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Editorial
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Candidates
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Review
+        </button>
+        <button
+          aria-selected="false"
+          class="button button-small button-ghost"
+          role="tab"
+        >
+          Publish
+        </button>
+      </div>
+      <div
+        class="empty-state"
+      >
+        <div
+          class="empty-icon"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-circle-slash"
+            fill="none"
+            height="20"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <line
+              x1="9"
+              x2="15"
+              y1="15"
+              y2="9"
+            />
+          </svg>
+        </div>
+        <h3>
+          Chapter Editor is not configured for this book
+        </h3>
+        <p>
+          The running Mission host has no registered Chapter Editor chapter for this project.
+        </p>
+      </div>
+    </div>
+    <div
+      aria-label="Notifications"
+      aria-live="polite"
+      class="toast-viewport"
+    />
+  </div>
+</body>
+ Γ¥» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ Γ¥» src/test/Publishing.test.tsx:292:32
+    290|     });
+    291|     renderBookPage("/projects/distillation/publishing?tab=chapter-editΓÇª
+    292|     const card = (await screen.findByText("Writer metadata validation"ΓÇª
+       |                                ^
+    293|     expect(within(card).getByText("UNAVAILABLE")).toBeInTheDocument();
+    294|     expect(within(card).getByText("injected Writer outage")).toBeInTheΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[3/6]ΓÄ»
+
+ FAIL  src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > posts the bounded versioned context to the existing SIS iframe
+AssertionError: expected 'http://127.0.0.1:8767/stephanie' to be 'http://127.0.0.1:8766/stephanie' // Object.is equality
+
+Expected: "http://127.0.0.1:8766/stephanie"
+Received: "http://127.0.0.1:8767/stephanie"
+
+ Γ¥» src/test/StephaniePanel.test.tsx:28:39
+
+     26|     fireEvent.click(screen.getByRole("button", {name:"Open Writer commΓÇª
+     27|     const frame = await screen.findByTitle("Stephanie prompt generatorΓÇª
+     28|     expect(frame.getAttribute("src")).toBe("http://127.0.0.1:8766/stepΓÇª
+       |                                       ^
+     29|     expect(frame.getAttribute("allow")).toBe("clipboard-write");
+     30|     const postMessage = vi.spyOn(frame.contentWindow!, "postMessage");
+ Test Files  2 failed | 37 passed (39)
+      Tests  6 failed | 226 passed (232)
+   Start at  18:13:54
+   Duration  13.16s (tests 45%, environment 38%, import 8%, setup 7%, transform 1%, worker 1%)
+
+Environment  jsdom was created 39 times ┬╖ 88.25s total, 38% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[4/6]ΓÄ»
+
+ FAIL  src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > replaces the active context and discards it when the panel closes
+AssertionError: expected last "Mock" call to have been called with [ ObjectContaining{ΓÇª}, ΓÇª(1) ]
+
+- Expected
++ Received
+
+@@ -10,7 +10,7 @@
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "schema_version": "stephanie.context.v1",
+      "subject": "mission",
+      "view": "project-detail",
+    },
+-   "http://127.0.0.1:8766",
++   "http://127.0.0.1:8767",
+  ]
+
+ Γ¥» src/test/StephaniePanel.test.tsx:45:25
+     43|     fireEvent.load(frame);
+     44|     fireEvent.click(screen.getByRole("button", {name:"Switch context"}ΓÇª
+     45|     expect(postMessage).toHaveBeenLastCalledWith(expect.objectContainiΓÇª
+       |                         ^
+     46|     expect(screen.getByLabelText("Stephanie contextual assistant")).toΓÇª
+     47|     fireEvent.click(screen.getByRole("button", {name:"Close panel"}));
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[5/6]ΓÄ»
+
+ FAIL  src/test/StephaniePanel.test.tsx > Mission Control Stephanie panel > reposts context after the iframe completes a redirect or reload
+AssertionError: expected "Mock" to be called with arguments: [ ObjectContaining{ΓÇª}, ΓÇª(1) ]
+
+Received:
+
+  1st Mock call:
+
+  [
+-   ObjectContaining {
++   {
++     "application": "mission",
++     "context_type": "repository",
++     "correlation_id": "f6c3d82a-993a-4236-b6b3-b2852181e71f",
++     "document_state": "not_applicable",
++     "event_id": "8b6bce65-9cb1-4da6-9253-954565e40bbd",
++     "event_type": "stephanie.open",
++     "requested_mode": "generate_prompt",
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++     "schema_version": "stephanie.context.v1",
+      "subject": "writer",
++     "view": "commit-details",
+    },
+-   "http://127.0.0.1:8766",
++   "http://127.0.0.1:8767",
+  ]
+
+
+Number of calls: 1
+
+ Γ¥» src/test/StephaniePanel.test.tsx:59:25
+     57|     postMessage.mockClear();
+     58|     fireEvent.load(frame);
+     59|     expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ΓÇª
+       |                         ^
+     60|   });
+     61|
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[6/6]ΓÄ»
+

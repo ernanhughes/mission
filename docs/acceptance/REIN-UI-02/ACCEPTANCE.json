@@ -1,0 +1,199 @@
+{
+  "commission": "REIN-UI-02",
+  "acceptance_date": "2026-12-03",
+  "live_url": "http://127.0.0.1:8790/rein",
+  "database_schema_version": 55,
+  "assessment_snapshot": {
+    "source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved",
+    "observed_at": "2026-11-30",
+    "digest": "81f185647eb167d2",
+    "age_at_acceptance": "3 days old",
+    "counts": {
+      "repos_inventoried": 43,
+      "repos_profiled": 43,
+      "confirmed_defects": 3,
+      "integration_limitations": 2,
+      "repairs_pending": 0,
+      "underutilised_capabilities": 393,
+      "workflows_attempted": 13,
+      "workflows_production_complete": 0,
+      "research_discoveries": 9,
+      "research_outcomes": 15
+    }
+  },
+  "refresh": {
+    "contract": "rein-readonly-refresh-v1",
+    "status": "completed",
+    "observed_at": "2026-12-03",
+    "latest_success_digest": "fd1b15709cbe1e1c",
+    "coverage": {
+      "campaign": "bounded-6",
+      "requested": 6,
+      "succeeded": 6,
+      "failed": 0,
+      "repo_total_in_snapshot": 43,
+      "campaign_percent_of_snapshot": 13.95,
+      "assessment_performed": false,
+      "inventory_refreshed": false,
+      "models_invoked": false,
+      "investigations_executed": false,
+      "repairs_executed": false
+    },
+    "revision_changes_observed": 6,
+    "previous_success_preserved": true,
+    "assessment_snapshot_untouched": true
+  },
+  "individual_records": {
+    "contract": "rein-individual-records-v1",
+    "capability_records": 545,
+    "tested_not_demonstrated": 393,
+    "opportunity_records": 104,
+    "underutilised_candidates": 80,
+    "projected_rows": 652,
+    "repositories": 12,
+    "current_consumer": "null for every row: the Inspect source does not record a consumer mapping; no value inferred",
+    "proposal_refs": "joined from persisted Praxis proposals where a goal/evidence/capability match exists; none matched in the live window"
+  },
+  "research_records": {
+    "contract": "rein-research-records-v1",
+    "outcomes": 15,
+    "dispositions": {
+      "BENEFIT_DEMONSTRATED_IN_PILOT": 3,
+      "NO_BENEFIT": 1,
+      "NO_CHANGE": 5,
+      "PENDING_ASSESSMENT": 4,
+      "REGRESSION": 2
+    },
+    "independent_verification_blocked": 15,
+    "individual_discoveries_exposed": false,
+    "limitation": "Only actual research-outcomes.jsonl rows are exposed; the 9 snapshot discoveries have no individual source list in this projection."
+  },
+  "daily_queue": {
+    "contract": "rein-daily-action-queue-v1",
+    "total": 140,
+    "buckets": {
+      "corrective": 48,
+      "verification": 15,
+      "unresolved_investigation": 8,
+      "blocker_resolution": 5,
+      "integration_opportunity": 42,
+      "research_opportunity": 20,
+      "approval_requirement": 2
+    },
+    "historical_excluded": {
+      "attention_historical": 28,
+      "portfolio_completed": 38,
+      "opportunity_closed": 0,
+      "research_no_change": 5
+    },
+    "negative_results_retained": 11,
+    "stale_items": 27,
+    "with_pending_action": 1
+  },
+  "pending_action": {
+    "id": "rein-action-4958b1cea2ee5aab",
+    "contract": "rein-action-proposal-v1",
+    "status": "pending",
+    "approved": false,
+    "dispatchable": false,
+    "source_kind": "portfolio",
+    "source_finding_id": "next",
+    "repository": "next",
+    "revision": "e86c5b3",
+    "source_snapshot_digest": "81f185647eb167d2",
+    "stale": true,
+    "stale_reasons": [
+      "Repository revision changed (e86c5b3 -> 4d971f5); the recorded evidence may not describe the current tree.",
+      "A later read-only observation (2026-12-03) exists than the source assessment (2026-11-30); re-read before acting."
+    ],
+    "persisted_across_mission_restart": true,
+    "duplicate_generation_returned": "duplicate",
+    "lifecycle_verified": "pending -> deferred -> pending",
+    "rejected_approval_state": true
+  },
+  "dispatch": {
+    "contract": "rein-dispatch-preview-v1",
+    "status": "blocked",
+    "route": null,
+    "dispatch_available": false,
+    "qualified_dispatch_routes": 0,
+    "manual_clipboard_handoff": "available but is_dispatch=false",
+    "inspected_routes": [
+      "Mission /api/work-envelopes: requires existing Work episode/objective; REIN action has no binding",
+      "Worker POST /v1/work: no REIN action/approval contract or repository-scoped acceptance",
+      "OpenCode session execution: no Mission-owned launch contract; browser/shell execution prohibited",
+      "Manual clipboard handoff: handoff only, not dispatch"
+    ]
+  },
+  "tests": {
+    "focused_frontend": {
+      "files": 2,
+      "passed": 20,
+      "failed": 0,
+      "command": "npx vitest run src/test/ReinPage.test.tsx src/test/ReinOperational.test.tsx"
+    },
+    "focused_backend": {
+      "files": 2,
+      "passed": 12,
+      "failed": 0,
+      "command": ".venv\\Scripts\\python.exe -m pytest backend/tests/test_rein_operational.py backend/tests/test_migrations_and_seed.py -q"
+    },
+    "full_frontend": {
+      "files_total": 41,
+      "files_failed": 3,
+      "tests_total": 259,
+      "tests_passed": 252,
+      "tests_failed": 7,
+      "pre_existing_unrelated": "Publishing.test.tsx (3) and StephaniePanel.test.tsx (3)",
+      "flaky_timeout": "LivingBookPage.test.tsx (1 in the full run; passed 4/4 isolated)",
+      "command": "npm test -- --reporter=dot"
+    },
+    "production_build": {
+      "status": "success",
+      "duration": "0.92s",
+      "command": "npm run build",
+      "warning": "pre-existing chunk-size warning only"
+    }
+  },
+  "live_browser": {
+    "console_errors": 0,
+    "mobile_horizontal_overflow": false,
+    "post_requests_to_worker_or_dispatch": 0,
+    "screenshots": [
+      "before-rein.png",
+      "after-overview.png",
+      "after-refresh.png",
+      "after-attention.png",
+      "after-attention-detail.png",
+      "after-actions-queue.png",
+      "after-action-prompt.png",
+      "after-action-saved.png",
+      "after-pending-stale.png",
+      "after-action-duplicate.png",
+      "after-dispatch-blocked.png",
+      "after-opportunities.png",
+      "after-opportunity-detail.png",
+      "after-research.png",
+      "after-actions-mobile.png",
+      "after-restart-persistence.png",
+      "after-action-deferred.png",
+      "after-action-reopened.png"
+    ]
+  },
+  "boundaries": {
+    "repairs_executed": 0,
+    "deployments": 0,
+    "model_calls": 0,
+    "approved_actions": 0,
+    "dispatched_actions": 0,
+    "repository_writes": 0,
+    "commits_or_pushes": 0
+  },
+  "parent_verification": {
+    "focused_frontend": "20/20 passed",
+    "focused_backend": "12/12 passed",
+    "production_build": "success, 1.01 s",
+    "live_action": "rein-action-4958b1cea2ee5aab pending, approval false, dispatchable false",
+    "correction": "Generated prompt wording changed from retention BLOCKED to Save as pending; existing saved action retains the historical old line; new prompts corrected."
+  }
+}

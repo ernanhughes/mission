@@ -1,0 +1,1965 @@
+[
+  {
+    "conversation_id": 30,
+    "message_id": 86,
+    "role": "user",
+    "text": "I'm reviewing the real Distillation chapter in registered book `ar04a-r2-isolated-distillation`, chapter `06-chapter.md`. Use your Mission tools to retrieve the passage beginning “Raw-logit MSE is not shift invariant.” at ALIVE Markdown body offsets 6699–7155, explain its argument, and name its weakest claim. Then generate three substantive improvements to that exact passage with `mission_generate_review_studio_alternatives`, critique the strongest alternative with `mission_critique_review_studio_candidate`, and recommend retain, revise, or adopt. Stop after the recommendation; do not create a proposal.",
+    "sis_request_id": "abe2319f-f53c-4548-9b4b-356dd63374fe",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_8fe9dc29e401971ce54e187d2316856a",
+        "observed_low_usd": 0.00038567500000000004,
+        "observed_high_usd": 0.00072335,
+        "created_at": "2026-12-03T22:34:43.493506+00:00",
+        "updated_at": "2026-12-03T22:34:45.572206+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_e8983f3298fad4468f10d6d631bc4a52",
+        "observed_low_usd": 0.0003633,
+        "observed_high_usd": 0.0006813500000000001,
+        "created_at": "2026-12-03T22:34:47.800354+00:00",
+        "updated_at": "2026-12-03T22:34:50.699103+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_43b4ceb5b723e6da14cb047de0ae4678",
+        "observed_low_usd": 0.000412925,
+        "observed_high_usd": 0.0007846,
+        "created_at": "2026-12-03T22:34:56.213038+00:00",
+        "updated_at": "2026-12-03T22:34:58.230375+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:34:39.666815+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:34:39.666815+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:34:40.778120+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:34:39.666815+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 30,
+    "message_id": 87,
+    "role": "assistant",
+    "text": "I retrieved the requested tool result, then stopped because the model repeated the same tool request. Current result: {\"available\":true,\"state\":\"current; use mission_search_current_chapter for bounded passages\",\"project_id\":\"ar04a-r2-isolated-distillation\",\"book_id\":\"c4c0d29b-cfa0-56a6-9c23-37fc014dfde3\",\"chapter_id\":\"06-chapter.md\",\"title\":\"Response-Based and Logit Distillation\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"word_count\":4075,\"character_count\":26325}",
+    "sis_request_id": "abe2319f-f53c-4548-9b4b-356dd63374fe",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": [
+      "wrq_8fe9dc29e401971ce54e187d2316856a",
+      "wrq_e8983f3298fad4468f10d6d631bc4a52",
+      "wrq_43b4ceb5b723e6da14cb047de0ae4678"
+    ],
+    "worker_calls": [
+      {
+        "worker_request_id": "wrq_8fe9dc29e401971ce54e187d2316856a",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.00038567500000000004,
+        "cost_high_usd": 0.00072335,
+        "output_tokens": 192
+      },
+      {
+        "worker_request_id": "wrq_e8983f3298fad4468f10d6d631bc4a52",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.0003633,
+        "cost_high_usd": 0.0006813500000000001,
+        "output_tokens": 181
+      },
+      {
+        "worker_request_id": "wrq_43b4ceb5b723e6da14cb047de0ae4678",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.000412925,
+        "cost_high_usd": 0.0007846,
+        "output_tokens": 165
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_8fe9dc29e401971ce54e187d2316856a",
+        "observed_low_usd": 0.00038567500000000004,
+        "observed_high_usd": 0.00072335,
+        "created_at": "2026-12-03T22:34:43.493506+00:00",
+        "updated_at": "2026-12-03T22:34:45.572206+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_e8983f3298fad4468f10d6d631bc4a52",
+        "observed_low_usd": 0.0003633,
+        "observed_high_usd": 0.0006813500000000001,
+        "created_at": "2026-12-03T22:34:47.800354+00:00",
+        "updated_at": "2026-12-03T22:34:50.699103+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_43b4ceb5b723e6da14cb047de0ae4678",
+        "observed_low_usd": 0.000412925,
+        "observed_high_usd": 0.0007846,
+        "created_at": "2026-12-03T22:34:56.213038+00:00",
+        "updated_at": "2026-12-03T22:34:58.230375+00:00"
+      }
+    ],
+    "tool_trace": [
+      {
+        "call_id": "read-current-chapter",
+        "tool_name": "mission_read_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "9135f59db77e7834275e8d6881685dc9280293d79d60085ae525d7707a824b9a",
+        "result_json": "{\"available\":true,\"state\":\"current; use mission_search_current_chapter for bounded passages\",\"project_id\":\"ar04a-r2-isolated-distillation\",\"book_id\":\"c4c0d29b-cfa0-56a6-9c23-37fc014dfde3\",\"chapter_id\":\"06-chapter.md\",\"title\":\"Response-Based and Logit Distillation\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"word_count\":4075,\"character_count\":26325}",
+        "result_sha256": "afd04b13268c5eec4b981bbf99669ea9ef661ca7910fdf67b42442dd1059622f",
+        "worker_request_id": "wrq_8fe9dc29e401971ce54e187d2316856a"
+      },
+      {
+        "call_id": "search-target-passage",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "72c353cbd9226b6e2e9b06b53c0001006bf6a842cca641123b2a0bf37897af25",
+        "result_json": "{\"available\":true,\"state\":\"current\",\"project_id\":\"ar04a-r2-isolated-distillation\",\"book_id\":\"c4c0d29b-cfa0-56a6-9c23-37fc014dfde3\",\"chapter_id\":\"06-chapter.md\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"query\":\"Raw-logit MSE is not shift invariant.\",\"passages\":[{\"start_char\":21907,\"end_char\":22987,\"text\":\"- No output-distillation arm beat the hard-label baseline on mean accuracy.\\n- The KL arms had lower mean ECE than the baseline, but every one of them had\\n  lower mean accuracy, and their cross-entropy was mixed. B, C, B-W25, and\\n  B-W75 had lower mean CE than A;\\n  B-T1 and B-T4 had higher mean CE. The calibration improvement did not\\n  translate into correctness.\\n- The raw-logit MSE arm had the lowest mean accuracy and the largest seed\\n  spread. Its mean cross-entropy was worse than the baseline, though not the\\n  highest in the matrix. It was a combined CE plus \\\\(0.5\\\\) MSE objective, not a\\n  pure logit-matching arm, so it is not a clean test of logit matching by\\n  itself.\\n- The temperature and weight sweeps are descriptive. They were not used to pick\\n  a winner on the test set. A different temperature might have produced a\\n  different ordering without establishing a general rule.\\n- B-W25 came closest to the baseline on accuracy and had the lowest mean CE.\\n  B-W75 had the lowest ECE. Those are different objectives and different\\n  trade-offs, not a single \\\"best\\\" arm.\",\"truncated\":false},{\"start_char\":6699,\"end_char\":7155,\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher\\nlogit leaves the teacher's softmax unchanged but changes the MSE. The student\\ncan reduce the probability mismatch to zero while still paying a positive\\nraw-logit loss for an offset that has no effect on predictions. That is not\\nnecessarily wrong: the offset may carry information about confidence or\\ncalibration. It is, however, a different objective from probability matching.\",\"truncated\":false},{\"start_char\":8565,\"end_char\":8829,\"text\":\"| Signal | Typical objective | Preserves | Discards or ignores | E1 arm |\\n| --- | --- | --- | --- | --- |\\n| Hard class | Cross-entropy | The teacher's chosen class | Confidence, class similarity, non-target structure | A |\\n| Probability | \\\\(T^2D_{\\\\mathrm{KL}}\\\\) | \",\"truncated\":true}],\"returned_characters\":1800}",
+        "result_sha256": "eb32b775b47cf79c6af9775f9be34348a231c2d39268dd386f1da6107d437e81",
+        "worker_request_id": "wrq_e8983f3298fad4468f10d6d631bc4a52"
+      },
+      {
+        "call_id": "read-current-distillation-chapter",
+        "tool_name": "mission_read_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "9135f59db77e7834275e8d6881685dc9280293d79d60085ae525d7707a824b9a",
+        "result_json": "{\"available\":true,\"state\":\"current; use mission_search_current_chapter for bounded passages\",\"project_id\":\"ar04a-r2-isolated-distillation\",\"book_id\":\"c4c0d29b-cfa0-56a6-9c23-37fc014dfde3\",\"chapter_id\":\"06-chapter.md\",\"title\":\"Response-Based and Logit Distillation\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"word_count\":4075,\"character_count\":26325}",
+        "result_sha256": "afd04b13268c5eec4b981bbf99669ea9ef661ca7910fdf67b42442dd1059622f",
+        "worker_request_id": "wrq_43b4ceb5b723e6da14cb047de0ae4678"
+      }
+    ],
+    "usage": 0.0021893,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:34:39.666815+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:34:39.666815+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:34:40.778120+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:34:39.666815+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 30,
+    "message_id": 88,
+    "role": "user",
+    "text": "You already retrieved the passage; the saved artifact context contains it at offsets 6699–7155 with passage SHA-256 34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f. Do not call mission_read_current_chapter again. In this turn: (1) explain the passage's argument and its weakest claim from that retrieved text; (2) call mission_generate_review_studio_alternatives with project_id `ar04a-r2-isolated-distillation`, chapter_id `06-chapter.md`, start 6699, end 7155, idempotency_key `ar06-final-stephanie-gen-01`, and instruction `Tighten the shift-invariance explanation: distinguish a harmless common offset from information the teacher's probabilities actually carry, without adding unsupported claims.`; (3) call mission_critique_review_studio_candidate on the alternative you judge strongest, using idempotency_key `ar06-final-stephanie-crit-01`; (4) recommend retain, revise, or adopt. Do not create a proposal.",
+    "sis_request_id": "fcae93ac-d601-4aa1-937b-41367a3fb79c",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_2e5e8ecaaafc362b0a01853f9e4e39d7",
+        "observed_low_usd": 0.0005596749999999999,
+        "observed_high_usd": 0.00101035,
+        "created_at": "2026-12-03T22:37:20.605339+00:00",
+        "updated_at": "2026-12-03T22:37:24.216544+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_3c3899de90d87decf20a915faae8661f",
+        "observed_low_usd": 0.00054555,
+        "observed_high_usd": 0.0009846,
+        "created_at": "2026-12-03T22:38:05.231150+00:00",
+        "updated_at": "2026-12-03T22:38:08.886152+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_35e890ee222442e130ef7b53e1437e4c",
+        "observed_low_usd": 0.00058055,
+        "observed_high_usd": 0.0010381,
+        "created_at": "2026-12-03T22:38:16.457460+00:00",
+        "updated_at": "2026-12-03T22:38:21.047579+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:37:15.664817+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:37:15.664817+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:37:18.411489+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:37:15.664817+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 30,
+    "message_id": 89,
+    "role": "assistant",
+    "text": "I retrieved the requested tool result, then stopped because the model repeated the same tool request. Current result: {\"task_id\":\"ar06-final-stephanie-gen-01\",\"operation\":\"alternatives\",\"status\":\"awaiting_human_acceptance\",\"worker_request_id\":\"wrq_af11f1b9c7e3ac764aaf22d93eed809a\",\"source\":{\"sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_mode\":\"live\"},\"selection\":{\"start\":6699,\"end\":7155,\"selected_sha256\":\"34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f\"},\"worker\":{\"execution_id\":\"4c4bf347-d84c-4ca9-a5bb-3b11551dba31\",\"status\":\"SUCCEEDED\",\"requested\":{\"route\":\"default_deepseek_go\",\"provider\":\"pi\",\"model\":\"opencode-go/deepseek-v4.1-flash\"},\"observed\":{\"provider\":\"opencode-go\",\"model\":\"deepseek-v4.1-flash\",\"id\":\"opencode-go/deepseek-v4.1-flash\"},\"cost\":{\"low_usd\":0.0018672,\"high_usd\":0.0018672,\"amount\":0.0018672,\"currency\":\"USD\",\"kind\":\"estimated\"}},\"candidates\":[{\"candidate_id\":\"ar06-final-stephanie-gen-01:0\",\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher logit leaves the teacher's softmax unchanged but changes the MSE. The student can reduce the probability mismatch to zero while still paying a positive raw-logit loss for an offset that has no effect on the teacher's probabilities. That offset is harmless for prediction, but raw-logit MSE still penalizes it. If the raw logits carry confidence or calibration information that the probabilities do not, penalizing the offset targets more than probability matching; otherwise the objective is simply different.\",\"rationale\":\"Problem: the original juxtaposes a prediction-irrelevant offset with possible confidence/calibration information without specifying that such information would have to reside in the raw logits beyond the softmax. This edit makes that condition explicit while preserving the hedge. Trade-off: it adds a clause and keeps most of the original wording, making it the least compressed option.\",\"status\":\"unaccepted\",\"sha256\":\"677cc761f1039022fb907b4ff51e4c388660617718b565c37b0552613c3981e4\"},{\"candidate_id\":\"ar06-final-stephanie-gen-01:1\",\"text\":\"Because a constant \\\\(c\\\\) added to every teacher logit cancels in the softmax, it is a harmless common offset for the teacher's probability predictions; raw-logit MSE nevertheless penalizes it. A student can therefore drive probability mismatch to zero while still incurring positive raw-logit loss. The two objectives diverge unless the raw logits carry confidence or calibration information that the probabilities do not.\",\"rationale\":\"Problem: the explanation does not state why a common offset is harmless for prediction yet still penalized by the loss. This version makes the softmax cancellation causal and frames confidence/calibration as the possible exception. Trade-off: the compact unless construction compresses the original hedge and may read as slightly more assertive.\",\"status\":\"unaccepted\",\"sha256\":\"fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0\"},{\"candidate_id\":\"ar06-final-stephanie-gen-01:2\",\"text\":\"Shift invariance holds for the teacher's softmax, not for raw-logit MSE: adding \\\\(c\\\\) to every teacher logit leaves the teacher's probabilities unchanged but changes the MSE. Zero probability mismatch can therefore coexist with positive raw-logit loss from an offset that is prediction-irrelevant. This differs from probability matching unless the raw logits themselves carry confidence or calibration information absent from the probabilities.\",\"rationale\":\"Problem: shift invariance is left implicit as a property of softmax rather than raw-logit MSE, so the reader must infer why the offset is harmless. This version defines the invariance boundary first and then contrasts the objectives. Trade-off: it is slightly more formal and recasts the opening, which may reduce the author's conversational voice.\",\"status\":\"unaccepted\",\"sha256\":\"99723d4916644543dc65a8f31e9f4bd947f66ab868be5c17c8ca02b505be2d6c\"}],\"budget\":{\"cap_usd\":5.0,\"estimated_usd\":0.01976765,\"reserved_usd\":0.0}}",
+    "sis_request_id": "fcae93ac-d601-4aa1-937b-41367a3fb79c",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": [
+      "wrq_2e5e8ecaaafc362b0a01853f9e4e39d7",
+      "wrq_3c3899de90d87decf20a915faae8661f",
+      "wrq_35e890ee222442e130ef7b53e1437e4c"
+    ],
+    "worker_calls": [
+      {
+        "worker_request_id": "wrq_2e5e8ecaaafc362b0a01853f9e4e39d7",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 2,
+        "cost_low_usd": 0.0005596749999999999,
+        "cost_high_usd": 0.00101035,
+        "output_tokens": 436
+      },
+      {
+        "worker_request_id": "wrq_3c3899de90d87decf20a915faae8661f",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.00054555,
+        "cost_high_usd": 0.0009846,
+        "output_tokens": 426
+      },
+      {
+        "worker_request_id": "wrq_35e890ee222442e130ef7b53e1437e4c",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 2,
+        "cost_low_usd": 0.00058055,
+        "cost_high_usd": 0.0010381,
+        "output_tokens": 492
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_2e5e8ecaaafc362b0a01853f9e4e39d7",
+        "observed_low_usd": 0.0005596749999999999,
+        "observed_high_usd": 0.00101035,
+        "created_at": "2026-12-03T22:37:20.605339+00:00",
+        "updated_at": "2026-12-03T22:37:24.216544+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_3c3899de90d87decf20a915faae8661f",
+        "observed_low_usd": 0.00054555,
+        "observed_high_usd": 0.0009846,
+        "created_at": "2026-12-03T22:38:05.231150+00:00",
+        "updated_at": "2026-12-03T22:38:08.886152+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_35e890ee222442e130ef7b53e1437e4c",
+        "observed_low_usd": 0.00058055,
+        "observed_high_usd": 0.0010381,
+        "created_at": "2026-12-03T22:38:16.457460+00:00",
+        "updated_at": "2026-12-03T22:38:21.047579+00:00"
+      }
+    ],
+    "tool_trace": [
+      {
+        "call_id": "search-current-passage",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "33bb604f4e2d3a396315d6302f7130d21c08ca8076e494c1831878437cec66ec",
+        "result_json": "{\"available\":true,\"state\":\"current\",\"project_id\":\"ar04a-r2-isolated-distillation\",\"book_id\":\"c4c0d29b-cfa0-56a6-9c23-37fc014dfde3\",\"chapter_id\":\"06-chapter.md\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"query\":\"shift invariance common offset teacher probabilities\",\"passages\":[{\"start_char\":8565,\"end_char\":9583,\"text\":\"| Signal | Typical objective | Preserves | Discards or ignores | E1 arm |\\n| --- | --- | --- | --- | --- |\\n| Hard class | Cross-entropy | The teacher's chosen class | Confidence, class similarity, non-target structure | A |\\n| Probability | \\\\(T^2D_{\\\\mathrm{KL}}\\\\) | Relative class probabilities at \\\\(T\\\\) | Absolute logit offset | B, C, B-T1, B-T4, B-W25, B-W75 |\\n| Raw logits | Class-mean MSE | Absolute logit values and offsets | Common-offset invariance; probabilities are not the direct target | D |\\n| Standardised logits | MSE on centred/scaled logits | Logit shape after removing offset and scale | Absolute offset and scale | Not in E1 (implemented in the book's code) |\\n| Ranking or margin | Ranking or pairwise loss | Order or selected differences | A unique probability distribution | Not in E1 (not implemented) |\\n| Decoupled terms | \\\\(\\\\alpha\\\\)TCKD \\\\(+\\\\beta\\\\)NCKD | Target/rest confidence and conditional non-target structure | The classical coupling between them | Not in E1 (implemented in the book's code) |\",\"truncated\":false},{\"start_char\":12816,\"end_char\":13295,\"text\":\"Centring removes a common additive offset. Positive scaling removes a common\\npositive scale. The transformation therefore compares the shape of the logit\\nvector rather than its absolute values. That can be useful when the teacher and\\nstudent have different calibration or temperature-like scales. It also discards\\ninformation: a student can match the standardised shape while producing\\ndifferent probabilities, and a teacher's absolute confidence is no longer part\\nof the target.\",\"truncated\":false},{\"start_char\":0,\"end_char\":303,\"text\":\"Add 5 to every logit a student produces and nothing about its predictions\\nchanges. In this chapter's first worked example, the student's probabilities\\nstay exactly where they were, and so does its scaled KL divergence from the\\nteacher, at 0.2606. Its raw-logit mean-squared error against the same teache\",\"truncated\":true}],\"returned_characters\":1800}",
+        "result_sha256": "134c6b3c3dfb7a71734a4e8ccc1bd612731b72ea5fedf7c9e2910db6a42868f0",
+        "worker_request_id": "wrq_2e5e8ecaaafc362b0a01853f9e4e39d7"
+      },
+      {
+        "call_id": "generate-alternatives",
+        "tool_name": "mission_generate_review_studio_alternatives",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "3775be006c0b97754368ad21d801a2b98184f7a3841d2edde0d8cae480b32674",
+        "result_json": "{\"task_id\":\"ar06-final-stephanie-gen-01\",\"operation\":\"alternatives\",\"status\":\"awaiting_human_acceptance\",\"worker_request_id\":\"wrq_af11f1b9c7e3ac764aaf22d93eed809a\",\"source\":{\"sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_mode\":\"live\"},\"selection\":{\"start\":6699,\"end\":7155,\"selected_sha256\":\"34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f\"},\"worker\":{\"execution_id\":\"4c4bf347-d84c-4ca9-a5bb-3b11551dba31\",\"status\":\"SUCCEEDED\",\"requested\":{\"route\":\"default_deepseek_go\",\"provider\":\"pi\",\"model\":\"opencode-go/deepseek-v4.1-flash\"},\"observed\":{\"provider\":\"opencode-go\",\"model\":\"deepseek-v4.1-flash\",\"id\":\"opencode-go/deepseek-v4.1-flash\"},\"cost\":{\"low_usd\":0.0018672,\"high_usd\":0.0018672,\"amount\":0.0018672,\"currency\":\"USD\",\"kind\":\"estimated\"}},\"candidates\":[{\"candidate_id\":\"ar06-final-stephanie-gen-01:0\",\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher logit leaves the teacher's softmax unchanged but changes the MSE. The student can reduce the probability mismatch to zero while still paying a positive raw-logit loss for an offset that has no effect on the teacher's probabilities. That offset is harmless for prediction, but raw-logit MSE still penalizes it. If the raw logits carry confidence or calibration information that the probabilities do not, penalizing the offset targets more than probability matching; otherwise the objective is simply different.\",\"rationale\":\"Problem: the original juxtaposes a prediction-irrelevant offset with possible confidence/calibration information without specifying that such information would have to reside in the raw logits beyond the softmax. This edit makes that condition explicit while preserving the hedge. Trade-off: it adds a clause and keeps most of the original wording, making it the least compressed option.\",\"status\":\"unaccepted\",\"sha256\":\"677cc761f1039022fb907b4ff51e4c388660617718b565c37b0552613c3981e4\"},{\"candidate_id\":\"ar06-final-stephanie-gen-01:1\",\"text\":\"Because a constant \\\\(c\\\\) added to every teacher logit cancels in the softmax, it is a harmless common offset for the teacher's probability predictions; raw-logit MSE nevertheless penalizes it. A student can therefore drive probability mismatch to zero while still incurring positive raw-logit loss. The two objectives diverge unless the raw logits carry confidence or calibration information that the probabilities do not.\",\"rationale\":\"Problem: the explanation does not state why a common offset is harmless for prediction yet still penalized by the loss. This version makes the softmax cancellation causal and frames confidence/calibration as the possible exception. Trade-off: the compact unless construction compresses the original hedge and may read as slightly more assertive.\",\"status\":\"unaccepted\",\"sha256\":\"fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0\"},{\"candidate_id\":\"ar06-final-stephanie-gen-01:2\",\"text\":\"Shift invariance holds for the teacher's softmax, not for raw-logit MSE: adding \\\\(c\\\\) to every teacher logit leaves the teacher's probabilities unchanged but changes the MSE. Zero probability mismatch can therefore coexist with positive raw-logit loss from an offset that is prediction-irrelevant. This differs from probability matching unless the raw logits themselves carry confidence or calibration information absent from the probabilities.\",\"rationale\":\"Problem: shift invariance is left implicit as a property of softmax rather than raw-logit MSE, so the reader must infer why the offset is harmless. This version defines the invariance boundary first and then contrasts the objectives. Trade-off: it is slightly more formal and recasts the opening, which may reduce the author's conversational voice.\",\"status\":\"unaccepted\",\"sha256\":\"99723d4916644543dc65a8f31e9f4bd947f66ab868be5c17c8ca02b505be2d6c\"}],\"budget\":{\"cap_usd\":5.0,\"estimated_usd\":0.01976765,\"reserved_usd\":0.0}}",
+        "result_sha256": "8e0a753e472e96953f793c6199d61b4b52d0916db1f9c22648b80a933cef9648",
+        "worker_request_id": "wrq_2e5e8ecaaafc362b0a01853f9e4e39d7"
+      },
+      {
+        "call_id": "ar06-current-passage",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "f83a9a25164b71ef7770ae3516601cc4d82c6afc2fede21d1223660f0bcb9c84",
+        "result_json": "{\"available\":true,\"state\":\"current\",\"project_id\":\"ar04a-r2-isolated-distillation\",\"book_id\":\"c4c0d29b-cfa0-56a6-9c23-37fc014dfde3\",\"chapter_id\":\"06-chapter.md\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"query\":\"common offset shift invariance teacher logits softmax probability raw-logit MSE\",\"passages\":[{\"start_char\":8565,\"end_char\":9583,\"text\":\"| Signal | Typical objective | Preserves | Discards or ignores | E1 arm |\\n| --- | --- | --- | --- | --- |\\n| Hard class | Cross-entropy | The teacher's chosen class | Confidence, class similarity, non-target structure | A |\\n| Probability | \\\\(T^2D_{\\\\mathrm{KL}}\\\\) | Relative class probabilities at \\\\(T\\\\) | Absolute logit offset | B, C, B-T1, B-T4, B-W25, B-W75 |\\n| Raw logits | Class-mean MSE | Absolute logit values and offsets | Common-offset invariance; probabilities are not the direct target | D |\\n| Standardised logits | MSE on centred/scaled logits | Logit shape after removing offset and scale | Absolute offset and scale | Not in E1 (implemented in the book's code) |\\n| Ranking or margin | Ranking or pairwise loss | Order or selected differences | A unique probability distribution | Not in E1 (not implemented) |\\n| Decoupled terms | \\\\(\\\\alpha\\\\)TCKD \\\\(+\\\\beta\\\\)NCKD | Target/rest confidence and conditional non-target structure | The classical coupling between them | Not in E1 (implemented in the book's code) |\",\"truncated\":false},{\"start_char\":6699,\"end_char\":7155,\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher\\nlogit leaves the teacher's softmax unchanged but changes the MSE. The student\\ncan reduce the probability mismatch to zero while still paying a positive\\nraw-logit loss for an offset that has no effect on predictions. That is not\\nnecessarily wrong: the offset may carry information about confidence or\\ncalibration. It is, however, a different objective from probability matching.\",\"truncated\":false},{\"start_char\":19334,\"end_char\":19660,\"text\":\"The second question is which invariance the application needs. If a common\\noffset in the teacher's logits is an artefact of the teacher's parameterisation,\\nprobability matching or standardised logits are the safer choice. If absolute\\nscores carry useful information, raw-logit MSE may be appropriate, but the\\nobjective should \",\"truncated\":true}],\"returned_characters\":1800}",
+        "result_sha256": "9fe2bf60ba1bd2798d0e8cccd6c8354039b0e89c3774d072537a09054687935b",
+        "worker_request_id": "wrq_3c3899de90d87decf20a915faae8661f"
+      },
+      {
+        "call_id": "ar06-final-search-01",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "ac4463e21c948ae156ede744f4726f911f9249760af8fa600f8992747dc32bc2",
+        "result_json": "{\"available\":true,\"state\":\"current\",\"project_id\":\"ar04a-r2-isolated-distillation\",\"book_id\":\"c4c0d29b-cfa0-56a6-9c23-37fc014dfde3\",\"chapter_id\":\"06-chapter.md\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"query\":\"Raw-logit MSE is not shift invariant. Adding a constant c to every teacher logit leaves the teacher's softmax unchanged but changes the MSE.\",\"passages\":[{\"start_char\":21907,\"end_char\":22987,\"text\":\"- No output-distillation arm beat the hard-label baseline on mean accuracy.\\n- The KL arms had lower mean ECE than the baseline, but every one of them had\\n  lower mean accuracy, and their cross-entropy was mixed. B, C, B-W25, and\\n  B-W75 had lower mean CE than A;\\n  B-T1 and B-T4 had higher mean CE. The calibration improvement did not\\n  translate into correctness.\\n- The raw-logit MSE arm had the lowest mean accuracy and the largest seed\\n  spread. Its mean cross-entropy was worse than the baseline, though not the\\n  highest in the matrix. It was a combined CE plus \\\\(0.5\\\\) MSE objective, not a\\n  pure logit-matching arm, so it is not a clean test of logit matching by\\n  itself.\\n- The temperature and weight sweeps are descriptive. They were not used to pick\\n  a winner on the test set. A different temperature might have produced a\\n  different ordering without establishing a general rule.\\n- B-W25 came closest to the baseline on accuracy and had the lowest mean CE.\\n  B-W75 had the lowest ECE. Those are different objectives and different\\n  trade-offs, not a single \\\"best\\\" arm.\",\"truncated\":false},{\"start_char\":4348,\"end_char\":4921,\"text\":\"- The loss is invariant to adding the same constant to every logit of one\\n  example, because softmax is shift invariant. The common offset cancels.\\n- The loss depends on relative logit differences. Dividing all logits by a\\n  temperature changes those differences, so temperature is part of the\\n  objective rather than a cosmetic setting.\\n- The KL direction is teacher first, student second. Reversing it changes the\\n  objective and the gradient.\\n- The implementation uses a batch reduction. In E1 the KL uses `batchmean`, and\\n  the \\\\(T^2\\\\) factor is applied outside the KL.\",\"truncated\":false},{\"start_char\":6699,\"end_char\":6846,\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher\\nlogit leaves the teacher's softmax unchanged but changes the MSE. Th\",\"truncated\":true}],\"returned_characters\":1800}",
+        "result_sha256": "c95ac54d75aad536a403d20c360fdc8ed78f4cb2a851498fb5c2eb91a5222b4e",
+        "worker_request_id": "wrq_35e890ee222442e130ef7b53e1437e4c"
+      },
+      {
+        "call_id": "ar06-final-gen-01",
+        "tool_name": "mission_generate_review_studio_alternatives",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "3775be006c0b97754368ad21d801a2b98184f7a3841d2edde0d8cae480b32674",
+        "result_json": "{\"task_id\":\"ar06-final-stephanie-gen-01\",\"operation\":\"alternatives\",\"status\":\"awaiting_human_acceptance\",\"worker_request_id\":\"wrq_af11f1b9c7e3ac764aaf22d93eed809a\",\"source\":{\"sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_mode\":\"live\"},\"selection\":{\"start\":6699,\"end\":7155,\"selected_sha256\":\"34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f\"},\"worker\":{\"execution_id\":\"4c4bf347-d84c-4ca9-a5bb-3b11551dba31\",\"status\":\"SUCCEEDED\",\"requested\":{\"route\":\"default_deepseek_go\",\"provider\":\"pi\",\"model\":\"opencode-go/deepseek-v4.1-flash\"},\"observed\":{\"provider\":\"opencode-go\",\"model\":\"deepseek-v4.1-flash\",\"id\":\"opencode-go/deepseek-v4.1-flash\"},\"cost\":{\"low_usd\":0.0018672,\"high_usd\":0.0018672,\"amount\":0.0018672,\"currency\":\"USD\",\"kind\":\"estimated\"}},\"candidates\":[{\"candidate_id\":\"ar06-final-stephanie-gen-01:0\",\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher logit leaves the teacher's softmax unchanged but changes the MSE. The student can reduce the probability mismatch to zero while still paying a positive raw-logit loss for an offset that has no effect on the teacher's probabilities. That offset is harmless for prediction, but raw-logit MSE still penalizes it. If the raw logits carry confidence or calibration information that the probabilities do not, penalizing the offset targets more than probability matching; otherwise the objective is simply different.\",\"rationale\":\"Problem: the original juxtaposes a prediction-irrelevant offset with possible confidence/calibration information without specifying that such information would have to reside in the raw logits beyond the softmax. This edit makes that condition explicit while preserving the hedge. Trade-off: it adds a clause and keeps most of the original wording, making it the least compressed option.\",\"status\":\"unaccepted\",\"sha256\":\"677cc761f1039022fb907b4ff51e4c388660617718b565c37b0552613c3981e4\"},{\"candidate_id\":\"ar06-final-stephanie-gen-01:1\",\"text\":\"Because a constant \\\\(c\\\\) added to every teacher logit cancels in the softmax, it is a harmless common offset for the teacher's probability predictions; raw-logit MSE nevertheless penalizes it. A student can therefore drive probability mismatch to zero while still incurring positive raw-logit loss. The two objectives diverge unless the raw logits carry confidence or calibration information that the probabilities do not.\",\"rationale\":\"Problem: the explanation does not state why a common offset is harmless for prediction yet still penalized by the loss. This version makes the softmax cancellation causal and frames confidence/calibration as the possible exception. Trade-off: the compact unless construction compresses the original hedge and may read as slightly more assertive.\",\"status\":\"unaccepted\",\"sha256\":\"fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0\"},{\"candidate_id\":\"ar06-final-stephanie-gen-01:2\",\"text\":\"Shift invariance holds for the teacher's softmax, not for raw-logit MSE: adding \\\\(c\\\\) to every teacher logit leaves the teacher's probabilities unchanged but changes the MSE. Zero probability mismatch can therefore coexist with positive raw-logit loss from an offset that is prediction-irrelevant. This differs from probability matching unless the raw logits themselves carry confidence or calibration information absent from the probabilities.\",\"rationale\":\"Problem: shift invariance is left implicit as a property of softmax rather than raw-logit MSE, so the reader must infer why the offset is harmless. This version defines the invariance boundary first and then contrasts the objectives. Trade-off: it is slightly more formal and recasts the opening, which may reduce the author's conversational voice.\",\"status\":\"unaccepted\",\"sha256\":\"99723d4916644543dc65a8f31e9f4bd947f66ab868be5c17c8ca02b505be2d6c\"}],\"budget\":{\"cap_usd\":5.0,\"estimated_usd\":0.01976765,\"reserved_usd\":0.0}}",
+        "result_sha256": "8e0a753e472e96953f793c6199d61b4b52d0916db1f9c22648b80a933cef9648",
+        "worker_request_id": "wrq_35e890ee222442e130ef7b53e1437e4c"
+      }
+    ],
+    "usage": 0.00303305,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:37:15.664817+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:37:15.664817+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:37:18.411489+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:37:15.664817+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 30,
+    "message_id": 90,
+    "role": "user",
+    "text": "Do not call mission_read_current_chapter, mission_search_current_chapter, or mission_generate_review_studio_alternatives in this turn. Use alternative 2 from your previous turn exactly as quoted here:\n\nShift invariance holds for the teacher's softmax, not for raw-logit MSE: adding \\(c\\) to every teacher logit leaves the teacher's probabilities unchanged but changes the MSE. Zero probability mismatch can therefore coexist with positive raw-logit loss from an offset that is prediction-irrelevant. This differs from probability matching unless the raw logits themselves carry confidence or calibration information absent from the probabilities.\n\nCall mission_critique_review_studio_candidate once with project_id `ar04a-r2-isolated-distillation`, chapter_id `06-chapter.md`, start 6699, end 7155, idempotency_key `ar06-final-stephanie-crit-01`, and that candidate text. Then state the actual clarity, technical_accuracy, meaning_preserved, reader_comprehension, authorial_voice, formatting, protected_content_preserved, genuinely_preferable and recommendation values, explain the passage's weakest claim, and tell me whether to retain, revise, or adopt. Do not create a proposal.",
+    "sis_request_id": "41a1411b-d0a0-4809-b5ca-b64489aa0aa3",
+    "execution_status": "failed",
+    "error_type": "WorkerChatError",
+    "error_evidence": {
+      "state": "tool_call_id_invalid"
+    },
+    "worker_request_ids": null,
+    "worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_4e10aec96cf1a25fbf673a99fc0a474f",
+        "observed_low_usd": 0.00042255,
+        "observed_high_usd": 0.0007771,
+        "created_at": "2026-12-03T22:38:49.901933+00:00",
+        "updated_at": "2026-12-03T22:38:52.310388+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_cd55163b6dc4aa9033c96365ab0d0597",
+        "observed_low_usd": 0.00047467500000000003,
+        "observed_high_usd": 0.00086635,
+        "created_at": "2026-12-03T22:39:08.934602+00:00",
+        "updated_at": "2026-12-03T22:39:11.844140+00:00"
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_4e10aec96cf1a25fbf673a99fc0a474f",
+        "observed_low_usd": 0.00042255,
+        "observed_high_usd": 0.0007771,
+        "created_at": "2026-12-03T22:38:49.901933+00:00",
+        "updated_at": "2026-12-03T22:38:52.310388+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_cd55163b6dc4aa9033c96365ab0d0597",
+        "observed_low_usd": 0.00047467500000000003,
+        "observed_high_usd": 0.00086635,
+        "created_at": "2026-12-03T22:39:08.934602+00:00",
+        "updated_at": "2026-12-03T22:39:11.844140+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:38:27.739939+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:38:27.739939+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:38:29.397822+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:38:27.739939+00:00",
+        "freshness": "observed now"
+      }
+    ],
+    "worker_calls_source": "chat ledger; assistant meta unavailable because the turn failed",
+    "tool_side_effect": {
+      "worker_request_id": "wrq_401d0a74c4d59f711cead20db077c555",
+      "candidate_sha256": "99723d4916644543dc65a8f31e9f4bd947f66ab868be5c17c8ca02b505be2d6c",
+      "note": "The critique executed in the Mission ledger, but the failed chat turn returned no tool trace."
+    }
+  },
+  {
+    "conversation_id": 30,
+    "message_id": 91,
+    "role": "user",
+    "text": "Call mission_critique_review_studio_candidate exactly once and call no other tool. Use this JSON argument object exactly:\n{\n  \"project_id\": \"ar04a-r2-isolated-distillation\",\n  \"chapter_id\": \"06-chapter.md\",\n  \"start\": 6699,\n  \"end\": 7155,\n  \"idempotency_key\": \"ar06-final-stephanie-crit-02\",\n  \"candidate\": \"Because a constant \\\\(c\\\\) added to every teacher logit cancels in the softmax, it is a harmless common offset for the teacher's probability predictions; raw-logit MSE nevertheless penalizes it. A student can therefore drive probability mismatch to zero while still incurring positive raw-logit loss. The two objectives diverge unless the raw logits carry confidence or calibration information that the probabilities do not.\"\n}\n\nAfter the tool result, report the actual rubric values, the recommendation, and whether the original should be retained, revised, or left unchanged. Do not create a proposal and do not retrieve the chapter again.",
+    "sis_request_id": "c8100690-5d70-4885-9d48-bd97d5ec4416",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_9af9f4dddbb83271938ac4283d8d2849",
+        "observed_low_usd": 0.000405425,
+        "observed_high_usd": 0.00074985,
+        "created_at": "2026-12-03T22:39:45.612059+00:00",
+        "updated_at": "2026-12-03T22:39:47.863980+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_4a1e3eba18a379186a6823eb1cbe3a08",
+        "observed_low_usd": 0.0007273,
+        "observed_high_usd": 0.0012610999999999998,
+        "created_at": "2026-12-03T22:40:03.148192+00:00",
+        "updated_at": "2026-12-03T22:40:08.548241+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:39:41.350680+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:39:41.350680+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:39:43.586332+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:39:41.350680+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 30,
+    "message_id": 92,
+    "role": "assistant",
+    "text": "Critique of the candidate for 06-chapter.md (source SHA-256: 0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539; the result supplied no observation time): clarity 4, technical accuracy 3, reader comprehension 4, authorial voice 4, formatting 5; meaning preserved: false; protected content preserved: false; genuinely preferable: false. Recommendation: revise. The candidate should not be retained as written: its final clause wrongly suggests the objectives stop diverging when logits carry confidence or calibration information. Accordingly, revise rather than retain the proposed wording.",
+    "sis_request_id": "c8100690-5d70-4885-9d48-bd97d5ec4416",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": [
+      "wrq_9af9f4dddbb83271938ac4283d8d2849",
+      "wrq_4a1e3eba18a379186a6823eb1cbe3a08"
+    ],
+    "worker_calls": [
+      {
+        "worker_request_id": "wrq_9af9f4dddbb83271938ac4283d8d2849",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.000405425,
+        "cost_high_usd": 0.00074985,
+        "output_tokens": 244
+      },
+      {
+        "worker_request_id": "wrq_4a1e3eba18a379186a6823eb1cbe3a08",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 0,
+        "cost_low_usd": 0.0007273,
+        "cost_high_usd": 0.0012610999999999998,
+        "output_tokens": 774
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_9af9f4dddbb83271938ac4283d8d2849",
+        "observed_low_usd": 0.000405425,
+        "observed_high_usd": 0.00074985,
+        "created_at": "2026-12-03T22:39:45.612059+00:00",
+        "updated_at": "2026-12-03T22:39:47.863980+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_4a1e3eba18a379186a6823eb1cbe3a08",
+        "observed_low_usd": 0.0007273,
+        "observed_high_usd": 0.0012610999999999998,
+        "created_at": "2026-12-03T22:40:03.148192+00:00",
+        "updated_at": "2026-12-03T22:40:08.548241+00:00"
+      }
+    ],
+    "tool_trace": [
+      {
+        "call_id": "critique-02",
+        "tool_name": "mission_critique_review_studio_candidate",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "71b8c0cfd5cad99ae23340b786283e3c9a9f716b74e054a7b4cb62dc925ad81c",
+        "result_json": "{\"task_id\":\"ar06-final-stephanie-crit-02\",\"status\":\"critique_only_no_acceptance\",\"worker_request_id\":\"wrq_2329a4447f069e17ef724e3bf13995b0\",\"candidate_sha256\":\"fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0\",\"source\":{\"sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\"},\"worker\":{\"execution_id\":\"0f6a21ea-fcf4-4402-b100-0ff52be0961b\",\"status\":\"SUCCEEDED\",\"requested\":{\"route\":\"default_luna_go\",\"provider\":\"pi\",\"model\":\"opencode-go/gpt-6-luna\"},\"observed\":{\"provider\":\"opencode-go\",\"model\":\"gpt-6-luna\",\"id\":\"opencode-go/gpt-6-luna\"},\"cost\":{\"low_usd\":0.0006115,\"high_usd\":0.000942,\"amount\":0,\"currency\":\"USD\",\"kind\":\"estimated\"}},\"critique\":{\"issues\":[\"The final “unless” clause implies the objectives stop diverging when raw logits carry confidence or calibration information; they remain distinct objectives, even if that information makes the offset useful.\"],\"meaning_preserved\":false,\"protected_content_preserved\":false,\"clarity\":4,\"technical_accuracy\":3,\"reader_comprehension\":4,\"authorial_voice\":4,\"formatting\":5,\"genuinely_preferable\":false,\"recommendation\":\"revise\"},\"budget\":{\"cap_usd\":5.0,\"estimated_usd\":0.0218056,\"reserved_usd\":0.0}}",
+        "result_sha256": "aecff4742328dcf6108e2b4d856d1264d80b509bf297de5d706781139ad28878",
+        "worker_request_id": "wrq_9af9f4dddbb83271938ac4283d8d2849"
+      }
+    ],
+    "usage": 0.00201095,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:39:41.350680+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:39:41.350680+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:39:43.586332+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:39:41.350680+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 30,
+    "message_id": 93,
+    "role": "user",
+    "text": "In two or three sentences, explain the original passage at ALIVE Markdown body offsets 6699–7155 and name its weakest claim. Refer to the candidate you just critiqued (SHA-256 fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0). Do not call any tool; use the evidence already in this conversation. Also state the source SHA-256 you would bind a proposal to.",
+    "sis_request_id": "a6327ff3-5d0f-4017-9829-1f81b1442786",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_f76de2f96f99f0b81ced6b6210cbd15d",
+        "observed_low_usd": 0.000611675,
+        "observed_high_usd": 0.0010691,
+        "created_at": "2026-12-03T22:40:35.475477+00:00",
+        "updated_at": "2026-12-03T22:40:39.942521+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:40:30.856714+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:40:30.856714+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:40:33.403777+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:40:30.856714+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 30,
+    "message_id": 94,
+    "role": "assistant",
+    "text": "I can’t accurately explain the original passage at offsets 6699–7155 because its text is not included in the evidence here; the saved locator only identifies a passage at 6699–6846. For candidate SHA-256 `fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0`, the critique identifies its weakest claim as implying that objectives stop diverging when logits carry confidence or calibration information; the source SHA-256 to bind a proposal to is `0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539`.",
+    "sis_request_id": "a6327ff3-5d0f-4017-9829-1f81b1442786",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": [
+      "wrq_f76de2f96f99f0b81ced6b6210cbd15d"
+    ],
+    "worker_calls": [
+      {
+        "worker_request_id": "wrq_f76de2f96f99f0b81ced6b6210cbd15d",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 0,
+        "cost_low_usd": 0.000611675,
+        "cost_high_usd": 0.0010691,
+        "output_tokens": 617
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_f76de2f96f99f0b81ced6b6210cbd15d",
+        "observed_low_usd": 0.000611675,
+        "observed_high_usd": 0.0010691,
+        "created_at": "2026-12-03T22:40:35.475477+00:00",
+        "updated_at": "2026-12-03T22:40:39.942521+00:00"
+      }
+    ],
+    "tool_trace": [],
+    "usage": 0.0010691,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:40:30.856714+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:40:30.856714+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:40:33.403777+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:40:30.856714+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 30,
+    "message_id": 95,
+    "role": "user",
+    "text": "Retain this exact candidate as a pending Workbench proposal because I explicitly request it now. Do not approve, apply, undo, or modify anything. Call mission_retain_pending_review_studio_proposal exactly once with this JSON argument object, then report the proposal ID, status, and source hash:\n{\n  \"project_id\": \"ar04a-r2-isolated-distillation\",\n  \"chapter_id\": \"06-chapter.md\",\n  \"start\": 6699,\n  \"end\": 7155,\n  \"idempotency_key\": \"ar06-final-stephanie-proposal-01\",\n  \"instruction\": \"Tighten the shift-invariance explanation: distinguish a harmless common offset from information the teacher's probabilities actually carry, without adding unsupported claims.\",\n  \"replacement\": \"Because a constant \\\\(c\\\\) added to every teacher logit cancels in the softmax, it is a harmless common offset for the teacher's probability predictions; raw-logit MSE nevertheless penalizes it. A student can therefore drive probability mismatch to zero while still incurring positive raw-logit loss. The two objectives diverge unless the raw logits carry confidence or calibration information that the probabilities do not.\",\n  \"generation_worker_request_id\": \"wrq_af11f1b9c7e3ac764aaf22d93eed809a\",\n  \"generation_candidate_sha256\": \"fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0\",\n  \"critique_worker_request_id\": \"wrq_2329a4447f069e17ef724e3bf13995b0\",\n  \"critique_candidate_sha256\": \"fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0\"\n}",
+    "sis_request_id": "fc2c2b3f-6ad5-45a8-a790-7bad78dcac40",
+    "execution_status": "failed",
+    "error_type": "WorkerChatError",
+    "error_evidence": {
+      "state": "tool_call_id_invalid"
+    },
+    "worker_request_ids": null,
+    "worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_62c75d888eaa21a1895669f49887609f",
+        "observed_low_usd": 0.000499175,
+        "observed_high_usd": 0.0009016,
+        "created_at": "2026-12-03T22:41:04.315625+00:00",
+        "updated_at": "2026-12-03T22:41:07.307191+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_cb7fe681529fc98efe3b4cffdbf17255",
+        "observed_low_usd": 0.0005496749999999999,
+        "observed_high_usd": 0.00097735,
+        "created_at": "2026-12-03T22:41:13.134893+00:00",
+        "updated_at": "2026-12-03T22:41:16.614743+00:00"
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_62c75d888eaa21a1895669f49887609f",
+        "observed_low_usd": 0.000499175,
+        "observed_high_usd": 0.0009016,
+        "created_at": "2026-12-03T22:41:04.315625+00:00",
+        "updated_at": "2026-12-03T22:41:07.307191+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_cb7fe681529fc98efe3b4cffdbf17255",
+        "observed_low_usd": 0.0005496749999999999,
+        "observed_high_usd": 0.00097735,
+        "created_at": "2026-12-03T22:41:13.134893+00:00",
+        "updated_at": "2026-12-03T22:41:16.614743+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:40:30.856714+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:40:30.856714+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:40:33.403777+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:40:30.856714+00:00",
+        "freshness": "observed now"
+      }
+    ],
+    "worker_calls_source": "chat ledger; assistant meta unavailable because the turn failed",
+    "tool_side_effect": {
+      "proposal_id": "rs-e49a8f18f427485c",
+      "status": "pending",
+      "note": "The retention tool executed before the turn raised tool_call_id_invalid; the failed turn has no tool trace."
+    }
+  },
+  {
+    "conversation_id": 31,
+    "message_id": 96,
+    "role": "user",
+    "text": "I explicitly request that this exact already-critiqued alternative be retained as a pending Workbench proposal. Do not approve, apply, undo, or modify anything. Call mission_retain_pending_review_studio_proposal once, with tool-call id retain1 and exactly this JSON argument object, then report the proposal ID and status:\n{\n  \"project_id\": \"ar04a-r2-isolated-distillation\",\n  \"chapter_id\": \"06-chapter.md\",\n  \"start\": 6699,\n  \"end\": 7155,\n  \"idempotency_key\": \"ar06-final-stephanie-proposal-02\",\n  \"instruction\": \"Tighten the shift-invariance explanation: distinguish a harmless common offset from information the teacher's probabilities actually carry, without adding unsupported claims.\",\n  \"replacement\": \"Because a constant \\\\(c\\\\) added to every teacher logit cancels in the softmax, it is a harmless common offset for the teacher's probability predictions; raw-logit MSE nevertheless penalizes it. A student can therefore drive probability mismatch to zero while still incurring positive raw-logit loss. The two objectives diverge unless the raw logits carry confidence or calibration information that the probabilities do not.\",\n  \"generation_worker_request_id\": \"wrq_af11f1b9c7e3ac764aaf22d93eed809a\",\n  \"generation_candidate_sha256\": \"fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0\",\n  \"critique_worker_request_id\": \"wrq_2329a4447f069e17ef724e3bf13995b0\",\n  \"critique_candidate_sha256\": \"fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0\"\n}",
+    "sis_request_id": "350d51b1-d813-4921-9ec5-1a63154bac1e",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_bb3007bc45f396504d00e0bce197d849",
+        "observed_low_usd": 0.000471925,
+        "observed_high_usd": 0.00085335,
+        "created_at": "2026-12-03T22:41:58.597687+00:00",
+        "updated_at": "2026-12-03T22:42:01.365390+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_1be5d67270849e945c77b49bdb0df011",
+        "observed_low_usd": 0.000372425,
+        "observed_high_usd": 0.0007181,
+        "created_at": "2026-12-03T22:42:05.813499+00:00",
+        "updated_at": "2026-12-03T22:42:08.310771+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:41:54.862623+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:41:54.862623+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:41:56.675813+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:41:54.862623+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 31,
+    "message_id": 97,
+    "role": "assistant",
+    "text": "Proposal ID: rs-f8329623562c44bb. Status: pending.",
+    "sis_request_id": "350d51b1-d813-4921-9ec5-1a63154bac1e",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": [
+      "wrq_bb3007bc45f396504d00e0bce197d849",
+      "wrq_1be5d67270849e945c77b49bdb0df011"
+    ],
+    "worker_calls": [
+      {
+        "worker_request_id": "wrq_bb3007bc45f396504d00e0bce197d849",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.000471925,
+        "cost_high_usd": 0.00085335,
+        "output_tokens": 362
+      },
+      {
+        "worker_request_id": "wrq_1be5d67270849e945c77b49bdb0df011",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 0,
+        "cost_low_usd": 0.000372425,
+        "cost_high_usd": 0.0007181,
+        "output_tokens": 107
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_bb3007bc45f396504d00e0bce197d849",
+        "observed_low_usd": 0.000471925,
+        "observed_high_usd": 0.00085335,
+        "created_at": "2026-12-03T22:41:58.597687+00:00",
+        "updated_at": "2026-12-03T22:42:01.365390+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_1be5d67270849e945c77b49bdb0df011",
+        "observed_low_usd": 0.000372425,
+        "observed_high_usd": 0.0007181,
+        "created_at": "2026-12-03T22:42:05.813499+00:00",
+        "updated_at": "2026-12-03T22:42:08.310771+00:00"
+      }
+    ],
+    "tool_trace": [
+      {
+        "call_id": "retain1",
+        "tool_name": "mission_retain_pending_review_studio_proposal",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "2d0d5d4a611d61379294e7e61f234dc52bde6007dd7a7d269286883e9b1c5632",
+        "result_json": "{\"status\":\"proposal_retained\",\"review_studio_url\":\"http://127.0.0.1:8790/review-studio?project=ar04a-r2-isolated-distillation&chapter=06-chapter.md&proposal_conversation_id=20261203-180010-e14c&proposal_id=rs-f8329623562c44bb\",\"source\":{\"sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_mode\":\"live\"},\"generation\":{\"worker_request_id\":\"wrq_af11f1b9c7e3ac764aaf22d93eed809a\",\"model\":\"deepseek-v4.1-flash\",\"candidate_sha256\":\"fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0\"},\"critique\":{\"worker_request_id\":\"wrq_2329a4447f069e17ef724e3bf13995b0\",\"model\":\"gpt-6-luna\",\"candidate_sha256\":\"fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0\"},\"workbench\":{\"conversation_id\":\"20261203-180010-e14c\",\"proposal\":{\"id\":\"rs-f8329623562c44bb\",\"status\":\"pending\",\"path\":\"C:\\\\Projects\\\\mission\\\\data\\\\ar04a-r2\\\\books\\\\distillation\\\\content\\\\books\\\\distillation\\\\06-chapter.md\"}},\"budget\":{\"cap_usd\":5.0,\"estimated_usd\":0.0218056,\"reserved_usd\":0.0}}",
+        "result_sha256": "78e697b2812ded8d124c69c22bd88a49cd0964be895b837dcd11bae737807736",
+        "worker_request_id": "wrq_bb3007bc45f396504d00e0bce197d849"
+      }
+    ],
+    "usage": 0.00157145,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:41:54.862623+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:41:54.862623+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:41:56.675813+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:41:54.862623+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 31,
+    "message_id": 98,
+    "role": "user",
+    "text": "Read back the pending proposal you just retained. Call mission_get_review_studio_proposal once with conversation_id `20261203-180010-e14c` and proposal_id `rs-f8329623562c44bb`, then confirm its status, source SHA-256, replacement SHA-256, and that no approval or apply is recorded. Do not approve, apply, undo, or modify anything.",
+    "sis_request_id": "67eca025-f26c-464f-9bdf-a8b3fb2cd306",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_a70cb48b8a37d0d5890f67933005e04a",
+        "observed_low_usd": 0.000280425,
+        "observed_high_usd": 0.00053885,
+        "created_at": "2026-12-03T22:42:32.114523+00:00",
+        "updated_at": "2026-12-03T22:42:33.513383+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_248ca4f7e030e05095d8f74f31910b35",
+        "observed_low_usd": 0.00037305,
+        "observed_high_usd": 0.00068735,
+        "created_at": "2026-12-03T22:42:34.036997+00:00",
+        "updated_at": "2026-12-03T22:42:36.306707+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:42:27.890943+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:42:27.890943+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:42:29.513358+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:42:27.890943+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 31,
+    "message_id": 99,
+    "role": "assistant",
+    "text": "The proposal `rs-f8329623562c44bb` is **pending**. The returned record says `approval_recorded: false` and `application_recorded: false` (`currently_applied: false`). It did not include the source or replacement SHA-256 values, so I can’t confirm those hashes. No source path or observation time was supplied with this proposal record.",
+    "sis_request_id": "67eca025-f26c-464f-9bdf-a8b3fb2cd306",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": [
+      "wrq_a70cb48b8a37d0d5890f67933005e04a",
+      "wrq_248ca4f7e030e05095d8f74f31910b35"
+    ],
+    "worker_calls": [
+      {
+        "worker_request_id": "wrq_a70cb48b8a37d0d5890f67933005e04a",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.000280425,
+        "cost_high_usd": 0.00053885,
+        "output_tokens": 88
+      },
+      {
+        "worker_request_id": "wrq_248ca4f7e030e05095d8f74f31910b35",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 0,
+        "cost_low_usd": 0.00037305,
+        "cost_high_usd": 0.00068735,
+        "output_tokens": 235
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_a70cb48b8a37d0d5890f67933005e04a",
+        "observed_low_usd": 0.000280425,
+        "observed_high_usd": 0.00053885,
+        "created_at": "2026-12-03T22:42:32.114523+00:00",
+        "updated_at": "2026-12-03T22:42:33.513383+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_248ca4f7e030e05095d8f74f31910b35",
+        "observed_low_usd": 0.00037305,
+        "observed_high_usd": 0.00068735,
+        "created_at": "2026-12-03T22:42:34.036997+00:00",
+        "updated_at": "2026-12-03T22:42:36.306707+00:00"
+      }
+    ],
+    "tool_trace": [
+      {
+        "call_id": "read-proposal",
+        "tool_name": "mission_get_review_studio_proposal",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "294df29bcf62834336a6c89301cb8fbac99125a18e6559f35dbfa6b83dc2eaaa",
+        "result_json": "{\"proposal_id\":\"rs-f8329623562c44bb\",\"conversation_id\":\"20261203-180010-e14c\",\"project_id\":\"ar04a-r2-isolated-distillation\",\"status\":\"pending\",\"writer_validation\":null,\"approval_recorded\":false,\"application_recorded\":false,\"currently_applied\":false,\"operation_type\":null,\"undo_available\":false}",
+        "result_sha256": "6acc89df8292d9a9d088e0f5c7eb39f10b171389c79fa0a564ad71e4517bbdfb",
+        "worker_request_id": "wrq_a70cb48b8a37d0d5890f67933005e04a"
+      }
+    ],
+    "usage": 0.0012262,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:42:27.890943+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:42:27.890943+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:42:29.513358+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:42:27.890943+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 31,
+    "message_id": 100,
+    "role": "user",
+    "text": "Call mission_search_current_chapter exactly once with tool-call id search1 and this JSON object, then explain the returned passage in two or three sentences and name its weakest claim. Do not call any other tool:\n{\n  \"project_id\": \"ar04a-r2-isolated-distillation\",\n  \"chapter_id\": \"06-chapter.md\",\n  \"query\": \"Raw-logit MSE is not shift invariant\"\n}",
+    "sis_request_id": "9a4bc625-006c-4f78-962c-aec50cbea8a3",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_c8c4623882cd3da6ddf8a2b4f1297886",
+        "observed_low_usd": 0.00027292500000000003,
+        "observed_high_usd": 0.00051135,
+        "created_at": "2026-12-03T22:45:44.516860+00:00",
+        "updated_at": "2026-12-03T22:45:46.237114+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_db115ca83d641a72af3b88af18189bb9",
+        "observed_low_usd": 0.0005416749999999999,
+        "observed_high_usd": 0.00095485,
+        "created_at": "2026-12-03T22:45:50.783900+00:00",
+        "updated_at": "2026-12-03T22:45:55.796809+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:45:41.256901+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:45:41.256901+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:45:42.575212+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:45:41.256901+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 31,
+    "message_id": 101,
+    "role": "assistant",
+    "text": "The passage explains that adding the same constant to every teacher logit leaves the softmax probabilities unchanged but changes raw-logit MSE, so matching logits is not the same objective as matching probabilities. Its weakest claim is that the offset may carry information about confidence or calibration: under softmax, the offset alone changes neither probabilities nor probability-based confidence or calibration. Source: current `06-chapter.md` (capture `5b1eb8aa-9645-4de3-86a9-38eadacdcaaa`); no source path or observation time was supplied.",
+    "sis_request_id": "9a4bc625-006c-4f78-962c-aec50cbea8a3",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": [
+      "wrq_c8c4623882cd3da6ddf8a2b4f1297886",
+      "wrq_db115ca83d641a72af3b88af18189bb9"
+    ],
+    "worker_calls": [
+      {
+        "worker_request_id": "wrq_c8c4623882cd3da6ddf8a2b4f1297886",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.00027292500000000003,
+        "cost_high_usd": 0.00051135,
+        "output_tokens": 138
+      },
+      {
+        "worker_request_id": "wrq_db115ca83d641a72af3b88af18189bb9",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 0,
+        "cost_low_usd": 0.0005416749999999999,
+        "cost_high_usd": 0.00095485,
+        "output_tokens": 514
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_c8c4623882cd3da6ddf8a2b4f1297886",
+        "observed_low_usd": 0.00027292500000000003,
+        "observed_high_usd": 0.00051135,
+        "created_at": "2026-12-03T22:45:44.516860+00:00",
+        "updated_at": "2026-12-03T22:45:46.237114+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_db115ca83d641a72af3b88af18189bb9",
+        "observed_low_usd": 0.0005416749999999999,
+        "observed_high_usd": 0.00095485,
+        "created_at": "2026-12-03T22:45:50.783900+00:00",
+        "updated_at": "2026-12-03T22:45:55.796809+00:00"
+      }
+    ],
+    "tool_trace": [
+      {
+        "call_id": "search1",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "c77a16252d7674b3c99eeb3f1cc3dd0d078cd8b821f5887375d445c23e6252ae",
+        "result_json": "{\"available\":true,\"state\":\"current\",\"project_id\":\"ar04a-r2-isolated-distillation\",\"book_id\":\"c4c0d29b-cfa0-56a6-9c23-37fc014dfde3\",\"chapter_id\":\"06-chapter.md\",\"capture_ref\":\"5b1eb8aa-9645-4de3-86a9-38eadacdcaaa\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"query\":\"Raw-logit MSE is not shift invariant\",\"passages\":[{\"start_char\":21907,\"end_char\":22987,\"text\":\"- No output-distillation arm beat the hard-label baseline on mean accuracy.\\n- The KL arms had lower mean ECE than the baseline, but every one of them had\\n  lower mean accuracy, and their cross-entropy was mixed. B, C, B-W25, and\\n  B-W75 had lower mean CE than A;\\n  B-T1 and B-T4 had higher mean CE. The calibration improvement did not\\n  translate into correctness.\\n- The raw-logit MSE arm had the lowest mean accuracy and the largest seed\\n  spread. Its mean cross-entropy was worse than the baseline, though not the\\n  highest in the matrix. It was a combined CE plus \\\\(0.5\\\\) MSE objective, not a\\n  pure logit-matching arm, so it is not a clean test of logit matching by\\n  itself.\\n- The temperature and weight sweeps are descriptive. They were not used to pick\\n  a winner on the test set. A different temperature might have produced a\\n  different ordering without establishing a general rule.\\n- B-W25 came closest to the baseline on accuracy and had the lowest mean CE.\\n  B-W75 had the lowest ECE. Those are different objectives and different\\n  trade-offs, not a single \\\"best\\\" arm.\",\"truncated\":false},{\"start_char\":6699,\"end_char\":7155,\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher\\nlogit leaves the teacher's softmax unchanged but changes the MSE. The student\\ncan reduce the probability mismatch to zero while still paying a positive\\nraw-logit loss for an offset that has no effect on predictions. That is not\\nnecessarily wrong: the offset may carry information about confidence or\\ncalibration. It is, however, a different objective from probability matching.\",\"truncated\":false},{\"start_char\":8565,\"end_char\":8829,\"text\":\"| Signal | Typical objective | Preserves | Discards or ignores | E1 arm |\\n| --- | --- | --- | --- | --- |\\n| Hard class | Cross-entropy | The teacher's chosen class | Confidence, class similarity, non-target structure | A |\\n| Probability | \\\\(T^2D_{\\\\mathrm{KL}}\\\\) | \",\"truncated\":true}],\"returned_characters\":1800}",
+        "result_sha256": "9ef307b6b7d7de1dacbec595e36f611a104d284de98d0e490057f647d41b0eed",
+        "worker_request_id": "wrq_c8c4623882cd3da6ddf8a2b4f1297886"
+      }
+    ],
+    "usage": 0.0014662,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:45:41.256901+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T22:45:41.256901+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T22:45:42.575212+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T22:45:41.256901+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 32,
+    "message_id": 102,
+    "role": "user",
+    "text": "In the registered Distillation book, chapter 06-chapter.md, find and explain the passage about raw-logit MSE not being shift invariant. What is its weakest claim?",
+    "sis_request_id": "ec96098f-4a6d-48ff-83e0-abfc1e0451c4",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_4db3777f46b880fef601be09e2260d05",
+        "observed_low_usd": 0.00025205000000000003,
+        "observed_high_usd": 0.0004661,
+        "created_at": "2026-12-03T23:12:28.967318+00:00",
+        "updated_at": "2026-12-03T23:12:31.864914+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_83d26d7c58cc393494e532c14ed8cb16",
+        "observed_low_usd": 0.0002763,
+        "observed_high_usd": 0.0005116000000000001,
+        "created_at": "2026-12-03T23:12:32.287679+00:00",
+        "updated_at": "2026-12-03T23:12:35.223200+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_9bb61f7aa999dd375b8c7bf24666c0f8",
+        "observed_low_usd": 0.0005965499999999999,
+        "observed_high_usd": 0.0010156,
+        "created_at": "2026-12-03T23:12:40.658888+00:00",
+        "updated_at": "2026-12-03T23:12:46.406451+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T23:12:22.252014+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T23:12:22.252014+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T23:12:26.670164+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T23:12:22.252014+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 32,
+    "message_id": 103,
+    "role": "assistant",
+    "text": "The passage argues that raw-logit MSE penalizes absolute logit values, not just the probabilities they produce. Adding the same constant to every teacher logit leaves its softmax unchanged, so the student can match the teacher’s probabilities exactly yet still incur positive raw-logit MSE because of that offset.\n\nThe weakest claim is the qualification that the offset “may carry information about confidence or calibration.” The passage presents this as a possibility, but the retrieved text does not support it with evidence or explain when the offset is informative. The mathematical point about shift sensitivity is stronger; the confidence/calibration rationale is tentative.\n\nSource: registered Distillation, `06-chapter.md`, retrieved passage at characters 6699–7155. The tool result did not provide an observation time or filesystem path.",
+    "sis_request_id": "ec96098f-4a6d-48ff-83e0-abfc1e0451c4",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": [
+      "wrq_4db3777f46b880fef601be09e2260d05",
+      "wrq_83d26d7c58cc393494e532c14ed8cb16",
+      "wrq_9bb61f7aa999dd375b8c7bf24666c0f8"
+    ],
+    "worker_calls": [
+      {
+        "worker_request_id": "wrq_4db3777f46b880fef601be09e2260d05",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.00025205000000000003,
+        "cost_high_usd": 0.0004661,
+        "output_tokens": 152
+      },
+      {
+        "worker_request_id": "wrq_83d26d7c58cc393494e532c14ed8cb16",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.0002763,
+        "cost_high_usd": 0.0005116000000000001,
+        "output_tokens": 164
+      },
+      {
+        "worker_request_id": "wrq_9bb61f7aa999dd375b8c7bf24666c0f8",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 0,
+        "cost_low_usd": 0.0005965499999999999,
+        "cost_high_usd": 0.0010156,
+        "output_tokens": 710
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_4db3777f46b880fef601be09e2260d05",
+        "observed_low_usd": 0.00025205000000000003,
+        "observed_high_usd": 0.0004661,
+        "created_at": "2026-12-03T23:12:28.967318+00:00",
+        "updated_at": "2026-12-03T23:12:31.864914+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_83d26d7c58cc393494e532c14ed8cb16",
+        "observed_low_usd": 0.0002763,
+        "observed_high_usd": 0.0005116000000000001,
+        "created_at": "2026-12-03T23:12:32.287679+00:00",
+        "updated_at": "2026-12-03T23:12:35.223200+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_9bb61f7aa999dd375b8c7bf24666c0f8",
+        "observed_low_usd": 0.0005965499999999999,
+        "observed_high_usd": 0.0010156,
+        "created_at": "2026-12-03T23:12:40.658888+00:00",
+        "updated_at": "2026-12-03T23:12:46.406451+00:00"
+      }
+    ],
+    "tool_trace": [
+      {
+        "call_id": "resolve-distillation",
+        "tool_name": "mission_resolve_registered_book",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "d1e956b7a35e6cf9367e43d79e4aabddd0b06006625de4ca345059185d090842",
+        "result_json": "{\"project_id\":\"distillation\",\"title\":\"distillation\",\"available\":true,\"chapter_count\":43,\"profile\":\"technical\",\"publication_status\":\"research\"}",
+        "result_sha256": "5f05a4256feecf0123ae25632fac070e57940c58f0c0ce5c33ab5ebfc6df1af5",
+        "worker_request_id": "wrq_4db3777f46b880fef601be09e2260d05"
+      },
+      {
+        "call_id": "search-logit-mse",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "51c8e882099d23ac1f3887496fabf46610643d42e74a6a87ae25924c88929138",
+        "result_json": "{\"available\":true,\"state\":\"current\",\"project_id\":\"distillation\",\"book_id\":\"72b95337-795f-5327-87c6-ad67e4246086\",\"chapter_id\":\"06-chapter.md\",\"capture_ref\":\"04e03eb3-9136-4879-959f-8976c397101d\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"query\":\"raw-logit MSE not shift invariant weakest claim\",\"passages\":[{\"start_char\":21907,\"end_char\":22987,\"text\":\"- No output-distillation arm beat the hard-label baseline on mean accuracy.\\n- The KL arms had lower mean ECE than the baseline, but every one of them had\\n  lower mean accuracy, and their cross-entropy was mixed. B, C, B-W25, and\\n  B-W75 had lower mean CE than A;\\n  B-T1 and B-T4 had higher mean CE. The calibration improvement did not\\n  translate into correctness.\\n- The raw-logit MSE arm had the lowest mean accuracy and the largest seed\\n  spread. Its mean cross-entropy was worse than the baseline, though not the\\n  highest in the matrix. It was a combined CE plus \\\\(0.5\\\\) MSE objective, not a\\n  pure logit-matching arm, so it is not a clean test of logit matching by\\n  itself.\\n- The temperature and weight sweeps are descriptive. They were not used to pick\\n  a winner on the test set. A different temperature might have produced a\\n  different ordering without establishing a general rule.\\n- B-W25 came closest to the baseline on accuracy and had the lowest mean CE.\\n  B-W75 had the lowest ECE. Those are different objectives and different\\n  trade-offs, not a single \\\"best\\\" arm.\",\"truncated\":false},{\"start_char\":6699,\"end_char\":7155,\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher\\nlogit leaves the teacher's softmax unchanged but changes the MSE. The student\\ncan reduce the probability mismatch to zero while still paying a positive\\nraw-logit loss for an offset that has no effect on predictions. That is not\\nnecessarily wrong: the offset may carry information about confidence or\\ncalibration. It is, however, a different objective from probability matching.\",\"truncated\":false},{\"start_char\":8565,\"end_char\":8829,\"text\":\"| Signal | Typical objective | Preserves | Discards or ignores | E1 arm |\\n| --- | --- | --- | --- | --- |\\n| Hard class | Cross-entropy | The teacher's chosen class | Confidence, class similarity, non-target structure | A |\\n| Probability | \\\\(T^2D_{\\\\mathrm{KL}}\\\\) | \",\"truncated\":true}],\"returned_characters\":1800}",
+        "result_sha256": "d08c77b60d35f04e5f488fc36b1435a3f1df30c6b634dab81794a57037cd727b",
+        "worker_request_id": "wrq_83d26d7c58cc393494e532c14ed8cb16"
+      }
+    ],
+    "usage": 0.0019933,
+    "mission_source": [
+      {
+        "source": "/api/projects/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T23:12:22.252014+00:00",
+        "freshness": "live"
+      },
+      {
+        "source": "/api/pipeline/books/ar04a-r2-isolated-distillation",
+        "observed_at": "2026-12-03T23:12:22.252014+00:00",
+        "freshness": "observed now"
+      },
+      {
+        "source": "/api/publication/publishing",
+        "observed_at": "2026-12-03T23:12:26.670164+00:00",
+        "freshness": "reported by source"
+      },
+      {
+        "source": "/api/publication/assessments",
+        "observed_at": "2026-12-03T23:12:22.252014+00:00",
+        "freshness": "observed now"
+      }
+    ]
+  },
+  {
+    "conversation_id": 33,
+    "message_id": 104,
+    "role": "user",
+    "text": "Please work from the real registered Distillation book, chapter 06-chapter.md. Find the passage about raw-logit MSE not being shift invariant, explain its argument and weakest claim, propose a substantive editorial improvement to that passage, critique the improvement independently, and recommend whether to retain, revise, or adopt it. Stop after the recommendation; do not create a proposal yet.",
+    "sis_request_id": "163eee5c-d273-4c6c-b8f0-54a9ee49e8d7",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_01aad90dd5331033cea97528fd151fd1",
+        "observed_low_usd": 0.0003498,
+        "observed_high_usd": 0.00066685,
+        "created_at": "2026-12-04T01:24:03.553618+00:00",
+        "updated_at": "2026-12-04T01:24:06.269444+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_7cc4cab2bed49553a6ac81bb7280c694",
+        "observed_low_usd": 0.000460175,
+        "observed_high_usd": 0.0008416000000000001,
+        "created_at": "2026-12-04T01:24:06.870400+00:00",
+        "updated_at": "2026-12-04T01:24:09.598940+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_654c9b05d218629b3f23afc3055bd90a",
+        "observed_low_usd": 0.00047655,
+        "observed_high_usd": 0.0008851,
+        "created_at": "2026-12-04T01:24:22.748171+00:00",
+        "updated_at": "2026-12-04T01:24:25.222001+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": null
+  },
+  {
+    "conversation_id": 33,
+    "message_id": 105,
+    "role": "assistant",
+    "text": "I retrieved the requested tool result, then stopped because the model repeated the same tool request. Current result: {\"available\":true,\"state\":\"current; use mission_search_current_chapter for bounded passages\",\"project_id\":\"distillation\",\"book_id\":\"72b95337-795f-5327-87c6-ad67e4246086\",\"chapter_id\":\"06-chapter.md\",\"title\":\"Response-Based and Logit Distillation\",\"capture_ref\":\"04e03eb3-9136-4879-959f-8976c397101d\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"word_count\":4075,\"character_count\":26325}",
+    "sis_request_id": "163eee5c-d273-4c6c-b8f0-54a9ee49e8d7",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": [
+      "wrq_01aad90dd5331033cea97528fd151fd1",
+      "wrq_7cc4cab2bed49553a6ac81bb7280c694",
+      "wrq_654c9b05d218629b3f23afc3055bd90a"
+    ],
+    "worker_calls": [
+      {
+        "worker_request_id": "wrq_01aad90dd5331033cea97528fd151fd1",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.0003498,
+        "cost_high_usd": 0.00066685,
+        "output_tokens": 131
+      },
+      {
+        "worker_request_id": "wrq_7cc4cab2bed49553a6ac81bb7280c694",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 2,
+        "cost_low_usd": 0.000460175,
+        "cost_high_usd": 0.0008416000000000001,
+        "output_tokens": 315
+      },
+      {
+        "worker_request_id": "wrq_654c9b05d218629b3f23afc3055bd90a",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.00047655,
+        "cost_high_usd": 0.0008851,
+        "output_tokens": 272
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_01aad90dd5331033cea97528fd151fd1",
+        "observed_low_usd": 0.0003498,
+        "observed_high_usd": 0.00066685,
+        "created_at": "2026-12-04T01:24:03.553618+00:00",
+        "updated_at": "2026-12-04T01:24:06.269444+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_7cc4cab2bed49553a6ac81bb7280c694",
+        "observed_low_usd": 0.000460175,
+        "observed_high_usd": 0.0008416000000000001,
+        "created_at": "2026-12-04T01:24:06.870400+00:00",
+        "updated_at": "2026-12-04T01:24:09.598940+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_654c9b05d218629b3f23afc3055bd90a",
+        "observed_low_usd": 0.00047655,
+        "observed_high_usd": 0.0008851,
+        "created_at": "2026-12-04T01:24:22.748171+00:00",
+        "updated_at": "2026-12-04T01:24:25.222001+00:00"
+      }
+    ],
+    "tool_trace": [
+      {
+        "call_id": "resolve-distillation",
+        "tool_name": "mission_resolve_registered_book",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "d1e956b7a35e6cf9367e43d79e4aabddd0b06006625de4ca345059185d090842",
+        "result_json": "{\"project_id\":\"distillation\",\"title\":\"distillation\",\"available\":true,\"chapter_count\":43,\"profile\":\"technical\",\"publication_status\":\"research\"}",
+        "result_sha256": "5f05a4256feecf0123ae25632fac070e57940c58f0c0ce5c33ab5ebfc6df1af5",
+        "worker_request_id": "wrq_01aad90dd5331033cea97528fd151fd1"
+      },
+      {
+        "call_id": "read-chapter-06",
+        "tool_name": "mission_read_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "c15b4fc1abd2b5c3a2d72aed2b09b58a8dba3dfbe89dca219612078241f4656e",
+        "result_json": "{\"available\":true,\"state\":\"current; use mission_search_current_chapter for bounded passages\",\"project_id\":\"distillation\",\"book_id\":\"72b95337-795f-5327-87c6-ad67e4246086\",\"chapter_id\":\"06-chapter.md\",\"title\":\"Response-Based and Logit Distillation\",\"capture_ref\":\"04e03eb3-9136-4879-959f-8976c397101d\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"word_count\":4075,\"character_count\":26325}",
+        "result_sha256": "78b508f0889680ee643573c7545023dfa07170d8f009aae709e9c1f86ba7fe72",
+        "worker_request_id": "wrq_7cc4cab2bed49553a6ac81bb7280c694"
+      },
+      {
+        "call_id": "search-logit-mse",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "1b05b80f2e8d8aa2fd7d3d872a3d046654851afff76d0cd5ab421267f3ae2d06",
+        "result_json": "{\"available\":true,\"state\":\"current\",\"project_id\":\"distillation\",\"book_id\":\"72b95337-795f-5327-87c6-ad67e4246086\",\"chapter_id\":\"06-chapter.md\",\"capture_ref\":\"04e03eb3-9136-4879-959f-8976c397101d\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"query\":\"raw-logit MSE shift invariant\",\"passages\":[{\"start_char\":6699,\"end_char\":7155,\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher\\nlogit leaves the teacher's softmax unchanged but changes the MSE. The student\\ncan reduce the probability mismatch to zero while still paying a positive\\nraw-logit loss for an offset that has no effect on predictions. That is not\\nnecessarily wrong: the offset may carry information about confidence or\\ncalibration. It is, however, a different objective from probability matching.\",\"truncated\":false},{\"start_char\":7502,\"end_char\":7813,\"text\":\"Now add \\\\(5\\\\) to every student logit. The student probabilities are unchanged,\\nso the scaled KL remains \\\\(0.2606\\\\). The raw-logit MSE becomes \\\\(24.0833\\\\).\\nThe example is deliberately extreme; the point is structural, not numerical.\\nProbability matching ignores a common offset, while raw-logit MSE penalises it.\",\"truncated\":false},{\"start_char\":2724,\"end_char\":3071,\"text\":\"```mermaid\\nflowchart TD\\n  O[teacher output] --> H[hard class: hard-label imitation]\\n  O --> P[probability vector: probability matching, KL]\\n  O --> R[raw logits: raw-logit MSE]\\n  R --> C[centred and scaled: standardised-logit MSE]\\n  R --> M[pairwise differences: margin or ranking matching]\\n  O --> D[target and non-target split: decoupled KD]\\n```\",\"truncated\":false}],\"returned_characters\":1114}",
+        "result_sha256": "7eaa19ba311254175d3c9599eda236bcfdc6133c1de1e4cefeb40a81c67803e5",
+        "worker_request_id": "wrq_7cc4cab2bed49553a6ac81bb7280c694"
+      },
+      {
+        "call_id": "read-current-06",
+        "tool_name": "mission_read_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "c15b4fc1abd2b5c3a2d72aed2b09b58a8dba3dfbe89dca219612078241f4656e",
+        "result_json": "{\"available\":true,\"state\":\"current; use mission_search_current_chapter for bounded passages\",\"project_id\":\"distillation\",\"book_id\":\"72b95337-795f-5327-87c6-ad67e4246086\",\"chapter_id\":\"06-chapter.md\",\"title\":\"Response-Based and Logit Distillation\",\"capture_ref\":\"04e03eb3-9136-4879-959f-8976c397101d\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"word_count\":4075,\"character_count\":26325}",
+        "result_sha256": "78b508f0889680ee643573c7545023dfa07170d8f009aae709e9c1f86ba7fe72",
+        "worker_request_id": "wrq_654c9b05d218629b3f23afc3055bd90a"
+      }
+    ],
+    "usage": 0.00239355,
+    "mission_source": null
+  },
+  {
+    "conversation_id": 34,
+    "message_id": 106,
+    "role": "user",
+    "text": "Please work from the real registered Distillation book, chapter 06-chapter.md. Find the passage about raw-logit MSE not being shift invariant, explain its argument and weakest claim, propose a substantive editorial improvement to that passage, critique the improvement independently, and recommend whether to retain, revise, or adopt it. Stop after the recommendation; do not create a proposal yet.",
+    "sis_request_id": "2b17e7e2-fc5e-4d99-b38a-1e23870aa922",
+    "execution_status": "failed",
+    "error_type": "WorkerChatError",
+    "error_evidence": {
+      "state": "tool_call_id_invalid"
+    },
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_e782790611b0764945a287f2e5ca4092",
+        "observed_low_usd": 0.00036105,
+        "observed_high_usd": 0.00067685,
+        "created_at": "2026-12-04T01:28:46.860877+00:00",
+        "updated_at": "2026-12-04T01:28:49.924317+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_7726e267c535dff0eadc9dfb1e149bd2",
+        "observed_low_usd": 0.000280425,
+        "observed_high_usd": 0.0005343500000000001,
+        "created_at": "2026-12-04T01:28:50.341956+00:00",
+        "updated_at": "2026-12-04T01:28:52.677277+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_1ae462b3ec93dd75bfa36940457bf168",
+        "observed_low_usd": 0.00036642500000000003,
+        "observed_high_usd": 0.00070235,
+        "created_at": "2026-12-04T01:28:54.237622+00:00",
+        "updated_at": "2026-12-04T01:28:56.572050+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": null
+  },
+  {
+    "conversation_id": 35,
+    "message_id": 107,
+    "role": "user",
+    "text": "Please work from the real registered Distillation book, chapter 06-chapter.md. Find the passage about raw-logit MSE not being shift invariant, explain its argument and weakest claim, propose a substantive editorial improvement to that passage, critique the improvement independently, and recommend whether to retain, revise, or adopt it. Stop after the recommendation; do not create a proposal yet.",
+    "sis_request_id": "0d877ee0-9e5b-4dbd-b709-ec656e1dcb1d",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": null,
+    "worker_calls": null,
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_31caf73cf81f8e49316b149a060e8c52",
+        "observed_low_usd": 0.00032305,
+        "observed_high_usd": 0.00061985,
+        "created_at": "2026-12-04T01:33:53.393177+00:00",
+        "updated_at": "2026-12-04T01:33:55.546432+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_2e057183bc938a4c68d1a7e566629747",
+        "observed_low_usd": 0.00030067500000000003,
+        "observed_high_usd": 0.00056485,
+        "created_at": "2026-12-04T01:33:56.234952+00:00",
+        "updated_at": "2026-12-04T01:33:58.489473+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_914f400618a2f1e57f20fff21179b8e0",
+        "observed_low_usd": 0.0005983,
+        "observed_high_usd": 0.0010646,
+        "created_at": "2026-12-04T01:34:05.358404+00:00",
+        "updated_at": "2026-12-04T01:34:10.135911+00:00"
+      },
+      {
+        "call_index": 4,
+        "state": "reconciled",
+        "worker_request_id": "wrq_599afa13ac644bd1fbfcf495f9ae8982",
+        "observed_low_usd": 0.00041155,
+        "observed_high_usd": 0.0007716,
+        "created_at": "2026-12-04T01:34:54.898174+00:00",
+        "updated_at": "2026-12-04T01:34:57.816842+00:00"
+      },
+      {
+        "call_index": 5,
+        "state": "reconciled",
+        "worker_request_id": "wrq_bc9e6178799f81c2e18053397ec01c49",
+        "observed_low_usd": 0.00055605,
+        "observed_high_usd": 0.00099935,
+        "created_at": "2026-12-04T01:35:05.215343+00:00",
+        "updated_at": "2026-12-04T01:35:09.819609+00:00"
+      },
+      {
+        "call_index": 6,
+        "state": "reconciled",
+        "worker_request_id": "wrq_0c87b41454819c810a6856da0170b4a7",
+        "observed_low_usd": 0.0006069249999999999,
+        "observed_high_usd": 0.0010661,
+        "created_at": "2026-12-04T01:35:15.985068+00:00",
+        "updated_at": "2026-12-04T01:35:21.018081+00:00"
+      },
+      {
+        "call_index": 7,
+        "state": "reconciled",
+        "worker_request_id": "wrq_e8f093265fa8e34af99a910f91bef95a",
+        "observed_low_usd": 0.0004918,
+        "observed_high_usd": 0.0009021,
+        "created_at": "2026-12-04T01:35:21.029208+00:00",
+        "updated_at": "2026-12-04T01:35:24.010622+00:00"
+      }
+    ],
+    "tool_trace": null,
+    "usage": null,
+    "mission_source": null
+  },
+  {
+    "conversation_id": 35,
+    "message_id": 108,
+    "role": "assistant",
+    "text": "I reached the configured continuation limit before I could finish. No further model call was made.",
+    "sis_request_id": "0d877ee0-9e5b-4dbd-b709-ec656e1dcb1d",
+    "execution_status": "completed",
+    "error_type": null,
+    "error_evidence": null,
+    "worker_request_ids": [
+      "wrq_31caf73cf81f8e49316b149a060e8c52",
+      "wrq_2e057183bc938a4c68d1a7e566629747",
+      "wrq_914f400618a2f1e57f20fff21179b8e0",
+      "wrq_599afa13ac644bd1fbfcf495f9ae8982",
+      "wrq_bc9e6178799f81c2e18053397ec01c49",
+      "wrq_0c87b41454819c810a6856da0170b4a7",
+      "wrq_e8f093265fa8e34af99a910f91bef95a"
+    ],
+    "worker_calls": [
+      {
+        "worker_request_id": "wrq_31caf73cf81f8e49316b149a060e8c52",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.00032305,
+        "cost_high_usd": 0.00061985,
+        "output_tokens": 105
+      },
+      {
+        "worker_request_id": "wrq_2e057183bc938a4c68d1a7e566629747",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.00030067500000000003,
+        "cost_high_usd": 0.00056485,
+        "output_tokens": 146
+      },
+      {
+        "worker_request_id": "wrq_914f400618a2f1e57f20fff21179b8e0",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.0005983,
+        "cost_high_usd": 0.0010646,
+        "output_tokens": 528
+      },
+      {
+        "worker_request_id": "wrq_599afa13ac644bd1fbfcf495f9ae8982",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.00041155,
+        "cost_high_usd": 0.0007716,
+        "output_tokens": 206
+      },
+      {
+        "worker_request_id": "wrq_bc9e6178799f81c2e18053397ec01c49",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 2,
+        "cost_low_usd": 0.00055605,
+        "cost_high_usd": 0.00099935,
+        "output_tokens": 451
+      },
+      {
+        "worker_request_id": "wrq_0c87b41454819c810a6856da0170b4a7",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.0006069249999999999,
+        "cost_high_usd": 0.0010661,
+        "output_tokens": 591
+      },
+      {
+        "worker_request_id": "wrq_e8f093265fa8e34af99a910f91bef95a",
+        "route": "default_luna_go",
+        "model": "opencode-go/gpt-6-luna",
+        "status": "AWAITING_ACCEPTANCE",
+        "tool_call_count": 1,
+        "cost_low_usd": 0.0004918,
+        "cost_high_usd": 0.0009021,
+        "output_tokens": 326
+      }
+    ],
+    "ledger_worker_calls": [
+      {
+        "call_index": 1,
+        "state": "reconciled",
+        "worker_request_id": "wrq_31caf73cf81f8e49316b149a060e8c52",
+        "observed_low_usd": 0.00032305,
+        "observed_high_usd": 0.00061985,
+        "created_at": "2026-12-04T01:33:53.393177+00:00",
+        "updated_at": "2026-12-04T01:33:55.546432+00:00"
+      },
+      {
+        "call_index": 2,
+        "state": "reconciled",
+        "worker_request_id": "wrq_2e057183bc938a4c68d1a7e566629747",
+        "observed_low_usd": 0.00030067500000000003,
+        "observed_high_usd": 0.00056485,
+        "created_at": "2026-12-04T01:33:56.234952+00:00",
+        "updated_at": "2026-12-04T01:33:58.489473+00:00"
+      },
+      {
+        "call_index": 3,
+        "state": "reconciled",
+        "worker_request_id": "wrq_914f400618a2f1e57f20fff21179b8e0",
+        "observed_low_usd": 0.0005983,
+        "observed_high_usd": 0.0010646,
+        "created_at": "2026-12-04T01:34:05.358404+00:00",
+        "updated_at": "2026-12-04T01:34:10.135911+00:00"
+      },
+      {
+        "call_index": 4,
+        "state": "reconciled",
+        "worker_request_id": "wrq_599afa13ac644bd1fbfcf495f9ae8982",
+        "observed_low_usd": 0.00041155,
+        "observed_high_usd": 0.0007716,
+        "created_at": "2026-12-04T01:34:54.898174+00:00",
+        "updated_at": "2026-12-04T01:34:57.816842+00:00"
+      },
+      {
+        "call_index": 5,
+        "state": "reconciled",
+        "worker_request_id": "wrq_bc9e6178799f81c2e18053397ec01c49",
+        "observed_low_usd": 0.00055605,
+        "observed_high_usd": 0.00099935,
+        "created_at": "2026-12-04T01:35:05.215343+00:00",
+        "updated_at": "2026-12-04T01:35:09.819609+00:00"
+      },
+      {
+        "call_index": 6,
+        "state": "reconciled",
+        "worker_request_id": "wrq_0c87b41454819c810a6856da0170b4a7",
+        "observed_low_usd": 0.0006069249999999999,
+        "observed_high_usd": 0.0010661,
+        "created_at": "2026-12-04T01:35:15.985068+00:00",
+        "updated_at": "2026-12-04T01:35:21.018081+00:00"
+      },
+      {
+        "call_index": 7,
+        "state": "reconciled",
+        "worker_request_id": "wrq_e8f093265fa8e34af99a910f91bef95a",
+        "observed_low_usd": 0.0004918,
+        "observed_high_usd": 0.0009021,
+        "created_at": "2026-12-04T01:35:21.029208+00:00",
+        "updated_at": "2026-12-04T01:35:24.010622+00:00"
+      }
+    ],
+    "tool_trace": [
+      {
+        "call_id": "resolve-distillation",
+        "tool_name": "mission_resolve_registered_book",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "d1e956b7a35e6cf9367e43d79e4aabddd0b06006625de4ca345059185d090842",
+        "result_json": "{\"project_id\":\"distillation\",\"title\":\"distillation\",\"available\":true,\"chapter_count\":43,\"profile\":\"technical\",\"publication_status\":\"research\"}",
+        "result_sha256": "5f05a4256feecf0123ae25632fac070e57940c58f0c0ce5c33ab5ebfc6df1af5",
+        "worker_request_id": "wrq_31caf73cf81f8e49316b149a060e8c52"
+      },
+      {
+        "call_id": "search-logit-mse",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "1b05b80f2e8d8aa2fd7d3d872a3d046654851afff76d0cd5ab421267f3ae2d06",
+        "result_json": "{\"available\":true,\"state\":\"current\",\"project_id\":\"distillation\",\"book_id\":\"72b95337-795f-5327-87c6-ad67e4246086\",\"chapter_id\":\"06-chapter.md\",\"capture_ref\":\"04e03eb3-9136-4879-959f-8976c397101d\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"query\":\"raw-logit MSE shift invariant\",\"passages\":[{\"start_char\":6699,\"end_char\":7155,\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher\\nlogit leaves the teacher's softmax unchanged but changes the MSE. The student\\ncan reduce the probability mismatch to zero while still paying a positive\\nraw-logit loss for an offset that has no effect on predictions. That is not\\nnecessarily wrong: the offset may carry information about confidence or\\ncalibration. It is, however, a different objective from probability matching.\",\"truncated\":false},{\"start_char\":7502,\"end_char\":7813,\"text\":\"Now add \\\\(5\\\\) to every student logit. The student probabilities are unchanged,\\nso the scaled KL remains \\\\(0.2606\\\\). The raw-logit MSE becomes \\\\(24.0833\\\\).\\nThe example is deliberately extreme; the point is structural, not numerical.\\nProbability matching ignores a common offset, while raw-logit MSE penalises it.\",\"truncated\":false},{\"start_char\":2724,\"end_char\":3071,\"text\":\"```mermaid\\nflowchart TD\\n  O[teacher output] --> H[hard class: hard-label imitation]\\n  O --> P[probability vector: probability matching, KL]\\n  O --> R[raw logits: raw-logit MSE]\\n  R --> C[centred and scaled: standardised-logit MSE]\\n  R --> M[pairwise differences: margin or ranking matching]\\n  O --> D[target and non-target split: decoupled KD]\\n```\",\"truncated\":false}],\"returned_characters\":1114}",
+        "result_sha256": "7eaa19ba311254175d3c9599eda236bcfdc6133c1de1e4cefeb40a81c67803e5",
+        "worker_request_id": "wrq_2e057183bc938a4c68d1a7e566629747"
+      },
+      {
+        "call_id": "gen-logit-mse",
+        "tool_name": "mission_generate_review_studio_alternatives",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "dd3570a5eadfe80189b53225f3bcf2f30ef42a341c51278d069487bdc450c189",
+        "result_json": "{\"task_id\":\"distill-logit-mse-v1\",\"operation\":\"alternatives\",\"status\":\"awaiting_human_acceptance\",\"worker_request_id\":\"wrq_0f6940ecbbe7a778e951b435760a3e97\",\"source\":{\"sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"capture_ref\":\"04e03eb3-9136-4879-959f-8976c397101d\",\"source_mode\":\"live\"},\"selection\":{\"start\":6699,\"end\":7155,\"selected_sha256\":\"34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f\"},\"worker\":{\"execution_id\":\"9095b467-79e5-48b2-86ac-1dc07724721f\",\"status\":\"SUCCEEDED\",\"requested\":{\"route\":\"default_deepseek_go\",\"provider\":\"pi\",\"model\":\"opencode-go/deepseek-v4.1-flash\"},\"observed\":{\"provider\":\"opencode-go\",\"model\":\"deepseek-v4.1-flash\",\"id\":\"opencode-go/deepseek-v4.1-flash\"},\"cost\":{\"low_usd\":0.0026037,\"high_usd\":0.0026037,\"amount\":0.0026037,\"currency\":\"USD\",\"kind\":\"estimated\"}},\"candidates\":[{\"candidate_id\":\"distill-logit-mse-v1:0\",\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher logit leaves the teacher's softmax unchanged but changes the MSE. The student can reduce the probability mismatch to zero while still paying a positive raw-logit loss for an offset that has no effect on predictions. That is not necessarily wrong if raw logits are the target, but the offset is not probability information: because a common additive shift leaves the softmax unchanged, it cannot by itself convey confidence or calibration in the predicted distribution. It is, however, a different objective from probability matching.\",\"rationale\":\"Fixes the weak sentence in place by making softmax invariance the reason the offset is not probability confidence or calibration. Trade-off: preserves the original hedge and stays close to the source, but does not add the useful contrast with logit scale.\",\"status\":\"unaccepted\",\"sha256\":\"8c79a3623500ec15fcd4fe192c76a84abb51802ef26e918132f602335fc8af08\"},{\"candidate_id\":\"distill-logit-mse-v1:1\",\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher logit leaves the teacher's softmax unchanged but changes the MSE. The student can reduce the probability mismatch to zero while still paying a positive raw-logit loss for an offset that has no effect on predictions. That offset is not probability information: because a common additive shift leaves the softmax unchanged, it cannot by itself convey confidence or calibration in the predicted distribution. A change in logit scale is different: multiplying all logits by a positive constant can sharpen or soften the softmax. Modeling the offset may still make sense when raw logits are the target, but it is a different objective from probability matching.\",\"rationale\":\"Adds the missing technical distinction between an additive shift, which is softmax-invariant and therefore not a confidence signal, and a scale change, which can alter softmax sharpness. Trade-off: longer and introduces a scale contrast not present in the source, though it is grounded in the same softmax argument.\",\"status\":\"unaccepted\",\"sha256\":\"85da45d03b334d4e387f2391033ec425e876fd7b117da32c2c21f90fedae39db\"},{\"candidate_id\":\"distill-logit-mse-v1:2\",\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher logit leaves the teacher's softmax unchanged but changes the MSE. The student can reduce the probability mismatch to zero while still paying a positive raw-logit loss for an offset that has no effect on predictions. This common additive offset is not a source of probability confidence or calibration—softmax is unchanged—so fitting it means targeting the raw-logit representation rather than the predictive distribution. That can be a legitimate objective, but it is not probability matching. (By contrast, changing logit scale can alter softmax sharpness.)\",\"rationale\":\"Reframes the paragraph around objective choice and identifiability, making clear that the offset itself is not a calibration signal and that raw-logit MSE targets a different quantity. Trade-off: more reorganization and a stronger declarative tone, which may be less conservative than the author's original hedge.\",\"status\":\"unaccepted\",\"sha256\":\"2d8805b79913a791a678768ef30c5b1449992233a76524c768fb70086410dac7\"}],\"budget\":{\"cap_usd\":5.0,\"estimated_usd\":0.0325311,\"reserved_usd\":0.0}}",
+        "result_sha256": "956a2f9d4910bd88bfa969d8dc3012a5db76fc537d12a4e2ca13fe080ab446ea",
+        "worker_request_id": "wrq_914f400618a2f1e57f20fff21179b8e0"
+      },
+      {
+        "call_id": "current-logit-mse",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "abeb24f925ab75b96a66527ae5e704e54820dc6715124d60880e5a83e6990f1d",
+        "result_json": "{\"available\":true,\"state\":\"current\",\"project_id\":\"distillation\",\"book_id\":\"72b95337-795f-5327-87c6-ad67e4246086\",\"chapter_id\":\"06-chapter.md\",\"capture_ref\":\"04e03eb3-9136-4879-959f-8976c397101d\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"query\":\"raw-logit MSE not shift invariant additive constant softmax offset confidence calibration\",\"passages\":[{\"start_char\":6699,\"end_char\":7155,\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher\\nlogit leaves the teacher's softmax unchanged but changes the MSE. The student\\ncan reduce the probability mismatch to zero while still paying a positive\\nraw-logit loss for an offset that has no effect on predictions. That is not\\nnecessarily wrong: the offset may carry information about confidence or\\ncalibration. It is, however, a different objective from probability matching.\",\"truncated\":false},{\"start_char\":8565,\"end_char\":9583,\"text\":\"| Signal | Typical objective | Preserves | Discards or ignores | E1 arm |\\n| --- | --- | --- | --- | --- |\\n| Hard class | Cross-entropy | The teacher's chosen class | Confidence, class similarity, non-target structure | A |\\n| Probability | \\\\(T^2D_{\\\\mathrm{KL}}\\\\) | Relative class probabilities at \\\\(T\\\\) | Absolute logit offset | B, C, B-T1, B-T4, B-W25, B-W75 |\\n| Raw logits | Class-mean MSE | Absolute logit values and offsets | Common-offset invariance; probabilities are not the direct target | D |\\n| Standardised logits | MSE on centred/scaled logits | Logit shape after removing offset and scale | Absolute offset and scale | Not in E1 (implemented in the book's code) |\\n| Ranking or margin | Ranking or pairwise loss | Order or selected differences | A unique probability distribution | Not in E1 (not implemented) |\\n| Decoupled terms | \\\\(\\\\alpha\\\\)TCKD \\\\(+\\\\beta\\\\)NCKD | Target/rest confidence and conditional non-target structure | The classical coupling between them | Not in E1 (implemented in the book's code) |\",\"truncated\":false},{\"start_char\":21907,\"end_char\":22233,\"text\":\"- No output-distillation arm beat the hard-label baseline on mean accuracy.\\n- The KL arms had lower mean ECE than the baseline, but every one of them had\\n  lower mean accuracy, and their cross-entropy was mixed. B, C, B-W25, and\\n  B-W75 had lower mean CE than A;\\n  B-T1 and B-T4 had higher mean CE. The calibration improvement\",\"truncated\":true}],\"returned_characters\":1800}",
+        "result_sha256": "449cf8d80715ea602d9b9e3865d1d74e761537cfafee4ee03f51085efbab5af2",
+        "worker_request_id": "wrq_599afa13ac644bd1fbfcf495f9ae8982"
+      },
+      {
+        "call_id": "current-logit-shift",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "683578493dd4bc57706785b228365a19793a051ad33b12303f6dabc297eabefc",
+        "result_json": "{\"available\":true,\"state\":\"current\",\"project_id\":\"distillation\",\"book_id\":\"72b95337-795f-5327-87c6-ad67e4246086\",\"chapter_id\":\"06-chapter.md\",\"capture_ref\":\"04e03eb3-9136-4879-959f-8976c397101d\",\"source_sha256\":\"0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539\",\"content_sha256\":\"ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014\",\"query\":\"raw logits class-mean MSE adding a constant shift invariant\",\"passages\":[{\"start_char\":6699,\"end_char\":7155,\"text\":\"Raw-logit MSE is not shift invariant. Adding a constant \\\\(c\\\\) to every teacher\\nlogit leaves the teacher's softmax unchanged but changes the MSE. The student\\ncan reduce the probability mismatch to zero while still paying a positive\\nraw-logit loss for an offset that has no effect on predictions. That is not\\nnecessarily wrong: the offset may carry information about confidence or\\ncalibration. It is, however, a different objective from probability matching.\",\"truncated\":false},{\"start_char\":8565,\"end_char\":9583,\"text\":\"| Signal | Typical objective | Preserves | Discards or ignores | E1 arm |\\n| --- | --- | --- | --- | --- |\\n| Hard class | Cross-entropy | The teacher's chosen class | Confidence, class similarity, non-target structure | A |\\n| Probability | \\\\(T^2D_{\\\\mathrm{KL}}\\\\) | Relative class probabilities at \\\\(T\\\\) | Absolute logit offset | B, C, B-T1, B-T4, B-W25, B-W75 |\\n| Raw logits | Class-mean MSE | Absolute logit values and offsets | Common-offset invariance; probabilities are not the direct target | D |\\n| Standardised logits | MSE on centred/scaled logits | Logit shape after removing offset and scale | Absolute offset and scale | Not in E1 (implemented in the book's code) |\\n| Ranking or margin | Ranking or pairwise loss | Order or selected differences | A unique probability distribution | Not in E1 (not implemented) |\\n| Decoupled terms | \\\\(\\\\alpha\\\\)TCKD \\\\(+\\\\beta\\\\)NCKD | Target/rest confidence and conditional non-target structure | The classical coupling between them | Not in E1 (implemented in the book's code) |\",\"truncated\":false},{\"start_char\":4348,\"end_char\":4674,\"text\":\"- The loss is invariant to adding the same constant to every logit of one\\n  example, because softmax is shift invariant. The common offset cancels.\\n- The loss depends on relative logit differences. Dividing all logits by a\\n  temperature changes those differences, so temperature is part of the\\n  objective rather than a cosmet\",\"truncated\":true}],\"returned_characters\":1800}",
+        "result_sha256": "34838991e775a0c8fb207dda2ad2c8a2616ac1f930e787bf8d0b925eb6fe9ad1",
+        "worker_request_id": "wrq_bc9e6178799f81c2e18053397ec01c49"
+      },
+      {
+        "call_id": "alternatives-logit-shift",
+        "tool_name": "mission_generate_review_studio_alternatives",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "676bdbfcee80bff19b3e81ecb07f9de8f96e80d0de65c215ddc76b75d1fe2abb",
+        "result_json": "{\"error\":\"The configured tool-call limit was reached; no tool was executed.\"}",
+        "result_sha256": "798a5c83d30153077b4f1c0642b8d5cd1b072316ba0c97bfcbce4c3d5c46d6b1",
+        "worker_request_id": "wrq_bc9e6178799f81c2e18053397ec01c49"
+      },
+      {
+        "call_id": "search-raw-logit-shift",
+        "tool_name": "mission_search_current_chapter",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": "68537172f9a206b98d6d9aa61b91c6a15c267688642a5a9d4c7c60f038505131",
+        "result_json": "{\"error\":\"The configured tool-call limit was reached; no tool was executed.\"}",
+        "result_sha256": "798a5c83d30153077b4f1c0642b8d5cd1b072316ba0c97bfcbce4c3d5c46d6b1",
+        "worker_request_id": "wrq_0c87b41454819c810a6856da0170b4a7"
+      },
+      {
+        "call_id": "resolve-distillation",
+        "tool_name": "mission_resolve_registered_book",
+        "authorization": "[REDACTED]",
+        "arguments_sha256": null,
+        "result_json": "{\"error\":\"The continuation limit was reached; this proposed tool call was not executed.\"}",
+        "result_sha256": "c1a9d286bc8a9824c68b9ffc22b599e28cf34e763953066c996f42e101e6139d",
+        "worker_request_id": "wrq_e8f093265fa8e34af99a910f91bef95a"
+      }
+    ],
+    "usage": 0.00598845,
+    "mission_source": null
+  }
+]

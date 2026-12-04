@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
 
-type ToastKind = "success" | "error" | "info";
+type ToastKind = "success" | "error" | "info" | "warning";
 type Toast = { id: number; kind: ToastKind; title: string; message?: string };
 
 type ToastContextValue = {
@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="toast-viewport" aria-live="polite" aria-label="Notifications">
         {toasts.map((toast) => {
-          const Icon = toast.kind === "success" ? CheckCircle2 : toast.kind === "error" ? AlertTriangle : Info;
+          const Icon = toast.kind === "success" ? CheckCircle2 : toast.kind === "error" || toast.kind === "warning" ? AlertTriangle : Info;
           return (
             <div className={`toast toast-${toast.kind}`} key={toast.id} role="status">
               <Icon size={17} aria-hidden="true" />

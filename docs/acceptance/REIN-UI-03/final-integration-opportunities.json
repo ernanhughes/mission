@@ -1,0 +1,376 @@
+{
+  "available": true,
+  "reason": "ok",
+  "contract": "inspect-integration-opportunities-v1",
+  "counts": {
+    "capabilities": 6,
+    "observed_consumers": 0,
+    "opportunities": 6,
+    "potential_consumers": 6
+  },
+  "items": [
+    {
+      "acceptance_criteria": [
+        "`work import-next` accepts a Next-produced export from a pinned revision.",
+        "Re-importing the same export creates zero duplicate findings/versions.",
+        "Unknown or non-research records remain rejected with an explicit reason."
+      ],
+      "capability_id": "read-only-research-export",
+      "capability_maturity": "implemented",
+      "capability_status": "tested-not-demonstrated",
+      "capability_title": "Export a versioned read-only research snapshot",
+      "confidence": "high",
+      "dependencies": [
+        "Next export implementation",
+        "Work import validator",
+        "A shared fixture at pinned revisions"
+      ],
+      "evidence": [
+        {
+          "detail": "EXPORT_SCHEMA = next-research-export-v1; build_export emits opportunities/runs/decisions.",
+          "path": "C:/Projects/next/next/export.py"
+        },
+        {
+          "detail": "validate_next requires next-discovery-export-v1 with findings[] and RESEARCH_FINDING classification.",
+          "path": "C:/Projects/work/work/integrations.py"
+        },
+        {
+          "detail": "Work documents that it found no matching Next export command.",
+          "path": "C:/Projects/work/docs/NEXT_CONTRACT.md"
+        },
+        {
+          "detail": "DI-00 records the adjacent consumer/schema mismatch.",
+          "path": "C:/Projects/next/experiments/dynamic-intelligence/DI-00/DI-00-INVENTORY.md"
+        }
+      ],
+      "evidence_level": "source-and-contract",
+      "expected_benefit": "Work can ingest research findings from a versioned Next export without a hand-authored bridging file, and duplicate imports remain idempotent.",
+      "gap": "Next emits next-research-export-v1; Work validates next-discovery-export-v1 and no producer for that schema was found.",
+      "id": "OPP-NEXT-WORK-EXPORT",
+      "implementation_status": "not-implemented",
+      "limitations": [
+        "No import has been executed.",
+        "The two schemas represent different concepts; a mapping may lose fields.",
+        "This is a proposed integration; no consumer or producer change was made."
+      ],
+      "observed_consumers": 0,
+      "owner_repository": "next",
+      "potential_consumer": "work",
+      "potential_consumers": 1,
+      "required_implementation": [
+        "Agree one versioned schema or a documented field mapping between opportunities/runs/decisions and findings.",
+        "Implement the producer or adapter in the owning repository with a frozen fixture.",
+        "Add an idempotency test and preserve RESEARCH_FINDING/NOT_A_JOB classification."
+      ],
+      "source_opportunity": null,
+      "status": "proposed",
+      "title": "Bridge Next's research export to Work's import contract"
+    },
+    {
+      "acceptance_criteria": [
+        "A real effectiveness record is readable with its source revision and evidence.",
+        "Mission displays the decision without writing or executing anything.",
+        "Missing/null effectiveness remains explicitly unknown."
+      ],
+      "capability_id": "compare-effectiveness-advisory",
+      "capability_maturity": "implemented",
+      "capability_status": "tested-not-demonstrated",
+      "capability_title": "Compare baseline and candidate effectiveness records",
+      "confidence": "high",
+      "dependencies": [
+        "Praxis effectiveness record contract",
+        "Mission read-only adapter",
+        "Evidence retention"
+      ],
+      "evidence": [
+        {
+          "detail": "opp-effectiveness-no-consumer-6f1b3d: high-confidence missing-integration record.",
+          "path": "C:/Projects/inspect/output/ecosystem/opportunities.json"
+        },
+        {
+          "detail": "Effectiveness records and canonical validation exist.",
+          "path": "C:/Projects/praxis/praxis/effectiveness.py"
+        },
+        {
+          "detail": "Mission imports proposals, not effectiveness decisions.",
+          "path": "C:/Projects/mission/backend/mission_control/praxis_proposals/service.py"
+        }
+      ],
+      "evidence_level": "source-and-contract",
+      "expected_benefit": "Mission/REIN can show whether a governed proposal or experiment produced a measured effect instead of ending at execution status.",
+      "gap": "Praxis produces an advisory effectiveness decision, but the current Inspect opportunity records no downstream consumer.",
+      "id": "OPP-PRAXIS-EFFECTIVENESS-MISSION",
+      "implementation_status": "not-implemented",
+      "limitations": [
+        "No effectiveness record may exist for older proposals.",
+        "Advisory decisions must not be treated as approval.",
+        "This is a proposed integration; no consumer or producer change was made."
+      ],
+      "observed_consumers": 0,
+      "owner_repository": "praxis",
+      "potential_consumer": "mission",
+      "potential_consumers": 1,
+      "required_implementation": [
+        "Define a read-only effectiveness projection with source revision and provenance.",
+        "Add a Mission read surface; do not add approval or execution authority.",
+        "Display the decision and its limitations without collapsing unknown/null results."
+      ],
+      "source_opportunity": null,
+      "status": "proposed",
+      "title": "Expose Praxis effectiveness decisions to Mission/REIN"
+    },
+    {
+      "acceptance_criteria": [
+        "The gate command returns deterministic versioned JSON for a pinned chapter/worktree.",
+        "Mission displays the gate result with revision and limitations.",
+        "No manuscript is written and no approval is inferred."
+      ],
+      "capability_id": "gate-quality-gate",
+      "capability_maturity": "implemented",
+      "capability_status": "tested-not-demonstrated",
+      "capability_title": "Working-tree quality gate and fix application",
+      "confidence": "high",
+      "dependencies": [
+        "Writer gate facade",
+        "Writer CLI contract",
+        "Mission publication read model"
+      ],
+      "evidence": [
+        {
+          "detail": "opp-gate-top-level-missing-4b9f13: high-confidence missing-integration record.",
+          "path": "C:/Projects/inspect/output/ecosystem/opportunities.json"
+        },
+        {
+          "detail": "Gate logic exists.",
+          "path": "C:/Projects/writer/packages/writer-runtime/writer_runtime/domains/gate/facade.py"
+        },
+        {
+          "detail": "Mission already runs bounded Writer maintenance; no gate contract is consumed.",
+          "path": "C:/Projects/mission/backend/mission_control/publication/maintenance.py"
+        }
+      ],
+      "evidence_level": "source-and-contract",
+      "expected_benefit": "Mission can surface a deterministic gate result before publication without invoking MRI or a model.",
+      "gap": "The gate is reachable only under MRI, so a Mission quality workflow cannot call a stable gate contract.",
+      "id": "OPP-WRITER-GATE-MISSION",
+      "implementation_status": "not-implemented",
+      "limitations": [
+        "Gate semantics may be coupled to MRI internals.",
+        "No gate run was executed for this map.",
+        "This is a proposed integration; no consumer or producer change was made."
+      ],
+      "observed_consumers": 0,
+      "owner_repository": "writer",
+      "potential_consumer": "mission",
+      "potential_consumers": 1,
+      "required_implementation": [
+        "Add a first-class Writer CLI command with a versioned JSON envelope.",
+        "Implement a read-only Mission consumer and display the gate result.",
+        "Keep gate evaluation separate from manuscript writes and approvals."
+      ],
+      "source_opportunity": null,
+      "status": "proposed",
+      "title": "Give Writer's quality gate a first-class governed entry point"
+    },
+    {
+      "acceptance_criteria": [
+        "A real findings payload is readable with model/cost provenance.",
+        "Mission displays findings and preserves unknown/null values.",
+        "No model probe, inference, or write occurs."
+      ],
+      "capability_id": "usage-findings",
+      "capability_maturity": "implemented",
+      "capability_status": "tested-not-demonstrated",
+      "capability_title": "Deterministic usage findings",
+      "confidence": "medium",
+      "dependencies": [
+        "Worker usage findings",
+        "Mission worker runtime read model"
+      ],
+      "evidence": [
+        {
+          "detail": "opp-missing-integration-usage-cli-77a40f: medium-confidence missing-integration record.",
+          "path": "C:/Projects/inspect/output/ecosystem/opportunities.json"
+        },
+        {
+          "detail": "Usage findings are part of Worker's internal result surface.",
+          "path": "C:/Projects/worker/src/core/worker.ts"
+        },
+        {
+          "detail": "Mission reads /v1/models/usage only; no findings contract.",
+          "path": "C:/Projects/mission/backend/mission_control/worker_runtime.py"
+        }
+      ],
+      "evidence_level": "source-and-contract",
+      "expected_benefit": "Mission can show actionable usage findings with provenance, not just aggregate counts.",
+      "gap": "Worker exposes model usage and has deterministic usage findings, but Mission consumes only the aggregated usage report. Usage/evidence observability lacks a CLI/JSON surface.",
+      "id": "OPP-WORKER-USAGE-FINDINGS-MISSION",
+      "implementation_status": "not-implemented",
+      "limitations": [
+        "Findings are deterministic but may not cover every model/provider.",
+        "No live endpoint exists yet.",
+        "This is a proposed integration; no consumer or producer change was made."
+      ],
+      "observed_consumers": 0,
+      "owner_repository": "worker",
+      "potential_consumer": "mission",
+      "potential_consumers": 1,
+      "required_implementation": [
+        "Publish a read-only versioned findings endpoint or CLI JSON in Worker.",
+        "Consume it from Mission with honest unknown/unavailable states.",
+        "Do not add model probes or spend."
+      ],
+      "source_opportunity": null,
+      "status": "proposed",
+      "title": "Surface Worker usage findings in Mission's runtime panel"
+    },
+    {
+      "acceptance_criteria": [
+        "The supported endpoint matrix is documented from code.",
+        "A contract test proves both clients agree on success/failure shapes for the chosen endpoints.",
+        "No runtime behavior changes without separate approval."
+      ],
+      "capability_id": "worker-client-library",
+      "capability_maturity": "implemented",
+      "capability_status": "source-inspected-only",
+      "capability_title": "Use Worker as a library",
+      "confidence": "medium",
+      "dependencies": [
+        "Worker client API",
+        "Work Worker client",
+        "Shared test fixture"
+      ],
+      "evidence": [
+        {
+          "detail": "opp-underutilized-client-library-5f8ad1: medium-confidence underutilized-candidate record.",
+          "path": "C:/Projects/inspect/output/ecosystem/opportunities.json"
+        },
+        {
+          "detail": "Worker's client library surface.",
+          "path": "C:/Projects/worker/src/client/client.ts"
+        },
+        {
+          "detail": "Work has an independent Worker HTTP client with its own validation/retry semantics.",
+          "path": "C:/Projects/work/work/worker_client.py"
+        }
+      ],
+      "evidence_level": "source-and-contract",
+      "expected_benefit": "One reviewed client contract reduces divergent timeouts, error handling, and endpoint assumptions.",
+      "gap": "Worker ships a client library covering two endpoints; its CLI bypasses it, and Work maintains a separate /v1/work client.",
+      "id": "OPP-WORKER-CLIENT-WORK",
+      "implementation_status": "not-implemented",
+      "limitations": [
+        "Work's client has domain-specific validation that may not belong in Worker.",
+        "No shared package is proposed.",
+        "This is a proposed integration; no consumer or producer change was made."
+      ],
+      "observed_consumers": 0,
+      "owner_repository": "worker",
+      "potential_consumer": "work",
+      "potential_consumers": 1,
+      "required_implementation": [
+        "Compare supported endpoints and error semantics.",
+        "Choose one client or document an explicit compatibility boundary.",
+        "Add a cross-repository contract test."
+      ],
+      "source_opportunity": null,
+      "status": "proposed",
+      "title": "Reconcile Worker's client library with Work's HTTP client"
+    },
+    {
+      "acceptance_criteria": [
+        "Individual discovery ids/sources are readable without manufacturing rows from aggregates.",
+        "Unassessed discoveries remain visibly unassessed.",
+        "REIN shows discovery and outcome records distinctly."
+      ],
+      "capability_id": "run-research-frontier-discovery",
+      "capability_maturity": "implemented",
+      "capability_status": "tested-not-demonstrated",
+      "capability_title": "Run three-track research frontier discovery",
+      "confidence": "medium",
+      "dependencies": [
+        "Next discovery store",
+        "REIN research projection",
+        "Stable discovery ids"
+      ],
+      "evidence": [
+        {
+          "detail": "opp-research-frontier-no-bridge-f1b659: high-confidence missing-integration record.",
+          "path": "C:/Projects/inspect/output/ecosystem/opportunities.json"
+        },
+        {
+          "detail": "Discovery pipeline exists.",
+          "path": "C:/Projects/next/next/research_frontier.py"
+        },
+        {
+          "detail": "Only outcome rows are currently exposed to REIN.",
+          "path": "C:/Projects/next/research/outcomes/research-outcomes.jsonl"
+        }
+      ],
+      "evidence_level": "source-and-contract",
+      "expected_benefit": "REIN can distinguish a newly discovered candidate from an assessed outcome without duplicating Next's discovery pipeline.",
+      "gap": "Next research-frontier discoveries do not enter the opportunity/decision lifecycle; REIN can only show the 15 outcome rows.",
+      "id": "OPP-NEXT-FRONTIER-REIN",
+      "implementation_status": "not-implemented",
+      "limitations": [
+        "Discovery rows may not have outcome evidence yet.",
+        "Do not infer assessment from existence.",
+        "This is a proposed integration; no consumer or producer change was made."
+      ],
+      "observed_consumers": 0,
+      "owner_repository": "next",
+      "potential_consumer": "mission",
+      "potential_consumers": 1,
+      "required_implementation": [
+        "Publish a bounded read-only discovery projection with stable ids and provenance.",
+        "Ensure discoveries that are not assessed remain explicitly unassessed.",
+        "Add a REIN read surface; do not create a second discovery pipeline."
+      ],
+      "source_opportunity": null,
+      "status": "proposed",
+      "title": "Expose individual Next frontier discoveries to REIN"
+    }
+  ],
+  "consumer_map_counts": {
+    "capabilities": 545,
+    "integration_opportunities": 6,
+    "no_observed_consumer": 534,
+    "observed_consumer_edges": 12,
+    "potential_consumer_links": 6,
+    "repositories": 12,
+    "with_observed_consumer": 11,
+    "with_potential_consumer": 6,
+    "with_usage_record": 291
+  },
+  "source": {
+    "consumer_map": "C:\\Projects\\inspect\\output\\consumers\\mission\\consumer-map.json",
+    "integration_opportunities": "C:\\Projects\\inspect\\output\\consumers\\mission\\integration-opportunities.json",
+    "consumer_map_source": {
+      "capabilities": {
+        "file": "C:\\Projects\\inspect\\output\\ecosystem\\capabilities.json",
+        "generated_at": "2026-11-25T13:27:53Z",
+        "sha256": "2314fee5de27d109bc640d29cfdc3f7e0fc121fb38526f8998e4fa043afffaa9"
+      },
+      "dependencies": {
+        "file": "C:\\Projects\\inspect\\output\\ecosystem\\dependencies.json",
+        "sha256": "c3c92ab163f98621210f88b5896a655ef064d0697ed3af369289dd56109b514f"
+      },
+      "opportunities": {
+        "file": "C:\\Projects\\inspect\\output\\ecosystem\\opportunities.json",
+        "generated_at": "2026-11-23T21:34:41Z",
+        "sha256": "657ebc6967943763fa45914fbc22422db0323e831f400bbe877132a77eee96ff"
+      },
+      "usage": {
+        "file": "C:\\Projects\\inspect\\output\\consumers\\mission\\usage.json",
+        "generated_at": "2026-11-25T21:57:33Z",
+        "sha256": "c6c1b624b8498e8ee3e523d5b05235f24f4b2c2daed20276a8d3c14fa32cca04"
+      }
+    }
+  },
+  "limitations": [
+    "The map is static and bounded to the Inspect capability/usage projection; it does not scan all possible call sites.",
+    "A runtime configuration edge can prove a contract exists without proving recent operational use.",
+    "Observed consumers require explicit source/config/API evidence in the consuming repository.",
+    "A potential consumer is not an existing consumer."
+  ]
+}

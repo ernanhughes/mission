@@ -1,0 +1,3499 @@
+[
+  {
+    "proposal_key": "prop-1795272674-c469d3b2@1",
+    "praxis_id": "prop-1795272674-c469d3b2",
+    "version": "1",
+    "content_digest": "sha256:60755c4cac7f9451c9543c3a2f3e8517106f273e99e965e0272e8918edcbd4dc",
+    "recipe_digest": "sha256:43e9cc27fca5d6855a5d2bed9eff4e51e6171a55ba6687fd24a8f6484a1ae7bf",
+    "status": "awaiting_approval",
+    "correlation_id": "mcprop-7db0dfcab11947f7",
+    "goal_id": "praxis16-technical-verification",
+    "goal_source": "operator",
+    "goal_title": "Verify one fresh arithmetic technical claim",
+    "goal_provenance": "{\"praxis\": \"PRAXIS-16\", \"source_revision\": \"8d262ea3348780e341b50f635eacacc806540023bae0af44366f96a08c8eb741\"}",
+    "steps": [
+      {
+        "capability_id": "technical.verify_claim",
+        "parameters": {
+          "claim_id": "tclaim:bfd21564de317e52",
+          "max_seconds": 10,
+          "method": "deterministic",
+          "proposition": {
+            "claim_id": "tclaim:bfd21564de317e52",
+            "denominator": "2304",
+            "evidence_refs": [
+              "C:\\books\\inference\\content\\books\\inference\\39-chapter.md:145"
+            ],
+            "expected": "0.09",
+            "fidelity": "candidate",
+            "kind": "percent",
+            "numerator": "2",
+            "provenance": {
+              "formalized_by": "PRAXIS-16 typed catalogue (non-Pi)",
+              "semantic_fidelity": "unconfirmed"
+            },
+            "source_revision": "8d262ea3348780e341b50f635eacacc806540023bae0af44366f96a08c8eb741",
+            "source_span": "Half precision flipped the top token at 2 positions out of 2,304 (0.09%) and 1 in a batch of 8.",
+            "tolerance": "0.005",
+            "units": "percent"
+          },
+          "source_revision": "8d262ea3348780e341b50f635eacacc806540023bae0af44366f96a08c8eb741"
+        },
+        "rationale": "Bounded arithmetic verification of one fresh claim."
+      }
+    ],
+    "capability_versions": {
+      "technical.verify_claim": "mc15.1"
+    },
+    "pi_model": "none:deterministic-pilot",
+    "protocol": "praxis-technical-verification-v1",
+    "evidence_refs": [
+      "data\\praxis-16\\fresh-claim.json"
+    ],
+    "expected_benefits": [
+      "Qualify the bounded verifier through governed execution."
+    ],
+    "assumptions": [
+      "The claim's source revision matches the current file."
+    ],
+    "risks": [
+      "Bounded local arithmetic only; no claim-status mutation."
+    ],
+    "estimated_cost": {
+      "estimated_usd": null,
+      "note": "Mission Control measures no dollar cost"
+    },
+    "observed_composition_cost_usd": null,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:ernan/PRAXIS-16",
+        "statement": "The claim resolves to the current source revision."
+      },
+      {
+        "id": "ac-2",
+        "source": "human:ernan/PRAXIS-16",
+        "statement": "The verifier returns a deterministic typed result for the percent proposition."
+      },
+      {
+        "id": "ac-3",
+        "source": "human:ernan/PRAXIS-16",
+        "statement": "The execution is correlated and does not mutate claim status."
+      }
+    ],
+    "acceptance_provenance": "PRAXIS-16 operator prompt acceptance requirements; execution approval remains separate and human-only.",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'validated'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:43e9cc27fca5d6855a5d2bed",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "technical.verify_claim",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "technical",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "technical",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "technical",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "verify_claim",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "3 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "PRAXIS-16 operator prompt acceptance requirements; execution approval remains separate and human-only.",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_evidence_missing",
+        "severity": "info",
+        "capability_id": "technical.verify_claim",
+        "message": "No recorded runtime samples; timing risk is unknown.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.368221+00:00",
+        "environment_ref": {
+          "timeout_seconds": null,
+          "adapter": "technical"
+        },
+        "remediation": "",
+        "confidence": "unknown",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "operator",
+    "owner": "praxis-16-pilot",
+    "withdrawn_at": null,
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-21T14:51:14.160038+00:00",
+    "updated_at": "2026-11-21T14:51:14.160053+00:00"
+  },
+  {
+    "proposal_key": "prop-1795219304-3110bda8@1",
+    "praxis_id": "prop-1795219304-3110bda8",
+    "version": "1",
+    "content_digest": "sha256:14565f73de48a02a4ceb5a0e6fc58e1c0ff251317403648c2af2aebe7eabea08",
+    "recipe_digest": "sha256:cadbb411f4c914ed9c7da40e8b65dda27ac2ec22fdeac0a88a447ac7cbbd2f58",
+    "status": "awaiting_approval",
+    "correlation_id": "mcprop-bab982517b7547ba",
+    "goal_id": "praxis11-governed-scoped-audit",
+    "goal_source": "operator",
+    "goal_title": "Qualify governed scoped Writer audit",
+    "goal_provenance": "{\"direct_reference\": \"data\\\\praxis-11\\\\direct-pilot.json\", \"pilot_book\": \"agents-from-first-principles\", \"praxis\": \"PRAXIS-11\"}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_book",
+        "parameters": {
+          "book_id": "agents-from-first-principles"
+        },
+        "rationale": "Single-book scoped audit under MC approval."
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_book": "mc10.1"
+    },
+    "pi_model": "none:deterministic-pilot",
+    "protocol": "praxis-governed-audit-v1",
+    "evidence_refs": [
+      "data\\praxis-11\\direct-pilot.json"
+    ],
+    "expected_benefits": [
+      "Qualifies the scoped audit through approval, Work execution and correlated evidence.",
+      "Compares governed output with the direct Writer audit path."
+    ],
+    "assumptions": [
+      "Writer is registered and the book resource is current."
+    ],
+    "risks": [
+      "Single bounded read-only book audit; Writer report artifact only; no manuscript edit."
+    ],
+    "estimated_cost": {
+      "estimated_usd": null,
+      "note": "Mission Control measures no dollar cost"
+    },
+    "observed_composition_cost_usd": null,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:ernan/PRAXIS-11",
+        "statement": "Mission Control approves and executes exactly one scoped audit for agents-from-first-principles."
+      },
+      {
+        "id": "ac-2",
+        "source": "human:ernan/PRAXIS-11",
+        "statement": "Execution returns writer-editing-report-v1 with report_id, finding_counts and an artifact reference."
+      },
+      {
+        "id": "ac-3",
+        "source": "human:ernan/PRAXIS-11",
+        "statement": "Correlated evidence links the proposal, digest-bound approval, execution and correlation id."
+      },
+      {
+        "id": "ac-4",
+        "source": "human:ernan/PRAXIS-11",
+        "statement": "The governed result is consistent with a direct read-only Writer audit of the same book on schema, profile, canonical fingerprint, counts and partial state, allowing volatile ids and timestamps."
+      }
+    ],
+    "acceptance_provenance": "PRAXIS-11 operator prompt acceptance requirements; separate digest-bound approval is still required before execution.",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'validated'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:cadbb411f4c914ed9c7da40e",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_book",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_book",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "book_registered",
+        "detail": "agents-from-first-principles",
+        "ok": true
+      },
+      {
+        "check": "book_current",
+        "detail": "registered resource matches the current Writer summary schema",
+        "ok": true
+      },
+      {
+        "check": "book_root_known",
+        "detail": "C:\\books\\new-books",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "4 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "PRAXIS-11 operator prompt acceptance requirements; separate digest-bound approval is still required before execution.",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_evidence_missing",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_book",
+        "message": "No recorded runtime samples; timing risk is unknown.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.368983+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "unknown",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].book_resolved",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_book",
+        "message": "Book 'agents-from-first-principles' resolves to 'C:\\\\books\\\\new-books'; no book_root was supplied, so MC uses the registered root.",
+        "evidence": [
+          "writer_editing_book:agents-from-first-principles"
+        ],
+        "observed_at": "2026-12-04T01:48:46.372029+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].book_resource_stale",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_book",
+        "message": "Book resource was last observed 5240s ago; registration may have changed.",
+        "evidence": [
+          "writer_editing_book:agents-from-first-principles"
+        ],
+        "observed_at": "2026-12-04T01:48:46.372073+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Refresh the Writer integration before approving.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "operator",
+    "owner": "praxis-11-pilot",
+    "withdrawn_at": null,
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-21T00:01:44.777791+00:00",
+    "updated_at": "2026-11-21T00:01:44.777807+00:00"
+  },
+  {
+    "proposal_key": "prop-contract-live-withdraw@1",
+    "praxis_id": "prop-contract-live-withdraw",
+    "version": "1",
+    "content_digest": "sha256:c2e90118db435c44327e1ec23418ca19f0005891ad02806db44b64ad8c592df2",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "withdrawn",
+    "correlation_id": "mcprop-d1e89f1f45f9420a",
+    "goal_id": "res-contract-test",
+    "goal_source": "synthetic",
+    "goal_title": "contract test",
+    "goal_provenance": "{}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "test-double",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [],
+    "assumptions": [],
+    "risks": [],
+    "estimated_cost": {
+      "estimated_usd": null
+    },
+    "observed_composition_cost_usd": 0.0,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:contract-test",
+        "statement": "exit_code 0"
+      }
+    ],
+    "acceptance_provenance": "synthetic contract test",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'advisory'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "synthetic contract test",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.373724+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.373732+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.373741+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "test",
+    "owner": "pytest-praxis-contract",
+    "withdrawn_at": "2026-11-20T18:28:02.413895+00:00",
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T18:28:02.387933+00:00",
+    "updated_at": "2026-11-20T18:28:02.413919+00:00"
+  },
+  {
+    "proposal_key": "prop-contract-live-selfapprove@1",
+    "praxis_id": "prop-contract-live-selfapprove",
+    "version": "1",
+    "content_digest": "sha256:61322f7ad48e44ff2b488d9c47401ce4025a9f435f86d6f5b12a36c016b91f48",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "awaiting_approval",
+    "correlation_id": "mcprop-9bf816a3ecf64c8a",
+    "goal_id": "res-contract-test",
+    "goal_source": "synthetic",
+    "goal_title": "contract test",
+    "goal_provenance": "{}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "test-double",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [],
+    "assumptions": [],
+    "risks": [],
+    "estimated_cost": {
+      "estimated_usd": null
+    },
+    "observed_composition_cost_usd": 0.0,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:contract-test",
+        "statement": "exit_code 0"
+      }
+    ],
+    "acceptance_provenance": "synthetic contract test",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'advisory'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "synthetic contract test",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.374594+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.3746+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.374606+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "test",
+    "owner": "pytest-praxis-contract",
+    "withdrawn_at": null,
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T18:28:02.353429+00:00",
+    "updated_at": "2026-11-20T18:28:02.353457+00:00"
+  },
+  {
+    "proposal_key": "prop-contract-live-exec@1",
+    "praxis_id": "prop-contract-live-exec",
+    "version": "1",
+    "content_digest": "sha256:e7381141fd48764654c45b34f49373891ffc8e08df72ea7dd1f1f25c2dfe384f",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "awaiting_approval",
+    "correlation_id": "mcprop-d260952273a54200",
+    "goal_id": "res-contract-test",
+    "goal_source": "synthetic",
+    "goal_title": "contract test",
+    "goal_provenance": "{}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "test-double",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [],
+    "assumptions": [],
+    "risks": [],
+    "estimated_cost": {
+      "estimated_usd": null
+    },
+    "observed_composition_cost_usd": 0.0,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:contract-test",
+        "statement": "exit_code 0"
+      }
+    ],
+    "acceptance_provenance": "synthetic contract test",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'advisory'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "synthetic contract test",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.375471+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.375476+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.375483+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "test",
+    "owner": "pytest-praxis-contract",
+    "withdrawn_at": null,
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T18:28:02.321619+00:00",
+    "updated_at": "2026-11-20T18:28:02.321641+00:00"
+  },
+  {
+    "proposal_key": "prop-contract-live-idempotent@1",
+    "praxis_id": "prop-contract-live-idempotent",
+    "version": "1",
+    "content_digest": "sha256:b95157016c0d90ed5b8c0c985f372aa71c20edb04eb1ee5d82f19907a29f3b8c",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "awaiting_approval",
+    "correlation_id": "mcprop-3e4703038b3d42f8",
+    "goal_id": "res-contract-test",
+    "goal_source": "synthetic",
+    "goal_title": "contract test",
+    "goal_provenance": "{}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "test-double",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [],
+    "assumptions": [],
+    "risks": [],
+    "estimated_cost": {
+      "estimated_usd": null
+    },
+    "observed_composition_cost_usd": 0.0,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:contract-test",
+        "statement": "exit_code 0"
+      }
+    ],
+    "acceptance_provenance": "synthetic contract test",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'advisory'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "synthetic contract test",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.37628+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.376285+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.376291+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "test",
+    "owner": "pytest-praxis-contract",
+    "withdrawn_at": null,
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T18:28:02.280505+00:00",
+    "updated_at": "2026-11-20T18:28:02.280531+00:00"
+  },
+  {
+    "proposal_key": "prop-praxis09-validation-e0e38690@1",
+    "praxis_id": "prop-praxis09-validation-e0e38690",
+    "version": "1",
+    "content_digest": "sha256:1249084d97b883105196de137b8628ec57db8da49487b9bc9d7e2dccef180a6b",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "withdrawn",
+    "correlation_id": "mcprop-656dc0825cb44f6e",
+    "goal_id": "praxis09-validation-goal",
+    "goal_source": "synthetic",
+    "goal_title": "PRAXIS-09 preflight validation (test-owned)",
+    "goal_provenance": "{\"note\": \"validation only\"}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "none",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [
+      "exercise the preflight contract"
+    ],
+    "assumptions": [
+      "never executed"
+    ],
+    "risks": [
+      "read-only audit"
+    ],
+    "estimated_cost": {
+      "estimated_usd": null
+    },
+    "observed_composition_cost_usd": null,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:praxis09-validation",
+        "statement": "validation only; never executed"
+      }
+    ],
+    "acceptance_provenance": "PRAXIS-09 validation, not a work request",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'advisory'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "PRAXIS-09 validation, not a work request",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.377156+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.377162+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.37717+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "test",
+    "owner": "praxis09-validation",
+    "withdrawn_at": "2026-11-20T18:26:16.020443+00:00",
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T18:26:15.990144+00:00",
+    "updated_at": "2026-11-20T18:26:16.020454+00:00"
+  },
+  {
+    "proposal_key": "prop-praxis09-validation-193e8486@1",
+    "praxis_id": "prop-praxis09-validation-193e8486",
+    "version": "1",
+    "content_digest": "sha256:13b696f0ac9b61b3d9484679cbdbe9792d9c147b4a093342c8c8c0b321b14968",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "withdrawn",
+    "correlation_id": "mcprop-62095de186844867",
+    "goal_id": "praxis09-validation-goal",
+    "goal_source": "synthetic",
+    "goal_title": "PRAXIS-09 preflight validation (test-owned)",
+    "goal_provenance": "{\"note\": \"validation only\"}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "none",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [
+      "exercise the preflight contract"
+    ],
+    "assumptions": [
+      "never executed"
+    ],
+    "risks": [
+      "read-only audit"
+    ],
+    "estimated_cost": {
+      "estimated_usd": null
+    },
+    "observed_composition_cost_usd": null,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:praxis09-validation",
+        "statement": "validation only; never executed"
+      }
+    ],
+    "acceptance_provenance": "PRAXIS-09 validation, not a work request",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'advisory'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "PRAXIS-09 validation, not a work request",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.378129+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.378135+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.378142+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "test",
+    "owner": "praxis09-validation",
+    "withdrawn_at": "2026-11-20T18:26:09.694816+00:00",
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T18:26:09.683016+00:00",
+    "updated_at": "2026-11-20T18:26:09.694829+00:00"
+  },
+  {
+    "proposal_key": "prop-1795189007-da29fe4d@3",
+    "praxis_id": "prop-1795189007-da29fe4d",
+    "version": "3",
+    "content_digest": "sha256:6e87bc364dbe6273ba02ac3d27ddbe49fc30039f11fcbb4bb16988d933234f17",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "succeeded",
+    "correlation_id": "mcprop-7d0ea4aad2364ae6",
+    "goal_id": "res-da23de6ba1b27ffe2d54",
+    "goal_source": "next_opportunity",
+    "goal_title": "[exploit] Reliable AI-Assisted Decisions via Selective Auditing",
+    "goal_provenance": "{\"application_id\": \"next\", \"endpoint\": \"\", \"observed_at\": \"2026-11-20T15:34:29.541420+00:00\", \"resource_type\": \"next_opportunity\", \"source_ref\": null, \"source_timestamp\": \"2026-10-23T14:36:24.410129+00:00\", \"source_version\": \"next-postgres-readonly-v1\"}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "opencode-go/deepseek-v4.1-flash",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [
+      "capability writer.audit_registered_books: risk=bounded_local_computation, side_effect=local_generated_artifacts",
+      "CoCoder review 8f997f4fbcb16557312f81c690a7eabfcb2b3124..8b3b978c29e5ae7d973abeb -> 1 changed files; 0 findings; schema 0.2; artifact review-20261024T223422Z-05dcc5.json.",
+      "CoCoder review ca5dfb35c035357d50e31ca7780ffaf3eb1af9dc..ce7e5271d3187901984afd7 -> 1 changed files; 0 findings; schema 0.2; artifact review-20261024T223349Z-e41e14.json."
+    ],
+    "expected_benefits": [
+      "Bounded local audit produces inspectable Writer editing evidence.",
+      "Execution stays inside Mission Control's approval and ActionSpec gates."
+    ],
+    "assumptions": [
+      "Goal source: next_opportunity",
+      "Eligible scope pinned to the single approved pilot action for PRAXIS-07 safety",
+      "Acceptance criteria are operator-defined for this pilot"
+    ],
+    "risks": [
+      "writer.audit_registered_books: risk=bounded_local_computation, side_effect=local_generated_artifacts; requires human approval"
+    ],
+    "estimated_cost": {
+      "estimated_usd": null,
+      "note": "Mission Control measures no dollar cost"
+    },
+    "observed_composition_cost_usd": 0.0003126,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:praxis-07-pilot-spec",
+        "statement": "Execution record has exit_code 0 and a writer-editing-summary-v1 result with audited >= 1."
+      }
+    ],
+    "acceptance_provenance": "Operator-supplied acceptance criteria for the PRAXIS-07 governed pilot (see --acceptance inputs).",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'validated'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "Operator-supplied acceptance criteria for the PRAXIS-07 governed pilot (see --acceptance inputs).",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.378984+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.37899+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.378997+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "operator",
+    "owner": "",
+    "withdrawn_at": null,
+    "approved_by": "ernan",
+    "approved_at": "2026-11-20T16:31:31.12312+00:00",
+    "approval_digest": "sha256:6e87bc364dbe6273ba02ac3d27ddbe49fc30039f11fcbb4bb16988d933234f17",
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": "exec-63c4ff7916ae499b",
+    "execution_requested_at": "2026-11-20T16:31:31.363585+00:00",
+    "created_at": "2026-11-20T15:56:04.740611+00:00",
+    "updated_at": "2026-11-20T16:32:22.558055+00:00"
+  },
+  {
+    "proposal_key": "prop-1795189007-da29fe4d@2",
+    "praxis_id": "prop-1795189007-da29fe4d",
+    "version": "2",
+    "content_digest": "sha256:0c3edda7fd4f7d94578deed6333d4232ff3c5d5a9235fd6db95765cde55a6165",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "failed",
+    "correlation_id": "mcprop-74027d67f415463c",
+    "goal_id": "res-da23de6ba1b27ffe2d54",
+    "goal_source": "next_opportunity",
+    "goal_title": "[exploit] Reliable AI-Assisted Decisions via Selective Auditing",
+    "goal_provenance": "{\"application_id\": \"next\", \"endpoint\": \"\", \"observed_at\": \"2026-11-20T15:34:29.541420+00:00\", \"resource_type\": \"next_opportunity\", \"source_ref\": null, \"source_timestamp\": \"2026-10-23T14:36:24.410129+00:00\", \"source_version\": \"next-postgres-readonly-v1\"}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "opencode-go/deepseek-v4.1-flash",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [
+      "capability writer.audit_registered_books: risk=bounded_local_computation, side_effect=local_generated_artifacts",
+      "CoCoder review 8f997f4fbcb16557312f81c690a7eabfcb2b3124..8b3b978c29e5ae7d973abeb -> 1 changed files; 0 findings; schema 0.2; artifact review-20261024T223422Z-05dcc5.json.",
+      "CoCoder review ca5dfb35c035357d50e31ca7780ffaf3eb1af9dc..ce7e5271d3187901984afd7 -> 1 changed files; 0 findings; schema 0.2; artifact review-20261024T223349Z-e41e14.json."
+    ],
+    "expected_benefits": [
+      "Bounded local audit produces inspectable Writer editing evidence.",
+      "Execution stays inside Mission Control's approval and ActionSpec gates."
+    ],
+    "assumptions": [
+      "Goal source: next_opportunity",
+      "Eligible scope pinned to the single approved pilot action for PRAXIS-07 safety",
+      "Acceptance criteria are operator-defined for this pilot"
+    ],
+    "risks": [
+      "writer.audit_registered_books: risk=bounded_local_computation, side_effect=local_generated_artifacts; requires human approval"
+    ],
+    "estimated_cost": {
+      "estimated_usd": null,
+      "note": "Mission Control measures no dollar cost"
+    },
+    "observed_composition_cost_usd": 0.0003126,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:praxis-07-pilot-spec",
+        "statement": "Execution record has exit_code 0 and a writer-editing-summary-v1 result with audited >= 1."
+      }
+    ],
+    "acceptance_provenance": "Operator-supplied acceptance criteria for the PRAXIS-07 governed pilot (see --acceptance inputs).",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'validated'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "Operator-supplied acceptance criteria for the PRAXIS-07 governed pilot (see --acceptance inputs).",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.379754+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.37976+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.379766+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "operator",
+    "owner": "",
+    "withdrawn_at": null,
+    "approved_by": "ernan",
+    "approved_at": "2026-11-20T15:48:57.235122+00:00",
+    "approval_digest": "sha256:0c3edda7fd4f7d94578deed6333d4232ff3c5d5a9235fd6db95765cde55a6165",
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": "exec-9110921bfe3049f2",
+    "execution_requested_at": "2026-11-20T15:48:57.497424+00:00",
+    "created_at": "2026-11-20T15:48:17.495933+00:00",
+    "updated_at": "2026-11-20T15:50:00.434552+00:00"
+  },
+  {
+    "proposal_key": "prop-1795189007-da29fe4d@1",
+    "praxis_id": "prop-1795189007-da29fe4d",
+    "version": "1",
+    "content_digest": "sha256:4ba9c827b5d1bf43fdbecb97d7497489ffcbea517b50a61cb623c28d0936a844",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "failed",
+    "correlation_id": "mcprop-7044dfb1882b4dee",
+    "goal_id": "res-da23de6ba1b27ffe2d54",
+    "goal_source": "next_opportunity",
+    "goal_title": "[exploit] Reliable AI-Assisted Decisions via Selective Auditing",
+    "goal_provenance": "{\"application_id\": \"next\", \"endpoint\": \"\", \"observed_at\": \"2026-11-20T15:34:29.541420+00:00\", \"resource_type\": \"next_opportunity\", \"source_ref\": null, \"source_timestamp\": \"2026-10-23T14:36:24.410129+00:00\", \"source_version\": \"next-postgres-readonly-v1\"}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "opencode-go/deepseek-v4.1-flash",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [
+      "capability writer.audit_registered_books: risk=bounded_local_computation, side_effect=local_generated_artifacts",
+      "CoCoder review 8f997f4fbcb16557312f81c690a7eabfcb2b3124..8b3b978c29e5ae7d973abeb -> 1 changed files; 0 findings; schema 0.2; artifact review-20261024T223422Z-05dcc5.json.",
+      "CoCoder review ca5dfb35c035357d50e31ca7780ffaf3eb1af9dc..ce7e5271d3187901984afd7 -> 1 changed files; 0 findings; schema 0.2; artifact review-20261024T223349Z-e41e14.json."
+    ],
+    "expected_benefits": [
+      "Bounded local audit produces inspectable Writer editing evidence.",
+      "Execution stays inside Mission Control's approval and ActionSpec gates."
+    ],
+    "assumptions": [
+      "Goal source: next_opportunity",
+      "Eligible scope pinned to the single approved pilot action for PRAXIS-07 safety",
+      "Acceptance criteria are operator-defined for this pilot"
+    ],
+    "risks": [
+      "writer.audit_registered_books: risk=bounded_local_computation, side_effect=local_generated_artifacts; requires human approval"
+    ],
+    "estimated_cost": {
+      "estimated_usd": null,
+      "note": "Mission Control measures no dollar cost"
+    },
+    "observed_composition_cost_usd": 0.0003126,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:praxis-07-pilot-spec",
+        "statement": "Execution record has exit_code 0 and a writer-editing-summary-v1 result with audited >= 1."
+      }
+    ],
+    "acceptance_provenance": "Operator-supplied acceptance criteria for the PRAXIS-07 governed pilot (see --acceptance inputs).",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'validated'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "Operator-supplied acceptance criteria for the PRAXIS-07 governed pilot (see --acceptance inputs).",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.38043+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.380436+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.380443+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "operator",
+    "owner": "",
+    "withdrawn_at": null,
+    "approved_by": "ernan",
+    "approved_at": "2026-11-20T15:44:23.434606+00:00",
+    "approval_digest": "sha256:4ba9c827b5d1bf43fdbecb97d7497489ffcbea517b50a61cb623c28d0936a844",
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": "exec-7dabd35915934dd9",
+    "execution_requested_at": "2026-11-20T15:44:28.637867+00:00",
+    "created_at": "2026-11-20T15:36:53.31868+00:00",
+    "updated_at": "2026-11-20T15:45:31.322906+00:00"
+  },
+  {
+    "proposal_key": "prop-1795189098-05493b4f@1",
+    "praxis_id": "prop-1795189098-05493b4f",
+    "version": "1",
+    "content_digest": "sha256:b88a19f7cba046e41539521a540a699f54642b275ae3402c61624a8c01d826be",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "awaiting_approval",
+    "correlation_id": "mcprop-58b800869a0b48e8",
+    "goal_id": "res-contract-test",
+    "goal_source": "synthetic",
+    "goal_title": "contract test",
+    "goal_provenance": "{}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "test-double",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [],
+    "assumptions": [],
+    "risks": [],
+    "estimated_cost": {
+      "estimated_usd": null
+    },
+    "observed_composition_cost_usd": 0.0,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:contract-test",
+        "statement": "exit_code 0"
+      }
+    ],
+    "acceptance_provenance": "contract-15fe7c0e",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'advisory'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "contract-15fe7c0e",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.381077+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.381082+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.381089+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "operator",
+    "owner": "",
+    "withdrawn_at": null,
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T15:38:18.8946+00:00",
+    "updated_at": "2026-11-20T15:38:18.894611+00:00"
+  },
+  {
+    "proposal_key": "prop-1795189098-7874306f@1",
+    "praxis_id": "prop-1795189098-7874306f",
+    "version": "1",
+    "content_digest": "sha256:1a76272cd26ea3e2750eebd774a2218853cc8e8963d30a40174bde18f5df49f0",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "awaiting_approval",
+    "correlation_id": "mcprop-b7a791ecbb754957",
+    "goal_id": "res-contract-test",
+    "goal_source": "synthetic",
+    "goal_title": "contract test",
+    "goal_provenance": "{}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "test-double",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [],
+    "assumptions": [],
+    "risks": [],
+    "estimated_cost": {
+      "estimated_usd": null
+    },
+    "observed_composition_cost_usd": 0.0,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:contract-test",
+        "statement": "exit_code 0"
+      }
+    ],
+    "acceptance_provenance": "contract-b115c03b",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'advisory'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "contract-b115c03b",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.38176+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.381766+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.381773+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "operator",
+    "owner": "",
+    "withdrawn_at": null,
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T15:38:18.877958+00:00",
+    "updated_at": "2026-11-20T15:38:18.877983+00:00"
+  },
+  {
+    "proposal_key": "prop-1795189098-582d790c@1",
+    "praxis_id": "prop-1795189098-582d790c",
+    "version": "1",
+    "content_digest": "sha256:033619ca70e681eca22c5be3eaf78acfff63fa3d0e3a755519c070790dca0b00",
+    "recipe_digest": "sha256:19d2091fdd16d2b92a9c003f6e490b876f543c13c444fceaa93e6e018ec5ffcd",
+    "status": "awaiting_approval",
+    "correlation_id": "mcprop-4991e056a09b4b21",
+    "goal_id": "res-contract-test",
+    "goal_source": "synthetic",
+    "goal_title": "contract test",
+    "goal_provenance": "{}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {
+          "profile": "technical-nonfiction-v1"
+        },
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {
+      "writer.audit_registered_books": "mc09.1"
+    },
+    "pi_model": "test-double",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [],
+    "assumptions": [],
+    "risks": [],
+    "estimated_cost": {
+      "estimated_usd": null
+    },
+    "observed_composition_cost_usd": 0.0,
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "source": "human:contract-test",
+        "statement": "exit_code 0"
+      }
+    ],
+    "acceptance_provenance": "contract-28edca6a",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'advisory'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:19d2091fdd16d2b92a9c003f",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "contract-28edca6a",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.382411+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.382417+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.382423+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "operator",
+    "owner": "",
+    "withdrawn_at": null,
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": null,
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T15:38:18.845982+00:00",
+    "updated_at": "2026-11-20T15:38:18.846+00:00"
+  },
+  {
+    "proposal_key": "prop-praxis07-negative-2@1",
+    "praxis_id": "prop-praxis07-negative-2",
+    "version": "1",
+    "content_digest": "sha256:1592014debd58165f25bff3bb73a449cd6e03d489bda32f5e8ecc7c6774480c9",
+    "recipe_digest": "sha256:9857f75b8c04f22497dce567c5b6074bf3907024594395b1955f7e2bab35b390",
+    "status": "rejected",
+    "correlation_id": "mcprop-74775bc87b794280",
+    "goal_id": "res-negative",
+    "goal_source": "synthetic",
+    "goal_title": "negative",
+    "goal_provenance": "{}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {},
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {},
+    "pi_model": "test",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [],
+    "assumptions": [],
+    "risks": [],
+    "estimated_cost": {},
+    "observed_composition_cost_usd": null,
+    "acceptance_criteria": [
+      {
+        "id": "ac",
+        "source": "pi:model",
+        "statement": "x"
+      }
+    ],
+    "acceptance_provenance": "negative test",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'validated'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "1 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": true
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:9857f75b8c04f22497dce567",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": false
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "negative test",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.383056+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.383063+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.38307+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "operator",
+    "owner": "",
+    "withdrawn_at": null,
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": "Proposal failed validation",
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T15:37:18.705764+00:00",
+    "updated_at": "2026-11-20T15:37:18.705774+00:00"
+  },
+  {
+    "proposal_key": "prop-praxis07-negative@1",
+    "praxis_id": "prop-praxis07-negative",
+    "version": "1",
+    "content_digest": "sha256:8d8176b7197c745688f0f59ce815e7f59e53989d33b73e4b8efad14ac0980c5e",
+    "recipe_digest": "sha256:ae4d59fcc92cac11f5e4c9197ed9fcdc9001dc03bc70870d0ace97889c101325",
+    "status": "rejected",
+    "correlation_id": "mcprop-0ff3156c55824066",
+    "goal_id": "res-negative",
+    "goal_source": "synthetic",
+    "goal_title": "negative",
+    "goal_provenance": "{}",
+    "steps": [
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {},
+        "rationale": ""
+      },
+      {
+        "capability_id": "writer.audit_registered_books",
+        "parameters": {},
+        "rationale": ""
+      }
+    ],
+    "capability_versions": {},
+    "pi_model": "test",
+    "protocol": "praxis-compose-v2",
+    "evidence_refs": [],
+    "expected_benefits": [],
+    "assumptions": [],
+    "risks": [],
+    "estimated_cost": {},
+    "observed_composition_cost_usd": null,
+    "acceptance_criteria": [
+      {
+        "id": "ac",
+        "source": "human:ernan",
+        "statement": "x"
+      }
+    ],
+    "acceptance_provenance": "negative test",
+    "validation": [
+      {
+        "check": "schema_version",
+        "detail": "mc-praxis-proposal-v1",
+        "ok": true
+      },
+      {
+        "check": "client_status_not_trusted",
+        "detail": "client claimed 'validated'; MC revalidates everything",
+        "ok": true
+      },
+      {
+        "check": "single_executable_step",
+        "detail": "2 step(s); pilot limit is 1 (typed bindings not implemented)",
+        "ok": false
+      },
+      {
+        "check": "recipe_digest_present",
+        "detail": "sha256:ae4d59fcc92cac11f5e4c919",
+        "ok": true
+      },
+      {
+        "check": "capability_id_format",
+        "detail": "writer.audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "application_known",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_present",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "application_adapter_enabled",
+        "detail": "adapter_enabled=True",
+        "ok": true
+      },
+      {
+        "check": "adapter_registered",
+        "detail": "writer",
+        "ok": true
+      },
+      {
+        "check": "action_exists",
+        "detail": "audit_registered_books",
+        "ok": true
+      },
+      {
+        "check": "action_enabled",
+        "detail": "enabled",
+        "ok": true
+      },
+      {
+        "check": "approval_required_preserved",
+        "detail": "ActionSpec requires explicit confirmation",
+        "ok": true
+      },
+      {
+        "check": "parameters_valid",
+        "detail": "schema satisfied",
+        "ok": true
+      },
+      {
+        "check": "action_semantics_valid",
+        "detail": "adapter accepted parameters",
+        "ok": true
+      },
+      {
+        "check": "acceptance_criteria_present",
+        "detail": "1 criterion(s)",
+        "ok": true
+      },
+      {
+        "check": "acceptance_human_sourced",
+        "detail": "at least one criterion must cite a human decision point",
+        "ok": true
+      },
+      {
+        "check": "acceptance_provenance_present",
+        "detail": "negative test",
+        "ok": true
+      },
+      {
+        "check": "no_placeholders",
+        "detail": "concrete values",
+        "ok": true
+      }
+    ],
+    "preflight": [
+      {
+        "id": "preflight[0].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.383836+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.383842+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[0].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.383849+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[1].runtime_observed",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed runtime from 7 execution(s): min=13.28s, max=60.03s.",
+        "evidence": [
+          "exec-ca81f4df29b24359",
+          "exec-cd8229be956348db",
+          "exec-63c4ff7916ae499b",
+          "exec-9110921bfe3049f2",
+          "exec-7dabd35915934dd9",
+          "exec-42b9faeb4b0b49ab",
+          "exec-1d12971857de43bb"
+        ],
+        "observed_at": "2026-12-04T01:48:46.384269+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[1].runtime_within_timeout",
+        "severity": "info",
+        "capability_id": "writer.audit_registered_books",
+        "message": "Observed maximum 60.03s is below the 180s timeout.",
+        "evidence": [],
+        "observed_at": "2026-12-04T01:48:46.384275+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      },
+      {
+        "id": "preflight[1].historical_timeout_failures",
+        "severity": "warning",
+        "capability_id": "writer.audit_registered_books",
+        "message": "2 prior timeout failure(s); historical configuration may differ from the current environment.",
+        "evidence": [
+          "exec-9110921bfe3049f2 (historical timeout 60.0s)",
+          "exec-7dabd35915934dd9 (historical timeout 60.0s)"
+        ],
+        "observed_at": "2026-12-04T01:48:46.384282+00:00",
+        "environment_ref": {
+          "timeout_seconds": 180,
+          "adapter": "writer"
+        },
+        "remediation": "Review the historical failure before approving a run.",
+        "confidence": "measured",
+        "blocking": false,
+        "advisory": true
+      }
+    ],
+    "execution_config": {},
+    "ownership_kind": "operator",
+    "owner": "",
+    "withdrawn_at": null,
+    "approved_by": null,
+    "approved_at": null,
+    "approval_digest": null,
+    "rejected_by": null,
+    "rejected_at": null,
+    "rejection_reason": "Proposal failed validation",
+    "execution_id": null,
+    "execution_requested_at": null,
+    "created_at": "2026-11-20T15:37:18.697906+00:00",
+    "updated_at": "2026-11-20T15:37:18.697916+00:00"
+  }
+]

@@ -1,0 +1,1129 @@
+{
+  "available": true,
+  "reason": "ok",
+  "contract": "rein-research-records-v1",
+  "items": [
+    {
+      "kind": "research",
+      "id": "discovery-arxiv:2611.32445",
+      "outcome_id": "discovery-arxiv:2611.32445",
+      "research_id": "arxiv:2611.32445",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "NO_CHANGE",
+      "consumer": "books_and_stephanie",
+      "hypothesis": "Not established.",
+      "reason": "",
+      "observed_at": "2026-11-30T11:58:36.171989+00:00",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {
+        "stephanie": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        }
+      },
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "defer; no change is recommended by the recorded evidence",
+      "discovery_state": "previously_assessed",
+      "line": 8
+    },
+    {
+      "kind": "research",
+      "id": "discovery-arxiv:2611.37375",
+      "outcome_id": "discovery-arxiv:2611.37375",
+      "research_id": "arxiv:2611.37375",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "NO_CHANGE",
+      "consumer": "books_and_stephanie",
+      "hypothesis": "Not established.",
+      "reason": "",
+      "observed_at": "2026-11-30T11:58:36.170905+00:00",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {
+        "stephanie": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        }
+      },
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "defer; no change is recommended by the recorded evidence",
+      "discovery_state": "previously_assessed",
+      "line": 7
+    },
+    {
+      "kind": "research",
+      "id": "discovery-arxiv:2611.36048",
+      "outcome_id": "discovery-arxiv:2611.36048",
+      "research_id": "arxiv:2611.36048",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "NO_CHANGE",
+      "consumer": "books_and_stephanie",
+      "hypothesis": "Not established.",
+      "reason": "",
+      "observed_at": "2026-11-30T11:58:36.169837+00:00",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {
+        "stephanie": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        }
+      },
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "defer; no change is recommended by the recorded evidence",
+      "discovery_state": "previously_assessed",
+      "line": 6
+    },
+    {
+      "kind": "research",
+      "id": "discovery-arxiv:2611.37359",
+      "outcome_id": "discovery-arxiv:2611.37359",
+      "research_id": "arxiv:2611.37359",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "NO_CHANGE",
+      "consumer": "books_and_stephanie",
+      "hypothesis": "Not established.",
+      "reason": "",
+      "observed_at": "2026-11-30T11:58:36.168622+00:00",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {
+        "stephanie": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        }
+      },
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "defer; no change is recommended by the recorded evidence",
+      "discovery_state": "previously_assessed",
+      "line": 5
+    },
+    {
+      "kind": "research",
+      "id": "discovery-arxiv:2611.35786",
+      "outcome_id": "discovery-arxiv:2611.35786",
+      "research_id": "arxiv:2611.35786",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "NO_CHANGE",
+      "consumer": "books_and_stephanie",
+      "hypothesis": "GUI-JEV reports grounded action selection that avoids explicit reasoning latency.",
+      "reason": "",
+      "observed_at": "2026-11-30T11:58:36.167318+00:00",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {
+        "stephanie": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        }
+      },
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "defer; no change is recommended by the recorded evidence",
+      "discovery_state": "previously_assessed",
+      "line": 4
+    },
+    {
+      "kind": "research",
+      "id": "discovery-arxiv:2611.32660",
+      "outcome_id": "discovery-arxiv:2611.32660",
+      "research_id": "arxiv:2611.32660",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "PENDING_ASSESSMENT",
+      "consumer": "books_and_stephanie",
+      "hypothesis": "Bathys describes deep search agents trained with verifiable question synthesis, post-training and online RL.",
+      "reason": "",
+      "observed_at": "2026-11-30T11:58:36.165214+00:00",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {
+        "stephanie": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        }
+      },
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "investigate as a bounded experiment or defer with a recorded reason",
+      "discovery_state": "investigation_required",
+      "line": 3
+    },
+    {
+      "kind": "research",
+      "id": "discovery-arxiv:2611.36935",
+      "outcome_id": "discovery-arxiv:2611.36935",
+      "research_id": "arxiv:2611.36935",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "PENDING_ASSESSMENT",
+      "consumer": "books_and_stephanie",
+      "hypothesis": "G-Skill proposes persistent task-specific state-transition graphs as the representation of accumulated skill experience, rather than standalone skills.",
+      "reason": "",
+      "observed_at": "2026-11-30T11:58:36.163158+00:00",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {
+        "stephanie": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        }
+      },
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "investigate as a bounded experiment or defer with a recorded reason",
+      "discovery_state": "investigation_required",
+      "line": 2
+    },
+    {
+      "kind": "research",
+      "id": "W2-C08-real-001",
+      "outcome_id": "W2-C08-real-001",
+      "research_id": "arxiv:2611.35707v1",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "REGRESSION",
+      "consumer": "stephanie",
+      "hypothesis": "Existing AI-memory integration improves repeated-task reuse; a reflective lesson reduces stale reuse.",
+      "reason": "At least one memory arm was at least 2 tasks worse than A overall.",
+      "observed_at": "2026-11-30T11:58:36.16015+00:00",
+      "experiment": {
+        "workflow_id": "W2-C07-real-001",
+        "arms": [
+          "A",
+          "B",
+          "D"
+        ],
+        "model": "qwen2.5:1.5b",
+        "tasks": 20,
+        "arm_c_status": "BLOCKED"
+      },
+      "actual_results": {
+        "A": {
+          "success": 15,
+          "total": 20,
+          "cost_usd": 0.0,
+          "regression_rate": 0.0
+        },
+        "B": {
+          "success": 9,
+          "total": 20,
+          "cost_usd": 0.0,
+          "regression_rate": 0.4
+        },
+        "D": {
+          "success": 11,
+          "total": 20,
+          "cost_usd": 0.0,
+          "regression_rate": 0.3333
+        }
+      },
+      "limitations": [
+        "Synthetic deployment-triage tasks; not a TIMA reproduction.",
+        "Single local model, one run, temperature 0.",
+        "Arm C is blocked, not simulated.",
+        "Recall returned mostly irrelevant items; this is an integration-quality finding, not evidence that memory cannot help.",
+        "Builder-measured only; independent verification is blocked."
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none; negative result retained",
+      "opportunity_id": "W2-C07-real-001",
+      "proposal_id": "W2-C07-real-001",
+      "recommended_disposition": "reject or defer; preserve the negative result",
+      "discovery_state": "rejected_or_deferred",
+      "line": 1
+    },
+    {
+      "kind": "research",
+      "id": "W2-C10Q-cal-001",
+      "outcome_id": "W2-C10Q-cal-001",
+      "research_id": "memory-benchmark-qualification",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "BENEFIT_DEMONSTRATED_IN_PILOT",
+      "consumer": "stephanie",
+      "hypothesis": "Randomised-identity tasks discriminate memory use: existing recall beats no-memory by >=20pp with A<=60%",
+      "reason": "Calibration only (A/B); benchmark qualified: A 20%<=60% and separation 30pp>=20pp. NOT a memory-mechanism benefit claim; C/E/F arms deferred to post-qualification experiment.",
+      "observed_at": "2026-11-30",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {},
+      "limitations": [
+        "12-task dev cohort; single run, uncontrolled sampling",
+        "Heldout frozen unrun (correct per protocol)",
+        "Builder-measured; independent verification blocked"
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none; benchmark qualification only",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "assess adoption through a separate approval; pilot benefit is not production adoption",
+      "discovery_state": "previously_assessed",
+      "line": 14
+    },
+    {
+      "kind": "research",
+      "id": "W2-C10Q-R1-oracle",
+      "outcome_id": "W2-C10Q-R1-oracle",
+      "research_id": "memory-benchmark-qualification",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "BENEFIT_DEMONSTRATED_IN_PILOT",
+      "consumer": "stephanie",
+      "hypothesis": "Oracle-selected relevant valid memory beats no-memory and existing recall on memory-dependent tasks",
+      "reason": "C 12/12 (100%) vs A 4/12; fixes all B failures incl. recall misses (q02,q03,q06) and shared failures; abstention 2/2 with correctly empty oracle",
+      "observed_at": "2026-11-30",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {},
+      "limitations": [
+        "12-task dev cohort, single run, uncontrolled sampling",
+        "Oracle memory contains the answer by design for exact recall (allowed per commission)",
+        "Independent verification blocked"
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none; benchmark qualified, no mechanism adopted",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "assess adoption through a separate approval; pilot benefit is not production adoption",
+      "discovery_state": "previously_assessed",
+      "line": 15
+    },
+    {
+      "kind": "research",
+      "id": "W2-C10-real-001",
+      "outcome_id": "W2-C10-real-001",
+      "research_id": "memory-utility-interaction",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "NO_BENEFIT",
+      "consumer": "stephanie",
+      "hypothesis": "Correct memory helps; stale harms; admission gate recovers; capable model changes pollution picture",
+      "reason": "Best +1 at A 19/20 ceiling (C/E EQUIVALENT); F mixed; E stale-filter works; gate cache weakness replicates on heldout",
+      "observed_at": "2026-11-30",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {},
+      "limitations": [
+        "A 19/20 ceiling: benchmark failed its non-ceiling aim; requirements leak via naming + strong priors",
+        "Heldout 6/6 ceiling except F h04 (replicates gate weakness — informative, not scoring)",
+        "Single run, provider-default sampling, no run-to-run variation",
+        "Gate weakness systematic on cache-lexical scenarios",
+        "Arm C is an oracle control, not a TIMA reproduction"
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none; pending adoption decision",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "reject or defer; preserve the negative result",
+      "discovery_state": "rejected_or_deferred",
+      "line": 13
+    },
+    {
+      "kind": "research",
+      "id": "W2-C09-real-001",
+      "outcome_id": "W2-C09-real-001",
+      "research_id": "arxiv:2611.35707v1",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "BENEFIT_DEMONSTRATED_IN_PILOT",
+      "consumer": "stephanie",
+      "hypothesis": "Correctly selected memory helps; irrelevant pollutes; stale regresses; selective admission recovers baseline",
+      "reason": "F(20)>=A(19) and B(18)<A per frozen C09 rule; marginal at ceiling (A 19/20); E stale regression -4; D no pollution effect with capable model",
+      "observed_at": "2026-11-30",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {
+        "A": {
+          "success": 19,
+          "total": 20,
+          "cost_usd": null,
+          "regression_rate": null
+        },
+        "B": {
+          "success": 18,
+          "total": 20,
+          "cost_usd": null,
+          "regression_rate": null
+        },
+        "C": {
+          "success": 20,
+          "total": 20,
+          "cost_usd": null,
+          "regression_rate": null
+        },
+        "D": {
+          "success": 19,
+          "total": 20,
+          "cost_usd": null,
+          "regression_rate": null
+        },
+        "E": {
+          "success": 15,
+          "total": 20,
+          "cost_usd": null,
+          "regression_rate": null
+        },
+        "F": {
+          "success": 20,
+          "total": 20,
+          "cost_usd": null,
+          "regression_rate": null
+        }
+      },
+      "limitations": [
+        "A at 19/20 ceiling: C/F +1 cannot establish large benefit",
+        "Heldout all-6/6 ceiling: consistent but uninformative",
+        "Single run, provider temperature uncontrolled, run-to-run variation unmeasured",
+        "Arm C TIMA reproduction still blocked, not simulated",
+        "Gate admitted 2 stale items (model overrode); gate alone imperfect"
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none; pending adoption decision",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "assess adoption through a separate approval; pilot benefit is not production adoption",
+      "discovery_state": "previously_assessed",
+      "line": 10
+    },
+    {
+      "kind": "research",
+      "id": "RET-EVAL-C08-001",
+      "outcome_id": "RET-EVAL-C08-001",
+      "research_id": "W1-RET-001 / W1-RET-002",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "REGRESSION",
+      "consumer": "improve",
+      "hypothesis": "Purpose-aware retrieval generalises across books and purposes.",
+      "reason": "Frozen evaluation verdict: REGRESSION",
+      "observed_at": "2026-11-30",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {
+        "by_partition": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        },
+        "by_purpose": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        },
+        "c_vs_a": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        },
+        "overall": {
+          "success": null,
+          "total": null,
+          "cost_usd": null,
+          "regression_rate": null
+        }
+      },
+      "limitations": [
+        "Builder-labelled targets from section headings; not independent ground truth.",
+        "W1-RET-001 and W1-RET-002 are development cases and are not included as independent evidence.",
+        "pgvector + mxbai evaluation, not the default Soma retriever; no production default changed.",
+        "Single embedding model and one run; no confidence intervals."
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none; default retrieval unchanged",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "reject or defer; preserve the negative result",
+      "discovery_state": "rejected_or_deferred",
+      "line": 9
+    },
+    {
+      "kind": "research",
+      "id": "DISC-C09-B",
+      "outcome_id": "DISC-C09-B",
+      "research_id": "next-frontier:DISC-C09-B",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "PENDING_ASSESSMENT",
+      "consumer": "books_and_stephanie",
+      "hypothesis": "Operator-triggered Next frontier run admits relevant research without manual IDs",
+      "reason": "Repeatability run admitted; new paper IDs pending assessment; overlapping C08 set re-admitted",
+      "observed_at": "2026-11-30",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {},
+      "limitations": [
+        "abstract-level only",
+        "no independent review"
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "investigate as a bounded experiment or defer with a recorded reason",
+      "discovery_state": "newly_discovered",
+      "line": 12
+    },
+    {
+      "kind": "research",
+      "id": "DISC-C09-A",
+      "outcome_id": "DISC-C09-A",
+      "research_id": "next-frontier:DISC-C09-A",
+      "contract": "rein-c08.research-outcome.v1",
+      "disposition": "PENDING_ASSESSMENT",
+      "consumer": "books_and_stephanie",
+      "hypothesis": "Operator-triggered Next frontier run admits relevant research without manual IDs",
+      "reason": "Repeatability run admitted; new paper IDs pending assessment; overlapping C08 set re-admitted",
+      "observed_at": "2026-11-30",
+      "experiment": {
+        "workflow_id": "",
+        "arms": [],
+        "model": "",
+        "tasks": null,
+        "arm_c_status": ""
+      },
+      "actual_results": {},
+      "limitations": [
+        "abstract-level only",
+        "no independent review"
+      ],
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "adoption": "none",
+      "opportunity_id": "",
+      "proposal_id": "",
+      "recommended_disposition": "investigate as a bounded experiment or defer with a recorded reason",
+      "discovery_state": "newly_discovered",
+      "line": 11
+    }
+  ],
+  "discoveries": [
+    {
+      "kind": "discovery",
+      "id": "discovery-arxiv:2611.32445",
+      "discovery_id": "discovery-arxiv:2611.32445",
+      "source": "arxiv:2611.32445",
+      "title": "arxiv:2611.32445 - title not recorded",
+      "hypothesis": "Not established.",
+      "consumer": "books_and_stephanie",
+      "project_applicability": {
+        "books": [
+          {
+            "book_id": "",
+            "chapter": "",
+            "potential_action": "NO_CHANGE",
+            "knowledge_delta": "Not established.",
+            "section": ""
+          }
+        ],
+        "stephanie": {
+          "target": "",
+          "capability": "",
+          "classification": "no_change",
+          "next_action": "NO_CHANGE",
+          "smallest_falsifiable_experiment": "",
+          "uncertainty": []
+        },
+        "consumer": "books_and_stephanie"
+      },
+      "evidence_level": "book/abstract assessment",
+      "assessment_status": "NO_CHANGE",
+      "disposition": "NO_CHANGE",
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "experiment_proposal_refs": {
+        "opportunity_id": "",
+        "proposal_id": "",
+        "workflow_id": ""
+      },
+      "recommended_disposition": "defer; no change is recommended by the recorded evidence",
+      "discovery_state": "previously_assessed",
+      "adoption": "none",
+      "observed_at": "2026-11-30T11:58:36.171989+00:00",
+      "reason": "",
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "line": 8
+    },
+    {
+      "kind": "discovery",
+      "id": "discovery-arxiv:2611.37375",
+      "discovery_id": "discovery-arxiv:2611.37375",
+      "source": "arxiv:2611.37375",
+      "title": "arxiv:2611.37375 - title not recorded",
+      "hypothesis": "Not established.",
+      "consumer": "books_and_stephanie",
+      "project_applicability": {
+        "books": [
+          {
+            "book_id": "",
+            "chapter": "",
+            "potential_action": "NO_CHANGE",
+            "knowledge_delta": "Not established.",
+            "section": ""
+          }
+        ],
+        "stephanie": {
+          "target": "",
+          "capability": "",
+          "classification": "no_change",
+          "next_action": "NO_CHANGE",
+          "smallest_falsifiable_experiment": "",
+          "uncertainty": []
+        },
+        "consumer": "books_and_stephanie"
+      },
+      "evidence_level": "book/abstract assessment",
+      "assessment_status": "NO_CHANGE",
+      "disposition": "NO_CHANGE",
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "experiment_proposal_refs": {
+        "opportunity_id": "",
+        "proposal_id": "",
+        "workflow_id": ""
+      },
+      "recommended_disposition": "defer; no change is recommended by the recorded evidence",
+      "discovery_state": "previously_assessed",
+      "adoption": "none",
+      "observed_at": "2026-11-30T11:58:36.170905+00:00",
+      "reason": "",
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "line": 7
+    },
+    {
+      "kind": "discovery",
+      "id": "discovery-arxiv:2611.36048",
+      "discovery_id": "discovery-arxiv:2611.36048",
+      "source": "arxiv:2611.36048",
+      "title": "arxiv:2611.36048 - title not recorded",
+      "hypothesis": "Not established.",
+      "consumer": "books_and_stephanie",
+      "project_applicability": {
+        "books": [
+          {
+            "book_id": "",
+            "chapter": "",
+            "potential_action": "NO_CHANGE",
+            "knowledge_delta": "Not established.",
+            "section": ""
+          }
+        ],
+        "stephanie": {
+          "target": "",
+          "capability": "",
+          "classification": "no_change",
+          "next_action": "NO_CHANGE",
+          "smallest_falsifiable_experiment": "",
+          "uncertainty": []
+        },
+        "consumer": "books_and_stephanie"
+      },
+      "evidence_level": "book/abstract assessment",
+      "assessment_status": "NO_CHANGE",
+      "disposition": "NO_CHANGE",
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "experiment_proposal_refs": {
+        "opportunity_id": "",
+        "proposal_id": "",
+        "workflow_id": ""
+      },
+      "recommended_disposition": "defer; no change is recommended by the recorded evidence",
+      "discovery_state": "previously_assessed",
+      "adoption": "none",
+      "observed_at": "2026-11-30T11:58:36.169837+00:00",
+      "reason": "",
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "line": 6
+    },
+    {
+      "kind": "discovery",
+      "id": "discovery-arxiv:2611.37359",
+      "discovery_id": "discovery-arxiv:2611.37359",
+      "source": "arxiv:2611.37359",
+      "title": "arxiv:2611.37359 - title not recorded",
+      "hypothesis": "Not established.",
+      "consumer": "books_and_stephanie",
+      "project_applicability": {
+        "books": [
+          {
+            "book_id": "",
+            "chapter": "",
+            "potential_action": "NO_CHANGE",
+            "knowledge_delta": "Not established.",
+            "section": ""
+          }
+        ],
+        "stephanie": {
+          "target": "",
+          "capability": "",
+          "classification": "no_change",
+          "next_action": "NO_CHANGE",
+          "smallest_falsifiable_experiment": "",
+          "uncertainty": []
+        },
+        "consumer": "books_and_stephanie"
+      },
+      "evidence_level": "book/abstract assessment",
+      "assessment_status": "NO_CHANGE",
+      "disposition": "NO_CHANGE",
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "experiment_proposal_refs": {
+        "opportunity_id": "",
+        "proposal_id": "",
+        "workflow_id": ""
+      },
+      "recommended_disposition": "defer; no change is recommended by the recorded evidence",
+      "discovery_state": "previously_assessed",
+      "adoption": "none",
+      "observed_at": "2026-11-30T11:58:36.168622+00:00",
+      "reason": "",
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "line": 5
+    },
+    {
+      "kind": "discovery",
+      "id": "discovery-arxiv:2611.35786",
+      "discovery_id": "discovery-arxiv:2611.35786",
+      "source": "arxiv:2611.35786",
+      "title": "GUI-JEV reports grounded action selection that avoids explicit reasoning latency.",
+      "hypothesis": "GUI-JEV reports grounded action selection that avoids explicit reasoning latency.",
+      "consumer": "books_and_stephanie",
+      "project_applicability": {
+        "books": [
+          {
+            "book_id": "harness",
+            "chapter": "13-chapter",
+            "potential_action": "INSUFFICIENT_EVIDENCE",
+            "knowledge_delta": "GUI-JEV reports grounded action selection that avoids explicit reasoning latency.",
+            "section": "Plans, Workflows, and the Agent Loop"
+          }
+        ],
+        "stephanie": {
+          "target": "Not a current target priority.",
+          "capability": "GUI action selection",
+          "classification": "no_change",
+          "next_action": "NO_CHANGE",
+          "smallest_falsifiable_experiment": "",
+          "uncertainty": [
+            "outside current Books and Stephanie targets",
+            "abstract-level evidence"
+          ]
+        },
+        "consumer": "books_and_stephanie"
+      },
+      "evidence_level": "book/abstract assessment",
+      "assessment_status": "NO_CHANGE",
+      "disposition": "NO_CHANGE",
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "experiment_proposal_refs": {
+        "opportunity_id": "",
+        "proposal_id": "",
+        "workflow_id": ""
+      },
+      "recommended_disposition": "defer; no change is recommended by the recorded evidence",
+      "discovery_state": "previously_assessed",
+      "adoption": "none",
+      "observed_at": "2026-11-30T11:58:36.167318+00:00",
+      "reason": "",
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "line": 4
+    },
+    {
+      "kind": "discovery",
+      "id": "discovery-arxiv:2611.32660",
+      "discovery_id": "discovery-arxiv:2611.32660",
+      "source": "arxiv:2611.32660",
+      "title": "Bathys describes deep search agents trained with verifiable question synthesis, post-training and online RL.",
+      "hypothesis": "Bathys describes deep search agents trained with verifiable question synthesis, post-training and online RL.",
+      "consumer": "books_and_stephanie",
+      "project_applicability": {
+        "books": [
+          {
+            "book_id": "retrieval",
+            "chapter": "18-chapter",
+            "potential_action": "EXPERIMENT_OPPORTUNITY",
+            "knowledge_delta": "Bathys describes deep search agents trained with verifiable question synthesis, post-training and online RL.",
+            "section": "Decomposition and Multi-Hop Retrieval"
+          }
+        ],
+        "stephanie": {
+          "target": "Reliable research acquisition across sources.",
+          "capability": "research retrieval and deep search",
+          "classification": "optimisation_opportunity",
+          "next_action": "PENDING_ASSESSMENT_ONLY",
+          "smallest_falsifiable_experiment": "Bounded multi-hop query set; compare current retrieval decomposition vs a learned stopping policy; measure supported-chain success and cost.",
+          "uncertainty": [
+            "training claims not reproduced",
+            "abstract-level evidence",
+            "compute requirements unknown"
+          ]
+        },
+        "consumer": "books_and_stephanie"
+      },
+      "evidence_level": "book/abstract assessment",
+      "assessment_status": "PENDING_ASSESSMENT",
+      "disposition": "PENDING_ASSESSMENT",
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "experiment_proposal_refs": {
+        "opportunity_id": "",
+        "proposal_id": "",
+        "workflow_id": ""
+      },
+      "recommended_disposition": "investigate as a bounded experiment or defer with a recorded reason",
+      "discovery_state": "investigation_required",
+      "adoption": "none",
+      "observed_at": "2026-11-30T11:58:36.165214+00:00",
+      "reason": "",
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "line": 3
+    },
+    {
+      "kind": "discovery",
+      "id": "discovery-arxiv:2611.36935",
+      "discovery_id": "discovery-arxiv:2611.36935",
+      "source": "arxiv:2611.36935",
+      "title": "G-Skill proposes persistent task-specific state-transition graphs as the representation of accumulated skill experience, rather than standalone skills.",
+      "hypothesis": "G-Skill proposes persistent task-specific state-transition graphs as the representation of accumulated skill experience, rather than standalone skills.",
+      "consumer": "books_and_stephanie",
+      "project_applicability": {
+        "books": [
+          {
+            "book_id": "memory",
+            "chapter": "16-chapter",
+            "potential_action": "INVESTIGATE_AS_EXPERIMENT",
+            "knowledge_delta": "G-Skill proposes persistent task-specific state-transition graphs as the representation of accumulated skill experience, rather than standalone skills.",
+            "section": "From useful memory to reusable method"
+          },
+          {
+            "book_id": "harness",
+            "chapter": "21-chapter",
+            "potential_action": "INVESTIGATE",
+            "knowledge_delta": "G-Skill's state-transition graphs are a concrete skill representation that could inform the chapter's skills category.",
+            "section": "Experience: Traces, Outcomes, Skills, and Cases"
+          }
+        ],
+        "stephanie": {
+          "target": "Reusable learned capabilities with evidence status.",
+          "capability": "skill acquisition and experience-driven reuse",
+          "classification": "integration_gap_then_capability_gap",
+          "next_action": "PENDING_ASSESSMENT_ONLY",
+          "smallest_falsifiable_experiment": "Bounded repeated-task comparison of current MemoryTool vs an AI-memory-backed graph skill note; no model training.",
+          "uncertainty": [
+            "abstract-level evidence",
+            "graph representation may not transfer to Stephanie's tasks",
+            "no independent verification"
+          ]
+        },
+        "consumer": "books_and_stephanie"
+      },
+      "evidence_level": "book/abstract assessment",
+      "assessment_status": "PENDING_ASSESSMENT",
+      "disposition": "PENDING_ASSESSMENT",
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "experiment_proposal_refs": {
+        "opportunity_id": "",
+        "proposal_id": "",
+        "workflow_id": ""
+      },
+      "recommended_disposition": "investigate as a bounded experiment or defer with a recorded reason",
+      "discovery_state": "investigation_required",
+      "adoption": "none",
+      "observed_at": "2026-11-30T11:58:36.163158+00:00",
+      "reason": "",
+      "limitations": [
+        "Assessment only; no experiment executed."
+      ],
+      "line": 2
+    },
+    {
+      "kind": "discovery",
+      "id": "DISC-C09-B",
+      "discovery_id": "DISC-C09-B",
+      "source": "next-frontier:DISC-C09-B",
+      "title": "Operator-triggered Next frontier run admits relevant research without manual IDs",
+      "hypothesis": "Operator-triggered Next frontier run admits relevant research without manual IDs",
+      "consumer": "books_and_stephanie",
+      "project_applicability": {
+        "books": [],
+        "stephanie": {},
+        "consumer": "books_and_stephanie"
+      },
+      "evidence_level": "abstract-level assessment",
+      "assessment_status": "PENDING_ASSESSMENT",
+      "disposition": "PENDING_ASSESSMENT",
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "experiment_proposal_refs": {
+        "opportunity_id": "",
+        "proposal_id": "",
+        "workflow_id": ""
+      },
+      "recommended_disposition": "investigate as a bounded experiment or defer with a recorded reason",
+      "discovery_state": "newly_discovered",
+      "adoption": "none",
+      "observed_at": "2026-11-30",
+      "reason": "Repeatability run admitted; new paper IDs pending assessment; overlapping C08 set re-admitted",
+      "limitations": [
+        "abstract-level only",
+        "no independent review"
+      ],
+      "line": 12
+    },
+    {
+      "kind": "discovery",
+      "id": "DISC-C09-A",
+      "discovery_id": "DISC-C09-A",
+      "source": "next-frontier:DISC-C09-A",
+      "title": "Operator-triggered Next frontier run admits relevant research without manual IDs",
+      "hypothesis": "Operator-triggered Next frontier run admits relevant research without manual IDs",
+      "consumer": "books_and_stephanie",
+      "project_applicability": {
+        "books": [],
+        "stephanie": {},
+        "consumer": "books_and_stephanie"
+      },
+      "evidence_level": "abstract-level assessment",
+      "assessment_status": "PENDING_ASSESSMENT",
+      "disposition": "PENDING_ASSESSMENT",
+      "independent_verification": {
+        "required": true,
+        "status": "blocked"
+      },
+      "experiment_proposal_refs": {
+        "opportunity_id": "",
+        "proposal_id": "",
+        "workflow_id": ""
+      },
+      "recommended_disposition": "investigate as a bounded experiment or defer with a recorded reason",
+      "discovery_state": "newly_discovered",
+      "adoption": "none",
+      "observed_at": "2026-11-30",
+      "reason": "Repeatability run admitted; new paper IDs pending assessment; overlapping C08 set re-admitted",
+      "limitations": [
+        "abstract-level only",
+        "no independent review"
+      ],
+      "line": 11
+    }
+  ],
+  "total": 15,
+  "discovery_total": 9,
+  "counts": {
+    "outcomes": 15,
+    "discoveries": 9,
+    "dispositions": {
+      "BENEFIT_DEMONSTRATED_IN_PILOT": 3,
+      "NO_BENEFIT": 1,
+      "NO_CHANGE": 5,
+      "PENDING_ASSESSMENT": 4,
+      "REGRESSION": 2
+    },
+    "discovery_states": {
+      "investigation_required": 2,
+      "newly_discovered": 2,
+      "previously_assessed": 5
+    },
+    "with_independent_verification_blocked": 15
+  },
+  "source": {
+    "file": "C:\\Projects\\next\\research\\outcomes\\research-outcomes.jsonl",
+    "format": "JSONL",
+    "line_count": 15,
+    "discovery_line_count": 9
+  },
+  "limitations": [
+    "These are actual research outcome rows. Nine of them carry individual discovery ids (seven `discovery-arxiv:*` and two `DISC-C09-*`); those exact rows are exposed as discoveries. No discovery is manufactured from an aggregate count.",
+    "Negative dispositions (REGRESSION, NO_BENEFIT, NO_CHANGE) are retained exactly; they are not converted into repair tasks.",
+    "The discovery rows carry the assessment status the campaign recorded; existence of a discovery row is not an independent assessment."
+  ]
+}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, apiPath, ApiError, errorMessage } from "../../api/client";
+import { classifySubmissionOutcome } from "./submissionOutcome";
 import { useApi } from "../../api/useApi";
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader, Section, Tag } from "../../components/ui";
 
@@ -12,7 +13,7 @@ type Episode = { id: string; title: string; project_key: string; status: string 
 type Objective = { id: string; episode_id: string; text: string; authority: string; status: string; version: number };
 type WorkResult = { request_id: string; status: string; output?: unknown; strategy_execution?: Record<string, any>; message?: string; execution?: Record<string, any> };
 
-const TABS = ["Overview", "Strategies", "Execute", "Executions", "Decisions", "Experiments"] as const;
+const TABS = ["Overview", "Project Understanding", "Strategies", "Execute", "Executions", "Decisions", "Experiments"] as const;
 type Tab = (typeof TABS)[number];
 
 function display(value: unknown): string {
@@ -49,6 +50,7 @@ export function HarnessPage({ projectKey }: { projectKey?: string } = {}) {
   const scopedProjectKey = projectKey ?? search.get("project_key") ?? undefined;
   const tab = (TABS.find((candidate) => candidate.toLowerCase() === (search.get("tab") ?? "overview").toLowerCase()) ?? "Overview") as Tab;
   const catalogue = useApi<Catalogue>("/api/harness/catalogue");
+  const projectUnderstanding = useApi<Record<string, any>>("/api/harness/project-understanding");
   const executionPath = apiPath("/api/harness/executions", { project_key: scopedProjectKey, limit: 100 });
   const executions = useApi<ExecutionsData>(executionPath, { pollMs: 5000 });
   const ledgerAvailable = executions.data?.coverage?.ledger?.available !== false;
@@ -135,8 +137,50 @@ export function HarnessPage({ projectKey }: { projectKey?: string } = {}) {
       setLaunchResult(response.worker_result); setSubmissionId(""); executions.reload();
     } catch (caught) {
       setLaunchError(errorMessage(caught)); executions.reload();
-      if (!(caught instanceof ApiError) || caught.status === 0 || caught.status >= 500 || caught.status === 409) setSubmissionInDoubt(true);
-      else setSubmissionId("");
+      const code = caught instanceof ApiError ? caught.code : "";
+      const disposition = classifySubmissionOutcome(caught instanceof ApiError ? caught.status : null, code);
+      if (disposition === "known_rejection") {
+        // The server rejects the request before Worker dispatch. Keep the
+        // distinction visible and allow the author to correct the gate.
+        setSubmissionInDoubt(false);
+        setSubmissionId("");
+      } else if (disposition === "inspect_duplicate") {
+        // A duplicate is not a second dispatch. Inspect the existing envelope
+        // against Worker execution/job evidence before deciding whether a new
+        // submission can be made.
+        const detail = caught instanceof ApiError && caught.detail && typeof caught.detail === "object"
+          ? caught.detail as Record<string, unknown> : {};
+        const envelopeId = typeof detail.envelope_id === "string" ? detail.envelope_id : "";
+        setSubmissionInDoubt(true);
+        if (envelopeId) {
+          try {
+            const [executionDoc, jobsDoc] = await Promise.all([
+              api.get<{ executions: Array<Record<string, any>> }>("/api/harness/executions?limit=100"),
+              api.get<{ jobs: Array<Record<string, any>> }>("/api/harness/jobs"),
+            ]);
+            const existing = (executionDoc.executions ?? []).find((row) =>
+              row.mission_correlation?.status === "verified"
+              && row.mission_correlation?.envelope_id === envelopeId);
+            const active = (jobsDoc.jobs ?? []).some((row) => row.operation_id === envelopeId);
+            if (existing) {
+              setLaunchResult(existing as WorkResult);
+              setLaunchError("Duplicate submission inspected: the existing Worker result is shown below. Review it before starting a new submission.");
+              setSubmissionId("");
+              setSubmissionInDoubt(false);
+            } else if (active) {
+              setLaunchError("Duplicate submission inspected: a Worker job is still active. Wait for its result before retrying.");
+            } else {
+              setLaunchError("Duplicate submission inspected, but no matching execution or active job is visible. The outcome remains unresolved; reconcile Worker evidence before retrying.");
+            }
+          } catch {
+            setLaunchError("Duplicate submission found. Mission could not inspect Worker evidence; reconcile the existing submission before retrying.");
+          }
+        } else {
+          setLaunchError("Duplicate submission found without an envelope identity. Reconcile the existing submission before retrying.");
+        }
+      } else {
+        setSubmissionInDoubt(true);
+      }
     }
     finally { setLaunching(false); }
   }
@@ -154,6 +198,23 @@ export function HarnessPage({ projectKey }: { projectKey?: string } = {}) {
       <Section title="Current Worker jobs" description="Read-only Worker job state. This integration does not imply cancellation or remote inference termination.">{activeJobs.error ? <InlineError message={activeJobs.error.message} /> : activeJobs.data?.jobs.length ? <pre className="harness-output">{display(activeJobs.data.jobs)}</pre> : activeJobs.data ? <p>No active jobs observed.</p> : <p>Job state unavailable.</p>}</Section>
       <Section title="Known limits"><ul><li>Strategy catalogue availability is not qualification.</li><li>Worker execution completion, independent Work Outcome evaluation, objective achievement and acceptance remain distinct.</li><li>Provider inference, token-cap enforcement, billed cost and remote termination may be unknown.</li><li>History only covers the Worker ledger read window; unavailable ledger data is not zero.</li></ul></Section>
     </> : null}
+    {tab === "Project Understanding" ? <Section title="Project understanding" description="Read-only Mission evidence separates confirmed owner intent from descriptive metadata and observed state. For the Harness book, project kind constrains this stage to candidate artifacts; live execution requires separate authorization.">
+      {projectUnderstanding.data ? <>
+        <div className="card-grid">{(projectUnderstanding.data.profiles ?? []).map((profile: Record<string, any>) => <article className="harness-decision" key={profile.project_id}>
+          <h3>{profile.identity?.name ?? profile.project_id} <Tag>{profile.identity?.kind ?? profile.state}</Tag></h3>
+          <dl><div><dt>Purpose</dt><dd>{profile.intent?.status === "confirmed" ? profile.intent.purpose : "Unknown: no confirmed owner charter"}</dd></div>
+            {profile.identity?.kind === "book" && profile.intent?.status === "confirmed" ? <div><dt>Purpose authority</dt><dd>{profile.intent.authority} · revision {profile.intent.revision} · source {profile.intent.source}</dd></div> : null}
+            <div><dt>Metadata</dt><dd>{profile.unconfirmed_metadata?.description ?? "No project metadata"} · not authoritative intent</dd></div>
+            <div><dt>Repositories</dt><dd>{(profile.observations?.repositories ?? []).map((repo: Record<string, any>) => `${repo.name}: ${repo.head ?? "head unknown"}${repo.dirty === true ? " · dirty" : repo.dirty === false ? " · clean" : " · cleanliness unknown"}`).join("; ") || "No repository evidence"}</dd></div>
+            <div><dt>Allowed effect</dt><dd>{(profile.decision?.allowed_effects ?? []).join(", ") || "None"}; canonical mutation {profile.decision?.canonical_source_mutation ? "allowed" : "blocked"}</dd></div>
+          </dl>
+        </article>)}</div>
+        <article className="harness-decision"><h3>Book cultivation gate <Tag>{projectUnderstanding.data.cultivation_gate?.status ?? "unknown"}</Tag></h3>
+          <p>Permitted effect: {projectUnderstanding.data.cultivation_gate?.permitted_effect ?? "none"}. Live execution: {projectUnderstanding.data.cultivation_gate?.live_execution ?? "unknown"}.</p>
+          <p>Authoritative book purpose: {projectUnderstanding.data.cultivation_gate?.intent_authoritative ? "confirmed" : "not confirmed"}.</p>
+        </article>
+      </> : <EmptyState title="Project understanding unavailable" description={projectUnderstanding.error?.message ?? "Mission has not returned project evidence."} />}
+    </Section> : null}
     {tab === "Strategies" ? <Section title="Worker strategy catalogue" description="Behavior and invocation bounds are returned by Worker. Qualification is not inferred from listing.">{catalogue.data ? <StrategyCards strategies={catalogue.data.strategies} executions={rows} /> : null}</Section> : null}
     {tab === "Execute" ? <Section title="Authorize a bounded Work Outcome task" description="Select an existing episode objective. Mission records an explicit Work Envelope before dispatch; Worker executes the selected versioned strategy. No code, filesystem, network, or external tools are attached.">
       {episodes.loading ? <LoadingBlock label="Loading Work Outcome episodes" compact /> : null}{episodes.error ? <InlineError message={episodes.error.message} /> : null}

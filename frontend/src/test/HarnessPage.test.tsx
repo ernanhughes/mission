@@ -1,3 +1,4 @@
+// @vitest-long: browser-level submit and ledger-reconciliation flows.
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -14,9 +15,21 @@ const strategyRows = ["direct.v1", "structured.v1", "corrective.v1", "adaptive.v
 const episodes = [{ id: "ep:synthetic:1", title: "Synthetic bounded task", project_key: "synthetic", status: "established" }];
 const catalogue = { schema_version: "mission.harness-catalogue.v1", worker: { reachable: true, status: "ok", version: "test", base_url: "http://127.0.0.1:7317" }, strategies: strategyRows, models: [{ id: "local-free", model: "local-model", economic_tier: "free", data_policy: "local_only", health: "unknown" }], policies: { local: { routes: ["local-free"], required_data_policy: "local_only", attempts_per_route: 1 } }, limits: {}, qualification_note: "Catalogue listing is not qualification." };
 
-function mocks({ submit = true, disconnected = false, executionRows = [], executionsError = null as null | { status: number; message: string }, ledgerUnavailable = false }: { submit?: boolean; disconnected?: boolean; executionRows?: Array<Record<string, any>>; executionsError?: null | { status: number; message: string }; ledgerUnavailable?: boolean } = {}) {
+function mocks({ submit = true, submitError = null as null | { status: number; code: string; message: string; detail?: unknown }, disconnected = false, executionRows = [], executionsError = null as null | { status: number; message: string }, ledgerUnavailable = false }: { submit?: boolean; submitError?: null | { status: number; code: string; message: string; detail?: unknown }; disconnected?: boolean; executionRows?: Array<Record<string, any>>; executionsError?: null | { status: number; message: string }; ledgerUnavailable?: boolean } = {}) {
   return mockFetch(({ path, method, body }) => {
     if (path === "/api/harness/catalogue") return disconnected ? apiError(503, "Worker unavailable") : json(catalogue);
+    if (path === "/api/harness/project-understanding") return json({
+      profiles: ["mission", "worker", "harness"].map((project_id) => ({
+        project_id, state: "observed", identity: { name: project_id, kind: project_id === "harness" ? "book" : "application" },
+        intent: project_id === "harness"
+          ? { status: "confirmed", purpose: "Teach the principles of harness engineering.", authority: "programme_owner_confirmation", revision: "1.0.0", source: "doc 27" }
+          : { status: "unknown", purpose: null },
+        unconfirmed_metadata: { description: `Description for ${project_id}`, authority: "descriptive_metadata_not_owner_intent" },
+        observations: { repositories: [] },
+        decision: { allowed_effects: project_id === "harness" ? ["candidate_artifact"] : ["read_only_profile"], canonical_source_mutation: false },
+      })),
+      cultivation_gate: { project_id: "harness", status: "preflight_only", permitted_effect: "candidate_artifact", canonical_source_mutation: false, live_execution: "requires_har02b_authorization", intent_authoritative: true, purpose_revision: "1.0.0" },
+    });
     if (path === "/api/harness/executions" && method === "GET") {
       if (executionsError) return apiError(executionsError.status, executionsError.message);
       return json({ executions: executionRows, coverage: { source: "worker_h3_execution_ledger", read_window: executionRows.length, truncated: false, unavailable_is_not_zero: ledgerUnavailable, ...(ledgerUnavailable ? { ledger: { available: false, worker_http_status: 404, reason: "Worker execution ledger has no readable window on this Worker process" } } : { ledger: { available: true } }) } });
@@ -24,12 +37,26 @@ function mocks({ submit = true, disconnected = false, executionRows = [], execut
     if (path === "/api/harness/jobs") return json({ jobs: [], cancellation: "unsupported" });
     if (path === "/api/work-episodes") return json({ episodes });
     if (path === "/api/work-intent/objectives") return json({ objectives: [{ id: "obj:synthetic:1", episode_id: episodes[0].id, text: "Return a JSON object with the answer to 19 + 23.", status: "confirmed", version: 1 }] });
-    if (path === "/api/harness/executions" && method === "POST") return submit ? json({ worker_result: { request_id: "wrq_abcdef123456", status: "AWAITING_ACCEPTANCE", output: "{\"answer\":42}" } }) : apiError(503, "Worker unavailable");
+    if (path === "/api/harness/executions" && method === "POST") {
+      if (submitError) return apiError(submitError.status, submitError.message, submitError.code, submitError.detail);
+      return submit ? json({ worker_result: { request_id: "wrq_abcdef123456", status: "AWAITING_ACCEPTANCE", output: "{\"answer\":42}" } }) : apiError(503, "Worker unavailable");
+    }
     return apiError(404, `Unhandled ${method} ${path}`);
   });
 }
 
 describe("Mission Harness", () => {
+  it("shows source-labelled project understanding and the candidate-only book gate", async () => {
+    mocks();
+    renderRoute(<Routes><Route path="/harness" element={<HarnessPage />} /></Routes>, "/harness?tab=project%20understanding");
+    expect(await screen.findAllByText("Unknown: no confirmed owner charter")).toHaveLength(2);
+    expect(await screen.findByText("Teach the principles of harness engineering.")).toBeInTheDocument();
+    expect(screen.getByText("programme_owner_confirmation · revision 1.0.0 · source doc 27")).toBeInTheDocument();
+    expect(screen.getByText("Authoritative book purpose: confirmed.")).toBeInTheDocument();
+    expect(screen.getByText("Permitted effect: candidate_artifact. Live execution: requires_har02b_authorization.")).toBeInTheDocument();
+    expect(screen.getAllByText(/not authoritative intent/).length).toBeGreaterThan(0);
+  });
+
   it("loads the Worker strategy catalogue and shows qualification as unasserted", async () => {
     mocks();
     renderRoute(<Routes><Route path="/harness" element={<HarnessPage />} /></Routes>, "/harness?tab=strategies");
@@ -53,6 +80,34 @@ describe("Mission Harness", () => {
     expect(request.episode_id).toBe(episodes[0].id);
     expect(request.objective_id).toBe("obj:synthetic:1");
     expect(await screen.findByText("AWAITING_ACCEPTANCE")).toBeInTheDocument();
+  });
+
+  it("does not mark HARNESS_02B_REQUIRED as an ambiguous dispatch", async () => {
+    const user = userEvent.setup();
+    mocks({ submitError: { status: 409, code: "HARNESS_02B_REQUIRED", message: "Live execution requires HARNESS-02B." } });
+    vi.stubGlobal("confirm", vi.fn(() => true));
+    renderRoute(<Routes><Route path="/harness" element={<HarnessPage />} /></Routes>, "/harness?tab=execute");
+    expect(await screen.findByText(/Return a JSON object with the answer/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Human actor"), "Owner");
+    await user.type(screen.getByLabelText("Authorization note"), "Authorized synthetic task");
+    await user.click(screen.getByRole("button", { name: "Review and authorize execution" }));
+    expect(await screen.findByText("Live execution requires HARNESS-02B.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Review and authorize execution" })).toBeEnabled();
+  });
+
+  it("inspects the existing envelope before resolving a duplicate submission", async () => {
+    const user = userEvent.setup();
+    const executionRows = [{ request_id: "wrq_existing", operation_id: "we:prior1234567890", status: "AWAITING_ACCEPTANCE",
+      mission_correlation: { status: "verified", envelope_id: "we:prior1234567890" } }];
+    mocks({ submitError: { status: 409, code: "DUPLICATE_SUBMISSION", message: "Duplicate submission.", detail: { envelope_id: "we:prior1234567890" } }, executionRows });
+    vi.stubGlobal("confirm", vi.fn(() => true));
+    renderRoute(<Routes><Route path="/harness" element={<HarnessPage />} /></Routes>, "/harness?tab=execute");
+    expect(await screen.findByText(/Return a JSON object with the answer/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Human actor"), "Owner");
+    await user.type(screen.getByLabelText("Authorization note"), "Authorized synthetic task");
+    await user.click(screen.getByRole("button", { name: "Review and authorize execution" }));
+    expect(await screen.findByText(/Duplicate submission inspected: the existing Worker result is shown below/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Review and authorize execution" })).toBeEnabled();
   });
 
   it("carries exact project scope from the project Harness into the launch request", async () => {

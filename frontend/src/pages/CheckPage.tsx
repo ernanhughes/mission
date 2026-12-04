@@ -67,6 +67,7 @@ const FINDING_STATUS_LABELS: Record<string, string> = {
   FIXED_UNVERIFIED: "Fixed, unverified",
   FIXED_VERIFIED: "Applied",
   BLOCKED: "Blocked",
+  STALE: "Stale (not reproduced)",
 };
 
 const REPAIR_STATE_LABELS: Record<string, string> = {

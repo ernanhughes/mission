@@ -1,0 +1,268 @@
+{
+  "commission": "REIN-UI-03",
+  "date": "2026-12-04",
+  "live_app": "http://127.0.0.1:8790/rein",
+  "health": {
+    "status": "ok",
+    "schema_version": 55
+  },
+  "assessment_snapshot": {
+    "observed_at": "2026-11-30",
+    "digest": "81f185647eb167d2",
+    "source": "REIN-C10Q-R1 oracle qualification 2026-11-30; Worker only; no heldout execution; history preserved"
+  },
+  "coverage": {
+    "before_commission": {
+      "observed": 6,
+      "repos_total": 43,
+      "basis": "baseline-refresh.json / REIN-UI-02 latest success 2026-12-03"
+    },
+    "after_first_authorised_refresh": {
+      "repos_total": 43,
+      "inventoried": 43,
+      "profiled": 43,
+      "observed": 43,
+      "assessed": 6,
+      "assessed_at_current_revision": 0,
+      "independently_verified": 0,
+      "survey_only": 37,
+      "stale_assessment": 6,
+      "observation_blocker_implementation_defect": 0,
+      "coverage_pct": {
+        "inventoried": 100.0,
+        "profiled": 100.0,
+        "observed": 100.0,
+        "assessed": 13.95,
+        "assessed_at_current_revision": 0.0,
+        "independently_verified": 0.0
+      }
+    },
+    "after_first_refresh_before": {
+      "repos_total": 43,
+      "inventoried": 43,
+      "profiled": 43,
+      "observed": 6,
+      "assessed": 6,
+      "assessed_at_current_revision": 0,
+      "independently_verified": 0,
+      "survey_only": 37,
+      "stale_assessment": 6,
+      "observation_blocker_implementation_defect": 37,
+      "coverage_pct": {
+        "inventoried": 100.0,
+        "profiled": 100.0,
+        "observed": 13.95,
+        "assessed": 13.95,
+        "assessed_at_current_revision": 0.0,
+        "independently_verified": 0.0
+      }
+    },
+    "final": {
+      "repos_total": 43,
+      "inventoried": 43,
+      "profiled": 43,
+      "observed": 43,
+      "assessed": 6,
+      "assessed_at_current_revision": 0,
+      "independently_verified": 0,
+      "survey_only": 37,
+      "stale_assessment": 6,
+      "observation_blocker_implementation_defect": 0,
+      "coverage_pct": {
+        "inventoried": 100.0,
+        "profiled": 100.0,
+        "observed": 100.0,
+        "assessed": 13.95,
+        "assessed_at_current_revision": 0.0,
+        "independently_verified": 0.0
+      }
+    },
+    "final_blockers": {
+      "configuration": 3,
+      "missing_profile": 0,
+      "missing_instrument": 21,
+      "activation_restriction": 1,
+      "unavailable_repo": 0,
+      "unsupported_structure": 0,
+      "missing_evidence": 18,
+      "implementation_defect": 0,
+      "none": 0
+    },
+    "final_observation_blockers": {
+      "configuration": 0,
+      "missing_profile": 0,
+      "missing_instrument": 0,
+      "activation_restriction": 0,
+      "unavailable_repo": 0,
+      "unsupported_structure": 0,
+      "missing_evidence": 0,
+      "implementation_defect": 0,
+      "none": 43
+    }
+  },
+  "consumer_map": {
+    "counts": {
+      "capabilities": 545,
+      "integration_opportunities": 6,
+      "no_observed_consumer": 534,
+      "observed_consumer_edges": 12,
+      "potential_consumer_links": 6,
+      "repositories": 12,
+      "with_observed_consumer": 11,
+      "with_potential_consumer": 6,
+      "with_usage_record": 291
+    },
+    "observed_consumers": 12,
+    "capabilities_with_observed_consumer": 11,
+    "capabilities_with_no_observed_consumer": 534,
+    "integration_opportunities": 6,
+    "integration_ids": [
+      "OPP-NEXT-WORK-EXPORT",
+      "OPP-PRAXIS-EFFECTIVENESS-MISSION",
+      "OPP-WRITER-GATE-MISSION",
+      "OPP-WORKER-USAGE-FINDINGS-MISSION",
+      "OPP-WORKER-CLIENT-WORK",
+      "OPP-NEXT-FRONTIER-REIN"
+    ]
+  },
+  "research": {
+    "outcomes": 15,
+    "discoveries": 9,
+    "dispositions": {
+      "BENEFIT_DEMONSTRATED_IN_PILOT": 3,
+      "NO_BENEFIT": 1,
+      "NO_CHANGE": 5,
+      "PENDING_ASSESSMENT": 4,
+      "REGRESSION": 2
+    },
+    "discovery_states": {
+      "investigation_required": 2,
+      "newly_discovered": 2,
+      "previously_assessed": 5
+    },
+    "independent_verification_blocked": 15
+  },
+  "queue": {
+    "total": 184,
+    "buckets": {
+      "corrective": 48,
+      "verification": 15,
+      "unresolved_investigation": 8,
+      "blocker_resolution": 5,
+      "integration_opportunity": 48,
+      "research_opportunity": 20,
+      "approval_requirement": 2,
+      "coverage_gap": 38
+    },
+    "coverage_gaps": 38,
+    "capability_integration_items": 6,
+    "blocked_workflows": 1,
+    "confirmed_defects": 1,
+    "stale": 54,
+    "negative_results": 11
+  },
+  "refresh": {
+    "latest_success_status": "completed",
+    "observed_at": "2026-12-04",
+    "coverage": {
+      "campaign": "portfolio-accessible-batches",
+      "requested": 43,
+      "succeeded": 43,
+      "failed": 0,
+      "batches": 4,
+      "batch_size": 12,
+      "repo_total_in_snapshot": 43,
+      "skipped_unavailable_or_unsupported": 0,
+      "assessment_performed": false,
+      "inventory_refreshed": false,
+      "models_invoked": false,
+      "investigations_executed": false,
+      "repairs_executed": false
+    },
+    "assessment_unchanged": "2026-11-30",
+    "assessment_digest": "81f185647eb167d2"
+  },
+  "actions": {
+    "preserved_existing": {
+      "id": "rein-action-4958b1cea2ee5aab",
+      "status": "pending",
+      "source_kind": "portfolio",
+      "source_finding_id": "next",
+      "stale": true,
+      "approved": false,
+      "dispatchable": false
+    },
+    "new_capability_action": {
+      "id": "rein-action-237d60a5dedd9957",
+      "status": "pending",
+      "source_kind": "capability",
+      "source_finding_id": "next:read-only-research-export",
+      "stale": true,
+      "approved": false,
+      "dispatchable": false
+    },
+    "persisted_after_restart": true,
+    "duplicate_detection": true,
+    "approval_attempt_rejected_http": 422
+  },
+  "dispatch": {
+    "status": "blocked",
+    "dispatch_available": false,
+    "qualified_dispatch_routes": 0,
+    "reason": "BLOCKED \u2014 no governed REIN action dispatch contract exists. Pending retention is not approval; no execution route is activated."
+  },
+  "tests": {
+    "focused_backend": {
+      "command": ".venv\\Scripts\\python.exe -m pytest backend/tests/test_rein_operational.py backend/tests/test_rein_ui03.py backend/tests/test_migrations_and_seed.py -q",
+      "result": "19 passed, 1 warning",
+      "log": "focused-backend-tests.log"
+    },
+    "focused_frontend": {
+      "command": "npx vitest run src/test/ReinPage.test.tsx src/test/ReinOperational.test.tsx",
+      "result": "2 files passed; 23/23 tests passed",
+      "log": "focused-frontend-tests.log"
+    },
+    "production_build": {
+      "command": "npm run build",
+      "result": "success; built in 936 ms; only the pre-existing chunk-size warning",
+      "log": "final-build.log"
+    },
+    "full_frontend": {
+      "command": "npm test -- --reporter=dot",
+      "result": "4 failed files / 37 passed files; 8 failed / 255 passed tests",
+      "failed_files": [
+        "src/test/InspectPage.test.tsx",
+        "src/test/LivingBookPage.test.tsx",
+        "src/test/Publishing.test.tsx",
+        "src/test/StephaniePanel.test.tsx"
+      ],
+      "diagnosis": "InspectPage and LivingBookPage pass 10/10 in isolation; Publishing and StephaniePanel reproduce 6 failures in isolation and are pre-existing (Stephanie expects port 8766, current code posts to 8767). None are REIN files.",
+      "log": "full-frontend-tests.log"
+    },
+    "isolated_inspect_livingbook": {
+      "command": "npx vitest run src/test/InspectPage.test.tsx src/test/LivingBookPage.test.tsx",
+      "result": "2 files passed; 10/10 tests passed",
+      "log": "isolated-inspect-livingbook.log"
+    },
+    "pre_existing_publishing_stephanie": {
+      "command": "npx vitest run src/test/Publishing.test.tsx src/test/StephaniePanel.test.tsx",
+      "result": "2 files failed; 6 failed / 9 passed tests",
+      "log": "pre-existing-publishing-stephanie.log"
+    }
+  },
+  "limitations": [
+    "Observed coverage is 43/43, but only 6/43 have deep assessments and zero are at the current revision; zero independently verified.",
+    "The consumer map is static and bounded; absence of an observed consumer is not proof that none exists.",
+    "Nine discovery rows come from actual research-outcome JSONL rows; any additional Next frontier discoveries are not exposed by the current export.",
+    "No dispatch or execution route exists; pending is not approval."
+  ],
+  "live_acceptance": {
+    "console_errors": 0,
+    "forbidden_dispatch_or_execution_requests": 0,
+    "screenshots": 23,
+    "browser_request_receipts": [
+      "live-browser-requests-final.json",
+      "live-browser-requests-actions.json"
+    ]
+  }
+}

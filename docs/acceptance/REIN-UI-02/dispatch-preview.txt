@@ -1,0 +1,37 @@
+ROUTE ELIGIBILITY · NO EXECUTION
+Dispatch preview
+BLOCKED
+BLOCKED — no governed REIN action dispatch contract exists. Pending retention is not approval; no execution route is activated.
+Target
+None qualified
+Route
+None
+Prompt source
+saved REIN action proposal
+Resource estimate
+Unknown; no dispatch route is qualified.
+Approval
+Not requested. Pending status cannot be treated as approval.
+Freshness
+Preview must state the source snapshot digest and observation age.
+Inspected routes
+Mission /api/work-envelopes
+Requires an existing Work episode_id/objective and pre-authorised intent. A REIN action proposal has no episode/objective binding; registering one would invent that binding.
+BLOCKED
+Worker POST /v1/work
+Worker accepts a prompt but has no REIN action/approval contract, no binding to this pending proposal, and no repository-scoped acceptance record. Mission has no approved Worker dispatch adapter for REIN actions.
+BLOCKED
+OpenCode session execution
+No Mission-owned OpenCode launch contract for REIN actions; browser or shell execution is prohibited by the commission.
+BLOCKED
+Manual clipboard handoff
+The operator may copy the prompt and work outside Mission Control. This is a handoff, not Mission dispatch, approval, or execution.
+HANDOFF ONLY
+Restrictions
+No model calls.
+No repository writes, commands, repairs, deployments, or purchases.
+No browser/shell execution.
+No approval inference from a saved pending action.
+No dispatch is possible from this page.
+Copying a prompt is allowed but executes nothing in Mission Control.
+Close

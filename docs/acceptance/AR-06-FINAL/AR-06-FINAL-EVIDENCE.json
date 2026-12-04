@@ -1,0 +1,771 @@
+{
+  "acceptance_status": {
+    "browser_driven": "PASS",
+    "stephanie_conversational": "NOT MET",
+    "full_ar06_final_acceptance": "NOT CLAIMED"
+  },
+  "proposals": {
+    "existing": {
+      "status": "pending",
+      "approval_recorded": false,
+      "proposal": {
+        "id": "rs-20992e3440e34a85",
+        "item_id": "c1",
+        "pid": "P3",
+        "base": "2297f94f",
+        "replacement": "The choice matters because different signals preserve different information. It also matters because a more complicated signal is not necessarily a better teacher. This chapter's central question is:",
+        "rationale": "Improve precision and readability while preserving the argument, the distinction between information preserved and teacher quality, and the transition to the chapter's central question.",
+        "errors": [],
+        "original": "The choice matters because different signals preserve different information.\nIt also matters because a more complicated signal is not automatically a better\nteacher. This chapter's central question is:",
+        "path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+        "status": "pending",
+        "commit": null,
+        "checks": [
+          {
+            "name": "proposal_valid",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "structure_unchanged",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "only_target_changed",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "numbers_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "links_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "code_spans_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "length_delta",
+            "status": "pass",
+            "detail": "28 -> 28 words (0%)"
+          }
+        ],
+        "bound": {
+          "source": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "replacement": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d"
+        },
+        "operation": null,
+        "undo_commit": null,
+        "scope_pids": [
+          "P3"
+        ],
+        "scope_revision": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+        "scope_shas": {
+          "P3": "2297f94f"
+        },
+        "origin": "mission-review-studio-worker@1",
+        "editorial": null,
+        "applied": {},
+        "provenance": {
+          "schema": "mission.review-studio-candidate-provenance/1",
+          "admission": "Workbench matched original text to this current pinned conversation paragraph",
+          "project_id": "ar04a-r2-isolated-distillation",
+          "book_id": "c4c0d29b-cfa0-56a6-9c23-37fc014dfde3",
+          "source": {
+            "mode": "live",
+            "alive_capture_ref": "5b1eb8aa-9645-4de3-86a9-38eadacdcaaa",
+            "alive_source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "canonical_path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+            "repository_revision": "66b720f5ce9af134b0ef3e2717a7c17b6e184ded",
+            "workbench_raw_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "workbench_text_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "paragraph_sha256": "2297f94f381f5abcba0b8ae16d5c3cfd15f0d84815e66bd0a4e42bd9363de063"
+          },
+          "instruction_sha256": "7b2d09b815c1859dff6bed193344b2333db313f0480f086a6569a9207491e913",
+          "generation": {
+            "worker_request_id": "wrq_2787b50161f7464215dc90cc5ac66530",
+            "model": "deepseek-v4.1-flash",
+            "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d"
+          },
+          "critique": {
+            "worker_request_id": "wrq_4c4346107c2ac1cfce0edc0372b19510",
+            "model": "gpt-6-luna",
+            "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d"
+          },
+          "candidate_sha256": "755c8e58759743f3846449813f282ec5b47b5ba4af28c6c9d8f20cadb8094d8d",
+          "idempotency_key": "ar06-close-20261203T175944Z-proposal",
+          "request_sha256": "2672f58ce29eff33e03433e80ac8a21befee6c5949c46f7798bb8f6b2f4f994d"
+        },
+        "diff": "--- current\n+++ proposed\n@@ -1,3 +1 @@\n-The choice matters because different signals preserve different information.\n-It also matters because a more complicated signal is not automatically a better\n-teacher. This chapter's central question is:+The choice matters because different signals preserve different information. It also matters because a more complicated signal is not necessarily a better teacher. This chapter's central question is:\n",
+        "checks_state": "pass",
+        "turn": null,
+        "candidate_validation": null,
+        "application_gate": null,
+        "blocked": false,
+        "candidate_verdict": null,
+        "candidate_verdict_current": false
+      },
+      "writer_validation": null
+    },
+    "browser": {
+      "status": "pending",
+      "approval_recorded": false,
+      "proposal": {
+        "id": "rs-479d25b7241c4522",
+        "item_id": "c1",
+        "pid": "P7",
+        "base": "0ce09fea",
+        "replacement": "Response and logit distillation overlap because a probability vector is a function of the logits. A chapter that treated them as unrelated families would invent a boundary that does not exist. The useful distinction is not \"response versus logit\" as different mechanisms; it is which representation is matched, what invariance that representation has, and what information the objective ignores.",
+        "rationale": "Simplify this paragraph so a first-year graduate reader can follow the distinction without losing the technical claim that response and logit distillation overlap. Do not add new claims.",
+        "errors": [],
+        "original": "The two labels overlap because a probability vector is a function of the logits.\nA chapter that treated them as unrelated families would invent a boundary that\ndoes not exist. The useful distinction is not \"response versus logit\" as\ndifferent mechanisms. It is the representation being matched, the invariance\nthat representation has, and the information the objective ignores.",
+        "path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+        "status": "pending",
+        "commit": null,
+        "checks": [
+          {
+            "name": "proposal_valid",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "structure_unchanged",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "only_target_changed",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "numbers_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "links_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "code_spans_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "length_delta",
+            "status": "pass",
+            "detail": "58 -> 59 words (2%)"
+          }
+        ],
+        "bound": {
+          "source": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "replacement": "75f7e49e5278e87973123fbbbd372e35d34678ca54d5c6092ac5066f6d90a192"
+        },
+        "operation": null,
+        "undo_commit": null,
+        "scope_pids": [
+          "P7"
+        ],
+        "scope_revision": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+        "scope_shas": {
+          "P7": "0ce09fea"
+        },
+        "origin": "mission-review-studio-worker@1",
+        "editorial": null,
+        "applied": {},
+        "provenance": {
+          "schema": "mission.review-studio-candidate-provenance/1",
+          "admission": "Workbench matched original text to this current pinned conversation paragraph",
+          "project_id": "ar04a-r2-isolated-distillation",
+          "book_id": "c4c0d29b-cfa0-56a6-9c23-37fc014dfde3",
+          "source": {
+            "mode": "live",
+            "alive_capture_ref": "5b1eb8aa-9645-4de3-86a9-38eadacdcaaa",
+            "alive_source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "canonical_path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+            "repository_revision": "66b720f5ce9af134b0ef3e2717a7c17b6e184ded",
+            "workbench_raw_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "workbench_text_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "paragraph_sha256": "0ce09fea3fe1dbeb355b255ff762afe4c1d3cfaab808b7dd6a5b11ea33388e29"
+          },
+          "instruction_sha256": "aba47a615b500ebb60074b95a0fa9d0c5a5af2aec7923c265a73f28859b23813",
+          "generation": {
+            "worker_request_id": "wrq_acf0eb0b3c80b7425ae8f6f013d7e0a4",
+            "model": "deepseek-v4.1-flash",
+            "candidate_sha256": "75f7e49e5278e87973123fbbbd372e35d34678ca54d5c6092ac5066f6d90a192"
+          },
+          "critique": {
+            "worker_request_id": "wrq_7121b80599dc577715372bb8df93bfdc",
+            "model": "gpt-6-luna",
+            "candidate_sha256": "75f7e49e5278e87973123fbbbd372e35d34678ca54d5c6092ac5066f6d90a192"
+          },
+          "candidate_sha256": "75f7e49e5278e87973123fbbbd372e35d34678ca54d5c6092ac5066f6d90a192",
+          "idempotency_key": "f777d81e86e4833684e0fac0d0131e037bcf999ce68a9a3a2f242b2484c5e044",
+          "request_sha256": "6fd479ef0700c6d69d66cb4bacc93f0209848f446198373ffd8979236b1c7e67"
+        },
+        "diff": "--- current\n+++ proposed\n@@ -1,5 +1 @@\n-The two labels overlap because a probability vector is a function of the logits.\n-A chapter that treated them as unrelated families would invent a boundary that\n-does not exist. The useful distinction is not \"response versus logit\" as\n-different mechanisms. It is the representation being matched, the invariance\n-that representation has, and the information the objective ignores.+Response and logit distillation overlap because a probability vector is a function of the logits. A chapter that treated them as unrelated families would invent a boundary that does not exist. The useful distinction is not \"response versus logit\" as different mechanisms; it is which representation is matched, what invariance that representation has, and what information the objective ignores.\n",
+        "checks_state": "pass",
+        "turn": null,
+        "candidate_validation": null,
+        "application_gate": null,
+        "blocked": false,
+        "candidate_verdict": null,
+        "candidate_verdict_current": false
+      },
+      "writer_validation": null
+    },
+    "stephanie_duplicate_failed_turn": {
+      "status": "pending",
+      "approval_recorded": false,
+      "proposal": {
+        "id": "rs-e49a8f18f427485c",
+        "item_id": "c1",
+        "pid": "P28",
+        "base": "34e76487",
+        "replacement": "Because a constant \\(c\\) added to every teacher logit cancels in the softmax, it is a harmless common offset for the teacher's probability predictions; raw-logit MSE nevertheless penalizes it. A student can therefore drive probability mismatch to zero while still incurring positive raw-logit loss. The two objectives diverge unless the raw logits carry confidence or calibration information that the probabilities do not.",
+        "rationale": "Tighten the shift-invariance explanation: distinguish a harmless common offset from information the teacher's probabilities actually carry, without adding unsupported claims.",
+        "errors": [],
+        "original": "Raw-logit MSE is not shift invariant. Adding a constant \\(c\\) to every teacher\nlogit leaves the teacher's softmax unchanged but changes the MSE. The student\ncan reduce the probability mismatch to zero while still paying a positive\nraw-logit loss for an offset that has no effect on predictions. That is not\nnecessarily wrong: the offset may carry information about confidence or\ncalibration. It is, however, a different objective from probability matching.",
+        "path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+        "status": "pending",
+        "commit": null,
+        "checks": [
+          {
+            "name": "proposal_valid",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "structure_unchanged",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "only_target_changed",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "numbers_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "links_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "code_spans_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "length_delta",
+            "status": "pass",
+            "detail": "71 -> 62 words (13%)"
+          }
+        ],
+        "bound": {
+          "source": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "replacement": "fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0"
+        },
+        "operation": null,
+        "undo_commit": null,
+        "scope_pids": [
+          "P28"
+        ],
+        "scope_revision": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+        "scope_shas": {
+          "P28": "34e76487"
+        },
+        "origin": "mission-review-studio-worker@1",
+        "editorial": null,
+        "applied": {},
+        "provenance": {
+          "schema": "mission.review-studio-candidate-provenance/1",
+          "admission": "Workbench matched original text to this current pinned conversation paragraph",
+          "project_id": "ar04a-r2-isolated-distillation",
+          "book_id": "c4c0d29b-cfa0-56a6-9c23-37fc014dfde3",
+          "source": {
+            "mode": "live",
+            "alive_capture_ref": "5b1eb8aa-9645-4de3-86a9-38eadacdcaaa",
+            "alive_source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "canonical_path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+            "repository_revision": "66b720f5ce9af134b0ef3e2717a7c17b6e184ded",
+            "workbench_raw_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "workbench_text_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "paragraph_sha256": "34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f"
+          },
+          "instruction_sha256": "be6aa462731c37b92647476018ce76fe78ce815e9ed5d461d860c2a141cdccbf",
+          "generation": {
+            "worker_request_id": "wrq_af11f1b9c7e3ac764aaf22d93eed809a",
+            "model": "deepseek-v4.1-flash",
+            "candidate_sha256": "fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0"
+          },
+          "critique": {
+            "worker_request_id": "wrq_2329a4447f069e17ef724e3bf13995b0",
+            "model": "gpt-6-luna",
+            "candidate_sha256": "fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0"
+          },
+          "candidate_sha256": "fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0",
+          "idempotency_key": "ar06-final-stephanie-proposal-01",
+          "request_sha256": "ecf4d4eb0cae579ba4169134fa99995e9d3733ca91234d649c3e6a8ddaea7d38"
+        },
+        "diff": "--- current\n+++ proposed\n@@ -1,6 +1 @@\n-Raw-logit MSE is not shift invariant. Adding a constant \\(c\\) to every teacher\n-logit leaves the teacher's softmax unchanged but changes the MSE. The student\n-can reduce the probability mismatch to zero while still paying a positive\n-raw-logit loss for an offset that has no effect on predictions. That is not\n-necessarily wrong: the offset may carry information about confidence or\n-calibration. It is, however, a different objective from probability matching.+Because a constant \\(c\\) added to every teacher logit cancels in the softmax, it is a harmless common offset for the teacher's probability predictions; raw-logit MSE nevertheless penalizes it. A student can therefore drive probability mismatch to zero while still incurring positive raw-logit loss. The two objectives diverge unless the raw logits carry confidence or calibration information that the probabilities do not.\n",
+        "checks_state": "pass",
+        "turn": null,
+        "candidate_validation": null,
+        "application_gate": null,
+        "blocked": false,
+        "candidate_verdict": null,
+        "candidate_verdict_current": false
+      },
+      "writer_validation": null
+    },
+    "stephanie_clean_retry": {
+      "status": "pending",
+      "approval_recorded": false,
+      "proposal": {
+        "id": "rs-f8329623562c44bb",
+        "item_id": "c1",
+        "pid": "P28",
+        "base": "34e76487",
+        "replacement": "Because a constant \\(c\\) added to every teacher logit cancels in the softmax, it is a harmless common offset for the teacher's probability predictions; raw-logit MSE nevertheless penalizes it. A student can therefore drive probability mismatch to zero while still incurring positive raw-logit loss. The two objectives diverge unless the raw logits carry confidence or calibration information that the probabilities do not.",
+        "rationale": "Tighten the shift-invariance explanation: distinguish a harmless common offset from information the teacher's probabilities actually carry, without adding unsupported claims.",
+        "errors": [],
+        "original": "Raw-logit MSE is not shift invariant. Adding a constant \\(c\\) to every teacher\nlogit leaves the teacher's softmax unchanged but changes the MSE. The student\ncan reduce the probability mismatch to zero while still paying a positive\nraw-logit loss for an offset that has no effect on predictions. That is not\nnecessarily wrong: the offset may carry information about confidence or\ncalibration. It is, however, a different objective from probability matching.",
+        "path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+        "status": "pending",
+        "commit": null,
+        "checks": [
+          {
+            "name": "proposal_valid",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "structure_unchanged",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "only_target_changed",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "numbers_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "links_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "code_spans_preserved",
+            "status": "pass",
+            "detail": ""
+          },
+          {
+            "name": "length_delta",
+            "status": "pass",
+            "detail": "71 -> 62 words (13%)"
+          }
+        ],
+        "bound": {
+          "source": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+          "replacement": "fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0"
+        },
+        "operation": null,
+        "undo_commit": null,
+        "scope_pids": [
+          "P28"
+        ],
+        "scope_revision": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+        "scope_shas": {
+          "P28": "34e76487"
+        },
+        "origin": "mission-review-studio-worker@1",
+        "editorial": null,
+        "applied": {},
+        "provenance": {
+          "schema": "mission.review-studio-candidate-provenance/1",
+          "admission": "Workbench matched original text to this current pinned conversation paragraph",
+          "project_id": "ar04a-r2-isolated-distillation",
+          "book_id": "c4c0d29b-cfa0-56a6-9c23-37fc014dfde3",
+          "source": {
+            "mode": "live",
+            "alive_capture_ref": "5b1eb8aa-9645-4de3-86a9-38eadacdcaaa",
+            "alive_source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "canonical_path": "C:\\Projects\\mission\\data\\ar04a-r2\\books\\distillation\\content\\books\\distillation\\06-chapter.md",
+            "repository_revision": "66b720f5ce9af134b0ef3e2717a7c17b6e184ded",
+            "workbench_raw_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "workbench_text_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+            "paragraph_sha256": "34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f"
+          },
+          "instruction_sha256": "be6aa462731c37b92647476018ce76fe78ce815e9ed5d461d860c2a141cdccbf",
+          "generation": {
+            "worker_request_id": "wrq_af11f1b9c7e3ac764aaf22d93eed809a",
+            "model": "deepseek-v4.1-flash",
+            "candidate_sha256": "fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0"
+          },
+          "critique": {
+            "worker_request_id": "wrq_2329a4447f069e17ef724e3bf13995b0",
+            "model": "gpt-6-luna",
+            "candidate_sha256": "fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0"
+          },
+          "candidate_sha256": "fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0",
+          "idempotency_key": "ar06-final-stephanie-proposal-02",
+          "request_sha256": "ecf4d4eb0cae579ba4169134fa99995e9d3733ca91234d649c3e6a8ddaea7d38"
+        },
+        "diff": "--- current\n+++ proposed\n@@ -1,6 +1 @@\n-Raw-logit MSE is not shift invariant. Adding a constant \\(c\\) to every teacher\n-logit leaves the teacher's softmax unchanged but changes the MSE. The student\n-can reduce the probability mismatch to zero while still paying a positive\n-raw-logit loss for an offset that has no effect on predictions. That is not\n-necessarily wrong: the offset may carry information about confidence or\n-calibration. It is, however, a different objective from probability matching.+Because a constant \\(c\\) added to every teacher logit cancels in the softmax, it is a harmless common offset for the teacher's probability predictions; raw-logit MSE nevertheless penalizes it. A student can therefore drive probability mismatch to zero while still incurring positive raw-logit loss. The two objectives diverge unless the raw logits carry confidence or calibration information that the probabilities do not.\n",
+        "checks_state": "pass",
+        "turn": null,
+        "candidate_validation": null,
+        "application_gate": null,
+        "blocked": false,
+        "candidate_verdict": null,
+        "candidate_verdict_current": false
+      },
+      "writer_validation": null
+    }
+  },
+  "proposal_count": 4,
+  "failed_turn_side_effects": {
+    "message_90": {
+      "error": "tool_call_id_invalid",
+      "worker_request_id": "wrq_401d0a74c4d59f711cead20db077c555",
+      "candidate_sha256": "99723d4916644543dc65a8f31e9f4bd947f66ab868be5c17c8ca02b505be2d6c",
+      "effect": "critique executed in the Mission ledger but the failed chat turn returned no tool trace"
+    },
+    "message_95": {
+      "error": "tool_call_id_invalid",
+      "proposal_id": "rs-e49a8f18f427485c",
+      "effect": "retention executed before the failed turn raised; duplicate proposal remains pending"
+    }
+  },
+  "budget": {
+    "cap_usd": 5.0,
+    "estimated_usd": 0.0325311,
+    "reserved_usd": 0.0
+  },
+  "relevant_calls_scope": "All ten Mission Worker calls added during AR-06-FINAL: the original nine plus the generation call from the failed natural-language editorial attempt #35.",
+  "relevant_calls": [
+    {
+      "call_id": "6ad513b3-4334-4577-8c46-5038ecd4b4d6:generate",
+      "operation": "generate",
+      "reserved_usd": 0.0,
+      "status": "settled",
+      "estimated_usd": 0.00126525,
+      "worker_request_id": "wrq_cf8872d6cfabf216f6d3aaacc6bbea83",
+      "execution_id": "e9c4dc0d-736c-4b8c-9905-54959f3d00a3",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "selected_sha256": "0ce09fea3fe1dbeb355b255ff762afe4c1d3cfaab808b7dd6a5b11ea33388e29",
+      "instruction_sha256": "aba47a615b500ebb60074b95a0fa9d0c5a5af2aec7923c265a73f28859b23813",
+      "task_id": "6ad513b3-4334-4577-8c46-5038ecd4b4d6",
+      "requested_model": "default_deepseek_go",
+      "observed_model": "deepseek-v4.1-flash"
+    },
+    {
+      "call_id": "1e63c806-5c6b-4454-9337-edc5e0dca657:generate",
+      "operation": "generate",
+      "reserved_usd": 0.0,
+      "status": "settled",
+      "estimated_usd": 0.00189165,
+      "worker_request_id": "wrq_acf0eb0b3c80b7425ae8f6f013d7e0a4",
+      "execution_id": "254f6022-be36-486d-8566-17b6dbfa1760",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "selected_sha256": "0ce09fea3fe1dbeb355b255ff762afe4c1d3cfaab808b7dd6a5b11ea33388e29",
+      "instruction_sha256": "aba47a615b500ebb60074b95a0fa9d0c5a5af2aec7923c265a73f28859b23813",
+      "task_id": "1e63c806-5c6b-4454-9337-edc5e0dca657",
+      "requested_model": "default_deepseek_go",
+      "observed_model": "deepseek-v4.1-flash",
+      "candidate_sha256s": [
+        "9e7840074726665fdb5f0af298221b2929721571c28968db2bdbd336226c9ba7",
+        "75f7e49e5278e87973123fbbbd372e35d34678ca54d5c6092ac5066f6d90a192",
+        "b61f2a5a1113b85175ded6a88531ce7a45775519567e182b6250d1ea5a1ff7da"
+      ]
+    },
+    {
+      "call_id": "91df8a61-557c-44a9-a7b2-3c6fcecd68a2:critique",
+      "operation": "critique",
+      "reserved_usd": 0.0,
+      "status": "settled",
+      "estimated_usd": 0.00105555,
+      "worker_request_id": "wrq_7121b80599dc577715372bb8df93bfdc",
+      "execution_id": "cdd0d593-c222-40f9-acdc-a068c50f3f34",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "selected_sha256": "0ce09fea3fe1dbeb355b255ff762afe4c1d3cfaab808b7dd6a5b11ea33388e29",
+      "candidate_sha256": "75f7e49e5278e87973123fbbbd372e35d34678ca54d5c6092ac5066f6d90a192",
+      "task_id": "91df8a61-557c-44a9-a7b2-3c6fcecd68a2",
+      "requested_model": "default_luna_go",
+      "observed_model": "gpt-6-luna"
+    },
+    {
+      "call_id": "ar06-final-stephanie-gen-01:generate",
+      "operation": "generate",
+      "reserved_usd": 0.0,
+      "status": "settled",
+      "estimated_usd": 0.0018672,
+      "worker_request_id": "wrq_af11f1b9c7e3ac764aaf22d93eed809a",
+      "execution_id": "4c4bf347-d84c-4ca9-a5bb-3b11551dba31",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "selected_sha256": "34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f",
+      "instruction_sha256": "be6aa462731c37b92647476018ce76fe78ce815e9ed5d461d860c2a141cdccbf",
+      "task_id": "ar06-final-stephanie-gen-01",
+      "requested_model": "default_deepseek_go",
+      "observed_model": "deepseek-v4.1-flash",
+      "candidate_sha256s": [
+        "677cc761f1039022fb907b4ff51e4c388660617718b565c37b0552613c3981e4",
+        "fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0",
+        "99723d4916644543dc65a8f31e9f4bd947f66ab868be5c17c8ca02b505be2d6c"
+      ]
+    },
+    {
+      "call_id": "ar06-final-stephanie-crit-01:critique",
+      "operation": "critique",
+      "reserved_usd": 0.0,
+      "status": "settled",
+      "estimated_usd": 0.00109595,
+      "worker_request_id": "wrq_401d0a74c4d59f711cead20db077c555",
+      "execution_id": "4738e01e-f950-4d44-8683-8c8cf71daf3a",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "selected_sha256": "34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f",
+      "candidate_sha256": "99723d4916644543dc65a8f31e9f4bd947f66ab868be5c17c8ca02b505be2d6c",
+      "task_id": "ar06-final-stephanie-crit-01",
+      "requested_model": "default_luna_go",
+      "observed_model": "gpt-6-luna"
+    },
+    {
+      "call_id": "ar06-final-stephanie-crit-02:critique",
+      "operation": "critique",
+      "reserved_usd": 0.0,
+      "status": "settled",
+      "estimated_usd": 0.000942,
+      "worker_request_id": "wrq_2329a4447f069e17ef724e3bf13995b0",
+      "execution_id": "0f6a21ea-fcf4-4402-b100-0ff52be0961b",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "selected_sha256": "34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f",
+      "candidate_sha256": "fcc4f95870ac75138c990176c01f72d84cd04318740841353954e887ecea78a0",
+      "task_id": "ar06-final-stephanie-crit-02",
+      "requested_model": "default_luna_go",
+      "observed_model": "gpt-6-luna"
+    },
+    {
+      "call_id": "ar06-final-case-c-generate-01:generate",
+      "operation": "generate",
+      "reserved_usd": 0.0,
+      "status": "settled",
+      "estimated_usd": 0.0021651,
+      "worker_request_id": "wrq_aae3a3c4d0e03bbb5fcb857169daf06b",
+      "execution_id": "f7d22132-49b4-4548-8f55-393f3625a78f",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "selected_sha256": "155103c44f579ade1f5425d87767282e13ec7ba7e7b4a50d1f23a82eeb1857d0",
+      "instruction_sha256": "8d74982ce0b71dcb95da8c4dfce3ba0abcf85cca424e0910c231ec23a146fc9b",
+      "task_id": "ar06-final-case-c-generate-01",
+      "requested_model": "default_deepseek_go",
+      "observed_model": "deepseek-v4.1-flash",
+      "candidate_sha256s": [
+        "64879dbe2224e2a0e11953a5b439bf0199ca8d9d6fa9a049667a0d9aba0fd8cb",
+        "0e998ed9980e6550f6a10689b6d602f680ec694631b2b58642224878c6d6cd89",
+        "520dab06b98ff04475f9cdc7f36e71fa552b2ac5df1c3e851ea35df1286f76e9"
+      ]
+    },
+    {
+      "call_id": "ar06-final-case-c-generate-02:generate",
+      "operation": "generate",
+      "reserved_usd": 0.0,
+      "status": "settled",
+      "estimated_usd": 0.005381999999999999,
+      "worker_request_id": "wrq_1f8cedc4b421f05cb139ac4fc53fb9ee",
+      "execution_id": "97afd1ce-07f2-4c92-b9e2-2b04e66c082e",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "selected_sha256": "f5b6a946f667466c8bd91236b28f0d5e9573e2b3d87c67641819e17c5ffea7e5",
+      "instruction_sha256": "8d74982ce0b71dcb95da8c4dfce3ba0abcf85cca424e0910c231ec23a146fc9b",
+      "task_id": "ar06-final-case-c-generate-02",
+      "requested_model": "default_deepseek_go",
+      "observed_model": "deepseek-v4.1-flash",
+      "candidate_sha256s": [
+        "fc8860482ef22a8276ba0e4c124d3a40d9a656f3f8d79020490af6e0c212cec0",
+        "75dfe20c321540e06fbfa71456b1cad3baeec2b06dd227b65e10f4802322df09",
+        "9a67169602500d284ff5f6b24dc76e0a04f4c537c24d53a3284f5deddc92ca14"
+      ]
+    },
+    {
+      "call_id": "ar06-final-case-c-critique-01:critique",
+      "operation": "critique",
+      "reserved_usd": 0.0,
+      "status": "settled",
+      "estimated_usd": 0.0005747,
+      "worker_request_id": "wrq_6218745635434268fe5bbee934082d57",
+      "execution_id": "0f53fb16-4ee3-4f7c-809a-64d6abbcd981",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "selected_sha256": "f5b6a946f667466c8bd91236b28f0d5e9573e2b3d87c67641819e17c5ffea7e5",
+      "candidate_sha256": "fc8860482ef22a8276ba0e4c124d3a40d9a656f3f8d79020490af6e0c212cec0",
+      "task_id": "ar06-final-case-c-critique-01",
+      "requested_model": "default_luna_go",
+      "observed_model": "gpt-6-luna"
+    },
+    {
+      "call_id": "distill-logit-mse-v1:generate",
+      "operation": "generate",
+      "reserved_usd": 0.0,
+      "status": "settled",
+      "estimated_usd": 0.0026037,
+      "worker_request_id": "wrq_0f6940ecbbe7a778e951b435760a3e97",
+      "execution_id": "9095b467-79e5-48b2-86ac-1dc07724721f",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "selected_sha256": "34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f",
+      "instruction_sha256": "4a9271f80de18290b5b74b9d40d4a7aa64ff7c2401451e4e066af535ba6b75fa",
+      "task_id": "distill-logit-mse-v1",
+      "requested_model": "default_deepseek_go",
+      "observed_model": "deepseek-v4.1-flash",
+      "candidate_sha256s": [
+        "8c79a3623500ec15fcd4fe192c76a84abb51802ef26e918132f602335fc8af08",
+        "85da45d03b334d4e387f2391033ec425e876fd7b117da32c2c21f90fedae39db",
+        "2d8805b79913a791a678768ef30c5b1449992233a76524c768fb70086410dac7"
+      ]
+    }
+  ],
+  "manual_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+  "natural_language_rerun": {
+    "chat_id": 32,
+    "result": "PASS for this single turn; gate remains NOT MET",
+    "tool_calls": [
+      "mission_resolve_registered_book",
+      "mission_search_current_chapter"
+    ],
+    "worker_request_ids": [
+      "wrq_4db3777f46b880fef601be09e2260d05",
+      "wrq_83d26d7c58cc393494e532c14ed8cb16",
+      "wrq_9bb61f7aa999dd375b8c7bf24666c0f8"
+    ],
+    "estimated_cost_high_usd": 0.0019933,
+    "project_resolved": "distillation",
+    "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+    "capture_ref": "04e03eb3-9136-4879-959f-8976c397101d",
+    "note": "One natural-language retrieval turn succeeded without operator-shaped tool instructions or repeated reads. It does not change the NOT MET gate because the earlier failures remain part of the acceptance evidence."
+  },
+  "natural_language_editorial_attempt": {
+    "chat_id": 33,
+    "result": "FAILED",
+    "failure_class": "repeated_tool_request",
+    "tool_calls": [
+      "mission_resolve_registered_book",
+      "mission_read_current_chapter",
+      "mission_search_current_chapter",
+      "mission_read_current_chapter"
+    ],
+    "worker_request_ids": [
+      "wrq_01aad90dd5331033cea97528fd151fd1",
+      "wrq_7cc4cab2bed49553a6ac81bb7280c694",
+      "wrq_654c9b05d218629b3f23afc3055bd90a"
+    ],
+    "estimated_cost_high_usd": 0.00239355,
+    "source": {
+      "project_id": "distillation",
+      "chapter_id": "06-chapter.md",
+      "capture_ref": "04e03eb3-9136-4879-959f-8976c397101d",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "content_sha256": "ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014",
+      "passage_span": [
+        6699,
+        7155
+      ],
+      "passage_sha256": "34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f"
+    },
+    "gate_effect": "Stephanie conversational gate remains NOT MET."
+  },
+  "manifest_fix_attempt_34": {
+    "chat_id": 34,
+    "manifest_outcome": "mission_read_current_chapter was not used; the model requested resolve, list chapters, then resolve again.",
+    "result": "FAILED",
+    "failure_class": "tool_call_id_invalid",
+    "requested_tool_calls": [
+      {
+        "id": "resolve-distillation",
+        "name": "mission_resolve_registered_book",
+        "arguments": {
+          "query": "Distillation"
+        }
+      },
+      {
+        "id": "list-distillation-chapters",
+        "name": "mission_list_book_chapters",
+        "arguments": {
+          "project_id": "distillation"
+        }
+      },
+      {
+        "id": "resolve-distillation",
+        "name": "mission_resolve_registered_book",
+        "arguments": {
+          "query": "distillation"
+        }
+      }
+    ],
+    "worker_request_ids": [
+      "wrq_e782790611b0764945a287f2e5ca4092",
+      "wrq_7726e267c535dff0eadc9dfb1e149bd2",
+      "wrq_1ae462b3ec93dd75bfa36940457bf168"
+    ],
+    "estimated_cost_high_usd": 0.00191355,
+    "gate_effect": "Stephanie conversational gate remains NOT MET."
+  },
+  "natural_language_editorial_attempt_35": {
+    "chat_id": 35,
+    "result": "FAILED",
+    "failure_class": "tool_call_limit_and_continuation_limit",
+    "tool_calls": [
+      "mission_resolve_registered_book",
+      "mission_search_current_chapter",
+      "mission_generate_review_studio_alternatives",
+      "mission_search_current_chapter",
+      "mission_search_current_chapter",
+      "mission_generate_review_studio_alternatives",
+      "mission_search_current_chapter",
+      "mission_resolve_registered_book"
+    ],
+    "worker_request_ids": [
+      "wrq_31caf73cf81f8e49316b149a060e8c52",
+      "wrq_2e057183bc938a4c68d1a7e566629747",
+      "wrq_914f400618a2f1e57f20fff21179b8e0",
+      "wrq_599afa13ac644bd1fbfcf495f9ae8982",
+      "wrq_bc9e6178799f81c2e18053397ec01c49",
+      "wrq_0c87b41454819c810a6856da0170b4a7",
+      "wrq_e8f093265fa8e34af99a910f91bef95a"
+    ],
+    "estimated_cost_high_usd": 0.00598845,
+    "source": {
+      "project_id": "distillation",
+      "chapter_id": "06-chapter.md",
+      "capture_ref": "04e03eb3-9136-4879-959f-8976c397101d",
+      "source_sha256": "0652cd1f1fbf3eda0108b4720c96c43e5b5699a179bfeaa42c29c7e98eb0f539",
+      "content_sha256": "ba1ef58c82ef23ca2030aad4b6b65c2cf6d83a792963b8452602ac46fbcfd014",
+      "passage_span": [
+        6699,
+        7155
+      ],
+      "passage_sha256": "34e7648720669e6c8f58b53765eaed270f1e834269f0b3bb29cd99e0bf0e199f"
+    },
+    "generation": {
+      "worker_request_id": "wrq_0f6940ecbbe7a778e951b435760a3e97",
+      "execution_id": "9095b467-79e5-48b2-86ac-1dc07724721f",
+      "model": "deepseek-v4.1-flash",
+      "cost_high_usd": 0.0026037
+    },
+    "gate_effect": "Stephanie conversational gate remains NOT MET."
+  }
+}

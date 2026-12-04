@@ -9,6 +9,8 @@ from fastapi.testclient import TestClient
 from mission_control import models as orm
 from mission_control.api import harness
 
+pytestmark = pytest.mark.long
+
 
 def make_client(monkeypatch, *, model_policy="local_only", duplicate=False):
     app = FastAPI()
@@ -106,6 +108,28 @@ def test_launch_rejects_external_route_before_authorizing_or_dispatching(monkeyp
         "authorization_note": "Confirmed in Harness UI", "submission_id": "submission-0002",
     })
     assert response.status_code == 422
+    assert registrations == []
+
+
+def test_book_project_launch_is_blocked_until_harness_02b(monkeypatch):
+    client, registrations = make_client(monkeypatch)
+    client.app.state.episode_service.get_episode = lambda episode_id: {
+        "id": episode_id, "project_key": "harness", "status": "established"
+    }
+
+    async def no_worker_request(*_args, **_kwargs):
+        raise AssertionError("HARNESS book gate must block before Worker preflight")
+
+    monkeypatch.setattr(harness, "_get", no_worker_request)
+    response = client.post("/api/harness/executions", json={
+        "episode_id": "episode-1", "objective_id": "objective-1", "strategy_id": "direct.v1",
+        "model_route": "local-free", "policy": "local-policy", "actor": "owner",
+        "authorization_note": "Preparing bounded candidate only", "submission_id": "harness-02a-001",
+        "project_key": "harness",
+    })
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "HARNESS_02B_REQUIRED"
     assert registrations == []
 
 

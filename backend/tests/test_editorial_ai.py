@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 from types import SimpleNamespace
+import httpx
 import pytest
 
 from mission_control import editorial_ai
@@ -48,6 +49,87 @@ def test_candidate_contract_preserves_protected_tokens_in_order_and_with_multipl
             assert len(editorial_ai._validated_candidates(value, source, "task")) == 3
 
 
+def _rubric(**overrides):
+    value = {
+        "issues": [], "clarity": 4, "technical_accuracy": 5, "meaning_preserved": True,
+        "reader_comprehension": 4, "authorial_voice": 3, "formatting": 4,
+        "protected_content_preserved": True, "genuinely_preferable": False,
+        "recommendation": "no_change",
+    }
+    value.update(overrides)
+    return value
+
+
+def test_critique_contract_accepts_no_change_and_explicit_rubric():
+    critique = editorial_ai._validated_critique(_rubric())
+
+    assert critique["recommendation"] == "no_change"
+    assert critique["genuinely_preferable"] is False
+    assert critique["clarity"] == 4
+    assert critique["technical_accuracy"] == 5
+    assert critique["reader_comprehension"] == 4
+    assert critique["authorial_voice"] == 3
+    assert critique["formatting"] == 4
+    assert critique["meaning_preserved"] is True
+    assert critique["protected_content_preserved"] is True
+
+
+def test_critique_contract_accepts_existing_recommendations():
+    for recommendation in ("accept", "revise", "reject"):
+        value = _rubric(recommendation=recommendation, genuinely_preferable=recommendation == "accept",
+                        issues=["One concrete issue."])
+        assert editorial_ai._validated_critique(value)["recommendation"] == recommendation
+
+
+@pytest.mark.parametrize("change,message", [
+    ({"clarity": 0}, "clarity"),
+    ({"technical_accuracy": 6}, "technical_accuracy"),
+    ({"reader_comprehension": "4"}, "reader_comprehension"),
+    ({"authorial_voice": True}, "authorial_voice"),
+    ({"formatting": None}, "formatting"),
+])
+def test_critique_contract_rejects_out_of_bounds_rubric_scores(change, message):
+    with pytest.raises(editorial_ai.EditorialProblem, match=message):
+        editorial_ai._validated_critique(_rubric(**change))
+
+
+@pytest.mark.parametrize("change", [
+    {"meaning_preserved": "yes"},
+    {"protected_content_preserved": None},
+    {"genuinely_preferable": "false"},
+    {"recommendation": "maybe"},
+    {"recommendation": ["accept"]},
+    {"recommendation": {"value": "accept"}},
+    {"issues": "No issues."},
+    {"issues": [1]},
+])
+def test_critique_contract_rejects_malformed_responses(change):
+    with pytest.raises(editorial_ai.EditorialProblem, match="invalid critique|boolean|recommendation|accept recommendation|no_change"):
+        editorial_ai._validated_critique(_rubric(**change))
+
+
+@pytest.mark.parametrize("change", [
+    {"genuinely_preferable": False},
+    {"meaning_preserved": False},
+    {"protected_content_preserved": False},
+])
+def test_critique_contract_accept_requires_all_safety_and_preference_flags(change):
+    base = _rubric(recommendation="accept", genuinely_preferable=True)
+    base.update(change)
+    with pytest.raises(editorial_ai.EditorialProblem, match="accept recommendation"):
+        editorial_ai._validated_critique(base)
+
+
+def test_critique_contract_no_change_rejects_genuine_preference():
+    with pytest.raises(editorial_ai.EditorialProblem, match="no_change"):
+        editorial_ai._validated_critique(_rubric(recommendation="no_change", genuinely_preferable=True))
+
+
+def test_critique_contract_rejects_non_object():
+    with pytest.raises(editorial_ai.EditorialProblem, match="invalid critique contract"):
+        editorial_ai._validated_critique(["not", "an", "object"])
+
+
 def test_project_budget_persists_reservation_and_settlement(client):
     with client.app.state.database.session() as session:
         session.add(Setting(key=editorial_ai.BUDGET_KEY, value={
@@ -75,6 +157,37 @@ def test_project_budget_rejects_reservation_over_cap(client):
         session.commit()
         with pytest.raises(editorial_ai.EditorialProblem, match="budget is reserved or exhausted"):
             editorial_ai._reserve(session, "task-2:generate", "generate")
+
+
+def test_worker_transport_failure_holds_reservation_for_reconciliation(client, monkeypatch):
+    class BrokenClient:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return False
+
+        async def post(self, *_args, **_kwargs):
+            raise httpx.ConnectError("connection refused")
+
+    with client.app.state.database.session() as session:
+        session.add(Setting(key=editorial_ai.BUDGET_KEY, value={
+            "cap_usd": 5.0, "estimated_usd": 0.0, "reserved_usd": 0.0, "calls": []
+        }, updated_at="2026-12-01T00:00:00Z"))
+        session.commit()
+        monkeypatch.setattr(editorial_ai, "_base_url", lambda _request: "http://127.0.0.1:7317")
+        monkeypatch.setattr(editorial_ai.httpx, "AsyncClient", lambda **_kwargs: BrokenClient())
+        request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(settings=object())))
+
+        with pytest.raises(editorial_ai.EditorialProblem, match="reservation is held"):
+            asyncio.run(editorial_ai._call_worker(
+                request, session, operation="generate", model="default_deepseek_go",
+                prompt="bounded request", task_id="failure-task",
+            ))
+
+        state = editorial_ai._budget(session)
+        assert state["reserved_usd"] == editorial_ai.RESERVATION_USD
+        assert state["calls"][0]["status"] == "outcome_unknown_reserved"
 
 
 def test_worker_call_result_persists_nested_candidate_provenance(client):
@@ -109,7 +222,8 @@ def test_source_binding_separates_raw_file_and_markdown_digests(client, monkeypa
     value = "A😀 sentence."
 
     async def chapter(*_args):
-        return {"markdown": value, "sha256": raw_digest, "path": "chapter.md"}
+        return {"markdown": value, "sha256": raw_digest,
+                "markdown_sha256": hashlib.sha256(value.encode()).hexdigest(), "path": "chapter.md"}
 
     monkeypatch.setattr(editorial_ai.living_book, "status", status)
     monkeypatch.setattr(editorial_ai.living_book, "chapter", chapter)
@@ -117,6 +231,16 @@ def test_source_binding_separates_raw_file_and_markdown_digests(client, monkeypa
     asyncio.run(editorial_ai._source(Request(), None, "book", "chapter.md", capture_ref="capture-1", source_mode="pinned",
                                      source_sha256=raw_digest, start=1, end=12,
                                      selected_text=text, selected_sha256=editorial_ai.sha256(text)))
+
+    with pytest.raises(editorial_ai.EditorialProblem, match="selected text no longer matches"):
+        asyncio.run(editorial_ai._source(Request(), None, "book", "chapter.md", capture_ref="capture-1", source_mode="pinned",
+                                         source_sha256=raw_digest, start=1, end=12,
+                                         selected_text="wrong", selected_sha256=editorial_ai.sha256("wrong")))
+
+    with pytest.raises(editorial_ai.EditorialProblem, match="invalid or too large"):
+        asyncio.run(editorial_ai._source(Request(), None, "book", "chapter.md", capture_ref="capture-1", source_mode="pinned",
+                                         source_sha256=raw_digest, start=0, end=9999,
+                                         selected_text=text, selected_sha256=editorial_ai.sha256(text)))
 
     with pytest.raises(editorial_ai.EditorialProblem, match="capture changed"):
         asyncio.run(editorial_ai._source(Request(), None, "book", "chapter.md", capture_ref="old-capture", source_mode="pinned",
@@ -128,6 +252,16 @@ def test_source_binding_separates_raw_file_and_markdown_digests(client, monkeypa
 
     monkeypatch.setattr(editorial_ai.living_book, "chapter", stale_digest)
     with pytest.raises(editorial_ai.EditorialProblem, match="chapter content changed"):
+        asyncio.run(editorial_ai._source(Request(), None, "book", "chapter.md", capture_ref="capture-1", source_mode="pinned",
+                                         source_sha256=raw_digest, start=1, end=12,
+                                         selected_text=text, selected_sha256=editorial_ai.sha256(text)))
+
+    async def stale_markdown(*_args):
+        return {"markdown": value, "sha256": raw_digest,
+                "markdown_sha256": "0" * 64, "path": "chapter.md"}
+
+    monkeypatch.setattr(editorial_ai.living_book, "chapter", stale_markdown)
+    with pytest.raises(editorial_ai.EditorialProblem, match="body digest"):
         asyncio.run(editorial_ai._source(Request(), None, "book", "chapter.md", capture_ref="capture-1", source_mode="pinned",
                                          source_sha256=raw_digest, start=1, end=12,
                                          selected_text=text, selected_sha256=editorial_ai.sha256(text)))

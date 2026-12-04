@@ -2905,3 +2905,64 @@ class AitestRun(Base):
     counts_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
     error: Mapped[str] = mapped_column(Text, default="", nullable=False)
     log_path: Mapped[str] = mapped_column(String, default="", nullable=False)
+
+
+class ReinActionProposal(Base):
+    """REIN-UI-02: versioned pending-only engineering action.
+
+    This store owns REIN findings that no existing governed proposal contract
+    can bind without inventing a capability, Inspect, or Work episode. It has
+    no approval or execution states: status is pending, deferred, or rejected.
+    A generated/saved action is never an approval and cannot dispatch work.
+    """
+
+    __tablename__ = "rein_action_proposals"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    schema_version: Mapped[str] = mapped_column(
+        String, default="rein-action-proposal-v1", nullable=False
+    )
+    dedupe_key: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    source_kind: Mapped[str] = mapped_column(String, nullable=False)
+    source_finding_id: Mapped[str] = mapped_column(String, nullable=False)
+    source_snapshot_digest: Mapped[str] = mapped_column(String, nullable=False)
+    source_snapshot_observed_at: Mapped[str] = mapped_column(String, default="", nullable=False)
+    source_snapshot_source: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    repository: Mapped[str] = mapped_column(String, default="", nullable=False)
+    revision: Mapped[str] = mapped_column(String, default="", nullable=False)
+    source_state: Mapped[str] = mapped_column(String, default="", nullable=False)
+    category: Mapped[str] = mapped_column(String, nullable=False)
+    title: Mapped[str] = mapped_column(String, default="", nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    evidence: Mapped[list[str]] = mapped_column(SafeJSONList, default=list, nullable=False)
+    engineering_prompt: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    dependencies: Mapped[list[str]] = mapped_column(SafeJSONList, default=list, nullable=False)
+    blockers: Mapped[list[str]] = mapped_column(SafeJSONList, default=list, nullable=False)
+    required_permissions: Mapped[list[str]] = mapped_column(
+        SafeJSONList, default=list, nullable=False
+    )
+    expected_outcome: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    acceptance_criteria: Mapped[list[str]] = mapped_column(
+        SafeJSONList, default=list, nullable=False
+    )
+    status: Mapped[str] = mapped_column(String, default="pending", nullable=False)
+    status_actor: Mapped[str] = mapped_column(String, default="", nullable=False)
+    status_reason: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    status_changed_at: Mapped[str] = mapped_column(String, default="", nullable=False)
+    created_by: Mapped[str] = mapped_column(String, default="local-operator", nullable=False)
+    created_at: Mapped[str] = mapped_column(String, default=now_iso, nullable=False)
+    updated_at: Mapped[str] = mapped_column(String, default=now_iso, nullable=False)
+
+
+class ReinActionEvent(Base):
+    """REIN-UI-02: append-only pending-store lifecycle history."""
+
+    __tablename__ = "rein_action_events"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    proposal_id: Mapped[str] = mapped_column(String, nullable=False)
+    from_status: Mapped[str] = mapped_column(String, default="", nullable=False)
+    to_status: Mapped[str] = mapped_column(String, default="", nullable=False)
+    actor: Mapped[str] = mapped_column(String, default="", nullable=False)
+    reason: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_at: Mapped[str] = mapped_column(String, default=now_iso, nullable=False)

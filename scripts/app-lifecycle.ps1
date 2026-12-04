@@ -167,6 +167,14 @@ function Resolve-Config {
             throw 'WORKBENCH_REPOSITORY must name an existing absolute Workbench repository directory.'
         }
         $root = $configuredRoot
+        # A long-running shell may carry stale Workbench state. Persisted User
+        # (then Machine) values are authoritative for the managed service, so a
+        # restart does not silently fall back to a different home or book root.
+        foreach ($variable in @('WORKBENCH_HOME','WORKBENCH_BOOK_ROOT','WORKBENCH_PROJECT','WORKBENCH_BOOKS_ROOT')) {
+            $persisted = [Environment]::GetEnvironmentVariable($variable,'User')
+            if (-not $persisted) { $persisted = [Environment]::GetEnvironmentVariable($variable,'Machine') }
+            if ($persisted) { Set-Item -Path "Env:$variable" -Value $persisted }
+        }
     }
     $defaultPort = switch ($name) {
         worker { Get-WorkerPort }
