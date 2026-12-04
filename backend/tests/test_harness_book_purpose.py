@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from mission_control import harness_book_purpose as purpose
+from mission_control import harness_cultivation
 from mission_control.api import harness as harness_api
 from mission_control.api.harness import _resolve_registered_project_id
 
@@ -175,3 +176,51 @@ def test_cultivation_preflight_verifies_registered_source_and_never_dispatches(t
         )
     assert exc.value.detail["code"] == "CULTIVATION_SOURCE_REJECTED"
     assert exc.value.detail["reason"] == "candidate_source_stale"
+
+
+def test_typed_worker_request_binds_source_scope_and_private_limits(monkeypatch):
+    candidate_id = "candidate-17-durable-journal"
+    source_bytes = b"A deterministic synthetic chapter passage for request assembly."
+    binding = deepcopy(purpose.CANDIDATE_BINDINGS)
+    binding[candidate_id]["source_sha256"] = hashlib.sha256(source_bytes).hexdigest()
+    monkeypatch.setattr(purpose, "CANDIDATE_BINDINGS", binding)
+    monkeypatch.setattr(harness_cultivation, "CANDIDATE_BINDINGS", binding)
+
+    request = harness_cultivation.build_worker_request(
+        candidate_id=candidate_id,
+        purpose_revision="1.0.0",
+        source_bytes=source_bytes,
+        start=0,
+        end=len(source_bytes.decode("utf-8")),
+        authorization_ref="envelope-12345678",
+        episode_id="episode-12345678",
+        submission_id="submission-12345678",
+        correlation_id="correlation-12345678",
+    )
+    payload = request.model_dump(mode="json", by_alias=True)
+    assert payload["schema"] == "worker.work-request.v1"
+    assert payload["execution"] == {
+        "backend": "model", "model": "default_deepseek_go", "policy": "default"
+    }
+    assert payload["parameters"]["data_policy"] == "private"
+    assert payload["parameters"]["max_output_tokens"] == 600
+    assert payload["parameters"]["timeout_ms"] == 90_000
+    assert payload["metadata"]["finding_id"] == binding[candidate_id]["finding_id"]
+    assert payload["metadata"]["allowed_effects"] == ["candidate_artifact"]
+    assert payload["metadata"]["dispatch_authorized"] is False
+    assert payload["metadata"]["max_attempts"] == 1
+    assert payload["metadata"]["fallback"] is False
+    assert "Source passage (JSON string)" in payload["objective"]
+
+    with pytest.raises(ValueError, match="source bytes"):
+        harness_cultivation.build_worker_request(
+            candidate_id=candidate_id,
+            purpose_revision="1.0.0",
+            source_bytes=b"stale source",
+            start=0,
+            end=5,
+            authorization_ref="envelope-12345678",
+            episode_id="episode-12345678",
+            submission_id="submission-12345678",
+            correlation_id="correlation-12345678",
+        )
