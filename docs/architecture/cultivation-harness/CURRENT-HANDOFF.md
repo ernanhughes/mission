@@ -141,6 +141,20 @@ The Mission API now exposes identity-only `POST /api/harness/cultivation/probes`
 
 The production runtime is composed during Mission startup from Work Outcome authorization/reservation services, the loopback Worker endpoint and retained-result getter, Writer's candidate-validation/receipt routes, and Workbench's pending-candidate route. Its pre-dispatch gate requires both recorded passage-free route probes, current Writer report retrieval, active Workbench author-pairing configuration, and recovery readiness; unresolved gates return `dispatch_attempts: 0`. Mission API test: 1 passed, exercising the route into the existing coordinator and proving missing authorization does not dispatch. Work Outcome authorizer regression: 1 passed for a missing active envelope. Cross-application synthetic fixture: 4 passed using actual temporary Writer and Workbench APIs/stores plus synthetic Worker results. Focused Ruff and Python compilation checks passed. The focused fixture ran with the Workbench virtual environment because Mission's venv lacks Workbench's `pyzmq` dependency; no dependency was installed.
 
-Live activation: Mission is healthy after managed restart. OpenAPI includes the probe, execute and status routes. Live preflight returns the approved objective, bounded sub-objective and all seven criteria, with dispatch still false. Live status reports the production coordinator, probe runner and Worker recovery getter configured; route qualification is not recorded. The six-operation reservation interface is implemented but no reservation is provisioned. The two passage-free probes remain blocked by the missing exact Writer report and disabled Workbench author path. No model call was made. Workbench pairing remains a separate owner action.
+Live activation: Mission is healthy as PID 50604 after managed restart. OpenAPI includes the probe, execute and status routes. Live preflight returns the approved objective, bounded sub-objective and all seven criteria, with dispatch still false. Live status reports the production coordinator, probe runner and Worker recovery getter configured; Worker retention is enabled. Route qualification is not recorded. Read-only Work Outcome queries show zero Harness episodes and zero approved Harness proposals; the app therefore has no active envelope, approval event or six-operation reservation plan. The six-operation reservation interface is implemented but nothing is provisioned. The exact Writer report is absent from the configured report store and Workbench author pairing is disabled. No model call was made.
+
+A guarded live call to `POST /api/harness/cultivation/probes` returned `blocked_operational_preflight`, blocker `approved_writer_report_unavailable`, and `dispatch_attempts: 0`. It did not claim or consume a reservation and did not contact Worker for inference.
+
+## Remaining owner-only Workbench pairing action
+
+After the Work Outcome records and exact Writer report are restored/revalidated, the owner can perform the normal pairing flow from an interactive PowerShell. Do not share the one-use code:
+
+```powershell
+D:\tools\mc.bat stop workbench
+Set-Location C:\Projects\workbench
+.\workbench.cmd --author-decisions
+```
+
+Open `http://127.0.0.1:7420/` and complete pairing locally, then keep the interactive process open for the pairing flow as directed by the Workbench UI.
 
 Workbench's managed service is restored and healthy. Its interactive pairing is still disabled. The `workbench.cmd` launcher fix is in `C:\Projects\workbench\workbench.cmd`; it now uses `WORKBENCH_REPOSITORY` for the Python environment while preserving `WORKBENCH_HOME` as the data directory. `workbench.cmd --help` passes. The owner must start `workbench.cmd --author-decisions` from their own interactive PowerShell and complete the one-use local pairing there; no pairing was completed in the agent session.
