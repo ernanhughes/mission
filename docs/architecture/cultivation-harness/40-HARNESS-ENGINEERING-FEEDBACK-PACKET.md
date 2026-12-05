@@ -33,3 +33,19 @@ The authorized provisioning path now keeps prospective owner intent distinct fro
 ## Preservation instruction
 
 This packet is for the book-development agent's research queue. Do not copy it into a chapter verbatim, rewrite the registered corpus, or use it to select edition-2 drafts. Promote a lesson only after its evidence status and independent acceptance are explicit.
+
+## HARNESS-02B operational continuation finding — 2026-12-05
+
+The corrected response validator accepts the recovered DeepSeek result, but the production probe API still bundles DeepSeek and Luna dispatches and exposes no no-redispatch continuation. This creates a gap between successful execution reconciliation and route qualification. Preserve this as an operational integration finding: a coordinator should resume from evidence-backed settled work without repeating an already completed operation, while retaining route, policy, identity, settlement and authorization checks. Document 60 records the specific blocker; no model call or manuscript disclosure occurred in the continuation.
+
+## HARNESS-02B live route policy finding — 2026-12-05
+
+The state-aware production probe confirmed a policy-contract gap at the Worker boundary. The fixed `harness.cultivation.evaluator` policy requires prior observed model-family evidence to enforce reviewer independence. The authorized passage-free Luna route-admission probe is the first route-isolation test and cannot supply such a prior family without fabricating evidence. Worker therefore returns `independence_unavailable` before provider dispatch. A route-admission probe needs an explicitly qualified, single-route probe policy that does not impersonate an independent reviewer, while retaining the approved route identity, privacy, no-fallback and one-attempt constraints. No such change or retry was authorized after this probe failed; see [document 62](62-HARNESS-02B-STATE-AWARE-ROUTE-QUALIFICATION-REPORT.md). Do not alter evaluator independence behavior broadly based on this finding.
+
+## HARNESS-02B policy integration lesson — 2026-12-05
+
+Worker enforced the evaluator independence policy as configured. Mission selected the evaluator route but omitted the recovered, verified `deepseek` prior family that Worker requires and that Mission already supplies for actual candidate evaluation. The smallest coherent fix is evidence-bound propagation and validation in Mission, not weakening the Worker policy. A second lesson is that `BLOCKED / NOT_STARTED_POLICY_BLOCKED` is materially more specific than an ambiguous response loss; Mission currently maps both to `outcome_unresolved`. Any terminal block reconciliation must preserve the reservation history and remain separate from permission to retry or release budget. See [document 64](64-HARNESS-02B-WORKER-POLICY-INTEGRATION-INVESTIGATION-REPORT.md).
+
+## HARNESS-02B policy integration correction — 2026-12-05
+
+Mission now derives Luna `worker_prior` only from digest/freshness-validated persisted DeepSeek evidence, validates exact distinct GPT-family execution and resource evidence, and supports a typed pre-provider block ledger plus an evidence-bound one-successor reservation. The implementation and isolated tests passed. Operational preflight remains blocked: Workbench requires normal interactive owner pairing, and Worker no longer exposes the exact historical blocked result through its request API or success-only result retention. The original claim was not released, no successor or model request was made, and editorial execution remains unqualified. Preserve these as evidence recovery and interactive-operability gaps; see [document 66](66-HARNESS-02B-POLICY-INTEGRATION-COMPLETION-REPORT.md).

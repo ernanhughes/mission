@@ -78,3 +78,28 @@ The owner subsequently confirmed Mission approval and Workbench interactive pair
 ## HARNESS-02B route-probe evidence correction — 2026-12-05
 
 The zero-inference investigation in [document 56](56-HARNESS-02B-WORKER-ROUTE-FAILURE-INVESTIGATION.md) found that Worker successfully executed the first synthetic probe, but Mission rejected its result due to a response parser field mismatch. The original Mission outcome remains unresolved and route qualification remains absent. This correction documents evidence; it does not authorize retry, editorial inference, production code/config changes, reservation settlement/release, or manuscript action. Provider billing is unknown; `$0.00004065` is an allowance estimate only.
+
+## HARNESS-02B zero-inference investigation disposition — 2026-12-05
+
+Document [58](58-HARNESS-02B-INVESTIGATION-DISPOSITION.md) records the confirmed Mission validator mismatch, correlated Worker evidence and later authorized correction/reconciliation. The original stop remains in force: route qualification is absent, provider billing is unknown, and no retry, Luna probe, editorial call or automatic dispatch on reservation expiry is authorized.
+
+## HARNESS-02B operational continuation — 2026-12-05
+
+Owner authorization 59 is recorded. The recovered DeepSeek response passes Mission's corrected validator, but the current supported Mission probe endpoint always dispatches both DeepSeek and Luna; it cannot re-use the recovered DeepSeek result and dispatch Luna alone. To honor the explicit no-repeat rule, continuation stopped before any new model call or reservation change. Details and the exact code-level blocker are in [document 60](60-HARNESS-02B-OPERATIONAL-CONTINUATION-REPORT.md). Route qualification remains unrecorded; no editorial work occurred.
+
+## HARNESS-02B state-aware continuation — 2026-12-05
+
+Owner authorization 61 is recorded in [document 61](61-HARNESS-02B-STATE-AWARE-CONTINUATION-AUTHORIZATION.md). The approved deterministic corrections passed focused qualification; Mission activated through its managed lifecycle. The recovered DeepSeek response qualified and was reused once without redispatch. The only remaining authorized passage-free probe was submitted to Worker and failed before provider dispatch because the evaluator policy requires a prior observed family. Worker reports zero attempts and no usage record; Mission preserves the operation as unresolved. Per the owner's stop rule, no retry or editorial call may follow under this authorization. See [document 62](62-HARNESS-02B-STATE-AWARE-ROUTE-QUALIFICATION-REPORT.md). The $3 reservation plan and $5 ceiling remain the governing limits; no canonical manuscript modification, commit, push or HARNESS-03 occurred.
+
+## HARNESS-02B policy investigation direction — 2026-12-05
+
+Read-only investigation is recorded in [document 64](64-HARNESS-02B-WORKER-POLICY-INTEGRATION-INVESTIGATION-REPORT.md) under the verbatim commission in [document 63](63-HARNESS-02B-WORKER-POLICY-INTEGRATION-INVESTIGATION-COMMISSION.md). The preferred future fix preserves Worker evaluator independence and supplies only verified recovered DeepSeek prior evidence to the Luna probe. Mission also needs an explicit pre-dispatch block disposition and bounded reservation successor path. No source changes, tests, inference, reservation changes, service restarts, editorial operations, commit, or push were authorized or made. The old reservation plan has expired and the five core services are stopped; prepare a new exact authorization before resuming.
+
+## HARNESS-02B bounded completion authorization — 2026-12-05
+
+The owner authorization in [document 65](65-HARNESS-02B-POLICY-INTEGRATION-AUTHORIZATION.md) is in force. Implementation and synthetic qualification are complete as reported in [document 66](66-HARNESS-02B-POLICY-INTEGRATION-COMPLETION-REPORT.md); operational completion is stopped because Workbench pairing is inactive and the exact historical blocked Worker result is unavailable for safe reservation reconciliation. Do not request approval again for actions already authorized. Resume only after those evidence and interactive-pairing prerequisites are restored, then revalidate all freshness and budget gates. Preserve the seven-submission/six-attempt maximum, one-successor limit, `$3.00` allocation, `$5.00` ceiling, no-repeat-DeepSeek rule and all manuscript restrictions.
+
+
+## HARNESS-02B historical evidence recovery — 2026-12-05
+
+The bounded read-only recovery is recorded in [67](67-HARNESS-02B-HISTORICAL-EVIDENCE-RECOVERY-DISPOSITION.md). Exact historical Luna evidence was unavailable (disposition C). Preserve the unresolved state; do not release or replace the claim based on narrative or missing usage. DeepSeek evidence remains digest-valid and fresh at report time, but route qualification is absent. Workbench pairing is disabled; Writer and Workbench require revalidation. No new operational, model, reservation, pairing, or implementation action is authorized by the report.

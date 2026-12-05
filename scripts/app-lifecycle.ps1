@@ -11,6 +11,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 if ($Headless) { $ProgressPreference = 'SilentlyContinue' }
+. (Join-Path $PSScriptRoot 'app-lifecycle-identity.ps1')
 $name = $Application.ToLowerInvariant()
 $lifecycleRoot = Join-Path $env:LOCALAPPDATA 'ApplicationLifecycle'
 $stateRoot = Join-Path $lifecycleRoot 'instances'
@@ -258,7 +259,17 @@ function Test-ProcessIdentity($config,$processInfo,$state) {
     switch ($config.Name) {
         worker { return (($path -match 'bun\.exe$') -and ($cmd -match [regex]::Escape((Join-Path $root 'src\cli\cli.ts')))) }
         writer { return (($path -like "$root\venv\Scripts\*") -or ($cmd -like "*$root\venv\Scripts\writer-web.exe*")) }
-        workbench { return ((($path -like "$root\.venv\Scripts\*") -or ($cmd -like "*$root\.venv\Scripts\python.exe*")) -and ($cmd -match '(^|\s)-m\s+workbench(\s|$)') -and ($cmd -match "--port\s+$($config.Port)(\s|$)")) }
+        workbench {
+            $processLookup = { param($processId) Get-ProcessInfo ([int]$processId) }
+            $ownerLookup = {
+                param($process)
+                $owner = Invoke-CimMethod -InputObject $process -MethodName GetOwner -ErrorAction Stop
+                if ($owner.ReturnValue -ne 0) { return '' }
+                return ('{0}\{1}' -f $owner.Domain, $owner.User)
+            }
+            return Test-WorkbenchProcessIdentity -Root $root -Port $config.Port `
+                -Listener $processInfo -ProcessLookup $processLookup -OwnerLookup $ownerLookup
+        }
         alive { return ((($path -like "$root\.venv\Scripts\*") -or ($cmd -like "*$root\.venv\Scripts\python.exe*")) -and ($cmd -match '(^|\s)-m\s+alive\.server(\s|$)') -and ($cmd -match "--port\s+$($config.Port)(\s|$)")) }
         mission {
             if ($state -and $processInfo.ProcessId -eq $state.pid) {

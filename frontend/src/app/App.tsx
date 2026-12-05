@@ -14,6 +14,7 @@ import { CostPage } from "../pages/CostPage";
 import { ReinPage } from "../pages/ReinPage";
 import { CheckPage } from "../pages/CheckPage";
 import { CultivationPage } from "../pages/CultivationPage";
+import { CultivationWorkspacePage } from "../pages/CultivationWorkspacePage";
 import { ScriptsPage } from "../pages/ScriptsPage";
 import { SettingsPage } from "../pages/SettingsPage";
 import { InboxPage } from "../pages/InboxPage";
@@ -64,7 +65,7 @@ export function App() {
         <Route path="cost" element={<CostPage />} />
 <Route path="rein" element={<ReinPage />} />
         <Route path="check" element={<CheckPage />} />
-        <Route path="cultivation" element={<CultivationPage />} />
+        <Route path="cultivation" element={<CultivationWorkspacePage />} />
         <Route path="scripts" element={<ScriptsPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route

@@ -42,3 +42,27 @@ Document [54 — Prospective provisioning report](54-HARNESS-02B-PROSPECTIVE-PRO
 ## HARNESS-02B route-probe investigation correction — 2026-12-05
 
 Document [56 — Worker route failure investigation](56-HARNESS-02B-WORKER-ROUTE-FAILURE-INVESTIGATION.md) corrects document 55's initial diagnosis: Worker did execute the first synthetic DeepSeek probe successfully, but Mission's response parser rejected the Worker-compatible model identity fields. Mission's execution remains unresolved and the route was not qualified end-to-end. The Worker catalogue estimate is `$0.00004065`; provider billing is unknown. No retry or editorial call occurred. The original stop remains in force.
+
+## HARNESS-02B investigation disposition — 2026-12-05
+
+The zero-inference failure investigation and later document-57 correction/reconciliation chronology are summarized in [58](58-HARNESS-02B-INVESTIGATION-DISPOSITION.md). Worker returned a successful result, but Mission route qualification remains unestablished. Provider billing remains unknown; no retry or editorial call is authorized.
+
+## HARNESS-02B operational continuation — 2026-12-05
+
+Owner authorization 59 is recorded. The recovered DeepSeek response passes Mission's corrected validator, but the current supported Mission probe endpoint always dispatches both DeepSeek and Luna; it cannot re-use the recovered DeepSeek result and dispatch Luna alone. To honor the explicit no-repeat rule, continuation stopped before any new model call or reservation change. Details and the exact code-level blocker are in [document 60](60-HARNESS-02B-OPERATIONAL-CONTINUATION-REPORT.md). Route qualification remains unrecorded; no editorial work occurred.
+
+## HARNESS-02B latest result
+
+The state-aware continuation and its stop condition are recorded in [document 62](62-HARNESS-02B-STATE-AWARE-ROUTE-QUALIFICATION-REPORT.md). Engineering qualification passed; the recovered DeepSeek result was reused without redispatch. The one authorized Luna probe was blocked before provider dispatch by Worker evaluator-independence policy (`independence_unavailable`), with zero provider attempts and no usage record. Mission keeps its execution unresolved; route qualification is absent and editorial calls were withheld. Do not retry under the existing authorization.
+
+## HARNESS-02B policy integration investigation — 2026-12-05
+
+The latest investigation and proposed authorization package are in [document 64](64-HARNESS-02B-WORKER-POLICY-INTEGRATION-INVESTIGATION-REPORT.md); the complete owner commission is preserved in [document 63](63-HARNESS-02B-WORKER-POLICY-INTEGRATION-INVESTIGATION-COMMISSION.md). The Worker block came from Mission omitting supported prior-family evidence, not from a failed Luna provider attempt. No policy relaxation is recommended. Mission outcome classification and the expired reservation plan require separate bounded corrections before any new operation.
+
+- [65 — HARNESS-02B Policy Integration Authorization](65-HARNESS-02B-POLICY-INTEGRATION-AUTHORIZATION.md): exact bounded owner authorization for prior-family correction, typed policy-block reconciliation, one successor, deterministic qualification and conditional completion.
+- [66 — HARNESS-02B Policy Integration Completion Report](66-HARNESS-02B-POLICY-INTEGRATION-COMPLETION-REPORT.md): implementation and test results, managed service readiness, and the live Workbench pairing / historical Worker evidence stop conditions.
+
+
+## Latest HARNESS-02B evidence status
+
+See [document 67](67-HARNESS-02B-HISTORICAL-EVIDENCE-RECOVERY-DISPOSITION.md): bounded recovery disposition **C** for the exact historical Luna result; DeepSeek evidence hashes validate and remain fresh, but route qualification is absent. Mission dispatch remains disabled and the Luna execution unresolved. No further operational or architectural action is authorized by that report.

@@ -43,6 +43,8 @@ def test_worker_model_identity_requires_exact_route_policy_and_canonical_identit
              "model": "other", "family": "deepseek", "family_source": "verified_mapping"}}),
         ("wrong requested route", {"requested": {"route": "default_luna_go",
              "policy": "harness.cultivation.generator", "model": "opencode-go/deepseek-v4.1-flash"}}),
+        ("missing requested route evidence", {"requested": {"policy": "harness.cultivation.generator",
+             "model": "opencode-go/deepseek-v4.1-flash"}}),
         ("wrong requested policy", {"requested": {"route": "default_deepseek_go",
              "policy": "harness.cultivation.evaluator", "model": "opencode-go/deepseek-v4.1-flash"}}),
     ]

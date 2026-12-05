@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import uuid
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import quote
 
@@ -24,6 +26,209 @@ from mission_control.harness_cultivation import (
     run_cultivation_lifecycle,
     validate_harness_probe_worker_result,
 )
+
+
+def _probe_evidence_digests(worker_result: dict[str, Any]) -> tuple[str, str]:
+    output_blob = worker_result["output"] if isinstance(worker_result.get("output"), str) else json.dumps(
+        worker_result.get("output"), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return (hashlib.sha256(output_blob.encode("utf-8")).hexdigest(),
+            _worker_cost_evidence_digest(worker_result))
+
+
+def _fresh_worker_timestamp(value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        observed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if observed.tzinfo is None:
+        return False
+    age = datetime.now(timezone.utc) - observed.astimezone(timezone.utc)
+    return age.total_seconds() >= -300 and age.total_seconds() <= RESULT_RETENTION_TTL_SECONDS
+
+
+def _route_policy_matches(catalogue: Any, route: str, policy_id: str,
+                          canonical_model_id: str) -> bool:
+    if not isinstance(catalogue, dict):
+        return False
+    models = catalogue.get("approved")
+    policies = catalogue.get("policies")
+    model = next((item for item in models if isinstance(item, dict)
+                  and item.get("id") == route), None) if isinstance(models, list) else None
+    policy = policies.get(policy_id) if isinstance(policies, dict) else None
+    return bool(
+        isinstance(model, dict) and model.get("model") == canonical_model_id
+        and model.get("data_policy") == DATA_POLICY and model.get("lifecycle") == "active"
+        and isinstance(policy, dict) and route in policy.get("routes", [])
+        and policy.get("required_data_policy") == DATA_POLICY
+        and policy.get("attempts_per_route") == 1
+        and policy.get("allow_direct_paid") is False)
+
+
+def _luna_probe_policy_errors(worker_result: Any, *, request_id: str,
+                              prior: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    execution = worker_result.get("model_execution") if isinstance(worker_result, dict) else None
+    observed = execution.get("observed") if isinstance(execution, dict) else None
+    independence = execution.get("independence") if isinstance(execution, dict) else None
+    attempts = execution.get("attempts") if isinstance(execution, dict) else None
+    if (not isinstance(observed, dict)
+            or observed.get("id") != "opencode-go/gpt-6-luna"
+            or observed.get("family") != "gpt"
+            or observed.get("family_source") != "verified_mapping"
+            or not isinstance(observed.get("mapping_version"), str)
+            or not observed.get("mapping_version")
+            or observed.get("matches_request") is not True):
+        errors.append("Luna observed identity or verified family mapping is invalid")
+    if (not isinstance(independence, dict)
+            or independence.get("required") is not True
+            or independence.get("state") != "distinct_family_observed"
+            or independence.get("prior_families") != ["deepseek"]
+            or prior.get("families") != ["deepseek"]):
+        errors.append("Luna independence evidence does not prove a distinct GPT family")
+    selection = execution.get("selection") if isinstance(execution, dict) else None
+    if (not isinstance(selection, dict)
+            or selection.get("role") != "reviewer"
+            or selection.get("policy") != "harness.cultivation.evaluator"
+            or selection.get("prior_families") != ["deepseek"]
+            or selection.get("independence_required") is not True
+            or selection.get("same_family_fallback") is not False):
+        errors.append("Luna selection evidence is missing or contradicts independent routing")
+    if (not isinstance(attempts, list) or len(attempts) != 1
+            or not isinstance(attempts[0], dict)
+            or attempts[0].get("status") != "SUCCEEDED"
+            or attempts[0].get("route") != "default_luna_go"
+            or attempts[0].get("request_dispatched") is not True
+            or worker_result.get("status") != "AWAITING_ACCEPTANCE"
+            or not isinstance(execution, dict)
+            or execution.get("status") != "SUCCEEDED"
+            or execution.get("execution_state") != "MODEL_OUTPUT_OBSERVED"
+            or execution.get("fallback_path") != ["default_luna_go"]):
+        errors.append("Luna probe did not complete as one successful provider attempt without fallback")
+    usage = execution.get("usage") if isinstance(execution, dict) else None
+    if (not isinstance(usage, dict)
+            or isinstance(usage.get("input_tokens"), bool)
+            or not isinstance(usage.get("input_tokens"), int)
+            or usage["input_tokens"] < 0 or usage["input_tokens"] > 256
+            or isinstance(usage.get("output_tokens"), bool)
+            or not isinstance(usage.get("output_tokens"), int)
+            or usage["output_tokens"] < 0 or usage["output_tokens"] > 64):
+        errors.append("Luna probe usage is missing or exceeds the authorized token bounds")
+    cost = execution.get("cost") if isinstance(execution, dict) else None
+    if (not isinstance(cost, dict)
+            or cost.get("currency") != "USD"
+            or cost.get("status") not in {"known", "unknown"}
+            or (cost.get("status") == "known"
+                and (isinstance(cost.get("amount"), bool)
+                     or not isinstance(cost.get("amount"), (int, float))
+                     or cost.get("amount") < 0
+                     or cost.get("amount") > 0.5))):
+        errors.append("Luna probe cost evidence is missing, invalid or above its reservation")
+    return errors
+
+
+def validate_recovered_probe_evidence(*, route: str, policy: str,
+                                     canonical_model_id: str,
+                                     persisted: dict[str, Any],
+                                     result_bytes: bytes,
+                                     usage_bytes: bytes | None = None) -> tuple[dict[str, Any] | None, list[str]]:
+    """Revalidate a settled Worker result against Mission and Worker records."""
+    errors: list[str] = []
+    try:
+        worker_result = json.loads(result_bytes)
+    except (TypeError, json.JSONDecodeError):
+        return None, ["recovered Worker result is not valid JSON"]
+    request_id = persisted.get("request_id")
+    if (persisted.get("status") != "available"
+            or persisted.get("route") != route
+            or persisted.get("policy") != policy
+            or not isinstance(request_id, str)
+            or not re.fullmatch(r"wrq_[a-f0-9]{32}", request_id)
+            or not isinstance(persisted.get("execution_id"), str)
+            or not persisted.get("execution_id")
+            or not isinstance(persisted.get("reservation_id"), str)
+            or not persisted.get("reservation_id")
+            or not isinstance(persisted.get("submission_id"), str)
+            or not persisted.get("submission_id")):
+        return None, ["recovered Mission authorization, reservation or execution identity is incomplete"]
+    output, validation_errors = validate_harness_probe_worker_result(
+        worker_result, request_id=request_id, route=route, policy=policy,
+        canonical_model_id=canonical_model_id)
+    errors.extend(validation_errors)
+    model_execution = worker_result.get("model_execution") if isinstance(worker_result, dict) else None
+    if not isinstance(model_execution, dict):
+        return None, errors or ["recovered Worker model execution is missing"]
+    attempts = model_execution.get("attempts")
+    attempt = attempts[0] if isinstance(attempts, list) and attempts else None
+    if not isinstance(attempt, dict) or not _fresh_worker_timestamp(attempt.get("started_at")):
+        errors.append("recovered Worker execution is stale or has no trusted start time")
+    worker_execution_id = model_execution.get("execution_id")
+    observed = model_execution.get("observed")
+    if route == "default_deepseek_go":
+        if (not isinstance(observed, dict)
+                or observed.get("id") != canonical_model_id
+                or observed.get("family") != "deepseek"
+                or observed.get("family_source") != "verified_mapping"
+                or not isinstance(observed.get("mapping_version"), str)
+                or not observed.get("mapping_version")):
+            errors.append("recovered DeepSeek family identity is missing or unverified")
+    output_digest, cost_digest = _probe_evidence_digests(worker_result)
+    expected_worker_execution_id = persisted.get("worker_execution_id")
+    if (not isinstance(expected_worker_execution_id, str)
+            or worker_execution_id != expected_worker_execution_id
+            or output_digest != persisted.get("output_sha256")
+            or cost_digest != persisted.get("cost_evidence_sha256")):
+        errors.append("recovered Worker result conflicts with the settled Mission execution")
+
+    reconciliation = persisted.get("reconciliation")
+    if route == "default_deepseek_go":
+        if not isinstance(reconciliation, dict):
+            errors.append("DeepSeek reconciliation evidence is missing")
+        elif hashlib.sha256(result_bytes).hexdigest() != reconciliation.get("worker_result_sha256"):
+            errors.append("recovered DeepSeek response digest does not match reconciliation")
+        if usage_bytes is None:
+            errors.append("reconciled DeepSeek usage evidence is unavailable")
+        else:
+            try:
+                usage_doc = json.loads(usage_bytes)
+            except (TypeError, json.JSONDecodeError):
+                usage_doc = None
+            call = usage_doc.get("call") if isinstance(usage_doc, dict) else None
+            if not isinstance(call, dict):
+                errors.append("recovered DeepSeek usage record is malformed")
+            else:
+                expected = {
+                    "call_id": reconciliation.get("usage_call_id") if isinstance(reconciliation, dict) else None,
+                    "job_id": request_id,
+                    "operation_id": persisted.get("envelope_id"),
+                    "stage_id": "HARNESS-02B",
+                    "route": route,
+                    "policy": policy,
+                    "requested_model": canonical_model_id,
+                    "observed_model": canonical_model_id,
+                    "status": "SUCCEEDED",
+                    "request_dispatched": True,
+                }
+                if (usage_doc.get("schema_version") != "worker.usage-call.v1"
+                        or any(call.get(key) != value for key, value in expected.items())
+                        or hashlib.sha256(usage_bytes).hexdigest() != reconciliation.get("usage_record_sha256")
+                        or not _fresh_worker_timestamp(call.get("recorded_at"))):
+                    errors.append("recovered DeepSeek usage record identity, digest or freshness is invalid")
+                if call.get("started_at") != (attempt or {}).get("started_at"):
+                    errors.append("Worker usage and execution timestamps contradict")
+    if errors:
+        return None, errors
+    return {"status": "passed", "request_id": request_id,
+            "execution_id": persisted.get("execution_id"),
+            "result_sha256": output_digest,
+            "reservation_id": persisted.get("reservation_id"),
+            "worker_prior": ({"families": ["deepseek"],
+                              "model_ids": [canonical_model_id],
+                              "routes": [route],
+                              "execution_ids": [worker_execution_id]}
+                             if route == "default_deepseek_go" else None),
+            "recovered": True}, []
 
 
 def _writer_report_matches(response: httpx.Response, binding: dict[str, Any]) -> bool:
@@ -238,8 +443,24 @@ def build_harness_cultivation_runtime(app):
             return {"status": "blocked_operational_preflight", "dispatch_attempts": 0,
                     "blockers": ["worker_health_unavailable"]}
 
+        try:
+            with httpx.Client(timeout=httpx.Timeout(4.0, connect=1.0), trust_env=False) as client:
+                catalogue_response = client.get(f"{base}/v1/models/catalogue")
+            catalogue = catalogue_response.json() if catalogue_response.status_code == 200 else None
+        except (httpx.HTTPError, ValueError):
+            catalogue = None
+        model_ids = {
+            "default_deepseek_go": "opencode-go/deepseek-v4.1-flash",
+            "default_luna_go": "opencode-go/gpt-6-luna",
+        }
+        for route, policy_id in (("default_deepseek_go", "harness.cultivation.generator"),
+                                 ("default_luna_go", "harness.cultivation.evaluator")):
+            if not _route_policy_matches(catalogue, route, policy_id, model_ids[route]):
+                return {"status": "blocked_operational_preflight", "dispatch_attempts": 0,
+                        "blockers": [f"current_worker_route_policy_mismatch:{route}"]}
+
         plan = envelope_service.get_harness_cultivation_probe_plan(
-            proposal_id=proposal_id, envelope_id=envelope_id)
+            proposal_id=proposal_id, envelope_id=envelope_id, allow_spent=True)
         if plan.get("status") != "available":
             return {"status": "blocked_authorization_or_reservation",
                     "dispatch_attempts": 0, "blockers": [plan.get("reason", "probe reservation plan unavailable")]}
@@ -256,15 +477,119 @@ def build_harness_cultivation_runtime(app):
         except (ValueError, PermissionError) as exc:
             return {"status": "blocked_authorization_or_reservation",
                     "dispatch_attempts": 0, "blockers": [str(exc)]}
+        luna_plan = plan.get("probes", {}).get("default_luna_go", {})
+        if luna_plan.get("state") == "claimed":
+            try:
+                historical_id = "wrq_cc9cc1c1d6d046629a5b2a8549498f4d"
+                blocked_record = getter(
+                    request_id=historical_id, operation_id=envelope_id,
+                    authorization_id=proposal_id,
+                    reservation_id=luna_plan["reservation_id"])
+                if (not isinstance(blocked_record, dict)
+                        or blocked_record.get("result_sha256") is None
+                        or not isinstance(blocked_record.get("result"), dict)):
+                    raise RuntimeError("historical Worker retained result is unavailable or unbound")
+                blocked_result = blocked_record["result"]
+                successor_submission = "h02b-luna-successor-" + uuid.uuid4().hex
+                successor_correlation = "h02b-luna-correlation-" + uuid.uuid4().hex
+                reconciled = envelope_service.reconcile_harness_preprovider_block_and_create_successor(
+                    proposal_id=proposal_id, envelope_id=envelope_id,
+                    execution_id="wx:hc:d58599df092bc67ce3530f71b608f622",
+                    reservation_id=luna_plan["reservation_id"],
+                    submission_id=luna_plan["submission_id"],
+                    worker_request_id=historical_id, worker_result=blocked_result,
+                    worker_result_sha256=blocked_record["result_sha256"],
+                    successor_submission_id=successor_submission,
+                    successor_correlation_id=successor_correlation,
+                    expires_at=(datetime.now(timezone.utc) + timedelta(hours=2)).isoformat(),
+                    authorization_ref="65-HARNESS-02B-POLICY-INTEGRATION-AUTHORIZATION.md")
+                if reconciled.get("status") not in {"reconciled", "duplicate"}:
+                    return {"status": "blocked_policy_block_reconciliation",
+                            "dispatch_attempts": 0,
+                            "blockers": [reconciled.get("error", "typed Worker block reconciliation failed")]}
+                plan = envelope_service.get_harness_cultivation_probe_plan(
+                    proposal_id=proposal_id, envelope_id=envelope_id, allow_spent=True)
+                if plan.get("status") != "available":
+                    return {"status": "blocked_authorization_or_reservation",
+                            "dispatch_attempts": 0,
+                            "blockers": [plan.get("reason", "successor reservation is unavailable")]}
+            except (httpx.HTTPError, RuntimeError, ValueError, KeyError) as exc:
+                return {"status": "blocked_policy_block_reconciliation",
+                        "dispatch_attempts": 0,
+                        "blockers": [f"authoritative historical Worker evidence unavailable:{type(exc).__name__}"]}
+        try:
+            envelope = resolve_active_cultivation_envelope(
+                envelope_service=envelope_service,
+                intent_service=intent_service,
+                envelope_id=envelope_id, episode_id=episode_id,
+                objective_id=objective_id,
+                candidate_id="candidate-17-durable-journal",
+                purpose_revision="1.0.0")
+            expected_scope = cultivation_envelope_scope(
+                candidate_id="candidate-17-durable-journal", purpose_revision="1.0.0")
+        except (ValueError, PermissionError) as exc:
+            return {"status": "blocked_authorization_or_reservation",
+                    "dispatch_attempts": 0, "blockers": [str(exc)]}
 
-        model_ids = {
-            "default_deepseek_go": "opencode-go/deepseek-v4.1-flash",
-            "default_luna_go": "opencode-go/gpt-6-luna",
-        }
         results: dict[str, dict[str, Any]] = {}
+        recovered_routes: list[str] = []
+        recovered_deepseek_prior: dict[str, Any] | None = None
         dispatch_attempts = 0
         for route in ("default_deepseek_go", "default_luna_go"):
             item = plan["probes"][route]
+            if item.get("state") == "settled":
+                recovery = envelope_service.get_harness_cultivation_settled_probe(
+                    proposal_id=proposal_id, envelope_id=envelope_id, route=route)
+                if recovery.get("status") != "available":
+                    return {"status": "blocked_recovery_evidence",
+                            "dispatch_attempts": dispatch_attempts,
+                            "blockers": [recovery.get("reason", f"{route} settled evidence unavailable")]}
+                try:
+                    with httpx.Client(timeout=httpx.Timeout(5.0, connect=1.0), trust_env=False) as client:
+                        result_response = client.get(f"{base}/v1/work/{recovery['request_id']}")
+                        if result_response.status_code != 200:
+                            raise RuntimeError(f"Worker result returned HTTP {result_response.status_code}")
+                        usage_response = None
+                        reconciliation = recovery.get("reconciliation")
+                        if isinstance(reconciliation, dict):
+                            usage_response = client.get(
+                                f"{base}/v1/models/calls/{reconciliation['usage_call_id']}")
+                            if usage_response.status_code != 200:
+                                raise RuntimeError(f"Worker usage record returned HTTP {usage_response.status_code}")
+                except (httpx.HTTPError, RuntimeError, KeyError) as exc:
+                    return {"status": "blocked_recovery_evidence",
+                            "dispatch_attempts": dispatch_attempts,
+                            "blockers": [f"{route} recovered result is unavailable:{type(exc).__name__}"]}
+                policy_id = item.get("policy")
+                recovered, validation_errors = validate_recovered_probe_evidence(
+                    route=route, policy=policy_id,
+                    canonical_model_id=model_ids[route], persisted=recovery,
+                    result_bytes=result_response.content,
+                    usage_bytes=(usage_response.content if usage_response is not None else None))
+                if validation_errors or not isinstance(recovered, dict):
+                    return {"status": "blocked_recovery_evidence",
+                            "dispatch_attempts": dispatch_attempts,
+                            "blockers": validation_errors or [f"{route} recovered evidence is invalid"]}
+                results[route] = {key: recovered[key] for key in (
+                    "status", "request_id", "execution_id", "result_sha256",
+                    "reservation_id")}
+                if route == "default_deepseek_go":
+                    recovered_deepseek_prior = recovered.get("worker_prior")
+                recovered_routes.append(route)
+                continue
+            if item.get("state") != "reserved":
+                return {"status": "blocked_execution_state",
+                        "dispatch_attempts": dispatch_attempts,
+                        "blockers": [f"{route} operation is {item.get('state')}; automatic redispatch is prohibited"]}
+            try:
+                expires_at = datetime.fromisoformat(str(item.get("expires_at", "")).replace("Z", "+00:00"))
+            except ValueError:
+                expires_at = None
+            if (expires_at is None or expires_at.tzinfo is None
+                    or expires_at.astimezone(timezone.utc) <= datetime.now(timezone.utc)):
+                return {"status": "blocked_authorization_or_reservation",
+                        "dispatch_attempts": dispatch_attempts,
+                        "blockers": [f"{route} reservation is expired or has invalid expiry"]}
             operation_kind = "route_probe"
             submission_id = item["submission_id"]
             correlation_id = item["correlation_id"]
@@ -343,6 +668,9 @@ def build_harness_cultivation_runtime(app):
                     "estimated_cost_usd": float(item["estimated_cost_usd"]),
                     "data_disclosure_scope": "synthetic_passage_free_route_probe",
                     "max_invocations": 1, "fallback": False,
+                    **({"worker_prior": recovered_deepseek_prior}
+                       if route == "default_luna_go"
+                       and isinstance(recovered_deepseek_prior, dict) else {}),
                 },
             }
             try:
@@ -364,6 +692,28 @@ def build_harness_cultivation_runtime(app):
             output, validation_errors = validate_harness_probe_worker_result(
                 worker_result, request_id=request_id, route=route, policy=policy,
                 canonical_model_id=model_ids[route])
+            if route == "default_luna_go":
+                if not isinstance(recovered_deepseek_prior, dict):
+                    validation_errors.append("verified DeepSeek prior evidence is unavailable")
+                else:
+                    validation_errors.extend(_luna_probe_policy_errors(
+                        worker_result, request_id=request_id,
+                        prior=recovered_deepseek_prior))
+            elif route == "default_deepseek_go":
+                execution = worker_result.get("model_execution") if isinstance(worker_result, dict) else None
+                observed = execution.get("observed") if isinstance(execution, dict) else None
+                if (not isinstance(observed, dict)
+                        or observed.get("id") != model_ids[route]
+                        or observed.get("family") != "deepseek"
+                        or observed.get("family_source") != "verified_mapping"
+                        or not observed.get("mapping_version")):
+                    validation_errors.append("DeepSeek prior family identity is missing or unverified")
+                else:
+                    recovered_deepseek_prior = {
+                        "families": ["deepseek"], "model_ids": [model_ids[route]],
+                        "routes": [route],
+                        "execution_ids": [execution.get("execution_id")],
+                    }
             if validation_errors:
                 envelope_service.mark_harness_worker_outcome_unresolved(
                     execution_id=claim["execution_id"], stage="worker_response")
@@ -372,10 +722,7 @@ def build_harness_cultivation_runtime(app):
                         "retry_permitted": False, "route": route,
                         "reason": "; ".join(validation_errors)}
 
-            output_blob = worker_result["output"] if isinstance(worker_result["output"], str) else json.dumps(
-                worker_result["output"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-            output_digest = hashlib.sha256(output_blob.encode("utf-8")).hexdigest()
-            cost_digest = _worker_cost_evidence_digest(worker_result)
+            output_digest, cost_digest = _probe_evidence_digests(worker_result)
             recorded = envelope_service.record_harness_worker_output(
                 execution_id=claim["execution_id"], worker_request_id=request_id,
                 output_digest=output_digest, cost_evidence_digest=cost_digest)
@@ -407,14 +754,15 @@ def build_harness_cultivation_runtime(app):
 
         persisted = envelope_service.record_harness_cultivation_route_qualification(
             proposal_id=proposal_id, envelope_id=envelope_id, results=results)
-        if persisted.get("status") != "recorded":
+        if persisted.get("status") not in {"recorded", "duplicate"}:
             return {"status": "route_qualification_persistence_failed",
                     "dispatch_attempts": dispatch_attempts,
                     "retry_permitted": False,
                     "evidence": results}
         return {"status": "qualified", "dispatch_attempts": dispatch_attempts,
                 "retry_permitted": False, "routes": persisted["routes"],
-                "evidence": results, "application_reserved_usd": 1.0,
+                "evidence": results, "reused_routes": recovered_routes,
+                "application_reserved_usd": 1.0,
                 "provider_billing_status": "unknown"}
 
     run.run_probes = run_probes

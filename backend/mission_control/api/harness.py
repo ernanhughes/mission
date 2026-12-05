@@ -508,7 +508,10 @@ def cultivation_status(request: Request) -> dict[str, Any]:
         "passage_free_probe_runtime_configured": callable(
             getattr(request.app.state, "harness_cultivation_probe_runner", None)),
         "worker_result_recovery_configured": callable(getter),
-        "workbench_pairing": "owner_action_required",
+        # Pairing is confirmed through the live chapter-improvement config
+        # during operational preflight; this status endpoint does not itself
+        # contact Workbench, so report that the gate still needs revalidation.
+        "workbench_pairing": "revalidation_required",
         "writer_report": "revalidation_required",
         "route_qualification": "passed" if qualification else "not_recorded",
         "work_outcome_gates": operational_state,

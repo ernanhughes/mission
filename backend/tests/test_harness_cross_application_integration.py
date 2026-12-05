@@ -11,7 +11,6 @@ import hashlib
 import json
 import os
 import subprocess
-import sys
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -353,26 +352,11 @@ def test_recovered_synthetic_worker_result_completes_actual_writer_workbench_flo
     scope = cultivation.cultivation_envelope_scope(
         candidate_id=fixture["candidate_id"], purpose_revision="1.0.0")
     objective_text = "Retain candidates for author review without applying manuscript changes."
-    authorization_ref = "human:owner:synthetic-integration-approval"
-    digest = cultivation.commission_digest_of(
-        objective_text, [], scope, cultivation.ENVELOPE_ACCEPTANCE,
-        authorization_ref, [], cultivation.ENVELOPE_ACCEPTANCE_POLICY)
-    envelope = {
-        "id": envelope_id, "episode_id": episode_id, "status": "active",
-        "objective_ref": objective_id,
-        "programme_id": cultivation.ENVELOPE_PROGRAMME_ID,
-        "stage_id": cultivation.ENVELOPE_STAGE_ID,
-        "requirement_refs": [], "repositories": [],
-        "originating_findings": [binding["finding_id"]],
-        "acceptance_policy_ref": cultivation.ENVELOPE_ACCEPTANCE_POLICY,
-        "authorization_ref": authorization_ref, "commission_digest": digest,
-    }
-
     from mission_control import models as orm
     from mission_control.persistence.db import Database
     from mission_control.persistence.migrations import apply_migrations
     from mission_control.work_observation.extract import ExtractionService
-    from mission_control.work_observation.envelopes import EnvelopeService, commission_digest_of
+    from mission_control.work_observation.envelopes import EnvelopeService
     from mission_control.work_observation.proposals import scope_hash_of
 
     database = Database(runtime)
@@ -443,7 +427,6 @@ def test_recovered_synthetic_worker_result_completes_actual_writer_workbench_flo
         proposal_id=proposal_id, envelope_id=envelope_id, operations=operations,
         expires_at="2999-01-01T00:00:00+00:00")
     assert provisioned["status"] == "provisioned"
-    source_excerpt = cultivation._cultivation_excerpt(fixture["candidate_id"], source_bytes)
     worker_output = {"candidates": [
         {"text": fixture["candidate_text"], "rationale": "Synthetic clarity improvement."},
         {"text": "Every event stays in a clear record within the archive.",
@@ -451,7 +434,6 @@ def test_recovered_synthetic_worker_result_completes_actual_writer_workbench_flo
         {"text": "The archive records each event in a quiet and clear way.",
          "rationale": "Synthetic alternative with direct phrasing."},
     ]}
-    observed_result = {}
     dispatch_calls = []
 
     def authorize(**request):

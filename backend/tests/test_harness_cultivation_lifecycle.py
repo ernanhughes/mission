@@ -160,10 +160,18 @@ def authorization_scope(kwargs):
 
 
 def worker_response(candidates, request_id="wrq_1234567890abcdef"):
+    model = "opencode-go/deepseek-v4.1-flash"
     return {"schema": "worker.work-result.v1", "request_id": request_id,
-            "status": "AWAITING_ACCEPTANCE", "model_execution": {"status": "SUCCEEDED",
+            "status": "AWAITING_ACCEPTANCE", "model_execution": {
+                "status": "SUCCEEDED", "execution_id": "worker-execution-synthetic-123456",
+                "requested": {"route": cultivation.GENERATOR_ROUTE,
+                              "policy": cultivation.GENERATOR_POLICY, "model": model},
+                "model": model,
+                "observed": {"provider": "opencode-go", "model": "deepseek-v4.1-flash",
+                             "id": model, "family": "deepseek",
+                             "family_source": "verified_mapping"},
                 "cost": {"amount": 0.25, "currency": "USD", "kind": "estimated", "status": "known"}},
-            "output": candidates, "execution": {"backend": "model"}}
+            "output": candidates, "execution": {"backend": "model", "model": model}}
 
 
 def writer_receipt(request, receipt_id, source_bytes):
@@ -239,7 +247,7 @@ def test_complete_lifecycle_reaches_only_pending_workbench_candidates(lifecycle_
     assert result["author_decision"] == "pending"
     assert result["evaluation_boundary"].startswith("Writer deterministic")
     assert result["outcome_persistence"]["status"] == "recorded"
-    assert result["outcome_record"]["outcome_classification"] == "synthetic_or_unverified_pending_author_review"
+    assert result["outcome_record"]["outcome_classification"] == "operational_pending_author_review"
     assert len(result["writer_receipts"]) == len(result["workbench_proposals"]) == 3
     assert len(result["evidence"]) == 15
     assert learning_queries == [{"project_id": "harness", "objective_id": kwargs["objective_id"]}]

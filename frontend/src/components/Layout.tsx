@@ -15,7 +15,6 @@ import {
   Activity as ActivityIcon,
   BadgeCheck,
   Bot,
-  Boxes,
   LayoutDashboard,
   Menu,
   Moon,
@@ -85,7 +84,7 @@ const navigation = [
     caption: "System",
     items: [
       { to: "/applications", label: "Applications", icon: AppWindow },
-      { to: "/explorer", label: "Application Explorer", icon: Boxes },
+
       { to: "/integrations", label: "Integrations", icon: PlugZap },
       { to: "/cost", label: "Cost", icon: Wallet },
       { to: "/rein", label: "REIN", icon: ShieldCheck },

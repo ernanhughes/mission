@@ -64,3 +64,28 @@ The owner's continuation verified the genuine version-pinned approval and report
 ## HARNESS-02B zero-inference route failure investigation — 2026-12-05
 
 Document [56](56-HARNESS-02B-WORKER-ROUTE-FAILURE-INVESTIGATION.md) recovers the first Worker's successful response and persistent usage-call evidence. The failure was Mission's model-identity field mismatch (`observed.model` short alias versus canonical identity in `observed.id`), not a demonstrated Worker routing failure. Document 55's original stop and unresolved Mission outcome are preserved and corrected by its addendum. The catalogue allowance estimate is `$0.00004065`; provider billing is unknown. No retry, second probe, editorial call, production correction, settlement/release, commit or push was authorized or performed.
+
+## HARNESS-02B failed Worker route investigation
+
+The owner-supplied zero-inference commission is dispositioned in [58](58-HARNESS-02B-INVESTIGATION-DISPOSITION.md). It confirms the Mission response-identity field mismatch from recovered Worker response and usage evidence, records request-body and execution-ledger limitations, and reconciles the chronology with later authorization 57. No additional inference or continuation is authorized. The original Mission unresolved marker and the negative end-to-end qualification result remain preserved; provider billing is unknown.
+
+## HARNESS-02B operational continuation — 2026-12-05
+
+Owner authorization 59 is recorded. The recovered DeepSeek response passes Mission's corrected validator, but the current supported Mission probe endpoint always dispatches both DeepSeek and Luna; it cannot re-use the recovered DeepSeek result and dispatch Luna alone. To honor the explicit no-repeat rule, continuation stopped before any new model call or reservation change. Details and the exact code-level blocker are in [document 60](60-HARNESS-02B-OPERATIONAL-CONTINUATION-REPORT.md). Route qualification remains unrecorded; no editorial work occurred.
+
+## HARNESS-02B state-aware route stop — 2026-12-05
+
+Owner authorization 61 approved the settled-result reuse and Workbench default-port corrections. Both passed focused deterministic qualification; Mission was restarted through the managed lifecycle and all core services passed readiness. The recovered DeepSeek result was revalidated and reused without redispatch. Mission submitted exactly one remaining Luna passage-free probe. Worker blocked it before provider dispatch because the evaluator policy requires a prior observed model family; the probe supplied none. Worker recorded zero provider attempts and no usage call. Mission retained the Luna operation as unresolved, so no retry is permitted. Route qualification remains absent and all four conditional editorial calls were withheld. See [document 62](62-HARNESS-02B-STATE-AWARE-ROUTE-QUALIFICATION-REPORT.md). No manuscript passage, canonical edit, commit, push, HARNESS-03, or extra model invocation occurred.
+
+## HARNESS-02B Worker policy investigation — 2026-12-05
+
+Owner-supplied read-only commission is preserved verbatim in [document 63](63-HARNESS-02B-WORKER-POLICY-INTEGRATION-INVESTIGATION-COMMISSION.md); source-based findings and the proposed correction package are in [document 64](64-HARNESS-02B-WORKER-POLICY-INTEGRATION-INVESTIGATION-REPORT.md). The immediate Luna block is Mission omitting supported `metadata.worker_prior`; Worker evaluator independence correctly blocks with no prior family. The recovered verified DeepSeek family can support the same policy without weakening it, subject to strict Mission validation. Mission also conflates Worker-confirmed pre-provider policy blocks with ambiguous unresolved outcomes and has no claimed-reservation successor path. No implementation, test, provider request, reservation change, or restart occurred. All five core services are currently stopped; the old reservations expired at 03:08:16Z. No route qualification or editorial work exists.
+
+## HARNESS-02B policy integration authorization and execution — 2026-12-05
+
+Authorization 65 approved POLICY-01 through POLICY-04 and conditional bounded experiment completion. Mission's prior-family integration, Luna evidence validation, typed pre-provider disposition and single-successor mechanism are implemented and deterministically qualified. Operational work stopped before any new Worker submission: Workbench owner pairing is disabled in the managed service, and the exact historical Worker policy-block result is now unavailable from its request endpoint (404) and absent from Worker result retention. Therefore the exact Luna reservation was not released, no successor was created, no route qualified and no editorial calls ran. See completion report [66](66-HARNESS-02B-POLICY-INTEGRATION-COMPLETION-REPORT.md). No commit or push.
+
+
+## HARNESS-02B historical evidence recovery — 2026-12-05
+
+The read-only recovery commission is recorded in [67](67-HARNESS-02B-HISTORICAL-EVIDENCE-RECOVERY-DISPOSITION.md), disposition **C**. Exact Luna evidence was unavailable after bounded checks; Mission’s unresolved execution and claimed allocation were left untouched. DeepSeek evidence identity/freshness passed its digest check, but no route was qualified. No new operational or implementation authority is created by the report.

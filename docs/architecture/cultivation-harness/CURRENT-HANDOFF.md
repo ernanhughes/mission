@@ -193,3 +193,32 @@ Document [56 — Worker route failure investigation](56-HARNESS-02B-WORKER-ROUTE
 The Worker usage estimate was `$0.00004065`; provider billing remains unknown. The first `$0.50` reservation is claimed against the unresolved Mission execution; the other five reservations were reserved in the execution snapshot. No second probe, editorial call, fallback, manuscript operation, service/config change, commit or push occurred. No alternatives, Writer receipts, assessments, Workbench proposals or cultivation outcome were produced. This investigation authorizes no model retry or production correction.
 
 ### Historical pending-state snapshot
+
+## HARNESS-02B investigation disposition
+
+Document [58 — Failed Worker route investigation disposition](58-HARNESS-02B-INVESTIGATION-DISPOSITION.md) confirms the validator mismatch and records the later document-57 correction/reconciliation chronology. Worker evidence shows a successful response, but Mission route qualification remains unrecorded. Provider billing remains unknown. Five reservations were last observed reserved with expiry at 2026-12-05 03:08:16Z; expiry grants no dispatch authority. No retry, Luna probe, editorial call or continuation is authorized.
+
+## HARNESS-02B operational continuation — 2026-12-05
+
+Owner authorization 59 is recorded. The recovered DeepSeek response passes Mission's corrected validator, but the current supported Mission probe endpoint always dispatches both DeepSeek and Luna; it cannot re-use the recovered DeepSeek result and dispatch Luna alone. To honor the explicit no-repeat rule, continuation stopped before any new model call or reservation change. Details and the exact code-level blocker are in [document 60](60-HARNESS-02B-OPERATIONAL-CONTINUATION-REPORT.md). Route qualification remains unrecorded; no editorial work occurred.
+
+## HARNESS-02B latest operational handoff — 2026-12-05
+
+Document [62 — State-aware route continuation report](62-HARNESS-02B-STATE-AWARE-ROUTE-QUALIFICATION-REPORT.md) is the current operational result and supersedes the earlier pending continuation note. Mission is healthy/ready as PID `47040`; Worker and Writer are healthy/ready; Workbench remains healthy/ready as the existing manual session on port 7420 with Chapter Improve enabled. Exact owner approval, active envelope, Chapter 17 source and current Writer finding were revalidated. The recovered DeepSeek result was validated and reused without another request.
+
+The single authorized Luna passage-free probe was submitted once and blocked by Worker policy `independence_unavailable`: the evaluator policy requires a prior observed family, while the probe has none. Worker made zero provider attempts and the usage ledger has no call for the request. Mission retained that operation as unresolved; stop here. Route qualification is absent; the four editorial calls did not run. No retry, fallback, passage disclosure, manuscript change, commit, push or HARNESS-03.
+
+## Current HARNESS-02B handoff — 2026-12-05 11:52 UTC
+
+Read [document 64](64-HARNESS-02B-WORKER-POLICY-INTEGRATION-INVESTIGATION-REPORT.md) before further work. It identifies the Worker policy branch, Mission's omitted `worker_prior`, the supported family-evidence path, pre-dispatch outcome misclassification, and the lack of a safe claimed-reservation successor. The owner-supplied scope is investigation and proposal only. Do not implement, change Worker policy, run tests, send a Worker request, alter reservations, restart services, disclose manuscript text, perform editorial work, commit, or push under that commission.
+
+At the last status check, all five core services were stopped and Mission's API was unreachable. The reservation plan expired at `2026-12-05T03:08:16Z`; no live DB state was available from the stopped service. Route qualification remains incomplete. Any next step needs explicit authorization covering the exact Mission corrections and any future route-only operation; passage disclosure and the four editorial calls require separate explicit authorization.
+
+## HARNESS-02B policy integration continuation — stop at preflight
+
+Follow document [66](66-HARNESS-02B-POLICY-INTEGRATION-COMPLETION-REPORT.md). The authorized Mission corrections and deterministic qualification passed, and all five core services are healthy under managed lifecycle. The live Workbench config is disabled because owner pairing is not active; its documented requirement is interactive `--author-decisions`. The exact historical blocked Luna request is no longer available from Worker's request endpoint (404), and Worker retention does not store policy-blocked responses. Do not reconcile/release that claim, provision a successor, or call Worker until both prerequisites and the remaining freshness gates are resolved. No new inference or editorial operation occurred. The existing document-65 authorization remains in force within its explicit limits.
+
+
+## HARNESS-02B — bounded recovery disposition
+
+Document [67 — Historical evidence recovery disposition](67-HARNESS-02B-HISTORICAL-EVIDENCE-RECOVERY-DISPOSITION.md) is the latest record. The exact Luna blocked result was not recoverable from the authenticated getter, current Worker jobs, readable execution ledger, usage record, Mission reconciliation settings, targeted logs/artifact stores or identified backup locations. **Disposition C**: no authoritative digest-bound evidence exists to reconcile the original claim. Leave the Mission execution unresolved and do not release or replace its reservation from inference. The existing DeepSeek response and usage files match Mission’s reconciliation digests and are currently fresh, but this alone does not qualify the route. Current Mission status says `route_qualification: not_recorded`, `dispatch_enabled: false`; Writer and Workbench both require revalidation, and Workbench pairing is disabled pending interactive `--author-decisions`. The six-operation plan is recorded but the original probe reservation expired; do not treat expiry as release. No further recovery within the bounded search, submission, pairing, reservation change, manuscript operation, service restart, commit or push is authorized. Any new experiment or retention implementation needs a separate commission.

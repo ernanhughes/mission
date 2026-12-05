@@ -392,8 +392,9 @@ class EnvelopeService:
                 return {"status": "unavailable", "reason": "approved reservation plan is missing"}
             probes = {route: [(ident, item) for ident, item in reservations.items()
                               if isinstance(item, dict)
-                              and item.get("operation_kind") == "route_probe"
-                              and item.get("route") == route]
+                              and item.get("operation_kind") in {"route_probe", "route_probe_successor"}
+                              and item.get("route") == route
+                              and item.get("state") != "released"]
                       for route in ("default_deepseek_go", "default_luna_go")}
             if any(len(items) != 1 for items in probes.values()):
                 return {"status": "unavailable", "reason": "exactly one reserved probe per approved route is required"}
@@ -463,9 +464,96 @@ class EnvelopeService:
             key = "harness.cultivation.route-qualification.v1"
             prior = session.query(orm.Setting).filter_by(key=key).with_for_update().first()
             if prior is not None:
+                if (isinstance(prior.value, dict)
+                        and prior.value.get("proposal_id") == proposal_id
+                        and prior.value.get("envelope_id") == envelope_id
+                        and prior.value.get("routes") == value["routes"]
+                        and prior.value.get("evidence") == results):
+                    return {"status": "duplicate", **prior.value}
                 return {"status": "conflict", "error": "route qualification is already recorded"}
             session.add(orm.Setting(key=key, value=value, updated_at=now_iso()))
         return {"status": "recorded", **value}
+
+    def get_harness_cultivation_settled_probe(
+            self, *, proposal_id: str, envelope_id: str, route: str) -> dict[str, Any]:
+        """Return settled probe identity only when the persisted execution agrees.
+
+        The result contains no Worker payload. The coordinator must recover and
+        revalidate the exact Worker result before admitting it to qualification.
+        """
+        if route not in {"default_deepseek_go", "default_luna_go"}:
+            return {"status": "rejected", "reason": "route is outside the approved probe set"}
+        with self._database.session() as session:
+            proposal = session.query(orm.WoProposal).filter_by(id=proposal_id).first()
+            envelope = session.query(orm.WoWorkEnvelope).filter_by(id=envelope_id).first()
+            if (proposal is None or envelope is None
+                    or proposal.status not in _HARNESS_APPROVED_PROPOSAL_STATES
+                    or proposal.project_key != "harness"
+                    or envelope.status != "active"
+                    or envelope.authorization_ref != f"proposal:{proposal.id}@v{proposal.version}:{proposal.scope_hash}"):
+                return {"status": "rejected", "reason": "approved proposal and active envelope are required"}
+            budget_row = session.query(orm.Setting).filter_by(
+                key=f"{HARNESS_BUDGET_SETTING_KEY}:{proposal_id}").first()
+            budget = budget_row.value if budget_row is not None else None
+            reservations = budget.get("reservations") if isinstance(budget, dict) else None
+            matches = [(reservation_id, item) for reservation_id, item in
+                       (reservations.items() if isinstance(reservations, dict) else [])
+                       if isinstance(item, dict) and item.get("operation_kind") == "route_probe"
+                       and item.get("route") == route]
+            if len(matches) != 1:
+                return {"status": "unavailable", "reason": "exactly one route reservation is required"}
+            reservation_id, item = matches[0]
+            if item.get("state") != "settled" or item.get("revoked") is not False:
+                return {"status": "unavailable", "reason": "route reservation is not settled and active"}
+            execution_id = item.get("execution_id")
+            submission_id = item.get("submission_id")
+            execution = session.query(orm.WoExecutionLink).filter_by(
+                id=execution_id, route="harness-cultivation").first()
+            if (not isinstance(execution, orm.WoExecutionLink)
+                    or execution.proposal_id != proposal_id
+                    or execution.envelope_id != envelope_id
+                    or execution.model != route or execution.status != "settled"
+                    or not isinstance(submission_id, str)
+                    or execution.external_ref is None):
+                return {"status": "unavailable", "reason": "settled execution does not match the authorized route"}
+            match = re.search(
+                r"/worker/(wrq_[a-f0-9]{32})/([a-f0-9]{64})/cost/([a-f0-9]{64})$",
+                execution.external_ref)
+            if not match:
+                return {"status": "unavailable", "reason": "settled Worker evidence reference is incomplete"}
+            result = {
+                "status": "available", "proposal_id": proposal_id,
+                "envelope_id": envelope_id, "reservation_id": reservation_id,
+                "submission_id": submission_id, "route": route,
+                "policy": item.get("policy"), "execution_id": execution_id,
+                "request_id": match.group(1), "output_sha256": match.group(2),
+                "cost_evidence_sha256": match.group(3),
+            }
+            if route == "default_deepseek_go":
+                key = f"harness.cultivation.worker-reconciliation.v1:{execution_id}"
+                reconciliation_row = session.query(orm.Setting).filter_by(key=key).first()
+                reconciliation = (reconciliation_row.value.get("event")
+                                  if reconciliation_row is not None
+                                  and isinstance(reconciliation_row.value, dict) else None)
+                if (not isinstance(reconciliation, dict)
+                        or reconciliation.get("event_type") != "original_worker_result_reconciled_without_redispatch"
+                        or reconciliation.get("authority_ref") != "57-HARNESS-02B-CONTRACT-CORRECTION-RECOVERY-AUTHORIZATION.md"
+                        or reconciliation.get("proposal_id") != proposal_id
+                        or reconciliation.get("envelope_id") != envelope_id
+                        or reconciliation.get("reservation_id") != reservation_id
+                        or reconciliation.get("submission_id") != submission_id
+                        or reconciliation.get("route") != route
+                        or reconciliation.get("worker_request_id") != result["request_id"]
+                        or reconciliation.get("output_sha256") != result["output_sha256"]
+                        or reconciliation.get("cost_evidence_sha256") != result["cost_evidence_sha256"]
+                        or reconciliation.get("provider_billing_status") != "unknown"
+                        or reconciliation.get("provider_billed_cost_usd") is not None
+                        or reconciliation.get("route_qualification") != "not_established"
+                        or reconciliation.get("redispatched") is not False):
+                    return {"status": "unavailable", "reason": "original DeepSeek reconciliation evidence is missing or contradictory"}
+                result["reconciliation"] = reconciliation
+                result["worker_execution_id"] = reconciliation.get("worker_execution_id")
+            return result
 
     def provision_harness_cultivation_reservations(
             self, *, proposal_id: str, envelope_id: str, operations: list[dict[str, Any]],
@@ -1353,6 +1441,145 @@ class EnvelopeService:
             row.status = "outcome_unresolved"
             row.finished_at = now_iso()
         return {"status": "marked_unresolved", "execution_id": execution_id}
+
+    def reconcile_harness_preprovider_block_and_create_successor(
+            self, *, proposal_id: str, envelope_id: str,
+            execution_id: str, reservation_id: str, submission_id: str,
+            worker_request_id: str, worker_result: dict[str, Any],
+            worker_result_sha256: str, successor_submission_id: str,
+            successor_correlation_id: str, expires_at: str,
+            authorization_ref: str) -> dict[str, Any]:
+        """Record one correlated no-provider block and append one bounded successor."""
+        expected_request = "wrq_cc9cc1c1d6d046629a5b2a8549498f4d"
+        expected_worker_execution = "e9ef2069-c7c3-4d7e-af0b-8aab4cfd320a"
+        if (authorization_ref != "65-HARNESS-02B-POLICY-INTEGRATION-AUTHORIZATION.md"
+                or execution_id != "wx:hc:d58599df092bc67ce3530f71b608f622"
+                or worker_request_id != expected_request
+                or not re.fullmatch(r"[a-f0-9]{64}", worker_result_sha256)
+                or not re.fullmatch(r"[A-Za-z0-9._:-]{1,160}", successor_submission_id)
+                or not re.fullmatch(r"[A-Za-z0-9._:-]{1,160}", successor_correlation_id)):
+            return {"status": "rejected", "error": "policy-block reconciliation identity or authority is invalid"}
+        try:
+            expiry = datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
+        except (AttributeError, TypeError, ValueError):
+            return {"status": "rejected", "error": "successor reservation expiry is invalid"}
+        if expiry.tzinfo is None or expiry <= datetime.now(timezone.utc):
+            return {"status": "rejected", "error": "successor reservation expiry must be in the future"}
+        model = worker_result.get("model_execution") if isinstance(worker_result, dict) else None
+        requested = model.get("requested") if isinstance(model, dict) else None
+        if (worker_result.get("schema") != "worker.work-result.v1"
+                or worker_result.get("request_id") != expected_request
+                or worker_result.get("status") != "BLOCKED"
+                or worker_result.get("error") != "independence_unavailable"
+                or not isinstance(model, dict)
+                or model.get("execution_id") != expected_worker_execution
+                or model.get("status") != "BLOCKED"
+                or model.get("execution_state") != "NOT_STARTED_POLICY_BLOCKED"
+                or model.get("attempts") != [] or model.get("provider_events") != []
+                or not isinstance(requested, dict)
+                or requested.get("route") != "default_luna_go"
+                or requested.get("policy") != "harness.cultivation.evaluator"):
+            return {"status": "rejected", "error": "Worker evidence does not prove the exact correlated pre-provider policy block"}
+        event = {
+            "schema_version": "harness.worker-policy-block.v1",
+            "event_id": "hpb_" + hashlib.sha256(json.dumps(
+                [execution_id, worker_request_id, worker_result_sha256, authorization_ref],
+                separators=(",", ":")).encode()).hexdigest()[:24],
+            "event_type": "confirmed_pre_provider_policy_block",
+            "proposal_id": proposal_id, "envelope_id": envelope_id,
+            "execution_id": execution_id, "reservation_id": reservation_id,
+            "submission_id": submission_id, "worker_request_id": worker_request_id,
+            "worker_execution_id": expected_worker_execution,
+            "worker_result_sha256": worker_result_sha256,
+            "worker_execution_state": "NOT_STARTED_POLICY_BLOCKED",
+            "provider_attempts": 0, "provider_events": 0,
+            "provider_billing_status": "unknown", "provider_billed_cost_usd": None,
+            "authority_ref": authorization_ref,
+        }
+        key = f"harness.cultivation.worker-policy-block.v1:{execution_id}"
+        successor_id = "hres_" + hashlib.sha256(
+            f"{proposal_id}:{execution_id}:{successor_submission_id}".encode()).hexdigest()[:24]
+        with self._database.session() as session:
+            history = session.query(orm.Setting).filter_by(key=key).with_for_update().first()
+            if history is not None:
+                prior = history.value if isinstance(history.value, dict) else {}
+                if prior.get("event") == event:
+                    return {"status": "duplicate", "event": event,
+                            "successor_reservation_id": prior.get("successor_reservation_id")}
+                return {"status": "conflict", "error": "a different policy-block reconciliation already exists"}
+            budget_row = session.query(orm.Setting).filter_by(
+                key=f"{HARNESS_BUDGET_SETTING_KEY}:{proposal_id}").with_for_update().first()
+            execution = session.query(orm.WoExecutionLink).filter_by(
+                id=execution_id, route="harness-cultivation").with_for_update().first()
+            budget = budget_row.value if budget_row is not None else None
+            reservations = budget.get("reservations") if isinstance(budget, dict) else None
+            original = reservations.get(reservation_id) if isinstance(reservations, dict) else None
+            binding_errors = []
+            if not isinstance(reservations, dict) or not isinstance(original, dict):
+                binding_errors.append("reservation_missing")
+            else:
+                for field, expected_value in {
+                    "route": "default_luna_go", "operation_kind": "route_probe",
+                    "submission_id": submission_id, "state": "claimed",
+                    "execution_id": execution_id, "reserved_usd": 0.5,
+                }.items():
+                    if original.get(field) != expected_value:
+                        binding_errors.append(f"reservation_{field}_mismatch")
+            if not isinstance(execution, orm.WoExecutionLink):
+                binding_errors.append("execution_missing")
+            else:
+                if execution.proposal_id != proposal_id:
+                    binding_errors.append("execution_proposal_mismatch")
+                if execution.envelope_id != envelope_id:
+                    binding_errors.append("execution_envelope_mismatch")
+                if execution.status != "outcome_unresolved":
+                    binding_errors.append("execution_not_unresolved")
+                if not execution.external_ref.endswith("/outcome-unresolved/worker_response"):
+                    binding_errors.append("execution_unresolved_stage_mismatch")
+            if binding_errors:
+                return {"status": "rejected", "error": "exact claimed Luna operation is not bound to the recorded unresolved event",
+                        "blockers": binding_errors}
+            active = sum(float(item.get("reserved_usd", 0)) for item in reservations.values()
+                         if isinstance(item, dict) and item.get("state") in {"reserved", "claimed"})
+            if active - float(original["reserved_usd"]) + 0.5 + float(budget.get("settled_allowance_usd", 0)) > 3.0:
+                return {"status": "rejected", "error": "successor would exceed the $3 logical-operation allocation"}
+            released = {**original, "state": "released",
+                        "release_reason": "confirmed_pre_provider_policy_block",
+                        "release_evidence_sha256": worker_result_sha256,
+                        "release_authority": authorization_ref,
+                        "released_at": now_iso()}
+            successor = {
+                "operation_kind": "route_probe_successor", "route": "default_luna_go",
+                "policy": "harness.cultivation.evaluator",
+                "submission_id": successor_submission_id,
+                "correlation_id": successor_correlation_id,
+                "estimated_cost_usd": 0.5, "reserved_usd": 0.5,
+                "authorization_id": proposal_id, "revoked": False,
+                "state": "reserved", "expires_at": expiry.astimezone(timezone.utc).isoformat(),
+                "successor_of": reservation_id,
+                "blocked_execution_id": execution_id,
+                "authority_ref": authorization_ref,
+            }
+            reservations = {**reservations, reservation_id: released,
+                            successor_id: successor}
+            if sum(float(item.get("reserved_usd", 0)) for item in reservations.values()
+                   if isinstance(item, dict) and item.get("state") in {"reserved", "claimed"}) + float(budget.get("settled_allowance_usd", 0)) > 5.0:
+                return {"status": "rejected", "error": "successor would exceed the $5 investigation ceiling"}
+            budget_row.value = {**budget, "reservations": reservations}
+            budget_row.updated_at = now_iso()
+            execution.status = "policy_blocked_pre_provider"
+            execution.external_ref += f"/policy-block/{worker_result_sha256}"
+            execution.finished_at = now_iso()
+            session.add(orm.Setting(key=key, value={
+                "schema_version": "harness.worker-policy-block-ledger.v1",
+                "event": event, "events": [event],
+                "successor_reservation_id": successor_id,
+            }, updated_at=now_iso()))
+        return {"status": "reconciled", "event": event,
+                "released_reservation_id": reservation_id,
+                "successor_reservation_id": successor_id,
+                "submission_id": successor_submission_id,
+                "correlation_id": successor_correlation_id}
 
     def settle_harness_cultivation_reservation(
             self, *, proposal_id: str, reservation_id: str, submission_id: str,
