@@ -410,6 +410,7 @@ OBSERVATION_TARGETS: dict[str, str] = {
     "worker": "http://127.0.0.1:7317/health",
     "mission": "http://127.0.0.1:8790/api/health",
     "alive": "http://127.0.0.1:8000/api/v1/health",
+    "workbench": "http://127.0.0.1:7420/",
 }
 
 
