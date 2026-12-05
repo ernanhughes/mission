@@ -137,8 +137,13 @@ def _parse_ts(value: Any) -> datetime | None:
 
 
 def _stale(expires_at: Any, now: datetime) -> bool:
+    if not expires_at:
+        return False
     parsed = _parse_ts(expires_at)
-    return bool(parsed and parsed < now)
+    if parsed is None:
+        # Malformed or naive timestamps are never evidence of freshness.
+        return True
+    return parsed < now
 
 
 def _effective_status(dimension: dict[str, Any], now: datetime) -> tuple[str, bool]:
@@ -346,6 +351,19 @@ def _understanding(manifest: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _source_observation(repo_path: str) -> dict[str, Any] | None:
+    try:
+        import sys as _sys
+        cultivation_src = r"C:\Projects\cultivation\src"
+        if cultivation_src not in _sys.path:
+            _sys.path.insert(0, cultivation_src)
+        from cultivation import observe_source as _observe
+
+        return _observe(repo_path)
+    except Exception:  # noqa: BLE001 - source observation must never break catalogue
+        return None
+
+
 def _entry(record: dict[str, Any], session: Session, now: datetime) -> dict[str, Any]:
     manifest = record.get("manifest") or {}
     error = record.get("error")
@@ -367,6 +385,7 @@ def _entry(record: dict[str, Any], session: Session, now: datetime) -> dict[str,
         "observation": observation,
         "qualification": qualification,
         "understanding": understanding,
+        "source_observation": _source_observation(record.get("repo_path", "")),
         "error": error,
     }
 
