@@ -202,10 +202,6 @@ def _repo_state_for(path: str, session: Session) -> dict[str, Any] | None:
                 return {"repo_id": row.repo_id, "qualification": row.qualification,
                         "classification": row.classification, "lifecycle": row.lifecycle_stage,
                         "evidence": row.evidence, "decided_at": row.decided_at}
-            if str(row.repo_id) == name:
-                return {"repo_id": row.repo_id, "qualification": row.qualification,
-                        "classification": row.classification, "lifecycle": row.lifecycle_stage,
-                        "evidence": row.evidence, "decided_at": row.decided_at}
     except Exception:  # noqa: BLE001
         return None
     return None
@@ -317,10 +313,9 @@ def _qualification(manifest: dict[str, Any], repo_state: dict[str, Any] | None,
     # Independent qualification requires an external record. A self-reported
     # conformance block never becomes independent qualification.
     independent = None
-    independent_reason = "No independent qualification record is stored; self-reported conformance is not independent qualification."
-    if repo_state and str(repo_state.get("qualification") or "").lower() in ("qualified", "verified"):
-        independent = claimed
-        independent_reason = f"Inventory repo-state qualification: {repo_state.get('qualification')}"
+    independent_reason = "No independent qualification record is stored; self-reported conformance is not independent qualification. Inventory repo-state qualification is informational only and does not confer an independent level."
+    # An inventory repo-state marked qualified/verified is not an independent
+    # qualification record and carries no independent participation level.
     return {
         "representation": "qualification",
         "provenance": {"source": "cultivation-app.json conformance + inventory repo-state"},
@@ -423,6 +418,11 @@ def _is_loopback(url: str) -> bool:
         "127.0.0.1", "localhost", "::1")
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def _probe_health(url: str, *, timeout: float = 3.0) -> dict[str, Any]:
     """Read one loopback health surface. Never mutates, never infers."""
     if not _is_loopback(url):
@@ -431,7 +431,10 @@ def _probe_health(url: str, *, timeout: float = 3.0) -> dict[str, Any]:
     started = time.time()
     try:
         request = urllib.request.Request(url, method="GET", headers={"Accept": "application/json"})
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        # Disable automatic redirect following so a loopback URL cannot be used
+        # to reach a non-loopback host via a 3xx response.
+        opener = urllib.request.build_opener(_NoRedirectHandler)
+        with opener.open(request, timeout=timeout) as response:
             body = response.read(64 * 1024)
             latency = round((time.time() - started) * 1000, 1)
             payload = None
