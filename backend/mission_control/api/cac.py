@@ -651,6 +651,7 @@ def cac_application(app_id: str, session: Session = Depends(get_session)) -> dic
             "understanding": understanding,
         },
         "unsupported_views": [],
+        "source_observation": entry.get("source_observation"),
         "note": "Every view states its provenance. Unavailable facts are left unknown, never fabricated.",
     }
 
