@@ -304,14 +304,21 @@ def create_app(runtime: RuntimeSettings | None = None) -> FastAPI:
         retention_key = os.environ.get("WORKER_HARNESS_RESULT_RETENTION_KEY", "")
         if len(retention_key) >= 32:
             from mission_control.api.worker_runtime import _base_url as _worker_base_url
-            from mission_control.harness_worker_results import retained_result_getter
+            from mission_control.harness_worker_results import (
+                retained_result_getter, terminal_receipt_getter,
+            )
 
             app.state.harness_worker_result_getter = retained_result_getter(
                 base_url=_worker_base_url(SimpleNamespace(app=app)),
                 key=retention_key,
             )
+            app.state.harness_worker_terminal_receipt_getter = terminal_receipt_getter(
+                base_url=_worker_base_url(SimpleNamespace(app=app)),
+                key=retention_key,
+            )
         else:
             app.state.harness_worker_result_getter = None
+            app.state.harness_worker_terminal_receipt_getter = None
         from mission_control.harness_runtime import build_harness_cultivation_runtime
 
         app.state.harness_cultivation_runtime = build_harness_cultivation_runtime(app)

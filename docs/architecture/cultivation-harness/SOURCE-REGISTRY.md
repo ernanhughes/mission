@@ -254,3 +254,8 @@ The owner's continuation instruction was executed through the authorized Mission
 ## HARNESS-02B recovered Worker response and parser defect — 2026-12-05
 
 Document [56](56-HARNESS-02B-WORKER-ROUTE-FAILURE-INVESTIGATION.md) records the correlated Worker in-memory result and persistent usage-call record for the first probe. Worker reported successful execution and canonical model identity; Mission's parser compared the short `observed.model` alias with a full provider ID and falsely rejected the response. Document 55 is corrected by addendum, while the original `outcome_unresolved` Mission record is preserved. `/v1/executions` and Mission artifact recovery remain unavailable; the result was recovered via `/v1/jobs`, `/v1/work/{request_id}` and `/v1/models/calls`. Provider billing is unknown. No model retry or production correction occurred.
+
+
+## HARNESS-02B evidence recovery report — 2026-12-05
+
+[Document 67](67-HARNESS-02B-HISTORICAL-EVIDENCE-RECOVERY-DISPOSITION.md) records the bounded historical-evidence recovery and disposition C. It is an investigation report/recommendation, not an authorization to implement the suggested terminal-receipt retention architecture or resume the experiment.

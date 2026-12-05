@@ -490,6 +490,7 @@ def cultivation_status(request: Request) -> dict[str, Any]:
     """Expose coordinator wiring and non-secret operational prerequisites."""
     runtime = getattr(request.app.state, "harness_cultivation_runtime", None)
     getter = getattr(request.app.state, "harness_worker_result_getter", None)
+    receipt_getter = getattr(request.app.state, "harness_worker_terminal_receipt_getter", None)
     envelope_service = getattr(request.app.state, "envelope_service", None)
     qualification_getter = getattr(
         envelope_service, "get_harness_cultivation_route_qualification", None)
@@ -508,6 +509,7 @@ def cultivation_status(request: Request) -> dict[str, Any]:
         "passage_free_probe_runtime_configured": callable(
             getattr(request.app.state, "harness_cultivation_probe_runner", None)),
         "worker_result_recovery_configured": callable(getter),
+        "worker_terminal_receipts_configured": callable(receipt_getter),
         # Pairing is confirmed through the live chapter-improvement config
         # during operational preflight; this status endpoint does not itself
         # contact Workbench, so report that the gate still needs revalidation.
@@ -519,7 +521,8 @@ def cultivation_status(request: Request) -> dict[str, Any]:
             callable(runtime) and qualification
             and operational_state.get("owner_approval_recorded")
             and operational_state.get("active_work_envelope_recorded")
-            and operational_state.get("six_operation_reservation_plan_recorded")),
+            and operational_state.get("six_operation_reservation_plan_recorded")
+            and callable(receipt_getter)),
         "worker_url_configured": worker_configured,
     }
 

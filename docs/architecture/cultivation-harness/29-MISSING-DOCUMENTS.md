@@ -46,3 +46,8 @@ Mission's live OpenAPI has no direct episode-creation or objective-creation endp
 # Provisioning capability gap — resolved 2026-12-05
 
 The earlier conclusion that Mission lacked a supported prospective episode/objective path is preserved above as historical evidence. Under the owner's document 53 authorization, a bounded API now creates a prospective episode, explicit objective, exact imported Writer evidence and version-pinned proposal in existing Work Outcome records. It does not represent observed activity, approve the proposal, create a Work Envelope, reserve funds or execute work. Five reconstructed historical episodes remain unchanged. Live evidence and test details are recorded in document 54.
+
+
+## HARNESS-02B evidence recovery — 2026-12-05
+
+The historical Luna response requested for reconciliation remains missing after bounded recovery. Document [67](67-HARNESS-02B-HISTORICAL-EVIDENCE-RECOVERY-DISPOSITION.md) records the exact stores checked and the C disposition. Existing document 62 remains a narrative record of the earlier live result, not a byte-preserved, digest-bound Worker artifact; it has not been promoted as equivalent evidence. The gap is unresolved and must not be reconstructed from summaries.

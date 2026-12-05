@@ -1442,6 +1442,89 @@ class EnvelopeService:
             row.finished_at = now_iso()
         return {"status": "marked_unresolved", "execution_id": execution_id}
 
+    def record_harness_worker_terminal_receipt(
+            self, *, execution_id: str, receipt_record: dict[str, Any]) -> dict[str, Any]:
+        """Persist a verified Worker receipt without settling or reopening work.
+
+        Receipt admission is evidence-only. It never releases a reservation,
+        changes the execution disposition, or grants retry authority.
+        """
+        if not isinstance(receipt_record, dict) or receipt_record.get("authenticity_verified") is not True:
+            return {"status": "rejected", "error": "Worker receipt was not authenticated by the supported trust boundary"}
+        receipt = receipt_record.get("receipt")
+        digest = receipt_record.get("receipt_sha256")
+        if (not isinstance(receipt, dict)
+                or receipt.get("schema_version") != "worker.terminal-operation-receipt.v1"
+                or not isinstance(digest, str)
+                or not re.fullmatch(r"[a-f0-9]{64}", digest)
+                or receipt.get("mission_execution_id") != execution_id
+                or not execution_id.startswith("wx:hc:")
+                or not re.fullmatch(r"wrq_[a-f0-9]{32}", str(receipt.get("worker_request_id", "")))
+                or not isinstance(receipt.get("receipt_id"), str)
+                or receipt.get("provider_dispatch_state") not in {"not_started", "started", "unknown"}
+                or not isinstance(receipt.get("terminal_decision"), str)
+                or not isinstance(receipt.get("operation_id"), str)
+                or not isinstance(receipt.get("reservation_id"), str)
+                or not isinstance(receipt.get("submission_id"), str)
+                or not isinstance(receipt.get("correlation_id"), str)):
+            return {"status": "rejected", "error": "Worker terminal receipt schema or identity is invalid"}
+        if (receipt.get("provider_dispatch_state") == "not_started"
+                and (receipt.get("provider_attempt_count") != 0
+                     or receipt.get("provider_event_count") not in (0, None))):
+            return {"status": "rejected", "error": "no-dispatch receipt contradicts attempt or event evidence"}
+        key = f"harness.worker-terminal-receipt.v1:{execution_id}"
+        with self._database.session() as session:
+            execution = session.query(orm.WoExecutionLink).filter_by(
+                id=execution_id, route="harness-cultivation").with_for_update().first()
+            if execution is None or execution.envelope_id != receipt.get("work_envelope_id"):
+                return {"status": "rejected", "error": "receipt does not bind the exact Mission execution and envelope"}
+            budget_row = session.query(orm.Setting).filter_by(
+                key=f"{HARNESS_BUDGET_SETTING_KEY}:{execution.proposal_id}").with_for_update().first()
+            budget = budget_row.value if budget_row is not None else None
+            reservations = budget.get("reservations") if isinstance(budget, dict) else None
+            reservation = reservations.get(receipt.get("reservation_id")) if isinstance(reservations, dict) else None
+            if (not isinstance(reservation, dict)
+                    or reservation.get("state") not in {"claimed", "settled"}
+                    or reservation.get("execution_id") != execution_id
+                    or reservation.get("submission_id") != receipt.get("submission_id")
+                    or reservation.get("correlation_id") != receipt.get("correlation_id")
+                    or receipt.get("authorization_id") != execution.proposal_id
+                    or receipt.get("operation_id") not in {execution.envelope_id, receipt.get("submission_id")}):
+                return {"status": "rejected", "error": "receipt authorization or reservation correlation does not match the Mission claim"}
+            event = {
+                "schema_version": "mission.worker-terminal-receipt-record.v1",
+                "execution_id": execution_id,
+                "proposal_id": execution.proposal_id,
+                "envelope_id": execution.envelope_id,
+                "reservation_id": receipt["reservation_id"],
+                "submission_id": receipt["submission_id"],
+                "correlation_id": receipt["correlation_id"],
+                "worker_request_id": receipt["worker_request_id"],
+                "worker_execution_id": receipt.get("worker_execution_id"),
+                "receipt_id": receipt["receipt_id"],
+                "receipt_sha256": digest,
+                "terminal_decision": receipt["terminal_decision"],
+                "terminal_reason": receipt.get("terminal_reason"),
+                "provider_dispatch_state": receipt["provider_dispatch_state"],
+                "provider_attempt_count": receipt.get("provider_attempt_count"),
+                "provider_event_count": receipt.get("provider_event_count"),
+                "provider_billing_status": receipt.get("provider_billing_status", "unknown"),
+                "provider_billed_cost_usd": None,
+                "decided_at": receipt.get("decided_at"),
+                "expires_at": receipt.get("expires_at"),
+            }
+            prior = session.query(orm.Setting).filter_by(key=key).with_for_update().first()
+            if prior is not None:
+                value = prior.value if isinstance(prior.value, dict) else {}
+                old = value.get("receipt")
+                if isinstance(old, dict) and old.get("receipt_sha256") == digest:
+                    return {"status": "duplicate", "receipt_id": event["receipt_id"],
+                            "receipt_sha256": digest}
+                return {"status": "conflict", "error": "a different terminal receipt is already recorded"}
+            session.add(orm.Setting(key=key, value={"receipt": event}, updated_at=now_iso()))
+        return {"status": "recorded", "receipt_id": event["receipt_id"],
+                "receipt_sha256": digest}
+
     def reconcile_harness_preprovider_block_and_create_successor(
             self, *, proposal_id: str, envelope_id: str,
             execution_id: str, reservation_id: str, submission_id: str,

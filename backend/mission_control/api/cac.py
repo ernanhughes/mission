@@ -408,6 +408,8 @@ def _summary_item(entry: dict[str, Any]) -> dict[str, Any]:
 # so a manifest can never direct the catalogue at an arbitrary remote target.
 OBSERVATION_TARGETS: dict[str, str] = {
     "worker": "http://127.0.0.1:7317/health",
+    "mission": "http://127.0.0.1:8790/api/health",
+    "alive": "http://127.0.0.1:8000/api/v1/health",
 }
 
 
