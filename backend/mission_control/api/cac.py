@@ -364,6 +364,20 @@ def _source_observation(repo_path: str) -> dict[str, Any] | None:
         return None
 
 
+def _annotate_source_observation(obs: dict[str, Any] | None, manifest: dict[str, Any]) -> dict[str, Any] | None:
+    if not isinstance(obs, dict):
+        return obs
+    manifest_block = manifest.get("source") if isinstance(manifest.get("source"), dict) else None
+    manifest_revision = manifest_block.get("revision") if isinstance(manifest_block, dict) else None
+    result = dict(obs)
+    if manifest_revision is not None and obs.get("revision") is not None:
+        result["manifest_revision"] = manifest_revision
+        result["revision_matches_manifest"] = obs.get("revision") == manifest_revision
+        if not result["revision_matches_manifest"]:
+            result["stale_manifest_evidence"] = True
+    return result
+
+
 def _entry(record: dict[str, Any], session: Session, now: datetime) -> dict[str, Any]:
     manifest = record.get("manifest") or {}
     error = record.get("error")
@@ -385,7 +399,7 @@ def _entry(record: dict[str, Any], session: Session, now: datetime) -> dict[str,
         "observation": observation,
         "qualification": qualification,
         "understanding": understanding,
-        "source_observation": _source_observation(record.get("repo_path", "")),
+        "source_observation": _annotate_source_observation(_source_observation(record.get("repo_path", "")), manifest),
         "error": error,
     }
 
@@ -450,9 +464,9 @@ def _probe_health(url: str, *, timeout: float = 3.0) -> dict[str, Any]:
     started = time.time()
     try:
         request = urllib.request.Request(url, method="GET", headers={"Accept": "application/json"})
-        # Disable automatic redirect following so a loopback URL cannot be used
-        # to reach a non-loopback host via a 3xx response.
-        opener = urllib.request.build_opener(_NoRedirectHandler)
+        # Disable automatic redirect following and ignore any configured proxies so
+        # a loopback observation cannot be redirected or tunnelled elsewhere.
+        opener = urllib.request.build_opener(_NoRedirectHandler, urllib.request.ProxyHandler({}))
         with opener.open(request, timeout=timeout) as response:
             body = response.read(64 * 1024)
             latency = round((time.time() - started) * 1000, 1)
