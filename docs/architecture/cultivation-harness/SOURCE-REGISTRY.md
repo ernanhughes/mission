@@ -245,3 +245,7 @@ The owner supplied the exact authorization as attachment `68757416-7226-4403-a61
 ## HARNESS-02B prospective provisioning authorization — 2026-12-05
 
 The owner message authorizing scoped prospective Work Outcome provisioning and a `$5.00` investigation ceiling is preserved verbatim in [document 53](53-HARNESS-02B-PROSPECTIVE-PROVISIONING-AUTHORIZATION.md), SHA-256 `9FE9D1127E43768B858ADEBBD78C5BC6903F75A5C5C94EE81875120E6D9BCE2F`. It supplements documents 49, 50 and 52. Mission's prospective proposal and live verification are documented in [document 54](54-HARNESS-02B-PROSPECTIVE-PROVISIONING-REPORT.md).
+
+## HARNESS-02B route-probe result — 2026-12-05
+
+The owner's continuation instruction was executed through the authorized Mission coordinator. The first passage-free DeepSeek probe returned an unconfirmed requested model route and was persisted as unresolved; no retry or second probe occurred. The retained operational evidence, reservation state, preflight and stop disposition are in [document 55](55-HARNESS-02B-ROUTE-PROBE-FAILURE.md).

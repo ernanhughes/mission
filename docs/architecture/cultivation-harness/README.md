@@ -1,7 +1,7 @@
 # Applied Harness Engineering — discovery, qualification and implementation
 
-**Stage:** HARNESS-02B owner review and operational preflight · **Date:** 2026-12-05 · **State:** HARNESS-02A-R1 accepted and closed synthetically; a prospective HARNESS-02B proposal is ready for the owner's genuine Mission decision.
-**Scope:** source-grounded discovery, architecture qualification, HARNESS-02A-R1 and conditionally authorized HARNESS-02B. Mission's prospective records are provisioned; Workbench pairing, proposal approval, route qualification and fresh operational preflight remain. No model call or manuscript change has occurred.
+**Stage:** HARNESS-02B route qualification · **Date:** 2026-12-05 · **State:** STOPPED after the first passage-free route probe failed to confirm the requested model route; see [55 — Route probe failure and stop record](55-HARNESS-02B-ROUTE-PROBE-FAILURE.md).
+**Scope:** source-grounded discovery, architecture qualification, HARNESS-02A-R1 and conditionally authorized HARNESS-02B. Mission has the genuine version-pinned approval, exact active Work Envelope and six `$3.00` reservations. One DeepSeek probe reached Worker but route identity was not confirmed; the second probe and all four editorial calls were withheld. No manuscript passage or canonical source was changed.
 
 ## Reading order
 
@@ -13,7 +13,7 @@ The current supplementary R1 review and final integration commission is [37 — 
 
 The earlier lifecycle review disposition is preserved in [38](38-HARNESS-02A-R1-LIFECYCLE-REVIEW-DISPOSITION.md) as a historical finding snapshot. Its open findings were handled by later R1 work; the current accepted engineering state is in document 47. Document 38 does not authorize HARNESS-02B.
 
-The [39 — HARNESS-02B operational decision package](39-HARNESS-02B-OPERATIONAL-DECISION-PACKAGE.md) records the bounded first experiment and the latest live preflight/activation decision. The owner's review is preserved in [48 — HARNESS-02B operational decision review](48-HARNESS-02B-OPERATIONAL-DECISION-REVIEW.md). The explicit seven-item conditional authorization is [49 — HARNESS-02B owner authorization](49-HARNESS-02B-OWNER-AUTHORIZATION.md); route probes await operational preflight, while manuscript disclosure and editorial calls remain conditional on successful qualification. The [40 — engineering feedback packet](40-HARNESS-ENGINEERING-FEEDBACK-PACKET.md) preserves bounded research lessons without changing the manuscript.
+The [39 — HARNESS-02B operational decision package](39-HARNESS-02B-OPERATIONAL-DECISION-PACKAGE.md) records the bounded first experiment. The owner's review is preserved in [48 — HARNESS-02B operational decision review](48-HARNESS-02B-OPERATIONAL-DECISION-REVIEW.md). The explicit seven-item conditional authorization is [49 — HARNESS-02B owner authorization](49-HARNESS-02B-OWNER-AUTHORIZATION.md); later activation and provisioning authorities are documents 50 and 53. The live route-probe failure and stop condition are recorded in [55](55-HARNESS-02B-ROUTE-PROBE-FAILURE.md). The [40 — engineering feedback packet](40-HARNESS-ENGINEERING-FEEDBACK-PACKET.md) preserves bounded research lessons without changing the manuscript.
 
 The earlier integration direction is preserved in [41 — Operational Integration Closure](41-HARNESS-02A-R1-OPERATIONAL-INTEGRATION-CLOSURE.md). [42 — Cross-application Integration Qualification](42-HARNESS-02A-R1-INTEGRATION-QUALIFICATION.md) records its initial Mission→Writer→Workbench fixture. Document 47 is the current R1 closure report; operational restrictions remain in force.
 

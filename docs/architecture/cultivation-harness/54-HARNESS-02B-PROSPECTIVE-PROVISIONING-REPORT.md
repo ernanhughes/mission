@@ -42,3 +42,7 @@ Open Mission at `http://127.0.0.1:8790/`, then choose **Activity → Work Evalua
 Separately, complete the normal interactive Workbench author-pairing process using the instructions in `CURRENT-HANDOFF.md`. Approval and pairing do not themselves run a model. After both owner actions, recheck the complete operational preflight. Run the two approved passage-free probes only if every gate passes; stop if any route, cost, identity, quota, pairing or readiness condition is unknown or fails. Passage disclosure and the four editorial calls remain conditional on successful probes.
 
 No commit or push was made.
+
+## Superseding operational continuation
+
+The pending-state record above is the snapshot at the time of document 54. The owner later approved continuation; the exact approval, Work Envelope, reservations, preflight and first route-probe failure are recorded in [document 55](55-HARNESS-02B-ROUTE-PROBE-FAILURE.md). Document 55 is the current operational result and stop disposition.

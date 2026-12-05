@@ -48,6 +48,38 @@ def _jl(value: Any) -> list:
             return []
     return []
 
+
+def _harness_imported_finding_id(session: Any, proposal: Any,
+                                 scope: dict[str, Any]) -> str | None:
+    """Resolve the imported Work Outcome finding bound to a Writer finding.
+
+    HARNESS proposal scope keeps Writer's stable external finding ID. The
+    Work Outcome store gives imported findings their own `wf:imported:` ID;
+    the evidence references are the source-bound bridge between those IDs.
+    """
+    from mission_control.harness_book_purpose import CANDIDATE_BINDINGS
+
+    candidate_id = scope.get("candidate_id")
+    binding = CANDIDATE_BINDINGS.get(candidate_id)
+    if not isinstance(binding, dict) or scope.get("finding_id") != binding.get("finding_id"):
+        return None
+    expected_refs = {
+        f"writer-finding:{binding['finding_id']}",
+        f"writer-report:{binding['report_id']}@sha256:{binding['report_sha256']}",
+        (f"source:{binding['chapter_id']}@sha256:{binding['source_sha256']}"
+         f"#L{binding['start_line']}-L{binding['end_line']}"),
+        f"writer-report-fingerprint:{binding['report_fingerprint']}",
+    }
+    links = session.query(orm.WoProposalFinding).filter_by(
+        proposal_id=proposal.id).all()
+    matches = []
+    for link in links:
+        finding = session.get(orm.WoFinding, link.finding_id)
+        if (finding is not None and finding.episode_id == proposal.episode_id
+                and expected_refs.issubset(set(_jl(finding.evidence_refs)))):
+            matches.append(finding.id)
+    return matches[0] if len(matches) == 1 else None
+
 LINK_STATUSES = {"handed_off", "running", "reported_complete",
                  "verification_pending", "verified_resolved", "failed"}
 
@@ -183,6 +215,52 @@ class EnvelopeService:
             return None
         return value
 
+    def get_harness_cultivation_envelope_binding(
+            self, *, envelope_id: str, candidate_id: str,
+            purpose_revision: str) -> dict[str, Any] | None:
+        """Resolve the approved exact criteria and imported finding for R1."""
+        from mission_control.harness_cultivation import cultivation_envelope_scope
+        from mission_control.work_observation.proposals import scope_hash_of
+
+        try:
+            exact_scope = cultivation_envelope_scope(
+                candidate_id=candidate_id, purpose_revision=purpose_revision)
+        except (TypeError, ValueError):
+            return None
+        with self._database.session() as session:
+            envelope = session.query(orm.WoWorkEnvelope).filter_by(
+                id=envelope_id).first()
+            if (envelope is None or envelope.status != "active"
+                    or not isinstance(envelope.authorization_ref, str)
+                    or not envelope.authorization_ref.startswith("proposal:")):
+                return None
+            proposal_id = envelope.authorization_ref.split(":", 1)[1].split("@", 1)[0]
+            proposal = session.query(orm.WoProposal).filter_by(id=proposal_id).first()
+            if (proposal is None
+                    or proposal.status not in _HARNESS_APPROVED_PROPOSAL_STATES
+                    or proposal.project_key != "harness"
+                    or proposal.action_category != "REQUEST_USER_DECISION"
+                    or proposal.scope != exact_scope
+                    or proposal.scope_hash != scope_hash_of(
+                        proposal.action_category, proposal.scope,
+                        proposal.exclusions, proposal.acceptance_criteria,
+                        proposal.version)):
+                return None
+            events = session.query(orm.WoProposalEvent).filter_by(
+                proposal_id=proposal.id, to_status="approved").all()
+            scope = json.loads(proposal.scope)
+            finding_id = _harness_imported_finding_id(session, proposal, scope)
+            if (finding_id is None
+                    or envelope.authorization_ref !=
+                    f"proposal:{proposal.id}@v{proposal.version}:{proposal.scope_hash}"
+                    or envelope.originating_findings != [finding_id]
+                    or not any(event.actor.strip().lower() not in {"", "system", "model"}
+                               for event in events)):
+                return None
+            return {"proposal_id": proposal.id,
+                    "acceptance_criteria": proposal.acceptance_criteria,
+                    "originating_finding_id": finding_id}
+
     def get_harness_cultivation_operational_state(self) -> dict[str, Any]:
         """Expose read-only Work Outcome prerequisites for Mission's gate UI."""
         approval_found = False
@@ -229,7 +307,12 @@ class EnvelopeService:
                     authorization_ref=authority_ref,
                     programme_id="HARNESS-EVOLUTION-01", stage_id="HARNESS-02B",
                 ).all()
-                if not envelopes:
+                imported_finding_id = _harness_imported_finding_id(
+                    session, proposal, scope)
+                if (imported_finding_id is None or not any(
+                        envelope.originating_findings == [imported_finding_id]
+                        and envelope.acceptance_policy_ref == "harness-candidate-only.v1"
+                        for envelope in envelopes)):
                     continue
                 envelope_found = True
                 row = session.query(orm.Setting).filter_by(
@@ -281,6 +364,25 @@ class EnvelopeService:
                     proposal.exclusions, proposal.acceptance_criteria,
                     proposal.version):
                 return {"status": "rejected", "reason": "approved proposal scope hash is stale"}
+            try:
+                scope = json.loads(proposal.scope)
+            except (TypeError, json.JSONDecodeError):
+                return {"status": "rejected", "reason": "approved HARNESS scope is invalid"}
+            from mission_control.harness_cultivation import cultivation_envelope_scope
+            try:
+                exact_scope = cultivation_envelope_scope(
+                    candidate_id=scope.get("candidate_id"),
+                    purpose_revision=scope.get("purpose_revision"))
+            except (TypeError, ValueError):
+                return {"status": "rejected", "reason": "approved HARNESS scope is outside the fixed candidate-only boundary"}
+            imported_finding_id = _harness_imported_finding_id(
+                session, proposal, scope)
+            if (proposal.scope != exact_scope or imported_finding_id is None
+                    or envelope.originating_findings != [imported_finding_id]
+                    or envelope.acceptance_policy_ref != "harness-candidate-only.v1"
+                    or envelope.programme_id != "HARNESS-EVOLUTION-01"
+                    or envelope.stage_id != "HARNESS-02B"):
+                return {"status": "rejected", "reason": "active envelope does not bind the exact approved candidate and imported finding"}
             row = session.query(orm.Setting).filter_by(
                 key=f"{HARNESS_BUDGET_SETTING_KEY}:{proposal_id}").first()
             budget = row.value if row is not None else None
@@ -469,16 +571,18 @@ class EnvelopeService:
                     or scope.get("project_id") != "harness"
                     or proposal.scope != json.dumps(scope, sort_keys=True, separators=(",", ":"))
                     or scope.get("allowed_effects") != ["candidate_artifact"]
-                    or scope.get("canonical_source_mutation") is not False
-                    or envelope.originating_findings != [scope.get("finding_id")]):
+                    or scope.get("canonical_source_mutation") is not False):
                 return {"status": "rejected", "error": "approved scope is outside the fixed candidate-only R1 boundary"}
+            imported_finding_id = _harness_imported_finding_id(
+                session, proposal, scope)
+            if (imported_finding_id is None
+                    or envelope.originating_findings != [imported_finding_id]):
+                return {"status": "rejected", "error": "Work Envelope does not bind the exact imported Writer finding evidence"}
             approval_events = session.query(orm.WoProposalEvent).filter_by(
                 proposal_id=proposal_id, to_status="approved").all()
             from mission_control.work_observation.proposals import scope_hash_of
             authority_ref = f"proposal:{proposal.id}@v{proposal.version}:{proposal.scope_hash}"
             objective = session.get(orm.WoObjective, envelope.objective_ref)
-            finding_links = session.query(orm.WoProposalFinding).filter_by(
-                proposal_id=proposal_id, finding_id=scope.get("finding_id")).all()
             approval_recorded = any(
                 event.actor.strip().lower() not in {"", "system", "model"}
                 for event in approval_events)
@@ -487,8 +591,6 @@ class EnvelopeService:
                         proposal.action_category, proposal.scope, proposal.exclusions,
                         proposal.acceptance_criteria, proposal.version)
                     or envelope.authorization_ref != authority_ref
-                    or envelope.originating_findings != [scope.get("finding_id")]
-                    or len(finding_links) != 1
                     or objective is None or objective.episode_id != proposal.episode_id
                     or objective.status != "current"
                     or envelope.commission_digest != commission_digest_of(
@@ -579,6 +681,18 @@ class EnvelopeService:
                 return {"status": "rejected", "reason": "approved proposal scope hash is stale"}
             if envelope.authorization_ref != f"proposal:{proposal.id}@v{proposal.version}:{proposal.scope_hash}":
                 return {"status": "rejected", "reason": "Work Envelope approval reference is stale"}
+            try:
+                scope_doc = json.loads(proposal.scope)
+            except (TypeError, json.JSONDecodeError):
+                return {"status": "rejected", "reason": "approved HARNESS scope is invalid"}
+            imported_finding_id = _harness_imported_finding_id(
+                session, proposal, scope_doc)
+            if (imported_finding_id is None
+                    or envelope.originating_findings != [imported_finding_id]
+                    or envelope.programme_id != "HARNESS-EVOLUTION-01"
+                    or envelope.stage_id != "HARNESS-02B"
+                    or envelope.acceptance_policy_ref != "harness-candidate-only.v1"):
+                return {"status": "rejected", "reason": "active envelope does not bind the exact approved imported finding"}
             key = f"{HARNESS_BUDGET_SETTING_KEY}:{proposal_id}"
             row = session.query(orm.Setting).filter_by(key=key).first()
             budget = row.value if row is not None else None
@@ -1068,11 +1182,11 @@ class EnvelopeService:
             events = session.query(orm.WoProposalEvent).filter_by(
                 proposal_id=proposal.id, to_status="approved").all()
             objective = session.get(orm.WoObjective, envelope.objective_ref)
-            finding_links = session.query(orm.WoProposalFinding).filter_by(
-                proposal_id=proposal.id, finding_id=scope_doc.get("finding_id")).all()
+            imported_finding_id = _harness_imported_finding_id(
+                session, proposal, scope_doc)
             if (not any(event.actor.strip().lower() not in {"", "system", "model"}
                         for event in events)
-                    or len(finding_links) != 1
+                    or imported_finding_id is None
                     or envelope.authorization_ref != authority_ref
                     or envelope.status != "active"
                     or envelope.programme_id != "HARNESS-EVOLUTION-01"
@@ -1080,7 +1194,7 @@ class EnvelopeService:
                     or envelope.requirement_refs != []
                     or envelope.repositories != []
                     or envelope.acceptance_policy_ref != "harness-candidate-only.v1"
-                    or envelope.originating_findings != [scope_doc.get("finding_id")]
+                    or envelope.originating_findings != [imported_finding_id]
                     or envelope.episode_id != proposal.episode_id
                     or objective is None or objective.episode_id != proposal.episode_id
                     or objective.status != "current"

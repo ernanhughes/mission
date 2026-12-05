@@ -152,6 +152,16 @@ def resolve_active_cultivation_envelope(
         raise ValueError("Work Envelope is missing or ambiguous in Mission's authoritative store")
     row = matches[0]
     scope = cultivation_envelope_scope(candidate_id=candidate_id, purpose_revision=purpose_revision)
+    binding_getter = getattr(
+        envelope_service, "get_harness_cultivation_envelope_binding", None)
+    authority = (binding_getter(
+        envelope_id=envelope_id, candidate_id=candidate_id,
+        purpose_revision=purpose_revision) if callable(binding_getter) else None)
+    expected_findings = [CANDIDATE_BINDINGS[candidate_id]["finding_id"]]
+    acceptance_criteria = ENVELOPE_ACCEPTANCE
+    if authority is not None:
+        expected_findings = [authority["originating_finding_id"]]
+        acceptance_criteria = authority["acceptance_criteria"]
     auth_ref = row.get("authorization_ref")
     if not isinstance(auth_ref, str) or not auth_ref.startswith(("human:", "proposal:")):
         raise ValueError("Work Envelope lacks a registered human or approved-proposal authorization reference")
@@ -162,14 +172,14 @@ def resolve_active_cultivation_envelope(
             or row.get("stage_id") != ENVELOPE_STAGE_ID
             or row.get("requirement_refs") != []
             or row.get("repositories") != []
-            or row.get("originating_findings") != [CANDIDATE_BINDINGS[candidate_id]["finding_id"]]
+            or row.get("originating_findings") != expected_findings
             or row.get("acceptance_policy_ref") != ENVELOPE_ACCEPTANCE_POLICY):
         raise ValueError("Work Envelope identity or declared scope does not match the cultivation request")
     expected_digest = commission_digest_of(
         objective_text,
         [],
         scope,
-        ENVELOPE_ACCEPTANCE,
+        acceptance_criteria,
         auth_ref,
         [],
         ENVELOPE_ACCEPTANCE_POLICY,

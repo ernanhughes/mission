@@ -69,3 +69,7 @@ The six priorities summarized in later conversation, the technical findings in r
 The owner approved supported prospective Work Outcome provisioning and scoped Mission activation with the exact message preserved in [document 53](53-HARNESS-02B-PROSPECTIVE-PROVISIONING-AUTHORIZATION.md). The hard investigation ceiling is `$5.00`; the already approved six-call `$3.00` reservation plan remains the maximum available experiment budget. The additional `$2.00` does not authorize inference. No automatic owner approval, pairing on the owner's behalf, manuscript change, extra call, commit or push.
 
 The resulting proposal is ready for the owner to inspect and decide through Mission. That pending decision is not implied by this implementation authorization.
+
+## HARNESS-02B continuation outcome — 2026-12-05
+
+The owner subsequently confirmed Mission approval and Workbench interactive pairing, then authorized continuation under the existing limits. Mission verified the human approval event and unchanged version-1 scope hash, registered the exact envelope and provisioned the six-call `$3.00` plan. The first passage-free DeepSeek route probe failed to confirm the requested route and Mission marked its execution unresolved with retries disabled. The second probe and editorial calls were not made. The stop result is in [document 55](55-HARNESS-02B-ROUTE-PROBE-FAILURE.md). This records the actual outcome; it does not authorize another route attempt, fallback or HARNESS-03.

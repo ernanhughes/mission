@@ -4,8 +4,6 @@ Deterministic; no model calls, no execution. Unknown refs rejected;
 duplicate digests collapse; supersession preserves history.
 """
 
-import json
-
 import pytest
 
 pytestmark = pytest.mark.long
@@ -275,7 +273,6 @@ def test_harness_dispatch_claim_is_durable_and_submission_bound(tmp_path, runtim
     scope = cultivation_envelope_scope(candidate_id=candidate_id, purpose_revision="1.0.0")
     proposal_id = "proposal-12345678"
     envelope_id = "envelope-12345678"
-    authorization_ref = f"proposal:{proposal_id}@v1:"
     action = "REQUEST_USER_DECISION"
     exclusions = "No model inference or manuscript modification without separate approval."
     acceptance = ENVELOPE_ACCEPTANCE
@@ -450,6 +447,7 @@ def test_harness_r1_reservation_plan_requires_owner_approval_and_is_bounded(tmp_
     proposal_id, envelope_id = "proposal-provision-123456", "envelope-provision-123456"
     action = "REQUEST_USER_DECISION"
     exclusions = "No live inference or manuscript modification in R1."
+    imported_finding_id = "wf:imported:synthetic-provision-123456"
     with database.session() as session:
         proposal = orm.WoProposal(
             id=proposal_id, episode_id="ep:w", project_key="harness",
@@ -467,8 +465,23 @@ def test_harness_r1_reservation_plan_requires_owner_approval_and_is_bounded(tmp_
             id="event-provision-handoff", proposal_id=proposal_id,
             from_status="approved", to_status="queued",
             actor="owner", reason="manual handoff recorded"))
+        imported_refs = [
+            f"writer-finding:{binding['finding_id']}",
+            f"writer-report:{binding['report_id']}@sha256:{binding['report_sha256']}",
+            (f"source:{binding['chapter_id']}@sha256:{binding['source_sha256']}"
+             f"#L{binding['start_line']}-L{binding['end_line']}"),
+            f"writer-report-fingerprint:{binding['report_fingerprint']}",
+        ]
+        session.add(orm.WoFinding(
+            id=imported_finding_id, episode_id="ep:w",
+            kind="imported_editorial_evidence", severity="moderate",
+            status="suspected", title="Imported Writer finding",
+            rationale="Source-bound synthetic finding",
+            evidence_refs=imported_refs,
+            next_action="Use the exact imported evidence.",
+            closure_evidence=""))
         session.add(orm.WoProposalFinding(
-            proposal_id=proposal_id, finding_id=binding["finding_id"]))
+            proposal_id=proposal_id, finding_id=imported_finding_id))
         auth_ref = f"proposal:{proposal_id}@v1:{proposal.scope_hash}"
         session.add(orm.WoWorkEnvelope(
             id=envelope_id, episode_id="ep:w", programme_id=ENVELOPE_PROGRAMME_ID,
@@ -477,7 +490,16 @@ def test_harness_r1_reservation_plan_requires_owner_approval_and_is_bounded(tmp_
                 "Do W", [], scope, ENVELOPE_ACCEPTANCE, auth_ref, [],
                 ENVELOPE_ACCEPTANCE_POLICY), authorization_ref=auth_ref,
             acceptance_policy_ref=ENVELOPE_ACCEPTANCE_POLICY,
-            originating_findings=[binding["finding_id"]], status="active"))
+            originating_findings=[imported_finding_id], status="active"))
+
+    binding_result = service.get_harness_cultivation_envelope_binding(
+        envelope_id=envelope_id, candidate_id=candidate_id,
+        purpose_revision="1.0.0")
+    assert binding_result == {
+        "proposal_id": proposal_id,
+        "acceptance_criteria": ENVELOPE_ACCEPTANCE,
+        "originating_finding_id": imported_finding_id,
+    }
 
     operational = service.get_harness_cultivation_operational_state()
     assert operational["owner_approval_recorded"] is True

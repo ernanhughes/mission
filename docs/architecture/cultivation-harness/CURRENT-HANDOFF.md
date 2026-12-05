@@ -1,6 +1,6 @@
 # Applied Harness Engineering — current handoff
 
-**Updated:** 2026-12-05 · **State:** HARNESS-02A-R1 accepted and closed at synthetic isolated scope; HARNESS-02B prospective proposal is ready for owner review under documents 49–53; route probes and editorial calls remain gated on owner approval, normal pairing and fresh operational preflight
+**Updated:** 2026-12-05 · **State:** HARNESS-02A-R1 remains accepted/closed; HARNESS-02B is stopped at route qualification after its first authorized passage-free probe failed to confirm the requested route. See [55](55-HARNESS-02B-ROUTE-PROBE-FAILURE.md). Do not dispatch the second probe, retry, fallback or editorial calls under the current run.
 
 ## Active work and governing authority
 
@@ -169,6 +169,12 @@ Continue directly with supported Work Outcome record provisioning. Do not fabric
 
 Mission's Writer gate previously called the wrong Writer domain. The read-only adapter now queries `/api/editing/chapter` and requires the recorded report identity, current chapter source hash, finding ID and approved lines. Mission restarted as PID `51996` and is healthy/ready. Read-only Mission status still shows `dispatch_enabled: false`, no Work Outcome approval/envelope/reservation, and no route qualification. It still labels Writer `revalidation_required` pending the operational preflight; no probe was run to trigger that gate.
 # HARNESS-02B current handoff — 2026-12-05
+
+Document [55 — Route probe failure and stop record](55-HARNESS-02B-ROUTE-PROBE-FAILURE.md) supersedes the pending-state snapshot below. Mission verified the human approval event and unchanged version-1 scope hash, created the exact active envelope and provisioned six reservations totaling `$3.00`. Preflight passed. The first DeepSeek probe reached Worker once, but Worker did not confirm the requested route; Mission persisted an unresolved result and disallows retry. The Luna probe and four editorial calls were not dispatched. Route qualification remains absent. No passage was disclosed, no editorial artifacts were produced and no manuscript was changed. The Workbench session is left running as paired per the owner's report; no model was invoked there.
+
+The probe's `$0.50` reservation is claimed and unresolved; the other five reservations remain reserved until expiry. Provider billing and actual model identity are unknown because Worker's local execution ledger endpoint returned 404. Treat the investigation as stopped at the authorized failure condition. No additional inference, retry, fallback, commit/push or HARNESS-03 is authorized by this run.
+
+### Historical pending-state snapshot
 
 The authorized prospective record now exists in Mission:
 
