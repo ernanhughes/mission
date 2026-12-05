@@ -369,6 +369,19 @@ function OverviewView({ detail }: { detail: CacDetail }) {
         <p>{String(app.purpose ?? "No purpose recorded.")}</p>
       </div>
       <dl className="key-values check-modal-section">
+        {detail.source_observation ? (
+          <>
+            <KeyValue label="Source revision (live)">{ctxText(detail.source_observation.revision)}</KeyValue>
+            <KeyValue label="Source branch">{ctxText(detail.source_observation.branch)}</KeyValue>
+            <KeyValue label="Source dirty">{ctxText(detail.source_observation.dirty)}</KeyValue>
+            <KeyValue label="Source observed at">{ctxText(detail.source_observation.observed_at)}</KeyValue>
+            {detail.source_observation.stale_manifest_evidence ? (
+              <KeyValue label="Manifest source evidence">
+                <Tag tone="accent">stale (revision mismatch)</Tag>
+              </KeyValue>
+            ) : null}
+          </>
+        ) : null}
         <KeyValue label="Purpose authority">{ctxText(app.purpose_authority)}</KeyValue>
         <KeyValue label="Owner">{ctxText(app.owner)}</KeyValue>
         <KeyValue label="Version">{ctxText(app.version)}</KeyValue>

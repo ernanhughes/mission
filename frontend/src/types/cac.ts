@@ -88,6 +88,19 @@ export type CacDetail = {
     cultivation: Record<string, unknown>;
   };
   representations: Record<string, unknown>;
+  source_observation?: {
+    available: boolean;
+    is_git: boolean;
+    revision: string | null;
+    branch: string | null;
+    dirty: boolean | null;
+    dirty_files: string[];
+    observed_at: string;
+    error: string | null;
+    manifest_revision?: string | null;
+    revision_matches_manifest?: boolean;
+    stale_manifest_evidence?: boolean;
+  } | null;
   unsupported_views: string[];
   note: string;
 };
