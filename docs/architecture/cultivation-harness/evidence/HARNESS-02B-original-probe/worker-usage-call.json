@@ -1,0 +1,31 @@
+{
+  "schema_version": "worker.usage-call.v1",
+  "call": {
+    "schema_version": "worker.usage-call.v1",
+    "recorded_at": "2026-12-05T01:12:12.706Z",
+    "call_id": "clc_5a5c0b0e9346",
+    "job_id": "wrq_bed821dc77e642b388d345c1f4cf6395",
+    "operation_id": "we:44ccc3ebd17749fa",
+    "stage_id": "HARNESS-02B",
+    "app": "mission-control",
+    "backend": "model",
+    "provider": "pi",
+    "requested_model": "opencode-go/deepseek-v4.1-flash",
+    "observed_model": "opencode-go/deepseek-v4.1-flash",
+    "route": "default_deepseek_go",
+    "policy": "harness.cultivation.generator",
+    "origin": "attempt",
+    "status": "SUCCEEDED",
+    "started_at": "2026-12-05T01:12:11.07Z",
+    "latency_ms": 1634,
+    "transport": "pi-rpc",
+    "request_dispatched": true,
+    "tokens": {
+      "input": 99,
+      "output": 43,
+      "reasoning": 35,
+      "cache_read": 0,
+      "cache_write": 0
+    }
+  }
+}

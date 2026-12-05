@@ -37,3 +37,8 @@ The owner subsequently authorized bounded Writer evidence recovery in document 5
 # Latest HARNESS-02B handoff
 
 Document [54 — Prospective provisioning report](54-HARNESS-02B-PROSPECTIVE-PROVISIONING-REPORT.md) records the current pending Mission proposal, live checks, remaining owner actions and budget boundary. Document [53 — Provisioning authorization](53-HARNESS-02B-PROSPECTIVE-PROVISIONING-AUTHORIZATION.md) preserves the exact owner authorization.
+
+
+## HARNESS-02B route-probe investigation correction — 2026-12-05
+
+Document [56 — Worker route failure investigation](56-HARNESS-02B-WORKER-ROUTE-FAILURE-INVESTIGATION.md) corrects document 55's initial diagnosis: Worker did execute the first synthetic DeepSeek probe successfully, but Mission's response parser rejected the Worker-compatible model identity fields. Mission's execution remains unresolved and the route was not qualified end-to-end. The Worker catalogue estimate is `$0.00004065`; provider billing is unknown. No retry or editorial call occurred. The original stop remains in force.

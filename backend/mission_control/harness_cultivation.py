@@ -29,6 +29,10 @@ GENERATOR_ROUTE = "default_deepseek_go"
 GENERATOR_POLICY = "harness.cultivation.generator"
 EVALUATOR_ROUTE = "default_luna_go"
 EVALUATOR_POLICY = "harness.cultivation.evaluator"
+WORKER_ROUTE_MODEL_IDS = {
+    GENERATOR_ROUTE: "opencode-go/deepseek-v4.1-flash",
+    EVALUATOR_ROUTE: "opencode-go/gpt-6-luna",
+}
 DATA_POLICY = "private"
 MAX_INPUT_TOKENS = 1200
 MAX_OUTPUT_TOKENS = 1200
@@ -41,6 +45,82 @@ ENVELOPE_PROGRAMME_ID = "HARNESS-EVOLUTION-01"
 ENVELOPE_STAGE_ID = "HARNESS-02B"
 ENVELOPE_ACCEPTANCE = "Retain a candidate in Writer for human review; do not apply it to the manuscript."
 ENVELOPE_ACCEPTANCE_POLICY = "harness-candidate-only.v1"
+
+
+def worker_model_identity_errors(worker_result: Any, *, request_id: str,
+                                 route: str, policy: str,
+                                 canonical_model_id: str | None = None) -> list[str]:
+    """Check a Worker v1 result against its authorized canonical model route.
+
+    Worker separates the short ``observed.model`` name from the full
+    ``observed.id``. Require both exact values and bind them to Worker’s
+    requested route, policy and model; family or alias matches alone are not
+    sufficient execution evidence.
+    """
+    expected_model = canonical_model_id or WORKER_ROUTE_MODEL_IDS.get(route)
+    errors: list[str] = []
+    if expected_model is None:
+        return ["expected canonical model is not configured for the route"]
+    if not isinstance(worker_result, dict):
+        return ["Worker result is not an object"]
+    if worker_result.get("schema") != "worker.work-result.v1":
+        errors.append("Worker result schema is invalid")
+    if worker_result.get("request_id") != request_id:
+        errors.append("Worker request correlation does not match")
+    if worker_result.get("status") != "AWAITING_ACCEPTANCE":
+        errors.append("Worker result is not awaiting acceptance")
+    execution = worker_result.get("model_execution")
+    if not isinstance(execution, dict):
+        return errors + ["Worker model execution is missing"]
+    if execution.get("status") != "SUCCEEDED":
+        errors.append("Worker model execution did not succeed")
+    if not isinstance(execution.get("execution_id"), str) or not execution["execution_id"].strip():
+        errors.append("Worker execution identity is missing")
+    requested = execution.get("requested")
+    if not isinstance(requested, dict):
+        errors.append("Worker requested route evidence is missing")
+    else:
+        if requested.get("route") != route:
+            errors.append("Worker requested route does not match")
+        if requested.get("policy") != policy:
+            errors.append("Worker requested policy does not match")
+        if requested.get("model") != expected_model:
+            errors.append("Worker requested canonical model does not match")
+    observed = execution.get("observed")
+    if not isinstance(observed, dict):
+        errors.append("Worker observed model identity is missing")
+    else:
+        if observed.get("id") != expected_model:
+            errors.append("Worker observed canonical model identity does not match")
+        if observed.get("model") != expected_model.rsplit("/", 1)[-1]:
+            errors.append("Worker observed model name is missing or contradictory")
+    if execution.get("model") != expected_model:
+        errors.append("Worker execution model identity does not match")
+    outer_execution = worker_result.get("execution")
+    if not isinstance(outer_execution, dict) or outer_execution.get("model") != expected_model:
+        errors.append("Worker result model identity does not match")
+    return errors
+
+
+def validate_harness_probe_worker_result(
+        worker_result: Any, *, request_id: str, route: str,
+        policy: str, canonical_model_id: str) -> tuple[dict[str, Any] | None, list[str]]:
+    """Validate the exact Worker response and synthetic probe output schema."""
+    errors = worker_model_identity_errors(
+        worker_result, request_id=request_id, route=route, policy=policy,
+        canonical_model_id=canonical_model_id)
+    if not isinstance(worker_result, dict):
+        return None, errors
+    output = worker_result.get("output")
+    if isinstance(output, str):
+        try:
+            output = json.loads(output)
+        except (json.JSONDecodeError, TypeError):
+            output = None
+    if not isinstance(output, dict) or set(output) != {"probe"} or output.get("probe") != "ready":
+        errors.append("Worker output does not match the exact synthetic probe schema")
+        return None, errors
+    return output, errors
 
 
 def cultivation_envelope_scope(*, candidate_id: str, purpose_revision: str) -> str:
@@ -440,17 +520,15 @@ def build_independent_evaluation_request(
     execution = generation_result.get("model_execution") if isinstance(generation_result, dict) else None
     observed = execution.get("observed") if isinstance(execution, dict) else None
     if (not isinstance(generation_result, dict)
-            or generation_result.get("schema") != "worker.work-result.v1"
-            or generation_result.get("request_id") != generation_request_id
-            or generation_result.get("status") != "AWAITING_ACCEPTANCE"
-            or not isinstance(execution, dict) or execution.get("status") != "SUCCEEDED"
+            or worker_model_identity_errors(
+                generation_result, request_id=generation_request_id,
+                route=GENERATOR_ROUTE, policy=GENERATOR_POLICY)
             or not isinstance(observed, dict)
-            or not isinstance(observed.get("model"), str) or not observed["model"].strip()
             or observed.get("family") != "deepseek"
             or observed.get("family_source") != "verified_mapping"):
         raise ValueError("evaluator requires the successful generator result's observed DeepSeek identity")
     prior_model_identity = {
-        "models": [observed["model"]], "families": [observed["family"]]
+        "models": [observed["id"]], "families": [observed["family"]]
     }
     binding = CANDIDATE_BINDINGS[candidate_id]
     if hashlib.sha256(source_bytes).hexdigest() != binding["source_sha256"]:
@@ -560,18 +638,17 @@ def validate_independent_evaluation(worker_result: Any, *, request: dict[str, An
     prior = request.get("metadata", {}).get("worker_prior")
     prior_families = prior.get("families", []) if isinstance(prior, dict) else []
     identity_errors = []
-    if not isinstance(execution, dict) or execution.get("status") != "SUCCEEDED":
-        identity_errors.append("execution did not succeed")
+    expected_request = request.get("execution")
+    if (not isinstance(expected_request, dict)
+            or expected_request.get("model") != EVALUATOR_ROUTE
+            or expected_request.get("policy") != EVALUATOR_POLICY):
+        identity_errors.append("evaluator request route or policy is invalid")
+    identity_errors.extend(worker_model_identity_errors(
+        worker_result, request_id=str(request.get("request_id", "")),
+        route=EVALUATOR_ROUTE, policy=EVALUATOR_POLICY))
     if (not isinstance(execution, dict) or not isinstance(execution.get("execution_id"), str)
             or not OPAQUE_ID.fullmatch(execution["execution_id"])):
-        identity_errors.append("execution identity is missing")
-    requested_identity = execution.get("requested") if isinstance(execution, dict) else None
-    if (not isinstance(requested_identity, dict)
-            or requested_identity.get("route") != EVALUATOR_ROUTE
-            or requested_identity.get("policy") != EVALUATOR_POLICY):
-        identity_errors.append("Worker's requested route or policy does not match the evaluator grant")
-    if not isinstance(observed, dict) or not isinstance(observed.get("model"), str) or not observed["model"].strip():
-        identity_errors.append("observed model identity is missing")
+        identity_errors.append("execution identity is missing or malformed")
     if not isinstance(observed, dict) or observed.get("family") != "gpt":
         identity_errors.append("observed family is not the expected independent GPT model family")
     if not isinstance(observed, dict) or observed.get("family_source") != "verified_mapping":
@@ -1355,21 +1432,17 @@ def run_cultivation_lifecycle(
                         "error_type": type(exc).__name__, "envelope_id": envelope_id,
                         "authorization_id": authorization["authorization_id"],
                         "outcome_record": persist_unresolved("worker_dispatch")}
-    if (not isinstance(worker_result, dict)
-            or worker_result.get("schema") != "worker.work-result.v1"
-            or not isinstance(worker_result.get("request_id"), str)
-            or worker_result.get("request_id") != worker_payload["request_id"]
-            or worker_result.get("status") != "AWAITING_ACCEPTANCE"
-            or not isinstance(worker_result.get("model_execution"), dict)
-            or worker_result["model_execution"].get("status") != "SUCCEEDED"
+    if (worker_model_identity_errors(
+            worker_result, request_id=worker_payload["request_id"],
+            route=GENERATOR_ROUTE, policy=GENERATOR_POLICY)
+            or not isinstance(worker_result, dict)
             or not isinstance(worker_result.get("output"), (dict, str))):
         worker_result = recover_retained_result()
         recovered = worker_result is not None
-        if (not isinstance(worker_result, dict)
-                or worker_result.get("request_id") != worker_payload["request_id"]
-                or worker_result.get("status") != "AWAITING_ACCEPTANCE"
-                or not isinstance(worker_result.get("model_execution"), dict)
-                or worker_result["model_execution"].get("status") != "SUCCEEDED"
+        if (worker_model_identity_errors(
+                worker_result, request_id=worker_payload["request_id"],
+                route=GENERATOR_ROUTE, policy=GENERATOR_POLICY)
+                or not isinstance(worker_result, dict)
                 or not isinstance(worker_result.get("output"), (dict, str))):
             return {"status": "worker_outcome_unknown", "stage": "worker_response",
                 "dispatch_attempts": dispatch_attempts, "retry_permitted": False,
@@ -1872,10 +1945,14 @@ def _trusted_outcome_classification(worker_result: dict[str, Any]) -> str:
     if not isinstance(execution, dict):
         return "unresolved_pending_author_review"
     observed = execution.get("observed")
-    if (execution.get("status") == "SUCCEEDED"
-            and isinstance(execution.get("execution_id"), str)
+    requested = execution.get("requested")
+    route = requested.get("route") if isinstance(requested, dict) else None
+    policy = requested.get("policy") if isinstance(requested, dict) else None
+    if (isinstance(route, str) and isinstance(policy, str)
+            and not worker_model_identity_errors(
+                worker_result, request_id=str(worker_result.get("request_id", "")),
+                route=route, policy=policy)
             and isinstance(observed, dict)
-            and isinstance(observed.get("model"), str) and observed["model"].strip()
             and isinstance(observed.get("family"), str) and observed["family"].strip()):
         return "operational_pending_author_review"
     return "synthetic_or_unverified_pending_author_review"

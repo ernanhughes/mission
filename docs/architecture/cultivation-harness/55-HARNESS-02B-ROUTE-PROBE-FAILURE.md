@@ -50,3 +50,12 @@ The second probe was not dispatched because the first failed. Route qualificatio
 The four conditional editorial calls did not run. No manuscript passage was sent to any model. Consequently this run produced no alternatives, Writer validation receipts, independent assessments, pending Workbench candidate proposals or cultivated candidate outcome. The only persisted execution result is the unresolved passage-free DeepSeek route probe described above. No canonical manuscript change, unrelated application change, commit or push was made.
 
 HARNESS-02B is **blocked at route qualification**. The user-authorized stop condition has been reached. Do not dispatch the Luna probe or any editorial call, retry the DeepSeek route, choose a fallback, or change the manuscript under this authorization. No new readiness programme or HARNESS-03 was started.
+
+
+## Corrective evidence addendum — 2026-12-05
+
+The earlier diagnosis above that Worker failed to confirm the route and that model identity/output/cost evidence were unrecoverable is superseded by document [56 — Worker route failure investigation](56-HARNESS-02B-WORKER-ROUTE-FAILURE-INVESTIGATION.md). The response and a persistent Worker usage-call record were recovered after this stop report was written.
+
+Worker reports a successful `default_deepseek_go` execution of `opencode-go/deepseek-v4.1-flash`, with output `{"probe":"ready"}` and 142 total tokens. Its response placed the short alias in `observed.model` and the canonical full identity in `observed.id`. Mission compared `observed.model` with the full ID and falsely rejected the response. Accordingly, the route execution succeeded at Worker, while the end-to-end Mission probe remained unqualified and the original Mission execution remains `outcome_unresolved`. Preserve that original operational state; do not retroactively mark it accepted or settle/release its reservation.
+
+The estimate `$0.00004065` is a Worker catalogue allowance-equivalent estimate, not a provider invoice. Provider billing remains unknown. The `$0.50` probe reservation remains claimed/unresolved in the execution record; no settlement or release was performed. No second route probe or editorial calls were made. See document 56 for evidence IDs, retained-result limits and the zero-inference synthetic reproduction.

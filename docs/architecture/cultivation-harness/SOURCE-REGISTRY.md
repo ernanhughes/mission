@@ -249,3 +249,8 @@ The owner message authorizing scoped prospective Work Outcome provisioning and a
 ## HARNESS-02B route-probe result — 2026-12-05
 
 The owner's continuation instruction was executed through the authorized Mission coordinator. The first passage-free DeepSeek probe returned an unconfirmed requested model route and was persisted as unresolved; no retry or second probe occurred. The retained operational evidence, reservation state, preflight and stop disposition are in [document 55](55-HARNESS-02B-ROUTE-PROBE-FAILURE.md).
+
+
+## HARNESS-02B recovered Worker response and parser defect — 2026-12-05
+
+Document [56](56-HARNESS-02B-WORKER-ROUTE-FAILURE-INVESTIGATION.md) records the correlated Worker in-memory result and persistent usage-call record for the first probe. Worker reported successful execution and canonical model identity; Mission's parser compared the short `observed.model` alias with a full provider ID and falsely rejected the response. Document 55 is corrected by addendum, while the original `outcome_unresolved` Mission record is preserved. `/v1/executions` and Mission artifact recovery remain unavailable; the result was recovered via `/v1/jobs`, `/v1/work/{request_id}` and `/v1/models/calls`. Provider billing is unknown. No model retry or production correction occurred.

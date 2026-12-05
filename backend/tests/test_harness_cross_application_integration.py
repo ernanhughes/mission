@@ -92,6 +92,11 @@ class SyntheticWorkerHTTP:
         if response.status_code != 200:
             raise RuntimeError(f"Worker rejected synthetic request: {response.status_code} {response.text}")
         result = response.json()
+        route = payload["execution"]["model"]
+        policy = payload["execution"]["policy"]
+        identity_errors = cultivation.worker_model_identity_errors(
+            result, request_id=payload["request_id"], route=route, policy=policy)
+        assert identity_errors == [], identity_errors
         stop_fixture_process(self.process)
         raise TimeoutError("synthetic response lost after actual Worker retained the result")
 
@@ -344,6 +349,7 @@ def test_recovered_synthetic_worker_result_completes_actual_writer_workbench_flo
     episode_id = "episode-integration-12345678"
     objective_id = "r1-worker-result-recovery-qualification"
     envelope_id = "envelope-integration-12345678"
+    imported_finding_id = "wf:imported:synthetic-integration-worker-recovery"
     scope = cultivation.cultivation_envelope_scope(
         candidate_id=fixture["candidate_id"], purpose_revision="1.0.0")
     objective_text = "Retain candidates for author review without applying manuscript changes."
@@ -390,8 +396,21 @@ def test_recovered_synthetic_worker_result_completes_actual_writer_workbench_flo
             id="event-integration-owner", proposal_id=proposal_id,
             from_status="ready_for_review", to_status="approved",
             actor="owner", reason="isolated synthetic fixture only"))
+        imported_refs = [
+            f"writer-finding:{binding['finding_id']}",
+            f"writer-report:{binding['report_id']}@sha256:{binding['report_sha256']}",
+            (f"source:{binding['chapter_id']}@sha256:{binding['source_sha256']}"
+             f"#L{binding['start_line']}-L{binding['end_line']}"),
+            f"writer-report-fingerprint:{binding['report_fingerprint']}",
+        ]
+        session.add(orm.WoFinding(
+            id=imported_finding_id, episode_id=episode_id,
+            kind="imported_editorial_evidence", severity="moderate",
+            status="suspected", title="Synthetic Writer finding",
+            rationale="Source-bound fixture evidence", evidence_refs=imported_refs,
+            next_action="Use exact imported evidence.", closure_evidence=""))
         session.add(orm.WoProposalFinding(
-            proposal_id=proposal_id, finding_id=binding["finding_id"]))
+            proposal_id=proposal_id, finding_id=imported_finding_id))
         session.add(orm.WoEpisode(
             id=episode_id, project_key="harness", title="Synthetic R1 fixture",
             kind="task", status="established"))
@@ -403,7 +422,7 @@ def test_recovered_synthetic_worker_result_completes_actual_writer_workbench_flo
             programme_id=cultivation.ENVELOPE_PROGRAMME_ID,
             stage_id=cultivation.ENVELOPE_STAGE_ID, objective_ref=objective_id,
             requirement_refs=[], repositories=[],
-            originating_findings=[binding["finding_id"]],
+                originating_findings=[imported_finding_id],
             acceptance_policy_ref=cultivation.ENVELOPE_ACCEPTANCE_POLICY,
             authorization_ref=authorization_ref,
             commission_digest=cultivation.commission_digest_of(

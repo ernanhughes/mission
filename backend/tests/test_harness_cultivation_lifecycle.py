@@ -283,8 +283,16 @@ def test_outcome_classification_requires_worker_provenance():
         "synthetic_or_unverified_pending_author_review"
     assert cultivation._trusted_outcome_classification({"model_execution": {
         "status": "SUCCEEDED", "execution_id": "worker-execution-123",
-        "observed": {"model": "deepseek-v4.1-flash", "family": "deepseek"},
-    }}) == "operational_pending_author_review"
+        "requested": {"route": cultivation.GENERATOR_ROUTE,
+                      "policy": cultivation.GENERATOR_POLICY,
+                      "model": "opencode-go/deepseek-v4.1-flash"},
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "observed": {"model": "deepseek-v4.1-flash",
+                     "id": "opencode-go/deepseek-v4.1-flash", "family": "deepseek"},
+    }, "request_id": "worker-request-12345678",
+        "schema": "worker.work-result.v1", "status": "AWAITING_ACCEPTANCE",
+        "execution": {"backend": "model", "model": "opencode-go/deepseek-v4.1-flash"}}) == \
+        "operational_pending_author_review"
 
 
 def test_repeated_submission_is_blocked_by_durable_claim(lifecycle_fixture):
@@ -638,10 +646,16 @@ def test_independent_evaluator_contract_binds_synthetic_assessment_to_candidate(
         correlation_id=kwargs["correlation_id"], generation_result={
             "schema": "worker.work-result.v1", "request_id": "worker-request-12345678",
             "status": "AWAITING_ACCEPTANCE",
+            "execution": {"backend": "model", "model": "opencode-go/deepseek-v4.1-flash"},
             "output": worker_output,
-            "model_execution": {"status": "SUCCEEDED", "observed": {
-                "model": "opencode-go/deepseek-v4.1-flash", "family": "deepseek",
-                "family_source": "verified_mapping"}},
+            "model_execution": {"status": "SUCCEEDED", "execution_id": "exec-generator-test-123",
+                "model": "opencode-go/deepseek-v4.1-flash",
+                "requested": {"route": cultivation.GENERATOR_ROUTE,
+                              "policy": cultivation.GENERATOR_POLICY,
+                              "model": "opencode-go/deepseek-v4.1-flash"},
+                "observed": {"model": "deepseek-v4.1-flash",
+                             "id": "opencode-go/deepseek-v4.1-flash", "family": "deepseek",
+                             "family_source": "verified_mapping"}},
         })
     assert request["execution"] == {
         "backend": "model", "model": cultivation.EVALUATOR_ROUTE,
@@ -677,11 +691,13 @@ def test_independent_evaluator_contract_binds_synthetic_assessment_to_candidate(
     evaluator_result = {
         "schema": "worker.work-result.v1", "request_id": request["request_id"],
         "status": "AWAITING_ACCEPTANCE", "output": synthetic,
-        "execution": {"backend": "model", "model": cultivation.EVALUATOR_ROUTE},
+        "execution": {"backend": "model", "model": "opencode-go/gpt-6-luna"},
         "model_execution": {"status": "SUCCEEDED", "execution_id": "exec-synthetic-12345678",
             "requested": {"route": cultivation.EVALUATOR_ROUTE,
-                          "policy": cultivation.EVALUATOR_POLICY},
-            "observed": {"model": "openai/gpt-6-luna", "family": "gpt",
+                          "policy": cultivation.EVALUATOR_POLICY,
+                          "model": "opencode-go/gpt-6-luna"},
+            "model": "opencode-go/gpt-6-luna",
+            "observed": {"model": "gpt-6-luna", "id": "opencode-go/gpt-6-luna", "family": "gpt",
                          "family_source": "verified_mapping"}},
     }
     assessment = cultivation.validate_independent_evaluation(evaluator_result, request=request)
@@ -742,10 +758,15 @@ def test_lifecycle_dispatches_three_separately_authorized_candidate_evaluations(
 
     def generation(request):
         return {**worker_response(candidates, request["request_id"]),
-                "execution": {"backend": "model", "model": cultivation.GENERATOR_ROUTE},
+                "execution": {"backend": "model", "model": "opencode-go/deepseek-v4.1-flash"},
                 "model_execution": {"status": "SUCCEEDED",
                     "execution_id": "exec-generation-synthetic01",
-                    "observed": {"model": "opencode-go/deepseek-v4.1-flash",
+                    "requested": {"route": cultivation.GENERATOR_ROUTE,
+                                  "policy": cultivation.GENERATOR_POLICY,
+                                  "model": "opencode-go/deepseek-v4.1-flash"},
+                    "model": "opencode-go/deepseek-v4.1-flash",
+                    "observed": {"model": "deepseek-v4.1-flash",
+                                 "id": "opencode-go/deepseek-v4.1-flash",
                                  "family": "deepseek", "family_source": "verified_mapping"},
                     "usage": {"input_tokens": 30, "output_tokens": 60},
                     "cost": {"amount": 0.0009, "currency": "USD",
@@ -783,12 +804,14 @@ def test_lifecycle_dispatches_three_separately_authorized_candidate_evaluations(
                 "rubric": [{"criterion": criterion, "rating": "meets",
                             "rationale": "Synthetic evaluator evidence."} for criterion in rubric],
                 "summary": "Synthetic assessment only."},
-            "execution": {"backend": "model", "model": cultivation.EVALUATOR_ROUTE},
+            "execution": {"backend": "model", "model": "opencode-go/gpt-6-luna"},
             "model_execution": {"status": "SUCCEEDED",
                 "execution_id": f"exec-evaluator-synthetic{len(evaluator_calls):02}",
                 "requested": {"route": cultivation.EVALUATOR_ROUTE,
-                              "policy": cultivation.EVALUATOR_POLICY},
-                "observed": {"model": "openai/gpt-6-luna", "family": "gpt",
+                              "policy": cultivation.EVALUATOR_POLICY,
+                              "model": "opencode-go/gpt-6-luna"},
+                "model": "opencode-go/gpt-6-luna",
+                "observed": {"model": "gpt-6-luna", "id": "opencode-go/gpt-6-luna", "family": "gpt",
                              "family_source": "verified_mapping"},
                 "usage": {"input_tokens": 20, "output_tokens": 30},
                 "cost": {"amount": 0.00072, "currency": "USD",
@@ -834,9 +857,14 @@ def test_lifecycle_preserves_unavailable_and_rejected_evaluator_outcomes(
     def generation(request):
         generator_calls.append(request)
         return {**worker_response(candidates, request["request_id"]),
-            "execution": {"backend": "model", "model": cultivation.GENERATOR_ROUTE},
+            "execution": {"backend": "model", "model": "opencode-go/deepseek-v4.1-flash"},
             "model_execution": {"status": "SUCCEEDED", "execution_id": "exec-generator-family-123",
-                "observed": {"model": "deepseek-v4.1-flash", "family": "deepseek",
+                "requested": {"route": cultivation.GENERATOR_ROUTE,
+                              "policy": cultivation.GENERATOR_POLICY,
+                              "model": "opencode-go/deepseek-v4.1-flash"},
+                "model": "opencode-go/deepseek-v4.1-flash",
+                "observed": {"model": "deepseek-v4.1-flash",
+                             "id": "opencode-go/deepseek-v4.1-flash", "family": "deepseek",
                              "family_source": "verified_mapping"},
                 "cost": {"amount": 0.0009, "currency": "USD", "kind": "estimated", "status": "known"}}}
 
@@ -873,11 +901,13 @@ def test_lifecycle_preserves_unavailable_and_rejected_evaluator_outcomes(
             "status": "AWAITING_ACCEPTANCE",
             "output": {"candidate_sha256": "0" * 64, "overall_verdict": "improves",
                        "rubric": [], "summary": "Deliberately invalid synthetic fixture."},
-            "execution": {"backend": "model", "model": cultivation.EVALUATOR_ROUTE},
+            "execution": {"backend": "model", "model": "opencode-go/gpt-6-luna"},
             "model_execution": {"status": "SUCCEEDED", "execution_id": "exec-evaluator-invalid-123",
                 "requested": {"route": cultivation.EVALUATOR_ROUTE,
-                              "policy": cultivation.EVALUATOR_POLICY},
-                "observed": {"model": "gpt-6-luna", "family": "gpt",
+                              "policy": cultivation.EVALUATOR_POLICY,
+                              "model": "opencode-go/gpt-6-luna"},
+                "model": "opencode-go/gpt-6-luna",
+                "observed": {"model": "gpt-6-luna", "id": "opencode-go/gpt-6-luna", "family": "gpt",
                              "family_source": "verified_mapping"},
                 "cost": {"amount": 0.00072, "currency": "USD", "kind": "estimated", "status": "known"}}}
 

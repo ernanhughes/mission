@@ -22,6 +22,7 @@ from mission_control.harness_cultivation import (
     cultivation_envelope_scope,
     resolve_active_cultivation_envelope,
     run_cultivation_lifecycle,
+    validate_harness_probe_worker_result,
 )
 
 
@@ -360,38 +361,16 @@ def build_harness_cultivation_runtime(app):
                         "retry_permitted": False,
                         "route": route, "error_type": type(exc).__name__}
 
-            execution = worker_result.get("model_execution") if isinstance(worker_result, dict) else None
-            observed = execution.get("observed") if isinstance(execution, dict) else None
-            if (not isinstance(worker_result, dict)
-                    or worker_result.get("schema") != "worker.work-result.v1"
-                    or worker_result.get("request_id") != request_id
-                    or worker_result.get("status") != "AWAITING_ACCEPTANCE"
-                    or not isinstance(execution, dict)
-                    or execution.get("status") != "SUCCEEDED"
-                    or not isinstance(execution.get("execution_id"), str)
-                    or not isinstance(observed, dict)
-                    or observed.get("model") != model_ids[route]
-                    or not isinstance(worker_result.get("output"), (dict, str))):
+            output, validation_errors = validate_harness_probe_worker_result(
+                worker_result, request_id=request_id, route=route, policy=policy,
+                canonical_model_id=model_ids[route])
+            if validation_errors:
                 envelope_service.mark_harness_worker_outcome_unresolved(
                     execution_id=claim["execution_id"], stage="worker_response")
                 return {"status": "route_probe_failed",
                         "dispatch_attempts": dispatch_attempts,
                         "retry_permitted": False, "route": route,
-                        "reason": "Worker response did not confirm the requested model route"}
-
-            output = worker_result["output"]
-            if isinstance(output, str):
-                try:
-                    output = json.loads(output)
-                except ValueError:
-                    output = None
-            if not isinstance(output, dict) or output.get("probe") != "ready":
-                envelope_service.mark_harness_worker_outcome_unresolved(
-                    execution_id=claim["execution_id"], stage="worker_response")
-                return {"status": "route_probe_failed",
-                        "dispatch_attempts": dispatch_attempts,
-                        "retry_permitted": False, "route": route,
-                        "reason": "Worker did not complete the synthetic passage-free probe"}
+                        "reason": "; ".join(validation_errors)}
 
             output_blob = worker_result["output"] if isinstance(worker_result["output"], str) else json.dumps(
                 worker_result["output"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))

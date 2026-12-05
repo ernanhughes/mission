@@ -1,0 +1,260 @@
+{
+  "schema": "worker.work-result.v1",
+  "request_id": "wrq_bed821dc77e642b388d345c1f4cf6395",
+  "status": "AWAITING_ACCEPTANCE",
+  "message": "model output observed; Worker does not manufacture acceptance",
+  "output": "{\"probe\":\"ready\"}",
+  "model_execution": {
+    "requested": {
+      "route": "default_deepseek_go",
+      "provider": "pi",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "policy": "harness.cultivation.generator",
+      "role": "generator"
+    },
+    "observed": {
+      "provider": "opencode-go",
+      "model": "deepseek-v4.1-flash",
+      "id": "opencode-go/deepseek-v4.1-flash",
+      "family": "deepseek",
+      "family_source": "verified_mapping",
+      "mapping_version": "worker-families/2026-10-13-longcat",
+      "matches_request": true
+    },
+    "execution_id": "1669f978-5677-49d0-9eeb-b9c7752b1de6",
+    "status": "SUCCEEDED",
+    "provider": "pi",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "failure_domain": "pi",
+    "response": "{\"probe\":\"ready\"}",
+    "usage": {
+      "input_tokens": 99,
+      "output_tokens": 43,
+      "reasoning_tokens": 35,
+      "cached_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "total_tokens": 142,
+      "raw": {
+        "input": 99,
+        "output": 43,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 35,
+        "totalTokens": 142,
+        "cost": {
+          "input": 1.485E-05,
+          "output": 2.58E-05,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 4.065E-05,
+          "totalFromProvider": false
+        }
+      }
+    },
+    "cost": {
+      "amount": 4.065E-05,
+      "currency": "USD",
+      "economic_tier": "subscription",
+      "kind": "estimated",
+      "status": "known",
+      "amount_known": true,
+      "low_usd": 4.065E-05,
+      "high_usd": 4.065E-05,
+      "basis": "flat",
+      "schedule": "opencode-go-catalogue-2026-11-08",
+      "pricing_schedule": "opencode-go-catalogue-2026-11-08",
+      "source": "OpenCode model catalogue (opencode.ai/docs/console/models)",
+      "observed_at": "2026-11-08",
+      "effective_from": "2026-11-08",
+      "verification": "catalogue_observed",
+      "conditions": [
+        "Published Go accounting rate; not an invoice or billed charge."
+      ]
+    },
+    "latency_ms": 1635,
+    "attempts": [
+      {
+        "requested_model": "opencode-go/deepseek-v4.1-flash",
+        "observed": {
+          "provider": "opencode-go",
+          "model": "deepseek-v4.1-flash",
+          "id": "opencode-go/deepseek-v4.1-flash",
+          "family": "deepseek",
+          "family_source": "verified_mapping",
+          "mapping_version": "worker-families/2026-10-13-longcat",
+          "matches_request": true
+        },
+        "route": "default_deepseek_go",
+        "provider": "pi",
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "transport": "pi-rpc",
+        "failure_domain": "pi",
+        "started_at": "2026-12-05T01:12:11.07Z",
+        "latency_ms": 1634,
+        "status": "SUCCEEDED",
+        "provider_state_ref": "provider-state-4e8a972c-3ac3-4af4-8c26-e360a3e12a84",
+        "request_dispatched": true,
+        "request_admitted": "YES",
+        "inference_executed": "UNKNOWN",
+        "usage": {
+          "input_tokens": 99,
+          "output_tokens": 43,
+          "reasoning_tokens": 35,
+          "cached_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "total_tokens": 142,
+          "raw": {
+            "input": 99,
+            "output": 43,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "reasoning": 35,
+            "totalTokens": 142,
+            "cost": {
+              "input": 1.485E-05,
+              "output": 2.58E-05,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 4.065E-05,
+              "totalFromProvider": false
+            }
+          }
+        },
+        "cost": {
+          "amount": 4.065E-05,
+          "currency": "USD",
+          "economic_tier": "subscription",
+          "kind": "estimated",
+          "status": "known",
+          "amount_known": true,
+          "low_usd": 4.065E-05,
+          "high_usd": 4.065E-05,
+          "basis": "flat",
+          "schedule": "opencode-go-catalogue-2026-11-08",
+          "pricing_schedule": "opencode-go-catalogue-2026-11-08",
+          "source": "OpenCode model catalogue (opencode.ai/docs/console/models)",
+          "observed_at": "2026-11-08",
+          "effective_from": "2026-11-08",
+          "verification": "catalogue_observed",
+          "conditions": [
+            "Published Go accounting rate; not an invoice or billed charge."
+          ]
+        }
+      }
+    ],
+    "fallback_path": [
+      "default_deepseek_go"
+    ],
+    "execution_state": "MODEL_OUTPUT_OBSERVED",
+    "stop_batch": false,
+    "provider_state_ref": "provider-state-4e8a972c-3ac3-4af4-8c26-e360a3e12a84",
+    "provider_events": [
+      {
+        "schema_version": "provider-event.v1",
+        "event_id": "3af3288f-d04b-4fdc-a5c1-3ef12def0314",
+        "type": "MODEL_PREFLIGHT",
+        "observed_at": "2026-12-05T01:12:11.07Z",
+        "execution_id": "1669f978-5677-49d0-9eeb-b9c7752b1de6",
+        "provider_state_ref": "provider-state-a01bc1ed-147f-46cb-9cf6-dabe11d1fd70",
+        "previous": "UNKNOWN",
+        "current": "UNKNOWN",
+        "provider": "pi",
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "failure_domain": "pi",
+        "observed_from": "configuration",
+        "quota_state": "UNKNOWN",
+        "retry_at": null
+      },
+      {
+        "schema_version": "provider-event.v1",
+        "event_id": "d7dee6c9-3460-444c-95fe-7c14e4aa699d",
+        "type": "PROVIDER_STATE_CHANGED",
+        "observed_at": "2026-12-05T01:12:12.703Z",
+        "execution_id": "1669f978-5677-49d0-9eeb-b9c7752b1de6",
+        "provider_state_ref": "provider-state-4e8a972c-3ac3-4af4-8c26-e360a3e12a84",
+        "previous": "UNKNOWN",
+        "current": "AVAILABLE",
+        "provider": "pi",
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "failure_domain": "pi",
+        "observed_from": "runtime_response",
+        "quota_state": "UNKNOWN",
+        "retry_at": null
+      }
+    ],
+    "provider_states": [
+      {
+        "schema_version": "provider-state.v1",
+        "provider_state_id": "provider-state-a01bc1ed-147f-46cb-9cf6-dabe11d1fd70",
+        "provider": "pi",
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "failure_domain": "pi",
+        "scope": "model",
+        "observed_at": "2026-12-04T22:56:23.874Z",
+        "observed_from": "configuration",
+        "status": "UNKNOWN",
+        "authentication": "UNKNOWN",
+        "model_available": "UNKNOWN",
+        "request_admissible": "UNKNOWN",
+        "quota_state": "UNKNOWN",
+        "quota_windows": [],
+        "reset_at": null,
+        "retry_at": null,
+        "retry_source": "NONE",
+        "extra_credit_usd": null,
+        "extra_usage": "UNKNOWN",
+        "last_provider_error": null
+      },
+      {
+        "schema_version": "provider-state.v1",
+        "provider_state_id": "provider-state-4e8a972c-3ac3-4af4-8c26-e360a3e12a84",
+        "provider": "pi",
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "failure_domain": "pi",
+        "scope": "model",
+        "observed_at": "2026-12-05T01:12:12.703Z",
+        "observed_from": "runtime_response",
+        "status": "AVAILABLE",
+        "authentication": "UNKNOWN",
+        "model_available": "AVAILABLE",
+        "request_admissible": "UNKNOWN",
+        "quota_state": "UNKNOWN",
+        "quota_windows": [],
+        "reset_at": null,
+        "retry_at": null,
+        "retry_source": "NONE",
+        "extra_credit_usd": null,
+        "extra_usage": "UNKNOWN",
+        "last_provider_error": null
+      }
+    ],
+    "provider_warnings": [
+      "Provider quota is not observed; request admissibility remains unknown unless blocked by runtime evidence."
+    ],
+    "selection": {
+      "role": "generator",
+      "policy": "harness.cultivation.generator",
+      "prior_families": [],
+      "ordered_routes": [
+        "default_deepseek_go"
+      ],
+      "distinct_route_count": 0,
+      "independence_required": false,
+      "same_family_fallback": false
+    },
+    "independence": {
+      "required": false,
+      "state": "not_required",
+      "prior_families": []
+    }
+  },
+  "execution": {
+    "backend": "model",
+    "model": "opencode-go/deepseek-v4.1-flash"
+  },
+  "provenance": {
+    "worker_request_id": "wrq_bed821dc77e642b388d345c1f4cf6395",
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash"
+  }
+}

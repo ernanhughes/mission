@@ -73,3 +73,8 @@ The resulting proposal is ready for the owner to inspect and decide through Miss
 ## HARNESS-02B continuation outcome — 2026-12-05
 
 The owner subsequently confirmed Mission approval and Workbench interactive pairing, then authorized continuation under the existing limits. Mission verified the human approval event and unchanged version-1 scope hash, registered the exact envelope and provisioned the six-call `$3.00` plan. The first passage-free DeepSeek route probe failed to confirm the requested route and Mission marked its execution unresolved with retries disabled. The second probe and editorial calls were not made. The stop result is in [document 55](55-HARNESS-02B-ROUTE-PROBE-FAILURE.md). This records the actual outcome; it does not authorize another route attempt, fallback or HARNESS-03.
+
+
+## HARNESS-02B route-probe evidence correction — 2026-12-05
+
+The zero-inference investigation in [document 56](56-HARNESS-02B-WORKER-ROUTE-FAILURE-INVESTIGATION.md) found that Worker successfully executed the first synthetic probe, but Mission rejected its result due to a response parser field mismatch. The original Mission outcome remains unresolved and route qualification remains absent. This correction documents evidence; it does not authorize retry, editorial inference, production code/config changes, reservation settlement/release, or manuscript action. Provider billing is unknown; `$0.00004065` is an allowance estimate only.

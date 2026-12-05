@@ -1464,6 +1464,94 @@ class EnvelopeService:
                 "actual_billed_cost_usd": actual_billed_cost_usd,
                 "provider_billing_status": provider_billing_status}
 
+    def record_harness_worker_reconciliation_event(
+            self, *, execution_id: str, proposal_id: str, envelope_id: str,
+            reservation_id: str, submission_id: str, worker_request_id: str,
+            worker_execution_id: str, usage_call_id: str,
+            route: str,
+            output_sha256: str, cost_evidence_sha256: str,
+            worker_result_sha256: str, usage_record_sha256: str,
+            authorization_ref: str) -> dict[str, Any]:
+        """Append a distinct event after supported recovery and settlement.
+
+        The original unresolved marker remains in the Work Outcome external
+        reference. This append-only evidence record captures the later
+        reconciliation authority and the exact Worker artifacts that were
+        validated by the caller; it cannot itself qualify a route.
+        """
+        ids = (execution_id, proposal_id, envelope_id, reservation_id,
+               submission_id, worker_request_id, worker_execution_id,
+               usage_call_id, route)
+        if (not all(isinstance(value, str) and value for value in ids)
+                or not execution_id.startswith("wx:hc:")
+                or not re.fullmatch(r"wrq_[a-f0-9]{32}", worker_request_id)
+                or not re.fullmatch(r"[a-f0-9-]{36}", worker_execution_id)
+                or not re.fullmatch(r"clc_[a-f0-9]{12}", usage_call_id)
+                or any(not re.fullmatch(r"[a-f0-9]{64}", value) for value in (
+                    output_sha256, cost_evidence_sha256,
+                    worker_result_sha256, usage_record_sha256))
+                or authorization_ref != "57-HARNESS-02B-CONTRACT-CORRECTION-RECOVERY-AUTHORIZATION.md"):
+            return {"status": "rejected", "error": "reconciliation evidence or authority identity is invalid"}
+        event = {
+            "schema_version": "harness.worker-reconciliation-event.v1",
+            "event_id": "hrec_" + hashlib.sha256(json.dumps(
+                [execution_id, worker_request_id, worker_execution_id,
+                 output_sha256, cost_evidence_sha256, worker_result_sha256,
+                 usage_record_sha256, authorization_ref],
+                separators=(",", ":")).encode("utf-8")).hexdigest()[:24],
+            "event_type": "original_worker_result_reconciled_without_redispatch",
+            "execution_id": execution_id, "proposal_id": proposal_id,
+            "envelope_id": envelope_id, "reservation_id": reservation_id,
+            "submission_id": submission_id, "worker_request_id": worker_request_id,
+            "worker_execution_id": worker_execution_id, "usage_call_id": usage_call_id,
+            "route": route,
+            "output_sha256": output_sha256,
+            "cost_evidence_sha256": cost_evidence_sha256,
+            "worker_result_sha256": worker_result_sha256,
+            "usage_record_sha256": usage_record_sha256,
+            "authority_ref": authorization_ref,
+            "provider_billing_status": "unknown",
+            "provider_billed_cost_usd": None,
+            "route_qualification": "not_established",
+            "redispatched": False,
+        }
+        key = f"harness.cultivation.worker-reconciliation.v1:{execution_id}"
+        with self._database.session() as session:
+            row = session.query(orm.WoExecutionLink).filter_by(
+                id=execution_id, route="harness-cultivation").with_for_update().first()
+            budget_row = session.query(orm.Setting).filter_by(
+                key=f"{HARNESS_BUDGET_SETTING_KEY}:{proposal_id}").with_for_update().first()
+            history = session.query(orm.Setting).filter_by(key=key).with_for_update().first()
+            if history is not None:
+                prior = history.value
+                if isinstance(prior, dict) and prior.get("event") == event:
+                    return {"status": "duplicate", "event": event}
+                return {"status": "conflict", "error": "a different reconciliation event already exists"}
+            budget = budget_row.value if budget_row is not None else None
+            reservations = budget.get("reservations") if isinstance(budget, dict) else None
+            reservation = reservations.get(reservation_id) if isinstance(reservations, dict) else None
+            expected_suffix = (f"/worker/{worker_request_id}/{output_sha256}"
+                               f"/cost/{cost_evidence_sha256}")
+            if (not isinstance(row, orm.WoExecutionLink)
+                    or row.proposal_id != proposal_id or row.envelope_id != envelope_id
+                    or row.model != route or row.status != "settled"
+                    or "/outcome-unresolved/worker_response" not in row.external_ref
+                    or not row.external_ref.endswith(expected_suffix)
+                    or not isinstance(reservation, dict)
+                    or reservation.get("operation_kind") != "route_probe"
+                    or reservation.get("route") != route
+                    or reservation.get("submission_id") != submission_id
+                    or reservation.get("execution_id") != execution_id
+                    or reservation.get("state") != "settled"
+                    or reservation.get("provider_billing_status") != "unknown"
+                    or reservation.get("actual_billed_cost_usd") is not None):
+                return {"status": "rejected", "error": "settled Work Outcome and reservation do not match recovered evidence"}
+            session.add(orm.Setting(key=key, value={
+                "schema_version": "harness.worker-reconciliation.v1",
+                "event": event, "events": [event],
+            }, updated_at=now_iso()))
+        return {"status": "recorded", "event": event}
+
     def _session_exists(self, session_id: str) -> bool:
         if not self._opencode_db_path:
             return False

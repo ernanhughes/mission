@@ -4,6 +4,8 @@ Deterministic; no model calls, no execution. Unknown refs rejected;
 duplicate digests collapse; supersession preserves history.
 """
 
+import json
+
 import pytest
 
 pytestmark = pytest.mark.long
@@ -273,6 +275,7 @@ def test_harness_dispatch_claim_is_durable_and_submission_bound(tmp_path, runtim
     scope = cultivation_envelope_scope(candidate_id=candidate_id, purpose_revision="1.0.0")
     proposal_id = "proposal-12345678"
     envelope_id = "envelope-12345678"
+    imported_finding_id = "wf:imported:synthetic-probe-recovery"
     action = "REQUEST_USER_DECISION"
     exclusions = "No model inference or manuscript modification without separate approval."
     acceptance = ENVELOPE_ACCEPTANCE
@@ -288,8 +291,21 @@ def test_harness_dispatch_claim_is_durable_and_submission_bound(tmp_path, runtim
             id="event-approval-123", proposal_id=proposal_id,
             from_status="ready_for_review", to_status="approved",
             actor="owner", reason="synthetic test approval"))
+        imported_refs = [
+            f"writer-finding:{binding['finding_id']}",
+            f"writer-report:{binding['report_id']}@sha256:{binding['report_sha256']}",
+            (f"source:{binding['chapter_id']}@sha256:{binding['source_sha256']}"
+             f"#L{binding['start_line']}-L{binding['end_line']}"),
+            f"writer-report-fingerprint:{binding['report_fingerprint']}",
+        ]
+        session.add(orm.WoFinding(
+            id=imported_finding_id, episode_id="ep:w",
+            kind="imported_editorial_evidence", severity="moderate",
+            status="suspected", title="Synthetic Writer finding",
+            rationale="Source-bound fixture evidence", evidence_refs=imported_refs,
+            next_action="Use exact imported evidence.", closure_evidence=""))
         session.add(orm.WoProposalFinding(
-            proposal_id=proposal_id, finding_id=binding["finding_id"]))
+            proposal_id=proposal_id, finding_id=imported_finding_id))
         expected_auth_ref = f"proposal:{proposal_id}@v1:{proposal.scope_hash}"
         session.add(orm.WoWorkEnvelope(
             id=envelope_id, episode_id="ep:w", programme_id=ENVELOPE_PROGRAMME_ID,
@@ -299,15 +315,21 @@ def test_harness_dispatch_claim_is_durable_and_submission_bound(tmp_path, runtim
                 ENVELOPE_ACCEPTANCE_POLICY),
             authorization_ref=expected_auth_ref,
             acceptance_policy_ref=ENVELOPE_ACCEPTANCE_POLICY,
-            originating_findings=[binding["finding_id"]], status="active"))
+                originating_findings=[imported_finding_id], status="active"))
     with database.session() as session:
         expected_digest = session.get(orm.WoWorkEnvelope, envelope_id).commission_digest
+        from mission_control.work_observation.envelopes import _harness_imported_finding_id
+        stored_proposal = session.get(orm.WoProposal, proposal_id)
+        stored_envelope = session.get(orm.WoWorkEnvelope, envelope_id)
+        assert _harness_imported_finding_id(session, stored_proposal, json.loads(scope)) == imported_finding_id
+        assert stored_envelope.originating_findings == [imported_finding_id]
         session.add(orm.Setting(key="harness.cultivation.budget.v1:" + proposal_id, value={
             "schema_version": "harness.cultivation-budget.v1",
             "investigation_id": proposal_id, "ceiling_usd": 5.0,
             "settled_allowance_usd": 0.0, "provider_billing_status": "unknown",
             "actual_billed_cost_usd": None,
             "reservations": {"reserve-12345678": {
+                    "operation_kind": "route_probe",
                 "submission_id": "submission-12345678",
                 "authorization_id": proposal_id,
                 "route": "default_deepseek_go",
@@ -316,6 +338,7 @@ def test_harness_dispatch_claim_is_durable_and_submission_bound(tmp_path, runtim
                 "expires_at": "2999-01-01T00:00:00+00:00",
                 "revoked": False, "state": "reserved"},
                 "reserve-87654321": {
+                    "operation_kind": "route_probe",
                     "submission_id": "submission-87654321",
                     "authorization_id": proposal_id,
                 "route": "default_luna_go",
@@ -342,7 +365,7 @@ def test_harness_dispatch_claim_is_durable_and_submission_bound(tmp_path, runtim
            "expected_policy": "harness.cultivation.evaluator"})
     mismatched_route_policy = service.claim_harness_cultivation_dispatch(
         **{**request, "expected_policy": "harness.cultivation.evaluator"})
-    assert first["status"] == "claimed"
+    assert first["status"] == "claimed", first
     assert duplicate["status"] == "duplicate"
     assert duplicate["execution_id"] == first["execution_id"]
     assert changed["status"] == "rejected"
@@ -414,15 +437,37 @@ def test_harness_dispatch_claim_is_durable_and_submission_bound(tmp_path, runtim
         worker_request_id=recovered_request_id, output_digest=recovered_digest,
         cost_evidence_digest=recovered_cost_digest)
     assert recovered_settlement["status"] == "settled"
+    reconciliation = dict(
+        execution_id=uncertain_claim["execution_id"], proposal_id=proposal_id,
+        envelope_id=envelope_id, reservation_id="reserve-87654321",
+        submission_id="submission-87654321", worker_request_id=recovered_request_id,
+        worker_execution_id="1669f978-5677-49d0-9eeb-b9c7752b1de6",
+        usage_call_id="clc_5a5c0b0e9346", route="default_luna_go",
+        output_sha256=recovered_digest, cost_evidence_sha256=recovered_cost_digest,
+        worker_result_sha256="1" * 64, usage_record_sha256="2" * 64,
+        authorization_ref="57-HARNESS-02B-CONTRACT-CORRECTION-RECOVERY-AUTHORIZATION.md")
+    reconciliation_event = service.record_harness_worker_reconciliation_event(**reconciliation)
+    duplicate_reconciliation_event = service.record_harness_worker_reconciliation_event(**reconciliation)
+    conflicting_reconciliation_event = service.record_harness_worker_reconciliation_event(
+        **{**reconciliation, "worker_result_sha256": "3" * 64})
+    assert reconciliation_event["status"] == "recorded", reconciliation_event
+    assert duplicate_reconciliation_event["status"] == "duplicate"
+    assert conflicting_reconciliation_event["status"] == "conflict"
+    assert reconciliation_event["event"]["redispatched"] is False
+    assert reconciliation_event["event"]["route_qualification"] == "not_established"
     with database.session() as session:
         unresolved = session.get(orm.WoExecutionLink, uncertain_claim["execution_id"])
         budget = session.get(orm.Setting, "harness.cultivation.budget.v1:" + proposal_id).value
+        reconciliation_record = session.get(
+            orm.Setting,
+            "harness.cultivation.worker-reconciliation.v1:" + uncertain_claim["execution_id"])
         assert unresolved.finished_at
         assert "/outcome-unresolved/worker_response" in unresolved.external_ref
         assert unresolved.status == "settled"
         assert unresolved.model == "default_luna_go"
         assert unresolved.external_ref.endswith(
             f"/worker/{recovered_request_id}/{recovered_digest}/cost/{recovered_cost_digest}")
+        assert reconciliation_record.value["events"] == [reconciliation_event["event"]]
         assert budget["reservations"]["reserve-87654321"]["state"] == "settled"
     database.dispose()
 

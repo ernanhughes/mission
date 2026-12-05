@@ -46,3 +46,8 @@ No commit or push was made.
 ## Superseding operational continuation
 
 The pending-state record above is the snapshot at the time of document 54. The owner later approved continuation; the exact approval, Work Envelope, reservations, preflight and first route-probe failure are recorded in [document 55](55-HARNESS-02B-ROUTE-PROBE-FAILURE.md). Document 55 is the current operational result and stop disposition.
+
+
+## Corrective investigation record
+
+The pending-state snapshot and its later document 55 link are historical. Document 56 recovers the first Worker probe result and identifies Mission's response field mismatch: Worker succeeded, but Mission compared the full model ID to the short `observed.model` alias rather than canonical `observed.id`. Mission's original outcome remains unresolved and route qualification remains absent. See document 55's corrective addendum. No additional inference was made.
