@@ -531,6 +531,12 @@ button.nav-link {
   color: #1a1007;
 }
 
+[data-theme="dark"] .button-primary:disabled {
+  color: var(--muted);
+  background: var(--panel-2);
+  border-color: var(--line);
+}
+
 .button-primary:hover:not(:disabled) {
   background: var(--accent-strong);
   border-color: var(--accent-strong);

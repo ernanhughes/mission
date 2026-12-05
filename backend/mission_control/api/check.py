@@ -1036,6 +1036,25 @@ def _job_log_tail(finding_id: str, max_chars: int = 8000) -> dict:
     }
 
 
+def _workflow_facts(workflow: dict | None) -> dict:
+    """Find root cause and verifier risks across preserved workflow history."""
+    root_cause = ""
+    remaining_risks = ""
+    node = workflow
+    for _ in range(6):
+        if not isinstance(node, dict):
+            break
+        result = node.get("result") if isinstance(node.get("result"), dict) else {}
+        evidence = result.get("evidence") if isinstance(result.get("evidence"), dict) else {}
+        if not root_cause:
+            root_cause = str(evidence.get("root_cause") or "").strip()
+        verification = evidence.get("verification")
+        if not remaining_risks and isinstance(verification, dict):
+            remaining_risks = str(verification.get("residual_risks") or "").strip()
+        node = node.get("previous")
+    return {"root_cause": root_cause, "remaining_risks": remaining_risks}
+
+
 def _solution_view(row: dict, cfg: dict) -> dict:
     state = _repair_state(row)
     commit = row.get("repair_commit")
@@ -1076,14 +1095,19 @@ def _solution_view(row: dict, cfg: dict) -> dict:
         next_action = "No current action; the old observation is retained for audit."
     else:
         next_action = "Inspect the evidence and choose an available resolution action."
-    attempted = bool(commit or int(row.get("attempts") or 0) > 0 or _workflow_for(str(row.get("id") or "")))
+    workflow = _workflow_for(str(row.get("id") or ""))
+    facts = _workflow_facts(workflow)
+    root_cause = facts["root_cause"]
+    remaining_risks = facts["remaining_risks"]
+    attempted = bool(commit or int(row.get("attempts") or 0) > 0 or workflow)
     return {
         "attempted": attempted,
         "repair_state": state,
         "status": status,
-        "root_cause": (row.get("repair_note") or "").strip() or
-                      ("No confirmed root cause recorded." if not attempted else
-                       "No root-cause field recorded separately; inspect the repair summary and diff."),
+        "root_cause": root_cause or (
+            "No confirmed root cause recorded." if not attempted else
+            "No separate root-cause field recorded by Check; inspect the repair summary and patch."
+        ),
         "proposed_solution": (row.get("repair_note") or "").strip() or
                              ("No repair has been attempted." if not attempted else
                               "No proposed solution is recorded."),
@@ -1125,9 +1149,9 @@ def _solution_view(row: dict, cfg: dict) -> dict:
                 "Repository is listed in repair.apply_to (authority is never granted by Mission Control).",
             ],
         },
-        "remaining_risks": (row.get("verify_note") or "").strip() or "Not recorded separately by Check.",
+        "remaining_risks": remaining_risks or "Not recorded separately by Check.",
         "next_action": next_action,
-        "workflow": _workflow_for(str(row.get("id") or "")),
+        "workflow": workflow,
     }
 
 

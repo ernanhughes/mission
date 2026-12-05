@@ -1,19 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
-  AlertTriangle,
-  Bot,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
-  ExternalLink,
   FileCode2,
-  Loader2,
   Play,
   RefreshCw,
-  ShieldCheck,
   Sparkles,
   Wrench,
 } from "lucide-react";
@@ -1211,7 +1206,9 @@ function FindingsTable({
           </tr>
         </thead>
         <tbody>
-          {items.map((finding) => (
+          {items.map((finding) => {
+            const fixAction = finding.actions?.find((action) => action.id === "fix");
+            return (
             <tr
               key={finding.id}
               className="is-clickable"
@@ -1253,6 +1250,8 @@ function FindingsTable({
                       <button
                         type="button"
                         className="button button-primary button-small"
+                        disabled={fixAction ? !fixAction.available : false}
+                        title={fixAction?.available === false ? fixAction.reason || "unavailable" : "Fix this finding with Check"}
                         onClick={(event) => {
                           event.stopPropagation();
                           onFix(finding);
@@ -1277,7 +1276,8 @@ function FindingsTable({
                 </td>
               ) : null}
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -1912,11 +1912,15 @@ function FindingModal({
   const toast = useToast();
   const [promptOpen, setPromptOpen] = useState(false);
   const [fixOpen, setFixOpen] = useState(false);
+  const [applyOpen, setApplyOpen] = useState(false);
   const [rechecking, setRechecking] = useState(false);
+  const consumedAction = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!data) return;
-    if (initialAction === "fix" || initialAction === "apply") setFixOpen(true);
+    if (!data || !initialAction || consumedAction.current === initialAction) return;
+    consumedAction.current = initialAction;
+    if (initialAction === "fix") setFixOpen(true);
+    if (initialAction === "apply") setApplyOpen(true);
     if (initialAction === "prompt") setPromptOpen(true);
   }, [data, initialAction]);
 
@@ -1999,6 +2003,21 @@ function FindingModal({
               >
                 <RefreshCw size={14} /> {rechecking ? "Rechecking…" : "Recheck Finding"}
               </button>
+              {data.solution?.repair_commit ? (
+                <button
+                  type="button"
+                  className="button button-primary button-small"
+                  disabled={data.solution.application.status !== "ready"}
+                  title={
+                    data.solution.application.status === "ready"
+                      ? "Approve this exact verified candidate for local application"
+                      : data.solution.application.reason || "Application gates are not satisfied"
+                  }
+                  onClick={() => setApplyOpen((open) => !open)}
+                >
+                  <CheckCircle2 size={14} /> {applyOpen ? "Hide application" : "Apply verified candidate"}
+                </button>
+              ) : null}
               <button className="button button-ghost button-small" onClick={() => onViewRepo(data.finding.repo)}>
                 Repository
               </button>
@@ -2031,6 +2050,17 @@ function FindingModal({
 
           {promptOpen ? (
             <PromptWorkspace findingId={data.finding.id} onClose={() => setPromptOpen(false)} />
+          ) : null}
+
+          {applyOpen ? (
+            <ApplyCandidateWorkspace
+              detail={data}
+              onClose={() => setApplyOpen(false)}
+              onChanged={() => {
+                detail.reload();
+                onChanged?.();
+              }}
+            />
           ) : null}
 
           <div className="check-text-block check-modal-section">
@@ -2279,6 +2309,117 @@ function PromptWorkspace({ findingId, onClose }: { findingId: string; onClose: (
           onChange={(event) => setText(event.target.value)}
         />
       ) : null}
+    </section>
+  );
+}
+
+function ApplyCandidateWorkspace({
+  detail,
+  onClose,
+  onChanged,
+}: {
+  detail: CheckFindingDetail;
+  onClose: () => void;
+  onChanged: () => void;
+}) {
+  const toast = useToast();
+  const solution = detail.solution;
+  const candidate = solution?.repair_commit ?? "";
+  const existing = detail.workflow;
+  const [confirmed, setConfirmed] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [started, setStarted] = useState(
+    Boolean(existing?.operation === "apply" && existing.state === "running"),
+  );
+  const [error, setError] = useState<string | null>(null);
+  const workflowApi = useApi<CheckWorkflowResponse>(
+    apiPath(`/api/check/findings/${encodeURIComponent(detail.finding.id)}/workflow`),
+    { pollMs: 2000, enabled: started },
+  );
+  const workflow = workflowApi.data?.workflow ?? (existing?.operation === "apply" ? existing : null);
+  const state = workflow?.state;
+
+  useEffect(() => {
+    if (!started) return;
+    if (state === "completed" || state === "failed" || state === "blocked") {
+      onChanged();
+    }
+    // Keyed on state only; the parent callback is recreated per render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, started]);
+
+  async function apply() {
+    setApplying(true);
+    setError(null);
+    try {
+      await api.post(apiPath(`/api/check/findings/${encodeURIComponent(detail.finding.id)}/apply`), {
+        commit: candidate,
+        confirm: true,
+      });
+      setStarted(true);
+      workflowApi.reload();
+      toast.push(
+        "success",
+        "Candidate approved for application",
+        "Check is revalidating and applying this exact commit, then rechecking the finding.",
+      );
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setApplying(false);
+    }
+  }
+
+  return (
+    <section className="check-fix-workspace" aria-label="Apply verified candidate">
+      <div className="check-prompt-head">
+        <div>
+          <strong>Apply verified candidate</strong>
+          <p className="check-inline-note">
+            This is the second, separate decision: approval of this exact patch. Check revalidates
+            the candidate, target revision, clean tree and <code>repair.apply_to</code> authority.
+          </p>
+        </div>
+        <button className="button button-ghost button-small" onClick={onClose}>Collapse</button>
+      </div>
+      <div className="check-fix-plan">
+        <div className="check-detail"><dt>Finding</dt><dd><code>{detail.finding.id}</code></dd></div>
+        <div className="check-detail"><dt>Candidate commit</dt><dd><code>{candidate || "—"}</code></dd></div>
+        <div className="check-detail"><dt>Candidate branch</dt><dd><code>{solution?.candidate_branch || "—"}</code></dd></div>
+        <div className="check-detail"><dt>Authorised repository</dt><dd>{solution?.application.authorised_repository ? "Yes" : "No"}</dd></div>
+      </div>
+      {solution?.application.blockers.length ? (
+        <div className="check-callout is-warning">
+          <strong>Application blockers</strong>
+          <ul className="check-list" style={{ marginTop: 6 }}>
+            {solution.application.blockers.map((blocker) => <li key={blocker}>{blocker}</li>)}
+          </ul>
+        </div>
+      ) : null}
+      {!started ? (
+        <>
+          <label className="check-check" style={{ marginTop: 8 }}>
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            />
+            I explicitly approve candidate <code>{candidate}</code> for local application. I understand
+            Check will merge locally and will not push or deploy.
+          </label>
+          <div className="check-form-actions">
+            <button
+              className="button button-primary"
+              disabled={!confirmed || applying || solution?.application.status !== "ready"}
+              onClick={() => void apply()}
+            >
+              <CheckCircle2 size={15} /> {applying ? "Applying…" : "Apply this verified candidate"}
+            </button>
+          </div>
+        </>
+      ) : null}
+      {workflow ? <WorkflowProgress workflow={workflow} log={workflowApi.data?.log} /> : null}
+      {error ? <InlineError message={error} /> : null}
     </section>
   );
 }
