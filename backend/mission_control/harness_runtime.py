@@ -26,6 +26,13 @@ from mission_control.harness_cultivation import (
 
 
 def _writer_report_matches(response: httpx.Response, binding: dict[str, Any]) -> bool:
+    """Verify Writer's current Editing evidence through its read API.
+
+    Writer's Editing chapter endpoint returns report metadata plus the selected
+    chapter and findings, not the full report artifact. The artifact digest is
+    verified during evidence recovery; this runtime gate binds the live result
+    to that report identity, fingerprint, chapter source and approved finding.
+    """
     if response.status_code != 200:
         return False
     try:
@@ -34,11 +41,36 @@ def _writer_report_matches(response: httpx.Response, binding: dict[str, Any]) ->
         return False
     if not isinstance(envelope, dict):
         return False
-    report = {key: value for key, value in envelope.items() if key != "ok"}
-    canonical = json.dumps(report, sort_keys=True, indent=1, ensure_ascii=False) + "\n"
-    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-    return (report.get("project_fingerprint") == binding["report_fingerprint"]
-            and digest == binding["report_sha256"])
+    report = envelope.get("report")
+    chapter = envelope.get("chapter_detail")
+    findings = envelope.get("findings")
+    if (
+        not isinstance(report, dict)
+        or not isinstance(chapter, dict)
+        or not isinstance(findings, list)
+    ):
+        return False
+    finding_matches = any(
+        isinstance(item, dict)
+        and item.get("finding_id") == binding.get("finding_id")
+        and isinstance(item.get("locator"), dict)
+        and item["locator"].get("line_start") == binding.get("start_line")
+        and item["locator"].get("line_end") == binding.get("end_line")
+        for item in findings
+    )
+    return (
+        envelope.get("ok") is True
+        and envelope.get("state") == "current"
+        and envelope.get("stale") is False
+        and report.get("report_id") == binding.get("report_id")
+        and report.get("canonical_fingerprint") == binding.get("report_fingerprint")
+        and report.get("chapter_count") == 30
+        and report.get("partial") is False
+        and not report.get("errors")
+        and chapter.get("chapter_id") == binding.get("chapter_id")
+        and chapter.get("source_fingerprint") == binding.get("source_sha256")
+        and finding_matches
+    )
 
 
 def build_harness_cultivation_runtime(app):
@@ -66,8 +98,9 @@ def build_harness_cultivation_runtime(app):
         try:
             with httpx.Client(timeout=httpx.Timeout(3.0, connect=1.0), trust_env=False) as client:
                 report_response = client.get(
-                    f"{writer_url}/api/chapter-improvement/reports/{quote(binding['report_id'], safe='')}",
-                    params={"project_id": "harness"})
+                    f"{writer_url}/api/editing/chapter",
+                    params={"project_id": "harness",
+                            "chapter": binding["writer_chapter_path"]})
             if not _writer_report_matches(report_response, binding):
                 blockers.append("approved_writer_report_unavailable")
         except httpx.HTTPError:
@@ -167,8 +200,9 @@ def build_harness_cultivation_runtime(app):
         try:
             with httpx.Client(timeout=httpx.Timeout(3.0, connect=1.0), trust_env=False) as client:
                 report_response = client.get(
-                    f"{writer_url}/api/chapter-improvement/reports/{quote(binding['report_id'], safe='')}",
-                    params={"project_id": "harness"})
+                    f"{writer_url}/api/editing/chapter",
+                    params={"project_id": "harness",
+                            "chapter": binding["writer_chapter_path"]})
             if report_response.status_code != 200:
                 return {"status": "blocked_operational_preflight", "dispatch_attempts": 0,
                         "blockers": ["approved_writer_report_unavailable"]}

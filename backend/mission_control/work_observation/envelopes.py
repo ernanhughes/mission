@@ -29,6 +29,7 @@ from mission_control.persistence.db import Database, now_iso
 
 SCHEMA = "work-envelope.v1"
 HARNESS_BUDGET_SETTING_KEY = "harness.cultivation.budget.v1"
+_HARNESS_APPROVED_PROPOSAL_STATES = ("approved", "queued")
 HARNESS_OUTCOME_SETTING_KEY = "harness.cultivation.outcomes.v1"
 
 
@@ -188,15 +189,31 @@ class EnvelopeService:
         envelope_found = False
         reservation_plan_found = False
         with self._database.session() as session:
-            proposals = session.query(orm.WoProposal).filter_by(
-                project_key="harness", status="approved",
-                action_category="REQUEST_USER_DECISION").all()
+            proposals = session.query(orm.WoProposal).filter(
+                orm.WoProposal.project_key == "harness",
+                orm.WoProposal.status.in_(_HARNESS_APPROVED_PROPOSAL_STATES),
+                orm.WoProposal.action_category == "REQUEST_USER_DECISION").all()
             for proposal in proposals:
                 try:
                     scope = json.loads(proposal.scope)
                 except (TypeError, json.JSONDecodeError):
                     continue
                 if scope.get("schema") != "mission.harness-cultivation-scope.v1":
+                    continue
+                from mission_control.work_observation.proposals import scope_hash_of
+                from mission_control.harness_cultivation import cultivation_envelope_scope
+                if proposal.scope_hash != scope_hash_of(
+                        proposal.action_category, proposal.scope,
+                        proposal.exclusions, proposal.acceptance_criteria,
+                        proposal.version):
+                    continue
+                try:
+                    exact_scope = cultivation_envelope_scope(
+                        candidate_id=scope.get("candidate_id"),
+                        purpose_revision=scope.get("purpose_revision"))
+                except (TypeError, ValueError):
+                    continue
+                if proposal.scope != exact_scope:
                     continue
                 events = session.query(orm.WoProposalEvent).filter_by(
                     proposal_id=proposal.id, to_status="approved").all()
@@ -246,7 +263,8 @@ class EnvelopeService:
         with self._database.session() as session:
             proposal = session.query(orm.WoProposal).filter_by(id=proposal_id).first()
             envelope = session.query(orm.WoWorkEnvelope).filter_by(id=envelope_id).first()
-            if (proposal is None or envelope is None or proposal.status != "approved"
+            if (proposal is None or envelope is None
+                    or proposal.status not in _HARNESS_APPROVED_PROPOSAL_STATES
                     or proposal.project_key != "harness"
                     or proposal.action_category != "REQUEST_USER_DECISION"
                     or envelope.status != "active"
@@ -257,6 +275,12 @@ class EnvelopeService:
             if not any(event.actor.strip().lower() not in {"", "system", "model"}
                        for event in events):
                 return {"status": "rejected", "reason": "human approval event is missing"}
+            from mission_control.work_observation.proposals import scope_hash_of
+            if proposal.scope_hash != scope_hash_of(
+                    proposal.action_category, proposal.scope,
+                    proposal.exclusions, proposal.acceptance_criteria,
+                    proposal.version):
+                return {"status": "rejected", "reason": "approved proposal scope hash is stale"}
             row = session.query(orm.Setting).filter_by(
                 key=f"{HARNESS_BUDGET_SETTING_KEY}:{proposal_id}").first()
             budget = row.value if row is not None else None
@@ -428,7 +452,8 @@ class EnvelopeService:
                 id=proposal_id).with_for_update().first()
             envelope = session.query(orm.WoWorkEnvelope).filter_by(
                 id=envelope_id).with_for_update().first()
-            if (proposal is None or envelope is None or proposal.status != "approved"
+            if (proposal is None or envelope is None
+                    or proposal.status not in _HARNESS_APPROVED_PROPOSAL_STATES
                     or proposal.project_key != "harness"
                     or proposal.action_category != "REQUEST_USER_DECISION"
                     or envelope.status != "active" or envelope.programme_id != "HARNESS-EVOLUTION-01"
@@ -536,7 +561,8 @@ class EnvelopeService:
             if not isinstance(proposal_id, str):
                 return {"status": "rejected", "reason": "Work Envelope lacks approved proposal authority"}
             proposal = session.query(orm.WoProposal).filter_by(id=proposal_id).first()
-            if (proposal is None or proposal.status != "approved"
+            if (proposal is None
+                    or proposal.status not in _HARNESS_APPROVED_PROPOSAL_STATES
                     or proposal.project_key != "harness"
                     or proposal.action_category != "REQUEST_USER_DECISION"
                     or proposal.scope != exact_scope):
@@ -1030,7 +1056,7 @@ class EnvelopeService:
                 id=envelope_id).with_for_update().first()
             if proposal is None or envelope is None:
                 return {"status": "rejected", "error": "approved proposal or Work Envelope is missing"}
-            if (proposal.status != "approved"
+            if (proposal.status not in _HARNESS_APPROVED_PROPOSAL_STATES
                     or proposal.project_key != "harness"
                     or proposal.action_category != "REQUEST_USER_DECISION"
                     or proposal.scope != expected_scope

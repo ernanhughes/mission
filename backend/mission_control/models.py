@@ -2288,9 +2288,11 @@ class WoSignal(Base):
 class WoEpisode(Base):
     """WORK-OUTCOME-01 W2: coherent unit of purposeful work.
 
-    ``status`` is reconstruction status (candidate/established) — never
-    outcome completion (W4 owns that). ``parent_id`` is a plain text
-    reference with cycle rejection in the service (no FK ordering hazard).
+    ``kind=prospective`` marks explicit human-directed work; it has no
+    observed activity timestamps and is not reconstructed. All other kinds
+    are evidence-derived activity. ``status`` is never outcome completion
+    (W4 owns that). ``parent_id`` is a plain text reference with cycle
+    rejection in the service (no FK ordering hazard).
     """
 
     __tablename__ = "wo_episodes"

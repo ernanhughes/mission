@@ -239,3 +239,9 @@ The current Mission OpenAPI provides cultivation preflight and reservation provi
 ## HARNESS-02B activation authorization source — 2026-12-04
 
 Owner-supplied activation authorization is recorded verbatim in document 50; source attachment SHA-256 `E8A203E4496F2994C406C3D975B9D3821C904BD1D9D682441D7F7866DE08F5EF`. It authorizes scoped Mission integration and ACT-01–ACT-06, protected Worker retention, Mission/Worker restarts, normal interactive Workbench pairing, Writer report revalidation, focused qualification, then two route probes and conditionally four editorial calls. Six calls and `$3` reservation within `$5` remain hard bounds; no canonical edit, extra inference, unrelated changes, commit or push.
+## HARNESS-02B Writer evidence recovery authorization — 2026-12-05
+
+The owner supplied the exact authorization as attachment `68757416-7226-4403-a61c-b96a0ca4c188/Pasted text.txt`; it is preserved verbatim as [document 52](52-HARNESS-02B-WRITER-EVIDENCE-RECOVERY-AUTHORIZATION.md), SHA-256 `B81CB01CC8E51A81B7E60BF3591D6EBFD8071531C6FC6C83A85ED3357EFE10D5`. It authorizes bounded exact report recovery, otherwise a deterministic zero-inference successor, supported Work Outcome provisioning, and continuation under the recorded resource/execution restrictions. Exact original evidence was found and verified; no successor was needed.
+## HARNESS-02B prospective provisioning authorization — 2026-12-05
+
+The owner message authorizing scoped prospective Work Outcome provisioning and a `$5.00` investigation ceiling is preserved verbatim in [document 53](53-HARNESS-02B-PROSPECTIVE-PROVISIONING-AUTHORIZATION.md), SHA-256 `9FE9D1127E43768B858ADEBBD78C5BC6903F75A5C5C94EE81875120E6D9BCE2F`. It supplements documents 49, 50 and 52. Mission's prospective proposal and live verification are documented in [document 54](54-HARNESS-02B-PROSPECTIVE-PROVISIONING-REPORT.md).

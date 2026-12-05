@@ -55,3 +55,12 @@ Deployment and service restarts require a separate exact activation/rollback pla
 ## HARNESS-02B activation authorization — 2026-12-04
 
 The owner has additionally authorized the specific activation and rollback plan in document 39. The governing record is [document 50](50-HARNESS-02B-ACTIVATION-AUTHORIZATION.md). This authorizes the scoped implementation, protected retention setup, specified Mission/Worker/Workbench operations and Writer report revalidation. It does not remove probe or editorial preflight conditions, increase the six-call/$3/$5 limits, permit manuscript changes, authorize extra inference, or permit commit/push.
+
+## Writer evidence recovery authorization and result — 2026-12-05
+
+The owner supplied the exact bounded recovery authorization in [document 52](52-HARNESS-02B-WRITER-EVIDENCE-RECOVERY-AUTHORIZATION.md), SHA-256 `B81CB01CC8E51A81B7E60BF3591D6EBFD8071531C6FC6C83A85ED3357EFE10D5`. Exact evidence recovery succeeded: the original report was present in Writer's dedicated Editing store and verified through the supported live Writer API. See [document 51](51-HARNESS-02B-WRITER-REPORT-TRACE.md). No successor report or inference was required. This resolves the Writer evidence gate only; it does not represent Work Outcome authorization records as provisioned or clear the remaining preflight conditions.
+# HARNESS-02B authorization addendum — 2026-12-05
+
+The owner authorized supported prospective Work Outcome provisioning and scoped Mission activation in document 53, with a `$5.00` total investigation ceiling. The six-call plan and `$3.00` application reservation remain the maximum available experiment scope; the remaining `$2.00` authorizes no extra inference. This authorization does not record an owner approval event or authorize pairing on the owner's behalf.
+
+The current Mission proposal is presented separately for the owner's genuine approval. It remains `ready_for_review`; there is no Work Envelope or reservation plan and no model call has occurred. Subsequent route probes remain conditional on approval, normal owner Workbench pairing, route qualification and full preflight. See document 54.

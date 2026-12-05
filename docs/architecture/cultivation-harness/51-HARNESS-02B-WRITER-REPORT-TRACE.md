@@ -24,3 +24,13 @@ Read-only filesystem inspection found the registered Chapter 17 source and confi
 ## Disposition
 
 The report's historical absence is not repaired by creating a fresh report: that would produce new evidence and could not establish the recorded report hash or fingerprint. Continue searching only an identified Writer backup or previously configured report store for this exact report ID and digest. If no such copy exists, stop editorial execution and ask the programme owner to choose a separately recorded recovery path. The current source identity remains verified; the report evidence gate remains unresolved.
+
+## Evidence-path correction — 2026-12-05
+
+The earlier lookup checked Writer's Chapter Improvement store, which is not the store that owns this report. The exact original artifact was found in the previously configured Writer Editing store at `C:\Projects\writer\.writer\editing\reports\edit-20261204T005824203220Z-2fddb251c810.json`. Its SHA-256 is `c496af870711f8f6bb1b3dd33ddabc478ac21707a978f84b60700cac717257c7`, matching the recorded digest; the report index identifies project `harness`, status `complete`, 30 chapters, and fingerprint `2fddb251c810768e32830a9bdd98bae0ee80c8e34f8545b0f761ca76753b0138`.
+
+The supported live Writer read route `GET /api/editing/chapter?project_id=harness&chapter=17-chapter` returned `state: current`, `stale: false`, the same report ID and Chapter 17 source fingerprint `ca7fcd29f162acb7761aca8a54fe255f5b816b036d15e3d1fd99b5a2af8b591e`. Its finding `edfinding:946d2a3c2a26dc70` is `READABILITY.LONG_SENTENCE` and locates lines 387–400, matching the approved candidate. Writer reports 30 chapters and no training is enabled in the registered project configuration.
+
+Disposition: exact historical evidence is present and retrievable; no restore, successor audit, inference, or manuscript write was needed. The previous “absent/unresolved” disposition above is superseded by this verified correction. Work Outcome provisioning, Workbench pairing, route probes, and editorial execution remain separate operational gates.
+
+Mission's coordinator had also been querying the unrelated `/api/chapter-improvement/reports/{id}` route. Its read-only evidence adapter now uses Writer's supported `/api/editing/chapter` route and checks the exact report ID/fingerprint, complete 30-chapter state, current source hash, finding ID, and approved line range. The full artifact SHA-256 was verified from Writer's persisted report file during recovery because the Editing chapter API returns identity and chapter evidence rather than the complete report bytes.

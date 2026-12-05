@@ -466,7 +466,13 @@ function CommitsView(props: {
           <Stat
             label="Index"
             value={`${summary.data.repos_indexed} repos / ${summary.data.commits_indexed} commits`}
-            detail={summary.data.complete ? "Complete" : `${summary.data.backfill_pending} repos backfilling`}
+            detail={[
+              summary.data.complete ? "Complete" : `${summary.data.backfill_pending} repos backfilling`,
+              summary.data.repositories_missing ? `${summary.data.repositories_missing} missing` : "",
+              summary.data.latest_commit_ts
+                ? `latest ${formatDateTime(new Date(summary.data.latest_commit_ts * 1000).toISOString())}`
+                : "",
+            ].filter(Boolean).join(" · ")}
           />
         </div>
       ) : null}
@@ -682,7 +688,11 @@ function CommitsView(props: {
                 </div>
                 <div>
                   <dt>Backfill pending</dt>
-                  <dd>{scan.data.backfill_pending ?? "—"}</dd>
+                  <dd>{scan.data.backfill_pending ?? "-"}</dd>
+                </div>
+                <div>
+                  <dt>Missing on disk</dt>
+                  <dd>{scan.data.repositories_missing ?? "-"}</dd>
                 </div>
               </dl>
             ) : (

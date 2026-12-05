@@ -1,6 +1,6 @@
 # Applied Harness Engineering — current handoff
 
-**Updated:** 2026-12-04 · **State:** HARNESS-02A-R1 accepted and closed at synthetic isolated scope; HARNESS-02B activation is authorized under documents 49–50; route probes and editorial calls remain gated on their stated prerequisites
+**Updated:** 2026-12-05 · **State:** HARNESS-02A-R1 accepted and closed at synthetic isolated scope; HARNESS-02B prospective proposal is ready for owner review under documents 49–53; route probes and editorial calls remain gated on owner approval, normal pairing and fresh operational preflight
 
 ## Active work and governing authority
 
@@ -158,3 +158,25 @@ Set-Location C:\Projects\workbench
 Open `http://127.0.0.1:7420/` and complete pairing locally, then keep the interactive process open for the pairing flow as directed by the Workbench UI.
 
 Workbench's managed service is restored and healthy. Its interactive pairing is still disabled. The `workbench.cmd` launcher fix is in `C:\Projects\workbench\workbench.cmd`; it now uses `WORKBENCH_REPOSITORY` for the Python environment while preserving `WORKBENCH_HOME` as the data directory. `workbench.cmd --help` passes. The owner must start `workbench.cmd --author-decisions` from their own interactive PowerShell and complete the one-use local pairing there; no pairing was completed in the agent session.
+
+## HARNESS-02B handoff update — 2026-12-05
+
+Writer evidence recovery is complete. Document 52 preserves the exact owner authorization; document 51 records verification of the original report through Writer's supported API, including the report digest, fingerprint, approved finding and unchanged passage binding. The prior lookup used the wrong Writer domain. No successor audit or model call was needed.
+
+Continue directly with supported Work Outcome record provisioning. Do not fabricate an owner approval event; if a genuine approval transaction is required, prepare it and present that exact action through Mission's normal interface. Then complete normal interactive Workbench pairing locally using the instructions above. Only after these prerequisites pass may the two approved passage-free probes run. Stop on any failed or unresolved probe. Four editorial calls remain conditional on successful probes and preflight. Preserve the six-call/$3 reservation/$5 ceiling limits, no retry/fallback, no canonical edit, no commit/push, and no HARNESS-03.
+
+**Immediate Work Outcome blocker:** Under document 52, the project-only `harness → reconstruct` policy was set for 30 days and deterministic reconstruction completed (`d76e03cbda644c41`, 5 episodes, 30 associations, 0 model calls/cost). The results are real session chains/unresolved activity, not the exact investigation episode. Mission has no direct supported episode/objective creation endpoint, and the available deterministic objective extraction applies only to `task` episodes; no investigation objective, proposal, approval, active envelope or reservation exists. Do not repurpose the unrelated reconstructed episodes or fabricate approval. This requires an authorized implementation of the missing supported provisioning path before Workbench pairing or any model call. Keep semantic/scheduled evaluation disabled.
+
+Mission's Writer gate previously called the wrong Writer domain. The read-only adapter now queries `/api/editing/chapter` and requires the recorded report identity, current chapter source hash, finding ID and approved lines. Mission restarted as PID `51996` and is healthy/ready. Read-only Mission status still shows `dispatch_enabled: false`, no Work Outcome approval/envelope/reservation, and no route qualification. It still labels Writer `revalidation_required` pending the operational preflight; no probe was run to trigger that gate.
+# HARNESS-02B current handoff — 2026-12-05
+
+The authorized prospective record now exists in Mission:
+
+- Episode: `ep:prospective:c7c59fc9e738641141b4bc78`
+- Objective: `obj:prospective:c7c59fc9e738641141b4bc78`
+- Imported Writer finding: `wf:imported:c7c59fc9e738641141b4bc78`
+- Pending proposal: `wp:prospective:c7c59fc9e738641141b4bc78` (`ready_for_review`, v1)
+
+The five reconstructed episodes remain unchanged. Exact Writer report and source preflight pass. Mission is healthy/ready. No owner approval event, envelope, reservation, probe, editorial call or spend exists. `GET /api/harness/cultivation/status` reports Workbench pairing as `owner_action_required`, route qualification `not_recorded`, and `dispatch_enabled: false`.
+
+**Owner action:** Open Mission → Activity → Work Evaluation → Proposals; inspect the item above, enter your own actor name and decision reason, then use “Approve (human, version-pinned)” only if the exact scope is acceptable. Approval is not execution. Then complete the normal interactive Workbench author-pairing process using the instructions earlier in this handoff. Do not start a probe until those owner steps and the remaining operational preflight are complete. Full evidence is in document 54.

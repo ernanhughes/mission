@@ -51,9 +51,21 @@ These approvals do not authorize HARNESS-02B, any model inference, disclosure of
 
 ## Decisions still awaiting owner input
 
-- Select one of the three bounded cultivation candidates for any later operational run.
-- Separately authorize HARNESS-02B only after its complete evidence and reservation are presented.
+- Review and make the genuine human decision on the exact proposal currently in Mission, `wp:prospective:c7c59fc9e738641141b4bc78`. The owner may approve or reject it; this implementation authorization did not make that decision.
+- Complete normal interactive Workbench author pairing. No agent may perform pairing on the owner's behalf.
+- After those actions, require fresh full preflight before either approved passage-free probe. Editorial disclosure/calls remain conditional on probe success and all other gates.
+
+## HARNESS-02B Writer evidence recovery authorization — 2026-12-05
+
+The owner explicitly authorized exact restoration of the original Writer report, or a zero-inference deterministic successor only if exact recovery is impossible; supported Work Outcome provisioning; and continuation under the existing six-call, `$3` reservation, `$5` ceiling and execution restrictions. The exact source is preserved in [document 52](52-HARNESS-02B-WRITER-EVIDENCE-RECOVERY-AUTHORIZATION.md). Exact report recovery succeeded, so no successor was generated. See [document 51](51-HARNESS-02B-WRITER-REPORT-TRACE.md).
+
+The project-only `harness → reconstruct` policy was set under document 52. Deterministic reconstruction found five session-backed episodes, but none carries the exact approved objective; the current APIs have no direct creation path for that episode/objective. This is a supported-provisioning capability gap, not a request to reconsider D1–D7. Semantic/scheduled evaluation remains disabled.
 
 ## Proposed directions are not owner decisions
 
 The six priorities summarized in later conversation, the technical findings in report 24, and any recommendations in this package do not replace the missing R1 commission or become owner-approved book purpose by being written here.
+# HARNESS-02B owner decision — 2026-12-05
+
+The owner approved supported prospective Work Outcome provisioning and scoped Mission activation with the exact message preserved in [document 53](53-HARNESS-02B-PROSPECTIVE-PROVISIONING-AUTHORIZATION.md). The hard investigation ceiling is `$5.00`; the already approved six-call `$3.00` reservation plan remains the maximum available experiment budget. The additional `$2.00` does not authorize inference. No automatic owner approval, pairing on the owner's behalf, manuscript change, extra call, commit or push.
+
+The resulting proposal is ready for the owner to inspect and decide through Mission. That pending decision is not implied by this implementation authorization.

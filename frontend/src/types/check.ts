@@ -77,6 +77,7 @@ export type CheckAttentionAction = {
   label: string;
   available: boolean;
   reason: string | null;
+  primary?: boolean;
 };
 
 export type CheckAttention = {
@@ -255,6 +256,96 @@ export type CheckFinding = {
   is_high_confidence: boolean;
   is_low_confidence: boolean;
   status_history_available: boolean;
+  actions?: CheckAttentionAction[];
+};
+
+export type CheckWorkflowPhase = {
+  id: string;
+  label: string;
+  state: string;
+  detail: string;
+  started_at: number | null;
+  finished_at: number | null;
+};
+
+export type CheckWorkflow = {
+  version?: number;
+  finding_id: string;
+  operation: string;
+  state: string;
+  current_phase?: string;
+  phases: CheckWorkflowPhase[];
+  started_at?: number;
+  updated_at?: number;
+  finished_at?: number;
+  model?: string | null;
+  status?: string;
+  detail?: string;
+  error?: string | null;
+  result?: Record<string, unknown>;
+};
+
+export type CheckSolution = {
+  attempted: boolean;
+  repair_state: string;
+  status: string;
+  root_cause: string;
+  proposed_solution: string;
+  repair_commit: string | null;
+  candidate_branch: string | null;
+  files_changed: string[];
+  diff: string;
+  git_available: boolean;
+  git_reason: string | null;
+  tests: string;
+  verification: string;
+  cost: { raw: string; usd: number | null; measured: boolean; note: string };
+  application: {
+    supported: boolean;
+    status: string;
+    reason?: string;
+    authorised_repository: boolean;
+    blockers: string[];
+    endpoint: string;
+    requirements: string[];
+  };
+  remaining_risks: string;
+  next_action: string;
+  workflow: CheckWorkflow | null;
+};
+
+export type CheckFixPlan = {
+  model: string;
+  verify_model: string;
+  budgets: Record<string, number | boolean>;
+  scope: {
+    repository: string;
+    repository_path: string | null;
+    affected_file: string;
+    finding_id: string;
+    expands_to_repository_wide_repair: boolean;
+  };
+  phases: string[];
+  application_approval_separate: boolean;
+  note: string;
+};
+
+export type CheckPromptResult = {
+  available: boolean;
+  kind: string;
+  finding_id: string;
+  markdown: string;
+  json_payload: Record<string, unknown>;
+};
+
+export type CheckWorkflowResponse = {
+  available: boolean;
+  finding_id: string;
+  state: string;
+  current_phase?: string;
+  reason?: string;
+  workflow?: CheckWorkflow;
+  log?: { available: boolean; path?: string; tail?: string; reason?: string; truncated?: boolean };
 };
 
 export type CheckRepair = CheckFinding & {
@@ -291,7 +382,15 @@ export type CheckFindingDetail = {
   available: boolean;
   finding: CheckFinding;
   run: CheckRun | null;
-  repository: { name: string; path: string | null; report: string };
+  repository: {
+    name: string;
+    path: string | null;
+    branch?: string | null;
+    current_revision?: string | null;
+    current_revision_short?: string | null;
+    dirty?: boolean | null;
+    report: string;
+  };
   repair: CheckRepair | null;
   evidence: {
     description: string | null;
@@ -300,12 +399,22 @@ export type CheckFindingDetail = {
     source_available: boolean;
     check_key: string | null;
     revision: string | null;
+    current_revision?: string | null;
     report_coverage: CheckCoverage | null;
+    expected_behaviour?: string;
+    affected_functions?: Array<Record<string, unknown>>;
+    line_reference?: string;
   };
   report: { run_id: string | null; endpoint: string | null };
   history: unknown[];
   history_note: string;
   dispositions: { supported: boolean; note: string };
+  actions?: CheckAttentionAction[];
+  fix_plan?: CheckFixPlan;
+  solution?: CheckSolution;
+  workflow?: CheckWorkflow | null;
+  workflow_endpoint?: string;
+  log?: { available: boolean; path?: string; tail?: string; reason?: string; truncated?: boolean };
   qualification: CheckQualification;
 };
 
@@ -338,8 +447,14 @@ export type CheckRepairDetail = {
   application: {
     supported: boolean;
     reason: string;
+    status?: string;
+    blockers?: string[];
+    endpoint?: string;
     requirements_if_applied_by_check: string[];
   };
+  actions?: CheckAttentionAction[];
+  solution?: CheckSolution;
+  workflow?: CheckWorkflow | null;
   warning: string;
 };
 

@@ -1,7 +1,7 @@
 # Applied Harness Engineering — discovery, qualification and implementation
 
-**Stage:** HARNESS-02B operational preflight · **Date:** 2026-12-04 · **State:** HARNESS-02A-R1 accepted and closed synthetically; HARNESS-02B D1–D7 approved conditionally, execution blocked by verified operational gaps
-**Scope:** source-grounded discovery, architecture qualification, prior bounded 02A implementation, HARNESS-02A-R1 and the conditionally authorized HARNESS-02B experiment. Live calls remain gated until document 39's operational conditions pass and any separately gated activation/restart receives approval.
+**Stage:** HARNESS-02B owner review and operational preflight · **Date:** 2026-12-05 · **State:** HARNESS-02A-R1 accepted and closed synthetically; a prospective HARNESS-02B proposal is ready for the owner's genuine Mission decision.
+**Scope:** source-grounded discovery, architecture qualification, HARNESS-02A-R1 and conditionally authorized HARNESS-02B. Mission's prospective records are provisioned; Workbench pairing, proposal approval, route qualification and fresh operational preflight remain. No model call or manuscript change has occurred.
 
 ## Reading order
 
@@ -32,3 +32,8 @@ The partial implementation snapshot is recorded historically in [45 — Integrat
 - **UNKNOWN:** insufficient evidence or not inspected dynamically.
 
 HARNESS-02A changed the Mission Harness API/UI and focused tests, added the Harness project to Writer's registry with training disabled, and generated a deterministic Writer baseline. The recovered R1 commission and purpose contract were checksum-verified, then separately approved/confirmed by the owner on 2026-12-04. Document 47 records the accepted synthetic R1 closure. Owner decisions D1–D7 for HARNESS-02B are recorded in document 49. No live call is dispatch-eligible until operational preflight clears; passage disclosure and editorial calls remain conditional, and deployment/restart and canonical manuscript changes remain separately gated. Existing source and dirty worktrees remain preserved.
+
+The owner subsequently authorized bounded Writer evidence recovery in document 52. The exact original report was found in Writer's Editing store and verified through the supported live API; document 51 records the corrected evidence path. Work Outcome provisioning and owner-only Workbench pairing remain outstanding. Route probes and editorial calls remain conditional on their authorization and preflight gates.
+# Latest HARNESS-02B handoff
+
+Document [54 — Prospective provisioning report](54-HARNESS-02B-PROSPECTIVE-PROVISIONING-REPORT.md) records the current pending Mission proposal, live checks, remaining owner actions and budget boundary. Document [53 — Provisioning authorization](53-HARNESS-02B-PROSPECTIVE-PROVISIONING-AUTHORIZATION.md) preserves the exact owner authorization.

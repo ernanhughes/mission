@@ -272,6 +272,11 @@ def create_app(runtime: RuntimeSettings | None = None) -> FastAPI:
         )
 
         app.state.episode_service = _EpisodeService(database, settings.opencode_db_path)
+        from mission_control.work_observation.prospective import (
+            ProspectiveWorkService as _ProspectiveWorkService,
+        )
+
+        app.state.prospective_work_service = _ProspectiveWorkService(database)
         from mission_control.work_observation.extract import (
             ExtractionService as _ExtractionService,
         )
@@ -338,6 +343,11 @@ def create_app(runtime: RuntimeSettings | None = None) -> FastAPI:
             # loop. Dispatch additionally requires the pipeline_auto_enabled
             # setting, so the loop is inert until explicitly enabled.
             await maintenance_service.start()
+            # Keep the persistent Git index warm independently of page reads.
+            # The first pass runs shortly after startup (so a restart does not
+            # leave Activity showing yesterday's index) and later passes are
+            # single-flight with manual Refresh.
+            await git_activity_service.start_auto_refresh()
         logger.info(
             "Mission Control %s ready on http://%s:%s", __version__, settings.host, settings.port
         )

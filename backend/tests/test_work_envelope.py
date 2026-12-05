@@ -455,7 +455,7 @@ def test_harness_r1_reservation_plan_requires_owner_approval_and_is_bounded(tmp_
             id=proposal_id, episode_id="ep:w", project_key="harness",
             action_category=action, objective="bounded R1 plan", scope=scope,
             exclusions=exclusions, acceptance_criteria=ENVELOPE_ACCEPTANCE,
-            status="approved", version=1)
+            status="queued", version=1)
         proposal.scope_hash = scope_hash_of(action, scope, exclusions,
                                             ENVELOPE_ACCEPTANCE, 1)
         session.add(proposal)
@@ -463,6 +463,10 @@ def test_harness_r1_reservation_plan_requires_owner_approval_and_is_bounded(tmp_
             id="event-provision-owner", proposal_id=proposal_id,
             from_status="ready_for_review", to_status="approved",
             actor="owner", reason="isolated synthetic qualification"))
+        session.add(orm.WoProposalEvent(
+            id="event-provision-handoff", proposal_id=proposal_id,
+            from_status="approved", to_status="queued",
+            actor="owner", reason="manual handoff recorded"))
         session.add(orm.WoProposalFinding(
             proposal_id=proposal_id, finding_id=binding["finding_id"]))
         auth_ref = f"proposal:{proposal_id}@v1:{proposal.scope_hash}"
@@ -474,6 +478,11 @@ def test_harness_r1_reservation_plan_requires_owner_approval_and_is_bounded(tmp_
                 ENVELOPE_ACCEPTANCE_POLICY), authorization_ref=auth_ref,
             acceptance_policy_ref=ENVELOPE_ACCEPTANCE_POLICY,
             originating_findings=[binding["finding_id"]], status="active"))
+
+    operational = service.get_harness_cultivation_operational_state()
+    assert operational["owner_approval_recorded"] is True
+    assert operational["active_work_envelope_recorded"] is True
+    assert operational["six_operation_reservation_plan_recorded"] is False
 
     operations = [{
         "submission_id": f"submission-plan-{index}",

@@ -755,22 +755,11 @@ def _attention_items(*, schedule: dict | None = None, latest: dict | None = None
         )
         for finding in critical:
             fid = str(finding["id"])
-            confidence = str(finding.get("confidence") or "medium").lower()
-            design_q = bool(finding.get("design_question"))
-            attempts = int(finding.get("attempts") or 0)
-            actions = [
-                {"id": "inspect", "label": "Inspect finding", "available": True, "reason": None},
-                {"id": "copy_finding", "label": "Copy finding", "available": True, "reason": None},
-                {"id": "copy_investigation_prompt", "label": "Copy investigation prompt", "available": True, "reason": None},
-                {"id": "copy_repair_prompt", "label": "Copy repair prompt", "available": True, "reason": None},
-                {"id": "copy_verification_prompt", "label": "Copy verification prompt", "available": True, "reason": None},
-                {"id": "recheck", "label": "Recheck finding", "available": True, "reason": None},
-                {"id": "repair", "label": "Repair finding",
-                 "available": (confidence == "high" and not design_q and attempts < max_attempts),
-                 "reason": None if (confidence == "high" and not design_q and attempts < max_attempts)
-                            else "not eligible for repair (confidence, design question, or attempt budget)"},
-                {"id": "view_previous_attempts", "label": "View previous attempts",
-                 "available": attempts > 0, "reason": None if attempts > 0 else "no repair attempts recorded"},
+            actions = _finding_actions(finding, cfg)
+            actions = [action for action in actions if action["id"] != "view_previous_attempts"] + [
+                {"id": "view_previous_attempts", "label": "View previous attempts", "primary": False,
+                 "available": int(finding.get("attempts") or 0) > 0,
+                 "reason": None if int(finding.get("attempts") or 0) > 0 else "no repair attempts recorded"},
             ]
             items.append(
                 {
@@ -919,7 +908,7 @@ def _repair_state(row: dict) -> str:
     return "none"
 
 
-def _finding_view(row: dict) -> dict:
+def _finding_view(row: dict, cfg: dict | None = None) -> dict:
     data = dict(row)
     state = _repair_state(data)
     data["repair_state"] = state
@@ -929,7 +918,62 @@ def _finding_view(row: dict) -> dict:
     data["is_high_confidence"] = str(data.get("confidence", "")).lower() == "high"
     data["is_low_confidence"] = str(data.get("confidence", "")).lower() == "low"
     data["status_history_available"] = False
+    if cfg is not None:
+        data["actions"] = _finding_actions(data, cfg)
     return data
+
+
+def _finding_actions(row: dict, cfg: dict | None = None) -> list[dict]:
+    """One authoritative action list for attention rows and finding screens."""
+    cfg = cfg if cfg is not None else _read_config()
+    status = str(row.get("status") or "")
+    repo = str(row.get("repo") or "")
+    repo_path = _repo_path(repo)
+    reachable = bool(repo_path and Path(repo_path).is_dir())
+    attempts = int(row.get("attempts") or 0)
+    max_attempts = int(_section(cfg, "repair").get("max_attempts", 2) or 2)
+    apply_to = _section(cfg, "repair").get("apply_to", [])
+    authorised = isinstance(apply_to, list) and repo in {str(item) for item in apply_to}
+    pending = status == "PENDING_APPLICATION" and bool(row.get("repair_commit"))
+    fix_reason = None
+    fix_available = True
+    if not reachable:
+        fix_available = False
+        fix_reason = "repository path is unavailable"
+    elif attempts >= max_attempts:
+        fix_available = False
+        fix_reason = f"repair attempt budget exhausted ({attempts}/{max_attempts})"
+    elif status not in ("OPEN", "BLOCKED"):
+        fix_available = False
+        fix_reason = f"finding is {status}; a repair workflow is only available for open or blocked findings"
+    prompt_reason = None if row.get("id") else "finding id is unavailable"
+    apply_reason = None
+    apply_available = pending
+    if not pending:
+        apply_reason = "no independently verified candidate is awaiting application"
+    elif not authorised:
+        apply_available = False
+        apply_reason = f"{repo} is not listed in repair.apply_to; application authority is out of band"
+    elif not reachable:
+        apply_available = False
+        apply_reason = "repository path is unavailable"
+    return [
+        {"id": "fix", "label": "Fix with Check", "primary": True,
+         "available": fix_available, "reason": fix_reason},
+        {"id": "prompt", "label": "Generate AI repair prompt", "primary": True,
+         "available": bool(row.get("id")), "reason": prompt_reason},
+        {"id": "inspect", "label": "Inspect finding", "primary": False,
+         "available": True, "reason": None},
+        {"id": "recheck", "label": "Recheck finding", "primary": False,
+         "available": reachable, "reason": None if reachable else "repository path is unavailable"},
+        {"id": "apply", "label": "Apply verified candidate", "primary": False,
+         "available": apply_available, "reason": apply_reason},
+        {"id": "view_previous_attempts", "label": "View previous attempts", "primary": False,
+         "available": bool(row.get("repair_commit")) or attempts > 0,
+         "reason": None if (row.get("repair_commit") or attempts > 0) else "no repair attempts recorded"},
+        {"id": "defer", "label": "Defer", "primary": False, "available": True, "reason": None},
+        {"id": "dismiss", "label": "Dismiss", "primary": False, "available": True, "reason": None},
+    ]
 
 
 def _repair_view(row: dict) -> dict:
@@ -950,6 +994,169 @@ def _repair_view(row: dict) -> dict:
         }
     )
     return data
+
+
+def _workflow_for(finding_id: str) -> dict | None:
+    """Read Check's own workflow evidence file, if one exists."""
+    if not FINDING_ID_RE.match(finding_id or ""):
+        return None
+    path = _runs_dir() / "finding-workflows" / f"{finding_id}.json"
+    try:
+        if not is_within(path, _runs_dir()) or not path.is_file():
+            return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _job_log_tail(finding_id: str, max_chars: int = 8000) -> dict:
+    if not FINDING_ID_RE.match(finding_id or ""):
+        return {"available": False, "reason": "invalid finding id"}
+    try:
+        candidates = sorted(
+            _runs_dir().glob(f"mc-finding-{finding_id}-*.log"),
+            key=lambda item: item.stat().st_mtime,
+            reverse=True,
+        )
+    except OSError:
+        candidates = []
+    if not candidates:
+        return {"available": False, "reason": "no dispatch log recorded"}
+    path = candidates[0]
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        return {"available": False, "reason": f"log unreadable: {type(exc).__name__}"}
+    return {
+        "available": True,
+        "path": str(path),
+        "tail": text[-max_chars:],
+        "truncated": len(text) > max_chars,
+    }
+
+
+def _solution_view(row: dict, cfg: dict) -> dict:
+    state = _repair_state(row)
+    commit = row.get("repair_commit")
+    git = _repair_git_evidence(row) if commit and str(commit) not in ("no-changes", "commit-failed") else {
+        "available": False,
+        "reason": "no candidate commit recorded",
+        "changed_files": [],
+        "diff": "",
+        "blockers": [],
+        "candidate_branch": None,
+        "target_head": None,
+        "target_branch": None,
+        "target_dirty": None,
+    }
+    apply_to = _section(cfg, "repair").get("apply_to", [])
+    authorised = isinstance(apply_to, list) and str(row.get("repo")) in {str(item) for item in apply_to}
+    status = str(row.get("status") or "")
+    blockers = list(git.get("blockers") or [])
+    if status == "PENDING_APPLICATION" and not authorised:
+        blockers.append(
+            f"{row.get('repo')} is not listed in repair.apply_to; application authority is out of band."
+        )
+    if status == "PENDING_APPLICATION" and not commit:
+        blockers.append("No candidate commit is recorded, so there is nothing to apply.")
+    if status in ("OPEN", "BLOCKED"):
+        next_action = "Fix with Check, or generate a complete repair prompt for an independent coding agent."
+    elif status == "PENDING_APPLICATION":
+        next_action = (
+            "Inspect the patch and verification evidence, then explicitly approve this exact candidate."
+            if authorised else
+            "Inspect the patch and verification evidence. Application requires out-of-band repair.apply_to authority."
+        )
+    elif status == "FIXED_VERIFIED":
+        next_action = "Recheck the finding against the current revision to confirm it remains resolved."
+    elif status in ("DEFERRED", "DISMISSED"):
+        next_action = "No immediate action; the disposition and reason are retained for audit."
+    elif status == "STALE":
+        next_action = "No current action; the old observation is retained for audit."
+    else:
+        next_action = "Inspect the evidence and choose an available resolution action."
+    attempted = bool(commit or int(row.get("attempts") or 0) > 0 or _workflow_for(str(row.get("id") or "")))
+    return {
+        "attempted": attempted,
+        "repair_state": state,
+        "status": status,
+        "root_cause": (row.get("repair_note") or "").strip() or
+                      ("No confirmed root cause recorded." if not attempted else
+                       "No root-cause field recorded separately; inspect the repair summary and diff."),
+        "proposed_solution": (row.get("repair_note") or "").strip() or
+                             ("No repair has been attempted." if not attempted else
+                              "No proposed solution is recorded."),
+        "repair_commit": commit,
+        "candidate_branch": git.get("candidate_branch"),
+        "files_changed": git.get("changed_files") or [],
+        "diff": git.get("diff") or "",
+        "git_available": bool(git.get("available")),
+        "git_reason": git.get("reason"),
+        "tests": "No per-repair test output is persisted by Check's ledger.",
+        "verification": (row.get("verify_note") or "").strip() or "No independent verification note recorded.",
+        "cost": {
+            "raw": "unknown",
+            "usd": None,
+            "measured": False,
+            "note": "Check records execution cost, not a reliable per-finding repair cost.",
+        },
+        "application": {
+            "supported": True,
+            "status": "not_applicable" if status != "PENDING_APPLICATION" else (
+                "ready" if authorised and not blockers else "blocked"),
+            "reason": (
+                "No candidate is pending application. Applying any candidate still requires explicit "
+                "approval of that exact verified commit."
+                if status != "PENDING_APPLICATION" else (
+                    "This candidate is verified and eligible for explicit approval of this exact commit."
+                    if authorised and not blockers else
+                    " ".join(blockers) or "Application gates are not satisfied."
+                )
+            ),
+            "authorised_repository": authorised,
+            "blockers": blockers,
+            "endpoint": f"/api/check/findings/{row.get('id')}/apply",
+            "requirements": [
+                "Explicit approval of this exact verified candidate.",
+                "Finding remains PENDING_APPLICATION with an independent verifier PASS.",
+                "Candidate commit is present on a local check/ branch.",
+                "Target revision still equals the candidate baseline and the tree is clean.",
+                "Repository is listed in repair.apply_to (authority is never granted by Mission Control).",
+            ],
+        },
+        "remaining_risks": (row.get("verify_note") or "").strip() or "Not recorded separately by Check.",
+        "next_action": next_action,
+        "workflow": _workflow_for(str(row.get("id") or "")),
+    }
+
+
+def _fix_plan(row: dict, cfg: dict) -> dict:
+    ai = _section(cfg, "ai")
+    budgets = _section(cfg, "budgets")
+    repair = _section(cfg, "repair")
+    return {
+        "model": ai.get("model") or "not configured",
+        "verify_model": ai.get("verify_model") or ai.get("model") or "not configured",
+        "budgets": {
+            "max_repair_calls": budgets.get("max_repair_calls", 0),
+            "max_verify_calls": budgets.get("max_verify_calls", 0),
+            "max_calls_per_repo": budgets.get("max_calls_per_repo", 0),
+            "max_spend_usd": budgets.get("max_spend_usd", 0),
+            "reserve_verify": budgets.get("reserve_verify", True),
+            "max_attempts": repair.get("max_attempts", 2),
+        },
+        "scope": {
+            "repository": row.get("repo"),
+            "repository_path": _repo_path(str(row.get("repo") or "")),
+            "affected_file": row.get("path"),
+            "finding_id": row.get("id"),
+            "expands_to_repository_wide_repair": False,
+        },
+        "phases": ["retrieve", "investigate", "repair", "test", "verify", "candidate"],
+        "application_approval_separate": True,
+        "note": "Authorising this workflow authorises investigation and preparation of a verified candidate. It is not approval of an unseen patch.",
+    }
 
 
 def _repair_candidate_clause() -> str:
@@ -1160,6 +1367,7 @@ def overview() -> dict:
     except Exception as exc:  # noqa: BLE001
         return _unavailable("Check database is unreachable; no overview state is invented.", exc)
 
+    cfg = _read_config()
     latest = _run_view(latest_rows[0] if latest_rows else None)
     latest_finished = _run_view(finished_rows[0] if finished_rows else None)
     schedule_state = _scheduled_state()
@@ -1239,7 +1447,7 @@ def overview() -> dict:
             },
             "note": "Measured values come from Check's own run records. Unknown costs are excluded, never zero-filled.",
         },
-        "recent_findings": [_finding_view(row) for row in findings],
+        "recent_findings": [_finding_view(row, cfg) for row in findings],
         "recent_repairs": [_repair_view(row) for row in repairs],
         "attention": _attention_items(schedule=schedule_state, latest=latest),
         "schedule": schedule_state,
@@ -1474,10 +1682,10 @@ def repository_detail(name: str) -> dict:
         "available": True,
         "repository": item,
         "recent_commits": _git_info(name).get("recent_commits", []),
-        "findings": [_finding_view(row) for row in findings],
+        "findings": [_finding_view(row, cfg) for row in findings],
         "repairs": [_repair_view(row) for row in repairs],
         "outstanding": [
-            _finding_view(row) for row in findings if row.get("status") in ("OPEN", "BLOCKED")
+            _finding_view(row, cfg) for row in findings if row.get("status") in ("OPEN", "BLOCKED")
         ],
         "execution_history": history[:20],
         "reports": report_links,
@@ -1600,6 +1808,7 @@ def findings(
     else:
         order = sort_key
     reverse = direction.lower() != "asc"
+    cfg = _read_config()
     try:
         total = _query(f"SELECT count(*) AS n FROM findings{where}", tuple(args))
         rows = _query(
@@ -1617,7 +1826,7 @@ def findings(
         }
     return {
         "available": True,
-        "items": [_finding_view(row) for row in rows],
+        "items": [_finding_view(row, cfg) for row in rows],
         "total": int(total[0]["n"]) if total else 0,
         "limit": limit,
         "offset": offset,
@@ -1648,7 +1857,8 @@ def finding_detail(finding_id: str) -> dict:
     if not rows:
         raise HTTPException(status_code=404, detail="finding not found")
     row = dict(rows[0])
-    finding = _finding_view(row)
+    cfg = _read_config()
+    finding = _finding_view(row, cfg)
     run_rows: list[dict] = []
     if row.get("run_id"):
         try:
@@ -1657,8 +1867,10 @@ def finding_detail(finding_id: str) -> dict:
             run_rows = []
     run = _run_view(run_rows[0]) if run_rows else None
     repo_path = _repo_path(str(row.get("repo", "")))
+    git = _git_info(str(row.get("repo", ""))) if repo_path else {}
     metrics = _report_metrics(str(row.get("run_id", "")))
     repo_report = metrics.get("repos", {}).get(str(row.get("repo", "")))
+    workflow = _workflow_for(finding_id)
     return {
         "available": True,
         "finding": finding,
@@ -1666,6 +1878,10 @@ def finding_detail(finding_id: str) -> dict:
         "repository": {
             "name": row.get("repo"),
             "path": repo_path,
+            "branch": git.get("branch"),
+            "current_revision": git.get("head_full"),
+            "current_revision_short": git.get("head"),
+            "dirty": git.get("dirty"),
             "report": f"/api/check/repositories/{row.get('repo')}",
         },
         "repair": _repair_view(row) if _repair_state(row) != "none" else None,
@@ -1676,7 +1892,11 @@ def finding_detail(finding_id: str) -> dict:
             "source_available": _path_exists_relative(repo_path, str(row.get("path", ""))),
             "check_key": row.get("check_key"),
             "revision": row.get("rev"),
+            "current_revision": git.get("head_full"),
             "report_coverage": repo_report,
+            "expected_behaviour": "Not stored by Check as a separate field.",
+            "affected_functions": [],
+            "line_reference": "Not stored by Check; the canonical prompt includes a current line-numbered source extract.",
         },
         "report": {
             "run_id": row.get("run_id"),
@@ -1685,9 +1905,15 @@ def finding_detail(finding_id: str) -> dict:
         "history": [],
         "history_note": "Check stores first/last observation only; no status-transition history exists in its ledger.",
         "dispositions": {
-            "supported": False,
-            "note": "Check has no CLI disposition command for findings. Mission Control does not edit finding status.",
+            "supported": True,
+            "note": "Defer and dismiss are recorded by Check with an explicit reason and retained for audit.",
         },
+        "actions": finding["actions"],
+        "fix_plan": _fix_plan(row, cfg),
+        "solution": _solution_view(row, cfg),
+        "workflow": workflow,
+        "workflow_endpoint": f"/api/check/findings/{finding_id}/workflow",
+        "log": _job_log_tail(finding_id),
         "qualification": _qualification_summary(),
     }
 
@@ -1768,8 +1994,9 @@ def repairs(
         "states": list(REPAIR_STATES),
         "note": "Pending and applied are distinct. A verified repair is not counted as applied until Check's own application path succeeds.",
         "application": {
-            "supported": False,
-            "reason": "Check's CLI has no post-hoc repair-apply command. Mission Control will not merge branches or bypass Check's gates.",
+            "supported": True,
+            "reason": "A verified candidate can be applied only by explicit approval of that exact commit; Check revalidates the candidate, target revision, clean tree and repair.apply_to authority.",
+            "endpoint": "/api/check/findings/{finding_id}/apply",
         },
     }
 
@@ -1866,13 +2093,16 @@ def repair_detail(repair_id: str) -> dict:
         run_rows = _query("SELECT * FROM runs WHERE id=%s", (run_id,))
         run = _run_view(run_rows[0]) if run_rows else None
     metrics = _report_metrics(run_id)
+    cfg = _read_config()
     repair = _repair_view(row)
     repair["candidate_branch"] = git_evidence.get("candidate_branch")
     repair["branch_exists"] = git_evidence.get("branch_exists")
+    finding = _finding_view(row, cfg)
+    solution = _solution_view(row, cfg)
     return {
         "available": True,
         "repair": repair,
-        "finding": _finding_view(row),
+        "finding": finding,
         "run": run,
         "repository": {
             "name": row.get("repo"),
@@ -1896,17 +2126,21 @@ def repair_detail(repair_id: str) -> dict:
             "test_output_note": "Check does not persist per-repair test output in its ledger or reports.",
         },
         "git": git_evidence,
-        "application": {            "supported": False,
-            "reason": "Check's CLI has no post-hoc repair-apply operation. Mission Control will not merge a branch or bypass Check's target/verification gates.",
-            "requirements_if_applied_by_check": [
-                "Target revision matches the repair baseline.",
-                "Target working tree is clean and unchanged.",
-                "Repository is explicitly authorized in repair.apply_to.",
-                "Candidate identity and verification evidence are still valid.",
-                "Check's existing application gates pass.",
-            ],
+        "application": {
+            "supported": True,
+            "reason": solution["application"]["reason"],
+            "status": solution["application"]["status"],
+            "blockers": solution["application"]["blockers"],
+            "endpoint": f"/api/check/findings/{repair_id}/apply",
+            "requirements_if_applied_by_check": solution["application"]["requirements"],
         },
-        "warning": "This repair is displayed for inspection only. No branch, working tree or finding status can be changed from this page.",
+        "actions": finding["actions"],
+        "solution": solution,
+        "workflow": _workflow_for(repair_id),
+        "warning": (
+            "Application changes the local target branch only after explicit approval of this exact "
+            "verified candidate. Check never pushes or deploys."
+        ),
     }
 
 
@@ -2579,6 +2813,15 @@ class FindingAction(BaseModel):
     authorize_apply: bool = False
 
 
+class FindingFixRequest(BaseModel):
+    authorised: bool = False
+
+
+class FindingApplyRequest(BaseModel):
+    commit: str
+    confirm: bool = False
+
+
 def _run_check_json(argv: list[str], timeout: int = 90) -> tuple[bool, dict | None, str | None]:
     """Run `check <argv>` with Check's own config and parse JSON stdout.
 
@@ -2621,34 +2864,191 @@ def finding_recheck(finding_id: str, session: Session = Depends(get_session)) ->
     """Re-check one finding at the current repository revision."""
     if not _valid_finding_id(finding_id):
         raise HTTPException(status_code=422, detail="invalid finding id")
-    ok, data, error = _run_check_json(["finding", finding_id, "recheck"])
+    ok, data, error = _run_check_json(["finding", finding_id, "recheck"], timeout=600)
     if not ok:
         raise HTTPException(status_code=409, detail=error or "recheck failed")
     _audit(session, title="Check finding rechecked", detail=f"Re-checked finding {finding_id}",
-           source_id=finding_id, metadata={"operation": "recheck", "finding_id": finding_id})
-    return {"accepted": True, "operation": "recheck", "finding_id": finding_id, "result": data}
+           source_id=finding_id, metadata={"operation": "recheck", "finding_id": finding_id,
+                                           "result_status": (data or {}).get("status")})
+    return {
+        "accepted": True,
+        "operation": "recheck",
+        "finding_id": finding_id,
+        "result": data,
+        "workflow": _workflow_for(finding_id),
+        "log": _job_log_tail(finding_id),
+    }
 
 
 @router.post("/findings/{finding_id}/repair")
 def finding_repair(finding_id: str, body: FindingAction = FindingAction(),
                    session: Session = Depends(get_session)) -> dict:
-    """Attempt an authorised isolated repair of one finding.
+    """Attempt an isolated repair of one finding without applying it.
 
-    Application requires explicit approval (authorize_apply) and all of
-    Check's gates; this endpoint never applies without it.
+    Application is never accepted here: repairing authorises investigation
+    and preparation, not advance approval of an unseen patch.
     """
     if not _valid_finding_id(finding_id):
         raise HTTPException(status_code=422, detail="invalid finding id")
-    argv = ["finding", finding_id, "repair"]
     if body.authorize_apply:
-        argv.append("--authorize-apply")
-    ok, data, error = _run_check_json(argv)
+        raise HTTPException(
+            status_code=422,
+            detail=("repair authorisation does not approve an unseen patch; use the separate "
+                    "apply action after inspecting the verified candidate"),
+        )
+    ok, data, error = _run_check_json(["finding", finding_id, "repair"], timeout=900)
     if not ok:
         raise HTTPException(status_code=409, detail=error or "repair failed")
     _audit(session, title="Check finding repair attempted", detail=f"Repair attempted for {finding_id}",
            source_id=finding_id, metadata={"operation": "repair", "finding_id": finding_id,
-                                           "authorize_apply": body.authorize_apply})
+                                           "authorize_apply": False})
     return {"accepted": True, "operation": "repair", "finding_id": finding_id, "result": data}
+
+
+@router.post("/findings/{finding_id}/resolve")
+def finding_resolve(finding_id: str, body: FindingFixRequest,
+                    session: Session = Depends(get_session)) -> dict:
+    """Dispatch the complete finding-scoped workflow up to approval.
+
+    Check performs retrieval, reproduction, isolated repair, tests and
+    independent verification. The endpoint returns immediately; progress is
+    read from Check's workflow evidence endpoint.
+    """
+    if not _valid_finding_id(finding_id):
+        raise HTTPException(status_code=422, detail="invalid finding id")
+    if not body.authorised:
+        raise HTTPException(status_code=422, detail="explicit authorisation is required")
+    try:
+        rows = _query("SELECT * FROM findings WHERE id=%s", (finding_id,))
+    except Exception as exc:  # noqa: BLE001
+        return _unavailable("Check database is unreachable.", exc)
+    if not rows:
+        raise HTTPException(status_code=404, detail="finding not found")
+    row = dict(rows[0])
+    cfg = _read_config()
+    actions = {item["id"]: item for item in _finding_actions(row, cfg)}
+    if not actions["fix"]["available"]:
+        raise HTTPException(status_code=409, detail=actions["fix"]["reason"] or "fix unavailable")
+    lock = _check_lock()
+    if lock:
+        raise HTTPException(
+            status_code=409,
+            detail=f"a Check run or workflow is already active (pid {lock.get('pid')})",
+        )
+    dispatch_id = uuid.uuid4().hex[:12]
+    argv = _resolve_check_cmd() + [
+        "--config", str(_config_path()), "finding", finding_id, "resolve",
+    ]
+    pid, log_path, _ = _spawn_check(argv, f"mc-finding-{finding_id}-resolve-{dispatch_id}")
+    _audit(
+        session,
+        title="Check finding resolution authorised",
+        detail=(f"Authorised Check to retrieve, investigate, repair and independently verify "
+                f"{finding_id}. Application remains a separate approval."),
+        source_id=finding_id,
+        metadata={"operation": "resolve", "finding_id": finding_id, "dispatch_id": dispatch_id,
+                  "pid": pid, "model": _section(cfg, "ai").get("model")},
+    )
+    return {
+        "accepted": True,
+        "operation": "resolve",
+        "finding_id": finding_id,
+        "dispatch_id": dispatch_id,
+        "pid": pid,
+        "log": log_path,
+        "workflow_endpoint": f"/api/check/findings/{finding_id}/workflow",
+        "fix_plan": _fix_plan(row, cfg),
+        "note": ("Check is executing the finding workflow under its own single-run lock. "
+                 "It will stop at a verified candidate; it will not apply it."),
+    }
+
+
+@router.post("/findings/{finding_id}/apply")
+def finding_apply(finding_id: str, body: FindingApplyRequest,
+                  session: Session = Depends(get_session)) -> dict:
+    """Apply one explicitly approved, verified candidate.
+
+    This is a separate decision from repair authorisation. Check revalidates
+    the candidate identity, target revision, clean tree and repair.apply_to
+    authority before a local merge. No push or deployment occurs.
+    """
+    if not _valid_finding_id(finding_id):
+        raise HTTPException(status_code=422, detail="invalid finding id")
+    commit = (body.commit or "").strip()
+    if not re.match(r"^[0-9a-fA-F]{7,40}$", commit):
+        raise HTTPException(status_code=422, detail="invalid candidate commit")
+    if not body.confirm:
+        raise HTTPException(status_code=422, detail="explicit confirmation is required")
+    try:
+        rows = _query("SELECT * FROM findings WHERE id=%s", (finding_id,))
+    except Exception as exc:  # noqa: BLE001
+        return _unavailable("Check database is unreachable.", exc)
+    if not rows:
+        raise HTTPException(status_code=404, detail="finding not found")
+    row = dict(rows[0])
+    if str(row.get("status")) != "PENDING_APPLICATION":
+        raise HTTPException(status_code=409, detail="finding has no candidate pending application")
+    recorded = str(row.get("repair_commit") or "")
+    if not recorded or not (recorded.startswith(commit) or commit.startswith(recorded)):
+        raise HTTPException(status_code=409, detail="candidate commit does not match the verified candidate")
+    if "verifier PASS" not in str(row.get("verify_note") or ""):
+        raise HTTPException(status_code=409, detail="candidate has no independent verification PASS")
+    lock = _check_lock()
+    if lock:
+        raise HTTPException(
+            status_code=409,
+            detail=f"a Check run or workflow is already active (pid {lock.get('pid')})",
+        )
+    dispatch_id = uuid.uuid4().hex[:12]
+    argv = _resolve_check_cmd() + [
+        "--config", str(_config_path()), "finding", finding_id, "apply",
+        "--confirm", "--commit", commit,
+    ]
+    pid, log_path, _ = _spawn_check(argv, f"mc-finding-{finding_id}-apply-{dispatch_id}")
+    _audit(
+        session,
+        title="Check verified candidate approved for application",
+        detail=f"Explicitly approved candidate {commit} for {finding_id}; local application only.",
+        source_id=finding_id,
+        metadata={"operation": "apply", "finding_id": finding_id, "commit": commit,
+                  "dispatch_id": dispatch_id, "pid": pid},
+    )
+    return {
+        "accepted": True,
+        "operation": "apply",
+        "finding_id": finding_id,
+        "commit": commit,
+        "dispatch_id": dispatch_id,
+        "pid": pid,
+        "log": log_path,
+        "workflow_endpoint": f"/api/check/findings/{finding_id}/workflow",
+        "note": "Check is revalidating and applying this exact candidate locally; it will recheck afterwards.",
+    }
+
+
+@router.get("/findings/{finding_id}/workflow")
+def finding_workflow(finding_id: str) -> dict:
+    """Read Check's durable workflow evidence for one finding."""
+    if not _valid_finding_id(finding_id):
+        raise HTTPException(status_code=422, detail="invalid finding id")
+    workflow = _workflow_for(finding_id)
+    log = _job_log_tail(finding_id)
+    if workflow is None:
+        return {
+            "available": False,
+            "finding_id": finding_id,
+            "state": "not_started",
+            "reason": "Check has not recorded a workflow for this finding.",
+            "log": log,
+        }
+    return {
+        "available": True,
+        "finding_id": finding_id,
+        "workflow": workflow,
+        "state": workflow.get("state"),
+        "current_phase": workflow.get("current_phase"),
+        "log": log,
+    }
 
 
 @router.post("/findings/{finding_id}/defer")

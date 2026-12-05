@@ -2,13 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
+  Bot,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Copy,
+  Download,
   ExternalLink,
+  FileCode2,
+  Loader2,
   Play,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Wrench,
 } from "lucide-react";
 import { api, apiPath, errorMessage } from "../api/client";
@@ -35,8 +41,10 @@ import type {
   CheckCostsSummary,
   CheckFinding,
   CheckFindingDetail,
+  CheckFixPlan,
   CheckHistoryAnalytics,
   CheckOverview,
+  CheckPromptResult,
   CheckQualification,
   CheckRepair,
   CheckRepairDetail,
@@ -46,19 +54,30 @@ import type {
   CheckRepairCounts,
   CheckRun,
   CheckSchedule,
+  CheckSolution,
   CheckStatus,
+  CheckWorkflow,
+  CheckWorkflowResponse,
 } from "../types/check";
 import "../features/check/check.css";
 
-type Tab = "overview" | "repositories" | "findings" | "repairs" | "history" | "settings";
+type Tab =
+  | "overview"
+  | "findings"
+  | "repairs"
+  | "repositories"
+  | "history"
+  | "settings"
+  | "qualification";
 
 const TABS: Array<{ id: Tab; label: string; hint: string }> = [
-  { id: "overview", label: "Overview", hint: "Overnight outcome and controls" },
-  { id: "repositories", label: "Repositories", hint: "Coverage and per-repository checks" },
-  { id: "findings", label: "Findings", hint: "The authoritative findings ledger" },
-  { id: "repairs", label: "Repairs", hint: "Candidates, verification and application state" },
-  { id: "history", label: "History", hint: "Executions, coverage and cost over time" },
-  { id: "settings", label: "Settings", hint: "Schedule and bounded execution settings" },
+  { id: "overview", label: "Overview", hint: "Outstanding problems and resolution actions" },
+  { id: "findings", label: "Findings", hint: "Inspect, investigate and fix individual problems" },
+  { id: "repairs", label: "Repairs", hint: "Active repairs, candidates and application state" },
+  { id: "repositories", label: "Repositories", hint: "Repository health and outstanding issues" },
+  { id: "history", label: "History", hint: "Previous reviews, repairs, costs and outcomes" },
+  { id: "settings", label: "Settings", hint: "Run configuration, budgets, models and scheduling" },
+  { id: "qualification", label: "Qualification", hint: "Historical precision, recall and known limitations" },
 ];
 
 const FINDING_STATUS_LABELS: Record<string, string> = {
@@ -121,7 +140,7 @@ export function CheckPage() {
       <PageHeader
         eyebrow="Engineering maintenance"
         title="Check"
-        description="What Check discovered in recent engineering work, what it repaired, what remains, and what needs a decision."
+        description="Resolve the problems Check has already found: inspect the evidence, fix with Check, or generate a complete prompt for another AI."
         actions={
           <button className="button button-secondary button-small" onClick={status.reload}>
             <RefreshCw size={14} /> Refresh status
@@ -159,6 +178,9 @@ export function CheckPage() {
         ) : null}
         {tab === "findings" ? (
           <FindingsTab key={`findings:${seedKey}`} seed={seed} go={go} />
+        ) : null}
+        {tab === "qualification" ? (
+          <QualificationTab key={`qualification:${seedKey}`} />
         ) : null}
         {tab === "repairs" ? (
           <RepairsTab key={`repairs:${seedKey}`} seed={seed} go={go} />
@@ -384,20 +406,48 @@ function CheckFindingActions({
   const toast = useToast();
   if (!findingId || !item.actions?.length) return null;
   const fid: string = findingId;
+  const actions = item.actions;
+  const primary = actions.filter((action) => action.primary || action.id === "fix" || action.id === "prompt");
+  const secondary = actions.filter((action) => !primary.some((entry) => entry.id === action.id));
 
   const isBusy = (id: string) => Boolean(busy[id]);
 
   async function runAction(actionId: string) {
-    const action = item.actions?.find((a) => a.id === actionId);
+    const action = actions.find((a) => a.id === actionId);
     if (!action || !action.available || isBusy(actionId)) return;
+    if (actionId === "fix" || actionId === "prompt" || actionId === "apply") {
+      go("findings", { finding: fid, action: actionId });
+      return;
+    }
+    if (actionId === "inspect") {
+      go("findings", { finding: fid });
+      return;
+    }
+    if (actionId === "view_previous_attempts") {
+      go("repairs", { repair: fid });
+      return;
+    }
     setBusy((b) => ({ ...b, [actionId]: true }));
     try {
-      if (actionId === "inspect") {
-        go("findings", { finding: fid });
+      if (actionId === "recheck") {
+        const data = await api.post<{ result?: { status?: string; detail?: string } }>(
+          apiPath(`/api/check/findings/${encodeURIComponent(fid)}/recheck`), {});
+        toast.push(
+          "success",
+          "Recheck complete",
+          data.result?.status
+            ? `${data.result.status.replaceAll("_", " ").toLowerCase()}: ${data.result.detail ?? ""}`
+            : "Check re-reviewed this finding independently.",
+        );
+        onRefresh();
         return;
       }
-      if (actionId === "view_previous_attempts") {
-        go("repairs", { repair: fid });
+      if (actionId === "defer" || actionId === "dismiss") {
+        const reason = window.prompt(`Reason to ${actionId} ${fid}? This is recorded in Check's audit trail.`);
+        if (!reason?.trim()) return;
+        await api.post(apiPath(`/api/check/findings/${encodeURIComponent(fid)}/${actionId}`), { reason });
+        toast.push("success", `Finding ${actionId}ed`, "Check recorded the decision and its reason.");
+        onRefresh();
         return;
       }
       if (actionId === "copy_finding") {
@@ -417,25 +467,6 @@ function CheckFindingActions({
         toast.push("success", "Prompt copied", `${kind} prompt is on the clipboard.`);
         return;
       }
-      if (actionId === "recheck") {
-        await api.post(apiPath(`/api/check/findings/${encodeURIComponent(fid)}/recheck`), {});
-        toast.push("success", "Recheck dispatched", "Check is re-reviewing this finding under its own lock.");
-        onRefresh();
-        return;
-      }
-      if (actionId === "repair") {
-        const authorized = window.confirm(
-          `Authorise Check to attempt an isolated repair of ${fid}? The repair will be prepared and ` +
-          "independently verified in a worktree; it will not be applied unless you explicitly approve it.",
-        );
-        if (!authorized) return;
-        await api.post(apiPath(`/api/check/findings/${encodeURIComponent(fid)}/repair`), {
-          authorize_apply: false,
-        });
-        toast.push("success", "Repair dispatched", "Check will prepare and verify the repair in isolation.");
-        onRefresh();
-        return;
-      }
     } catch (caught) {
       toast.push("error", "Action failed", errorMessage(caught));
     } finally {
@@ -443,25 +474,42 @@ function CheckFindingActions({
     }
   }
 
-  const unavailable = item.actions.filter((a) => !a.available);
-
   return (
     <div className="check-finding-actions">
-      {item.actions.map((action) => (
-        <button
-          key={action.id}
-          type="button"
-          className={`button button-ghost button-small check-attention-action ${isBusy(action.id) ? "is-busy" : ""}`}
-          disabled={!action.available || isBusy(action.id)}
-          title={action.available ? action.label : action.reason || "unavailable"}
-          onClick={() => void runAction(action.id)}
-        >
-          {isBusy(action.id) ? "…" : action.label}
-        </button>
-      ))}
-      {unavailable.length ? (
-        <p className="check-inline-note" style={{ marginTop: 4, fontSize: 12 }}>
-          {unavailable.map((a) => `${a.label}: ${a.reason || "blocked"}`).join(" · ")}
+      <div className="check-primary-actions">
+        {primary.map((action) => (
+          <button
+            key={action.id}
+            type="button"
+            className={`button ${action.id === "fix" ? "button-primary" : "button-secondary"} button-small`}
+            disabled={!action.available || isBusy(action.id)}
+            title={action.available ? action.label : action.reason || "unavailable"}
+            onClick={() => void runAction(action.id)}
+          >
+            {action.id === "fix" ? <Wrench size={14} /> : <Sparkles size={14} />}
+            {isBusy(action.id) ? "Working…" : action.label}
+          </button>
+        ))}
+      </div>
+      <div className="check-secondary-actions">
+        {secondary.map((action) => (
+          <button
+            key={action.id}
+            type="button"
+            className="button button-ghost button-small"
+            disabled={!action.available || isBusy(action.id)}
+            title={action.available ? action.label : action.reason || "unavailable"}
+            onClick={() => void runAction(action.id)}
+          >
+            {isBusy(action.id) ? "…" : action.label}
+          </button>
+        ))}
+      </div>
+      {primary.some((action) => !action.available) ? (
+        <p className="check-inline-note">
+          {primary.filter((action) => !action.available)
+            .map((action) => `${action.label}: ${action.reason || "blocked"}`)
+            .join(" · ")}
         </p>
       ) : null}
     </div>
@@ -618,6 +666,36 @@ function QualificationPanel({ qualification }: { qualification: CheckQualificati
   );
 }
 
+function QualificationTab() {
+  const qualification = useApi<CheckQualification>(apiPath("/api/check/qualifications"));
+  if (qualification.loading && !qualification.data) {
+    return <LoadingBlock label="Loading qualification evidence" />;
+  }
+  if (qualification.error) {
+    return <ErrorState message={errorMessage(qualification.error)} onRetry={qualification.reload} />;
+  }
+  return (
+    <>
+      <Section
+        title="Qualification evidence"
+        description="Historical measurements from frozen evaluation corpora. These are not live defect rates and they do not qualify individual findings."
+      >
+        <QualificationPanel qualification={qualification.data} />
+      </Section>
+      <Section
+        title="Why this is secondary"
+        description="Qualification evidence is valuable engineering evidence, but it does not tell the operator which problem to resolve next."
+      >
+        <ul className="check-list">
+          <li>Precision and recall come from small historical corpora, not the current repository state.</li>
+          <li>A clean review does not prove a repository is defect-free.</li>
+          <li>Operational decisions belong in Overview and Findings; qualification belongs here.</li>
+        </ul>
+      </Section>
+    </>
+  );
+}
+
 // --------------------------------------------------------------------- overview
 
 function OverviewTab({
@@ -630,7 +708,6 @@ function OverviewTab({
   onRefreshStatus: () => void;
 }) {
   const overview = useApi<CheckOverview>(apiPath("/api/check/overview"));
-  const qualification = useApi<CheckQualification>(apiPath("/api/check/qualifications"));
   const repositories = useApi<{ items: CheckRepo[] }>(apiPath("/api/check/repositories", { limit: 200, enabled: "true" }));
   const [reportRun, setReportRun] = useState<string | null>(null);
 
@@ -674,6 +751,25 @@ function OverviewTab({
           </span>
         </div>
       ) : null}
+
+      <Section
+        title="Problems requiring attention"
+        description="Every row is an unresolved problem from Check's ledger. Fix with Check coordinates the full workflow; the prompt action is for an independent local coding agent."
+      >
+        <AttentionList
+          items={data.attention ?? []}
+          onOpen={(target, filters) => go(target, filters)}
+          onRefresh={onRefreshStatus}
+        />
+        <div className="check-inline-actions" style={{ marginTop: 10 }}>
+          <button className="button button-secondary button-small" onClick={() => go("findings", { status: "OPEN" })}>
+            Open all unresolved findings
+          </button>
+          <button className="button button-ghost button-small" onClick={() => go("repairs")}>
+            Inspect repair candidates
+          </button>
+        </div>
+      </Section>
 
       <div className="check-kpi-grid">
         <Kpi
@@ -822,17 +918,6 @@ function OverviewTab({
         )}
       </Section>
 
-      <Section
-        title="Needs attention"
-        description="Derived only from actual open findings, pending repairs, execution state and the registered task. Each finding is an actionable engineering work item."
-      >
-        <AttentionList
-          items={data.attention ?? []}
-          onOpen={(target, filters) => go(target, filters)}
-          onRefresh={onRefreshStatus}
-        />
-      </Section>
-
       <div className="overview-grid">
         <Section
           title="Recent engineering findings"
@@ -848,6 +933,8 @@ function OverviewTab({
               items={data.recent_findings}
               compact
               onOpen={(finding) => go("findings", { finding: finding.id })}
+              onFix={(finding) => go("findings", { finding: finding.id, action: "fix" })}
+              onPrompt={(finding) => go("findings", { finding: finding.id, action: "prompt" })}
             />
           ) : (
             <EmptyState title="No findings" description="Check has not recorded any findings in its ledger." />
@@ -879,8 +966,8 @@ function OverviewTab({
       </div>
 
       <Section
-        title="Run now"
-        description="Dispatch Check's own CLI. Check remains the execution engine and holds the single-run lock."
+        title="New discovery run (secondary)"
+        description="Discovery is not a solution to an existing finding. Use it only when you need to look for new problems. Check remains the execution engine and holds the single-run lock."
       >
         <RunNowPanel
           repositories={repositories.data?.items ?? []}
@@ -899,8 +986,6 @@ function OverviewTab({
           <ResumeRunButton onDone={onRefreshStatus} />
         </Section>
       ) : null}
-
-      <QualificationPanel qualification={qualification.data} />
 
       {reportRun ? <ReportModal runId={reportRun} onClose={() => setReportRun(null)} /> : null}
     </>
@@ -1099,11 +1184,16 @@ function FindingsTable({
   items,
   compact = false,
   onOpen,
+  onFix,
+  onPrompt,
 }: {
   items: CheckFinding[];
   compact?: boolean;
   onOpen: (finding: CheckFinding) => void;
+  onFix?: (finding: CheckFinding) => void;
+  onPrompt?: (finding: CheckFinding) => void;
 }) {
+  const showActions = Boolean(onFix || onPrompt);
   return (
     <div className="check-table-wrap">
       <table className={`check-table${compact ? " compact" : ""}`}>
@@ -1117,6 +1207,7 @@ function FindingsTable({
             <th>Status</th>
             <th>Repair</th>
             {!compact ? <th>Last observed</th> : null}
+            {showActions ? <th>Resolve</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -1155,6 +1246,36 @@ function FindingsTable({
                 )}
               </td>
               {!compact ? <td className="nowrap">{fmtTime(finding.last_seen)}</td> : null}
+              {showActions ? (
+                <td className="actions">
+                  <div className="check-table-actions">
+                    {onFix ? (
+                      <button
+                        type="button"
+                        className="button button-primary button-small"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onFix(finding);
+                        }}
+                      >
+                        <Wrench size={13} /> Fix
+                      </button>
+                    ) : null}
+                    {onPrompt ? (
+                      <button
+                        type="button"
+                        className="button button-secondary button-small"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onPrompt(finding);
+                        }}
+                      >
+                        <Sparkles size={13} /> Prompt
+                      </button>
+                    ) : null}
+                  </div>
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>
@@ -1608,6 +1729,7 @@ function FindingsTab({
   const [dateTo, setDateTo] = useState(seed.date_to ?? "");
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<string | null>(seed.finding ?? null);
+  const [initialAction, setInitialAction] = useState<string | null>(seed.action ?? null);
   const [reportRun, setReportRun] = useState<string | null>(null);
   const limit = 25;
   const repositories = useApi<{ items: CheckRepo[] }>(apiPath("/api/check/repositories", { limit: 200, enabled: "true" }));
@@ -1718,7 +1840,21 @@ function FindingsTab({
         {!items.length ? (
           <EmptyState title="No findings match" description="Change the filters or widen the date range." />
         ) : (
-          <FindingsTable items={items} onOpen={(finding) => setSelected(finding.id)} />
+          <FindingsTable
+            items={items}
+            onOpen={(finding) => {
+              setInitialAction(null);
+              setSelected(finding.id);
+            }}
+            onFix={(finding) => {
+              setInitialAction("fix");
+              setSelected(finding.id);
+            }}
+            onPrompt={(finding) => {
+              setInitialAction("prompt");
+              setSelected(finding.id);
+            }}
+          />
         )}
         <Pagination page={page} limit={limit} total={res.data?.total ?? 0} onPage={setPage} />
         <p className="check-inline-note">
@@ -1729,7 +1865,11 @@ function FindingsTab({
       {selected ? (
         <FindingModal
           findingId={selected}
-          onClose={() => setSelected(null)}
+          initialAction={initialAction}
+          onClose={() => {
+            setSelected(null);
+            setInitialAction(null);
+          }}
           onViewRepo={(name) => {
             setSelected(null);
             go("repositories", { repo: name });
@@ -1742,6 +1882,7 @@ function FindingsTab({
             setSelected(null);
             setReportRun(runId);
           }}
+          onChanged={res.reload}
         />
       ) : null}
       {reportRun ? <ReportModal runId={reportRun} onClose={() => setReportRun(null)} /> : null}
@@ -1751,21 +1892,67 @@ function FindingsTab({
 
 function FindingModal({
   findingId,
+  initialAction,
   onClose,
   onViewRepo,
   onViewRepair,
   onOpenReport,
+  onChanged,
 }: {
   findingId: string;
+  initialAction?: string | null;
   onClose: () => void;
   onViewRepo: (name: string) => void;
   onViewRepair: (id: string) => void;
   onOpenReport: (runId: string) => void;
+  onChanged?: () => void;
 }) {
   const detail = useApi<CheckFindingDetail>(apiPath(`/api/check/findings/${encodeURIComponent(findingId)}`));
   const data = detail.data;
+  const toast = useToast();
+  const [promptOpen, setPromptOpen] = useState(false);
+  const [fixOpen, setFixOpen] = useState(false);
+  const [rechecking, setRechecking] = useState(false);
+
+  useEffect(() => {
+    if (!data) return;
+    if (initialAction === "fix" || initialAction === "apply") setFixOpen(true);
+    if (initialAction === "prompt") setPromptOpen(true);
+  }, [data, initialAction]);
+
+  const actions = data?.actions ?? [];
+  const fixAction = actions.find((action) => action.id === "fix");
+  const recheckAction = actions.find((action) => action.id === "recheck");
+  const fixPlan = data?.fix_plan;
+
+  async function recheck() {
+    setRechecking(true);
+    try {
+      const result = await api.post<{ result?: { status?: string; detail?: string } }>(
+        apiPath(`/api/check/findings/${encodeURIComponent(findingId)}/recheck`), {});
+      toast.push(
+        "success",
+        "Recheck complete",
+        result.result?.status
+          ? `${result.result.status.replaceAll("_", " ").toLowerCase()}: ${result.result.detail ?? ""}`
+          : "Check independently re-reviewed the finding.",
+      );
+      detail.reload();
+      onChanged?.();
+    } catch (caught) {
+      toast.push("error", "Recheck failed", errorMessage(caught));
+    } finally {
+      setRechecking(false);
+    }
+  }
+
   return (
-    <Modal title={data?.finding.title || findingId} eyebrow="Check finding" wide onClose={onClose}>
+    <Modal
+      title={data?.finding.title || findingId}
+      eyebrow="Finding resolution workspace"
+      wide
+      onClose={onClose}
+    >
       {detail.loading && !data ? <LoadingBlock label="Loading finding" /> : null}
       {detail.error ? <ErrorState message={errorMessage(detail.error)} onRetry={detail.reload} /> : null}
       {data?.available ? (
@@ -1781,30 +1968,78 @@ function FindingModal({
               </div>
               <p><code>{data.finding.id}</code> · first seen {fmtTime(data.finding.first_seen)} · last observed {fmtTime(data.finding.last_seen)}</p>
             </div>
-            <div className="check-inline-actions">
-              <button className="button button-secondary button-small" onClick={() => onViewRepo(data.finding.repo)}>
+          </div>
+
+          <div className="check-resolution-bar">
+            <div className="check-primary-actions">
+              <button
+                type="button"
+                className="button button-primary"
+                disabled={!fixAction?.available}
+                title={fixAction?.available ? "Authorise Check to investigate, repair and verify this finding" : fixAction?.reason || "Fix unavailable"}
+                onClick={() => setFixOpen((open) => !open)}
+              >
+                <Wrench size={15} /> {fixOpen ? "Hide Fix with Check" : "Fix with Check"}
+              </button>
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => setPromptOpen((open) => !open)}
+              >
+                <Sparkles size={15} /> {promptOpen ? "Hide repair prompt" : "Generate AI Repair Prompt"}
+              </button>
+            </div>
+            <div className="check-secondary-actions">
+              <button
+                type="button"
+                className="button button-ghost button-small"
+                disabled={!recheckAction?.available || rechecking}
+                title={recheckAction?.available ? "Independently recheck this finding" : recheckAction?.reason || "Recheck unavailable"}
+                onClick={() => void recheck()}
+              >
+                <RefreshCw size={14} /> {rechecking ? "Rechecking…" : "Recheck Finding"}
+              </button>
+              <button className="button button-ghost button-small" onClick={() => onViewRepo(data.finding.repo)}>
                 Repository
               </button>
               {data.report.endpoint && data.report.run_id ? (
-                <button className="button button-secondary button-small" onClick={() => onOpenReport(data.report.run_id as string)}>
+                <button className="button button-ghost button-small" onClick={() => onOpenReport(data.report.run_id as string)}>
                   Run report
                 </button>
               ) : null}
-              {data.repair ? (
+              {data.solution?.attempted ? (
                 <button className="button button-ghost button-small" onClick={() => onViewRepair(data.finding.id)}>
-                  <Wrench size={14} /> Repair
+                  Repair evidence
                 </button>
               ) : null}
             </div>
+            {fixAction && !fixAction.available ? (
+              <p className="check-inline-note">Fix unavailable: {fixAction.reason}</p>
+            ) : null}
           </div>
 
+          {fixOpen ? (
+            <FixWorkspace
+              detail={data}
+              onClose={() => setFixOpen(false)}
+              onChanged={() => {
+                detail.reload();
+                onChanged?.();
+              }}
+            />
+          ) : null}
+
+          {promptOpen ? (
+            <PromptWorkspace findingId={data.finding.id} onClose={() => setPromptOpen(false)} />
+          ) : null}
+
           <div className="check-text-block check-modal-section">
-            <strong>Description</strong>
+            <strong>Problem</strong>
             <p>{data.evidence.description || "No description recorded."}</p>
           </div>
           <div className="check-text-block check-modal-section">
             <strong>Expected behaviour</strong>
-            <p className="muted">Not a separate field in Check&apos;s finding schema.</p>
+            <p className="muted">{data.evidence.expected_behaviour || "Not a separate field in Check's finding schema."}</p>
           </div>
           <div className="check-text-block check-modal-section">
             <strong>Observed behaviour / reproduction</strong>
@@ -1814,39 +2049,428 @@ function FindingModal({
           <dl className="key-values check-modal-section">
             <KeyValue label="Source location"><code>{data.evidence.source_path || "—"}</code></KeyValue>
             <KeyValue label="Check key"><code>{data.evidence.check_key || "—"}</code></KeyValue>
-            <KeyValue label="Revision"><code>{data.evidence.revision || "—"}</code></KeyValue>
+            <KeyValue label="Reviewed revision"><code>{data.evidence.revision?.slice(0, 12) || "—"}</code></KeyValue>
+            <KeyValue label="Current revision"><code>{data.repository.current_revision_short || data.evidence.current_revision?.slice(0, 12) || "unavailable"}</code></KeyValue>
+            <KeyValue label="Line reference">{data.evidence.line_reference || "Not stored by Check"}</KeyValue>
             <KeyValue label="Lens">{data.finding.lens || "—"}</KeyValue>
-            <KeyValue label="Occurrence count">Not recorded by Check</KeyValue>
             <KeyValue label="Repair attempts">{fmtNumber(data.finding.attempts)}</KeyValue>
             <KeyValue label="Source currently present">{data.evidence.source_available ? "Yes" : "No / unavailable"}</KeyValue>
             <KeyValue label="Associated execution">{data.run ? <code>{data.run.id}</code> : data.finding.run_id || "—"}</KeyValue>
           </dl>
 
-          {data.repair ? (
-            <div className="check-modal-section">
-              <h3>Repair</h3>
-              <div className="check-detail-tags">
-                <RepairBadge state={data.repair.state} />
-                {data.repair.candidate_branch ? <Tag>{data.repair.candidate_branch}</Tag> : null}
-                {data.repair.repair_revision ? <Tag>{data.repair.repair_revision}</Tag> : null}
-              </div>
-              <div className="check-text-block" style={{ marginTop: 8 }}>
-                <strong>Summary</strong>
-                <p>{data.repair.summary || "No repair summary recorded."}</p>
-                <strong>Independent verification</strong>
-                <p>{data.repair.verification || "No verification note recorded."}</p>
-              </div>
-            </div>
-          ) : null}
+          <SolutionPanel solution={data.solution} workflow={data.workflow} log={data.log} />
 
           <div className="check-callout check-modal-section">
             {data.history_note}
           </div>
           <p className="check-inline-note">{data.dispositions.note}</p>
-          <p className="check-inline-note">{data.qualification.caveat}</p>
         </>
       ) : null}
     </Modal>
+  );
+}
+
+const PHASE_STATE_ICON: Record<string, string> = {
+  running: "…",
+  done: "✓",
+  failed: "×",
+  blocked: "!",
+  skipped: "–",
+};
+
+function WorkflowProgress({
+  workflow,
+  log,
+}: {
+  workflow: CheckWorkflow;
+  log?: CheckFindingDetail["log"];
+}) {
+  return (
+    <div className="check-workflow">
+      <div className="check-workflow-head">
+        <strong>{workflow.operation === "apply" ? "Application" : "Resolution"} workflow</strong>
+        <Tag tone={workflow.state === "failed" || workflow.state === "blocked" ? "accent" : undefined}>
+          {workflow.state.replaceAll("_", " ")}
+        </Tag>
+      </div>
+      <ol className="check-workflow-phases">
+        {(workflow.phases ?? []).map((phase) => (
+          <li key={phase.id} className={`check-workflow-phase is-${phase.state}`}>
+            <span className="check-workflow-marker">{PHASE_STATE_ICON[phase.state] ?? "·"}</span>
+            <div>
+              <strong>{phase.label}</strong>
+              {phase.detail ? <p>{phase.detail}</p> : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {workflow.error ? <InlineError message={workflow.error} /> : null}
+      {log?.available && log.tail ? (
+        <details className="check-workflow-log">
+          <summary>Execution log</summary>
+          <pre className="check-pre">{log.tail}</pre>
+        </details>
+      ) : null}
+    </div>
+  );
+}
+
+function SolutionPanel({
+  solution,
+  workflow,
+  log,
+}: {
+  solution?: CheckSolution;
+  workflow?: CheckWorkflow | null;
+  log?: CheckFindingDetail["log"];
+}) {
+  if (!solution) return null;
+  return (
+    <div className="check-modal-section">
+      <h3>Solution and verification</h3>
+      {workflow ? <WorkflowProgress workflow={workflow} log={log} /> : null}
+      {!solution.attempted ? (
+        <div className="check-callout">
+          <strong>No repair has been attempted.</strong>
+          <p className="check-inline-note">
+            {solution.next_action}
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="check-detail-grid">
+            <div className="check-detail"><dt>Repair status</dt><dd><RepairBadge state={solution.repair_state} /></dd></div>
+            <div className="check-detail"><dt>Application</dt><dd>{solution.application.status.replaceAll("_", " ")}</dd></div>
+            <div className="check-detail"><dt>Candidate commit</dt><dd><code>{solution.repair_commit || "—"}</code></dd></div>
+            <div className="check-detail"><dt>Candidate branch</dt><dd><code>{solution.candidate_branch || "—"}</code></dd></div>
+            <div className="check-detail"><dt>Repair cost</dt><dd>{solution.cost.note}</dd></div>
+            <div className="check-detail"><dt>Next action</dt><dd>{solution.next_action}</dd></div>
+          </div>
+          <div className="check-text-block check-modal-section">
+            <strong>Root cause</strong>
+            <p>{solution.root_cause}</p>
+            <strong>Proposed solution</strong>
+            <p>{solution.proposed_solution}</p>
+            <strong>Independent verification</strong>
+            <p>{solution.verification}</p>
+            <strong>Remaining risks</strong>
+            <p>{solution.remaining_risks}</p>
+          </div>
+          <div className="check-modal-section">
+            <h3>Files changed</h3>
+            {solution.files_changed.length ? (
+              <ul className="check-list">
+                {solution.files_changed.map((file) => <li key={file}><code>{file}</code></li>)}
+              </ul>
+            ) : (
+              <p className="check-inline-note">{solution.git_available ? "No changed files recorded." : solution.git_reason}</p>
+            )}
+          </div>
+          <div className="check-modal-section">
+            <h3>Patch</h3>
+            {solution.diff ? (
+              <pre className="check-pre is-diff">{solution.diff}</pre>
+            ) : (
+              <p className="check-inline-note">{solution.git_available ? "No diff recorded." : solution.git_reason}</p>
+            )}
+          </div>
+          {solution.application.blockers.length ? (
+            <div className="check-callout is-warning check-modal-section">
+              <strong>Application blockers</strong>
+              <ul className="check-list" style={{ marginTop: 6 }}>
+                {solution.application.blockers.map((blocker) => <li key={blocker}>{blocker}</li>)}
+              </ul>
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
+
+function PromptWorkspace({ findingId, onClose }: { findingId: string; onClose: () => void }) {
+  const [kind, setKind] = useState("comprehensive");
+  const prompt = useApi<CheckPromptResult>(
+    apiPath(`/api/check/findings/${encodeURIComponent(findingId)}/prompts/${kind}`),
+  );
+  const [text, setText] = useState("");
+  const toast = useToast();
+  const data = prompt.data;
+
+  useEffect(() => {
+    if (data?.markdown) setText(data.markdown);
+  }, [data?.markdown]);
+
+  async function copy() {
+    try {
+      await copyText(text || data?.markdown || "");
+      toast.push("success", "Repair prompt copied", "The editable prompt is on the clipboard.");
+    } catch (caught) {
+      toast.push("error", "Could not copy prompt", errorMessage(caught));
+    }
+  }
+
+  function exportText(name: string, body: string, type: string) {
+    const blob = new Blob([body], { type });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = name;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportJson() {
+    const payload = {
+      ...(data?.json_payload ?? {}),
+      edited_markdown: text,
+    };
+    exportText(`${findingId}-${kind}.json`, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+  }
+
+  return (
+    <section className="check-prompt-workspace" aria-label="Generated repair prompt">
+      <div className="check-prompt-head">
+        <div>
+          <strong>Generated repair prompt</strong>
+          <p className="check-inline-note">
+            Canonical Check output. Edit it before use if needed; formatting requires no paid inference.
+          </p>
+        </div>
+        <button className="button button-ghost button-small" onClick={onClose}>Close prompt</button>
+      </div>
+      <div className="check-prompt-toolbar">
+        <label className="check-field">
+          <span>Prompt type</span>
+          <select value={kind} onChange={(event) => setKind(event.target.value)}>
+            <option value="comprehensive">Comprehensive repair (default)</option>
+            <option value="investigation">Investigation only</option>
+            <option value="repair">Repair</option>
+            <option value="verification">Independent verification</option>
+          </select>
+        </label>
+        <button type="button" className="button button-primary button-small" disabled={!text} onClick={() => void copy()}>
+          <Copy size={14} /> Copy prompt
+        </button>
+        <button
+          type="button"
+          className="button button-secondary button-small"
+          disabled={!text}
+          onClick={() => exportText(`${findingId}-${kind}.md`, text, "text/markdown;charset=utf-8")}
+        >
+          <Download size={14} /> Export Markdown
+        </button>
+        <button type="button" className="button button-secondary button-small" disabled={!data} onClick={exportJson}>
+          <FileCode2 size={14} /> Export JSON
+        </button>
+        <button type="button" className="button button-ghost button-small" disabled={!data?.markdown} onClick={() => setText(data?.markdown ?? "")}>
+          Reset
+        </button>
+      </div>
+      {prompt.loading && !data ? <LoadingBlock label="Generating prompt" compact /> : null}
+      {prompt.error ? <InlineError message={errorMessage(prompt.error)} /> : null}
+      {data ? (
+        <textarea
+          className="check-prompt-editor"
+          aria-label="Editable repair prompt"
+          value={text}
+          rows={22}
+          spellCheck={false}
+          onChange={(event) => setText(event.target.value)}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+function FixWorkspace({
+  detail,
+  onClose,
+  onChanged,
+}: {
+  detail: CheckFindingDetail;
+  onClose: () => void;
+  onChanged: () => void;
+}) {
+  const toast = useToast();
+  const plan = detail.fix_plan;
+  const existing = detail.workflow;
+  const [authorised, setAuthorised] = useState(false);
+  const [started, setStarted] = useState(Boolean(existing && existing.state === "running"));
+  const [starting, setStarting] = useState(false);
+  const [applyConfirm, setApplyConfirm] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const workflowApi = useApi<CheckWorkflowResponse>(
+    apiPath(`/api/check/findings/${encodeURIComponent(detail.finding.id)}/workflow`),
+    { pollMs: 2000, enabled: started },
+  );
+  const workflow = workflowApi.data?.workflow ?? existing ?? null;
+  const state = workflow?.state ?? "not_started";
+
+  useEffect(() => {
+    if (!started) return;
+    if (state === "awaiting_approval" || state === "completed" || state === "failed" || state === "blocked") {
+      onChanged();
+    }
+    // Intentionally keyed on workflow state only; the parent callback is recreated per render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, started]);
+
+  async function start() {
+    setStarting(true);
+    setError(null);
+    try {
+      await api.post(apiPath(`/api/check/findings/${encodeURIComponent(detail.finding.id)}/resolve`), {
+        authorised: true,
+      });
+      setStarted(true);
+      workflowApi.reload();
+      toast.push(
+        "success",
+        "Fix with Check authorised",
+        "Check is investigating and preparing a verified candidate. Application is still a separate approval.",
+      );
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  const evidence = (workflow?.result as { evidence?: Record<string, unknown> } | undefined)?.evidence;
+  const candidate = String(
+    (evidence?.repair_commit as string | undefined)
+    || (detail.solution?.repair_commit ?? ""),
+  );
+  const canApply = Boolean(
+    workflow?.state === "awaiting_approval"
+    && candidate
+    && detail.solution?.application.status === "ready",
+  );
+
+  async function apply() {
+    setApplying(true);
+    setError(null);
+    try {
+      await api.post(apiPath(`/api/check/findings/${encodeURIComponent(detail.finding.id)}/apply`), {
+        commit: candidate,
+        confirm: true,
+      });
+      setApplyConfirm(false);
+      workflowApi.reload();
+      toast.push(
+        "success",
+        "Candidate approved for local application",
+        "Check is revalidating and applying this exact commit, then rechecking the finding.",
+      );
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setApplying(false);
+    }
+  }
+
+  return (
+    <section className="check-fix-workspace" aria-label="Fix with Check">
+      <div className="check-prompt-head">
+        <div>
+          <strong>Fix with Check</strong>
+          <p className="check-inline-note">
+            One authorisation coordinates investigate → repair → test → verify → present candidate.
+            Applying the unseen patch remains a separate explicit approval.
+          </p>
+        </div>
+        <button className="button button-ghost button-small" onClick={onClose}>Collapse</button>
+      </div>
+
+      {plan ? (
+        <div className="check-fix-plan">
+          <div className="check-detail"><dt>Finding</dt><dd><code>{detail.finding.id}</code></dd></div>
+          <div className="check-detail"><dt>Repository</dt><dd>{plan.scope.repository}<span className="check-sub">{plan.scope.repository_path || "path unavailable"}</span></dd></div>
+          <div className="check-detail"><dt>Affected file</dt><dd><code>{plan.scope.affected_file || "—"}</code></dd></div>
+          <div className="check-detail"><dt>Repair model</dt><dd>{plan.model}</dd></div>
+          <div className="check-detail"><dt>Verifier model</dt><dd>{plan.verify_model}</dd></div>
+          <div className="check-detail"><dt>Repair / verify budget</dt><dd>{fmtNumber(plan.budgets.max_repair_calls)} / {fmtNumber(plan.budgets.max_verify_calls)} calls</dd></div>
+          <div className="check-detail"><dt>Per-repo / spend cap</dt><dd>{fmtNumber(plan.budgets.max_calls_per_repo)} calls · {fmtNumber(plan.budgets.max_spend_usd)} USD</dd></div>
+          <div className="check-detail"><dt>Execution scope</dt><dd>Single finding, isolated worktree</dd></div>
+        </div>
+      ) : null}
+
+      {!started ? (
+        <div className="check-fix-authorise">
+          <label className="check-check">
+            <input
+              type="checkbox"
+              checked={authorised}
+              onChange={(event) => setAuthorised(event.target.checked)}
+            />
+            I authorise Check to investigate this finding, prepare a repair in an isolated worktree and
+            independently verify it. I understand this is not approval of the resulting patch.
+          </label>
+          <div className="check-form-actions">
+            <button className="button button-primary" disabled={!authorised || starting} onClick={() => void start()}>
+              <Wrench size={15} /> {starting ? "Starting…" : "Authorise and run repair workflow"}
+            </button>
+            <span className="check-inline-note">Check holds the single-run lock and its configured budgets.</span>
+          </div>
+        </div>
+      ) : null}
+
+      {started ? (
+        <>
+          {workflowApi.loading && !workflow ? <LoadingBlock label="Starting Check workflow" compact /> : null}
+          {workflowApi.error ? <InlineError message={errorMessage(workflowApi.error)} /> : null}
+          {workflow ? <WorkflowProgress workflow={workflow} log={workflowApi.data?.log} /> : null}
+          {state === "awaiting_approval" ? (
+            <div className="check-callout check-modal-section">
+              <strong>Verified candidate ready for inspection.</strong>
+              <p className="check-inline-note">
+                Candidate <code>{candidate || "unknown"}</code>. Review the patch and verification evidence above.
+                Application is a separate explicit approval.
+              </p>
+              {!canApply && detail.solution?.application.blockers.length ? (
+                <ul className="check-list" style={{ marginTop: 6 }}>
+                  {detail.solution.application.blockers.map((blocker) => <li key={blocker}>{blocker}</li>)}
+                </ul>
+              ) : null}
+              {canApply ? (
+                <>
+                  <label className="check-check" style={{ marginTop: 8 }}>
+                    <input
+                      type="checkbox"
+                      checked={applyConfirm}
+                      onChange={(event) => setApplyConfirm(event.target.checked)}
+                    />
+                    I explicitly approve candidate <code>{candidate}</code> for local application.
+                  </label>
+                  <div className="check-form-actions">
+                    <button className="button button-primary" disabled={!applyConfirm || applying} onClick={() => void apply()}>
+                      <CheckCircle2 size={15} /> {applying ? "Applying…" : "Apply this verified candidate"}
+                    </button>
+                    <span className="check-inline-note">Local merge only; Check will recheck afterwards.</span>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+          {state === "failed" || state === "blocked" ? (
+            <div className="check-callout is-danger check-modal-section">
+              <strong>Workflow stopped without a verified candidate.</strong>
+              <p className="check-inline-note">{workflow?.error || workflow?.detail || "Inspect the phase details and execution log."}</p>
+            </div>
+          ) : null}
+          {state === "completed" ? (
+            <div className="check-callout check-modal-section">
+              <strong>Workflow complete.</strong>
+              <p className="check-inline-note">{workflow?.detail || "Refresh the finding to see the updated ledger state."}</p>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+
+      {error ? <InlineError message={error} /> : null}
+    </section>
   );
 }
 
@@ -1927,8 +2551,9 @@ function RepairsTab({
           <RepairsTable items={items} onOpen={(repair) => setSelected(repair.id)} />
         )}
         <Pagination page={page} limit={limit} total={res.data?.total ?? 0} onPage={setPage} />
-        <div className="check-callout is-warning" style={{ marginTop: 10 }}>
-          <strong>Application is not exposed here.</strong> {res.data?.application?.reason}
+        <div className="check-callout" style={{ marginTop: 10 }}>
+          <strong>Application requires explicit approval of the exact verified candidate.</strong>{" "}
+          {res.data?.application?.reason}
         </div>
       </Section>
       {selected ? (
@@ -2014,6 +2639,7 @@ function RepairModal({
   const data = detail.data;
   const toast = useToast();
   const [copied, setCopied] = useState(false);
+  const [applying, setApplying] = useState(false);
 
   async function copyRepair() {
     if (!data) return;
@@ -2023,6 +2649,34 @@ function RepairModal({
       toast.push("success", "Repair copied", "The full repair detail is on the clipboard.");
     } catch (caught) {
       toast.push("error", "Could not copy repair", errorMessage(caught));
+    }
+  }
+
+  async function applyCandidate() {
+    if (!data) return;
+    const commit = data.repair.repair_revision;
+    if (!commit) {
+      toast.push("error", "No candidate to apply", "Check has not recorded a verified candidate commit.");
+      return;
+    }
+    const confirmed = window.confirm(
+      `Apply verified candidate ${commit} for ${data.repair.id}?\n\n` +
+      "This approves this exact candidate for a local merge. Check will revalidate the target " +
+      "revision, clean tree and repair.apply_to authority, then recheck the finding. Nothing is pushed.",
+    );
+    if (!confirmed) return;
+    setApplying(true);
+    try {
+      await api.post(apiPath(`/api/check/findings/${encodeURIComponent(data.repair.id)}/apply`), {
+        commit,
+        confirm: true,
+      });
+      toast.push("success", "Candidate approved for application", "Check is revalidating and applying this exact commit locally.");
+      detail.reload();
+    } catch (caught) {
+      toast.push("error", "Application failed", errorMessage(caught));
+    } finally {
+      setApplying(false);
     }
   }
 
@@ -2052,6 +2706,20 @@ function RepairModal({
               <button className="button button-secondary button-small" onClick={() => onViewRepo(data.repair.repo)}>
                 Repository
               </button>
+              {data.repair.state === "pending" ? (
+                <button
+                  className="button button-primary button-small"
+                  disabled={applying || data.application.status === "blocked"}
+                  title={
+                    data.application.status === "blocked"
+                      ? (data.application.blockers ?? []).join("; ") || "Application gates are not satisfied"
+                      : "Approve this exact verified candidate for local application"
+                  }
+                  onClick={() => void applyCandidate()}
+                >
+                  <CheckCircle2 size={14} /> {applying ? "Applying…" : "Apply verified candidate"}
+                </button>
+              ) : null}
               {data.evidence.report ? (
                 <button
                   className="button button-secondary button-small"
@@ -2092,11 +2760,20 @@ function RepairModal({
             <div className="check-detail-tags">
               <RepairBadge state={data.repair.state} />
               <Tag>{data.repair.applied ? "applied" : "not applied"}</Tag>
+              {data.application.status ? <Tag>{data.application.status.replaceAll("_", " ")}</Tag> : null}
             </div>
             <p className="check-inline-note">{data.application.reason}</p>
             <ul className="check-list" style={{ marginTop: 6 }}>
               {data.application.requirements_if_applied_by_check.map((item) => <li key={item}>{item}</li>)}
             </ul>
+            {data.application.blockers?.length ? (
+              <div className="check-callout is-warning" style={{ marginTop: 8 }}>
+                <strong>Application blockers</strong>
+                <ul className="check-list" style={{ marginTop: 6 }}>
+                  {data.application.blockers.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              </div>
+            ) : null}
             {data.git.blockers.length ? (
               <div className="check-callout is-danger" style={{ marginTop: 8 }}>
                 <strong>Recorded blockers</strong>
@@ -2522,7 +3199,6 @@ function SettingsTab({
 }) {
   const toast = useToast();
   const config = useApi<CheckConfig>(apiPath("/api/check/config"));
-  const qualification = useApi<CheckQualification>(apiPath("/api/check/qualifications"));
   const repositories = useApi<{ items: CheckRepo[] }>(apiPath("/api/check/repositories", { limit: 200, enabled: "true" }));
   const [values, setValues] = useState<Record<string, string>>({});
   const [original, setOriginal] = useState<Record<string, string>>({});
@@ -2615,9 +3291,10 @@ function SettingsTab({
           <div className="check-detail"><dt>Push</dt><dd>{repair.push ? "Enabled" : "Never automatic"}</dd></div>
         </div>
         <div className="check-callout" style={{ marginTop: 12 }}>
-          <strong>Why application controls are read-only here.</strong> Check's CLI has no post-hoc apply
-          command, and Mission Control must not merge branches or bypass target/verification gates. Changing
-          <code> repair.apply_to</code> remains an explicit out-of-band authorisation.
+          <strong>Application authority is out of band.</strong> A verified candidate can be applied only
+          after explicit approval of that exact commit. Check revalidates the candidate, target revision,
+          clean tree and <code>repair.apply_to</code> authority before a local merge. Mission Control never
+          grants <code>repair.apply_to</code> or pushes a branch.
         </div>
       </Section>
 
@@ -2707,12 +3384,10 @@ function SettingsTab({
         />
       </Section>
 
-      <QualificationPanel qualification={qualification.data} />
-
       <Section title="Operational limitations" description="Controls that are not presented as functional.">
         <ul className="check-list">
-          <li>Repair application is not exposed; Check has no post-hoc apply CLI and its gates remain authoritative.</li>
-          <li>Retry verification and reject/defer candidate actions are not supported by Check&apos;s current interface.</li>
+          <li>Application is exposed only for a specific, independently verified candidate; Check&apos;s target, verification and repair.apply_to gates remain authoritative.</li>
+          <li>There is no unattended auto-apply beyond Check&apos;s configured authority; Mission Control never grants it.</li>
           <li>Cancellation is not offered because Check does not implement safe cancellation.</li>
           <li>Repository priority and per-repository cost are not stored by Check and are shown as unavailable.</li>
           <li>Finding status transitions and new-versus-recurring classification are not stored in Check&apos;s schema.</li>

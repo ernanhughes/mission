@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import subprocess
 from pathlib import Path
 
@@ -151,6 +152,88 @@ def test_incremental_noop_and_new_commit(client: TestClient, git_root: Path) -> 
     assert third["status"] == "complete"
     after = client.get("/api/git-activity/timeline", params={"preset": "30d"}).json()["total"]
     assert after == before + 1
+
+
+def test_auto_refresh_indexes_new_commit_without_manual_scan(
+    client: TestClient, git_root: Path
+) -> None:
+    """Regression: a restart/interval pass must ingest new commits on its own.
+
+    Before this fix the only ingestion trigger was the manual Refresh button,
+    so an idle running instance kept serving the pre-restart index.
+    """
+    _isolate_roots(client, git_root)
+    client.post("/api/git-activity/scan")
+    _wait_for_scan(client)
+    before = client.get("/api/git-activity/timeline", params={"preset": "30d"}).json()["total"]
+
+    repo = git_root / "demo"
+    sha = _commit(repo, "app.py", "print('scheduled refresh')\n", "feat: auto refresh")
+
+    service = client.app.state.git_activity
+    assert client.portal is not None
+    client.portal.call(functools.partial(
+        service.start_auto_refresh, interval_seconds=3600, initial_delay_seconds=0))
+
+    import time
+    deadline = time.time() + 60
+    timeline = None
+    while time.time() < deadline:
+        status = client.get("/api/git-activity/scan").json()
+        timeline = client.get("/api/git-activity/timeline", params={"preset": "30d"}).json()
+        if not status["running"] and any(item["sha"] == sha for item in timeline["items"]):
+            break
+        time.sleep(0.5)
+    assert timeline is not None
+    assert any(item["sha"] == sha for item in timeline["items"]), timeline
+    assert timeline["total"] == before + 1
+
+
+def test_missing_repository_is_not_reported_as_pending_backfill(
+    client: TestClient, git_root: Path, tmp_path: Path
+) -> None:
+    """A vanished path keeps its history but must not mark the index partial forever."""
+    _isolate_roots(client, git_root)
+    client.post("/api/git-activity/scan")
+    _wait_for_scan(client)
+    repo = client.get("/api/git-activity/repos").json()[0]
+    before = client.get("/api/git-activity/timeline", params={"preset": "30d"}).json()
+    assert before["total"] >= 3
+
+    from mission_control.models import GitRepository
+
+    with client.app.state.database.session() as session:
+        stored = session.get(GitRepository, repo["id"])
+        assert stored is not None
+        stored.backfill_complete = False
+        stored.backfill_before = "2025-01-01T00:00:00+00:00"
+
+    # Move outside the configured root: Windows marks Git object files
+    # read-only, so a recursive delete is both unnecessary and fragile here.
+    (git_root / "demo").rename(tmp_path / "demo-removed")
+    client.post("/api/git-activity/scan")
+    _wait_for_scan(client)
+
+    summary = client.get("/api/git-activity/summary").json()
+    assert summary["backfill_pending"] == 0, summary
+    assert summary["repositories_missing"] == 1, summary
+    assert summary["complete"] is True, summary
+
+    after = client.get("/api/git-activity/timeline", params={"preset": "30d"}).json()
+    assert after["total"] == before["total"]
+    assert after["partial"] is False, after
+    updated = next(row for row in client.get("/api/git-activity/repos").json() if row["id"] == repo["id"])
+    assert updated["accessible"] is False
+    assert "no longer exists" in (updated["error"] or "")
+
+    status = client.get("/api/git-activity/scan").json()
+    assert status["repositories_missing"] == 1, status
+    assert status["backfill_pending"] == 0, status
+
+    # The retained history is still queryable for the dates it covers.
+    daily = client.get("/api/git-activity/daily/projects", params={
+        "date": "2026-12-04", "timezone": "Europe/Dublin"}).json()
+    assert daily["backfill_pending"] == 0, daily
 
 
 def test_secret_redaction_in_prompt(client: TestClient, git_root: Path) -> None:

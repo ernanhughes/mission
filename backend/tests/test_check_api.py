@@ -482,8 +482,14 @@ def test_findings_filters_sort_and_detail(client, check_env):
     assert detail["evidence"]["reproduction"] == "repro steps"
     assert detail["evidence"]["source_available"] is True
     assert detail["history"] == []
-    assert detail["dispositions"]["supported"] is False
+    assert detail["dispositions"]["supported"] is True
     assert detail["qualification"]["caveat"]
+    action_ids = {item["id"] for item in detail["actions"]}
+    assert {"fix", "prompt", "recheck", "apply"} <= action_ids
+    assert detail["solution"]["attempted"] is False
+    assert detail["solution"]["next_action"]
+    assert detail["fix_plan"]["application_approval_separate"] is True
+    assert detail["fix_plan"]["scope"]["expands_to_repository_wide_repair"] is False
 
     assert client.get("/api/check/findings/NOPE").status_code == 422
     assert client.get("/api/check/findings/CHK-999999999999").status_code == 404
@@ -547,14 +553,15 @@ def test_repairs_distinguish_pending_applied_and_failed(client, check_env):
     assert verified["total"] == 2
     failed = client.get("/api/check/repairs", params={"state": "failed"}).json()
     assert failed["total"] == 1 and failed["items"][0]["id"] == "CHK-CCCCCCCCCCCC"
-    assert all_repairs["application"]["supported"] is False
+    assert all_repairs["application"]["supported"] is True
 
     detail = client.get("/api/check/repairs/CHK-AAAAAAAAAAAA").json()
     assert detail["available"] is True
     assert detail["repair"]["state"] == "applied"
-    assert detail["application"]["supported"] is False
+    assert detail["application"]["supported"] is True
     assert detail["evidence"]["test_output"] is None
-    assert "no post-hoc repair-apply" in detail["application"]["reason"]
+    assert "explicit approval" in detail["application"]["reason"]
+    assert detail["actions"]
     assert client.get("/api/check/repairs/CHK-EEEEEEEEEEEE").status_code == 404
 
 
@@ -922,3 +929,113 @@ def test_finding_recheck_endpoint(client, check_env, monkeypatch):
 
     assert client.post("/api/check/findings/NOPE/recheck").status_code == 422
     assert client.post("/api/check/findings/CHK-999999999999/recheck").status_code == 409
+
+
+@needs_check_db
+def test_resolve_dispatches_workflow_but_never_applies(client, check_env, monkeypatch):
+    from mission_control.api import check as check_api
+
+    _seed_run()
+    _seed_finding("CHK-AAAAAAAAAAAA", "mc-test-alpha", "OPEN", "CRITICAL",
+                  confidence="medium", title="Resolution target", path="app.py")
+    monkeypatch.setattr(check_api, "_check_lock", lambda: None)
+    started = {}
+
+    def fake_spawn(argv, prefix):
+        started["argv"] = argv
+        started["prefix"] = prefix
+        return 4242, str(check_env["run_dir"] / "resolve.log"), ""
+
+    monkeypatch.setattr(check_api, "_spawn_check", fake_spawn)
+
+    denied = client.post(
+        "/api/check/findings/CHK-AAAAAAAAAAAA/resolve", json={"authorised": False})
+    assert denied.status_code == 422
+    authorised = client.post(
+        "/api/check/findings/CHK-AAAAAAAAAAAA/resolve", json={"authorised": True})
+    assert authorised.status_code == 200, authorised.text
+    body = authorised.json()
+    assert body["accepted"] is True
+    assert body["operation"] == "resolve"
+    assert body["fix_plan"]["model"]
+    assert body["fix_plan"]["application_approval_separate"] is True
+    assert "resolve" in started["argv"]
+    assert "apply" not in started["argv"]
+    activity = client.get("/api/activity", params={"type": "integration_action", "limit": 20}).json()
+    assert any(item["title"] == "Check finding resolution authorised" for item in activity)
+
+
+@needs_check_db
+def test_apply_requires_exact_candidate_and_explicit_confirmation(client, check_env, monkeypatch):
+    from mission_control.api import check as check_api
+
+    _seed_run()
+    _seed_finding("CHK-BBBBBBBBBBBB", "mc-test-alpha", "PENDING_APPLICATION", "HIGH",
+                  repair_commit="deadbee", repair_note="scoped fix",
+                  verify_note="verifier PASS: regression covered", path="app.py")
+    monkeypatch.setattr(check_api, "_check_lock", lambda: None)
+    started = {}
+
+    def fake_spawn(argv, prefix):
+        started["argv"] = argv
+        return 4243, str(check_env["run_dir"] / "apply.log"), ""
+
+    monkeypatch.setattr(check_api, "_spawn_check", fake_spawn)
+
+    assert client.post(
+        "/api/check/findings/CHK-BBBBBBBBBBBB/apply",
+        json={"commit": "deadbee", "confirm": False},
+    ).status_code == 422
+    assert client.post(
+        "/api/check/findings/CHK-BBBBBBBBBBBB/apply",
+        json={"commit": "c0ffee1", "confirm": True},
+    ).status_code == 409
+    response = client.post(
+        "/api/check/findings/CHK-BBBBBBBBBBBB/apply",
+        json={"commit": "deadbee", "confirm": True},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["operation"] == "apply"
+    assert "--confirm" in started["argv"]
+    assert "--commit" in started["argv"] and "deadbee" in started["argv"]
+    activity = client.get("/api/activity", params={"type": "integration_action", "limit": 20}).json()
+    assert any(item["title"] == "Check verified candidate approved for application" for item in activity)
+
+
+@needs_check_db
+def test_repair_authorisation_cannot_approve_an_unseen_patch(client, check_env):
+    _seed_run()
+    _seed_finding("CHK-CCCCCCCCCCCC", "mc-test-alpha", "OPEN", "HIGH", path="app.py")
+    response = client.post(
+        "/api/check/findings/CHK-CCCCCCCCCCCC/repair",
+        json={"authorize_apply": True},
+    )
+    assert response.status_code == 422
+    assert "unseen patch" in response.text
+
+
+@needs_check_db
+def test_workflow_endpoint_returns_check_evidence(client, check_env):
+    workflow_dir = check_env["run_dir"] / "finding-workflows"
+    workflow_dir.mkdir()
+    payload = {
+        "version": 1,
+        "finding_id": "CHK-DDDDDDDDDDDD",
+        "operation": "resolve",
+        "state": "awaiting_approval",
+        "current_phase": "candidate",
+        "phases": [
+            {"id": "retrieve", "label": "Retrieve", "state": "done", "detail": "ok",
+             "started_at": 1.0, "finished_at": 2.0},
+        ],
+        "result": {"status": "PENDING_APPLICATION", "evidence": {"repair_commit": "abc1234"}},
+    }
+    (workflow_dir / "CHK-DDDDDDDDDDDD.json").write_text(json.dumps(payload), encoding="utf-8")
+    response = client.get("/api/check/findings/CHK-DDDDDDDDDDDD/workflow")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["available"] is True
+    assert body["state"] == "awaiting_approval"
+    assert body["workflow"]["result"]["evidence"]["repair_commit"] == "abc1234"
+    missing = client.get("/api/check/findings/CHK-EEEEEEEEEEEE/workflow").json()
+    assert missing["available"] is False

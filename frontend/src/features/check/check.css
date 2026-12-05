@@ -798,6 +798,200 @@ button.check-repo-chip:hover {
   flex-wrap: wrap;
 }
 
+/* CHECK-06B: finding resolution actions and workflow evidence. */
+
+.check-attention-item {
+  flex-wrap: wrap;
+}
+
+.check-finding-actions {
+  flex: 1 0 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.check-primary-actions,
+.check-secondary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.check-secondary-actions .button {
+  color: var(--muted);
+}
+
+.check-resolution-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
+}
+
+.check-resolution-bar .check-primary-actions .button {
+  min-height: 36px;
+}
+
+.check-table-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.check-prompt-workspace,
+.check-fix-workspace {
+  margin: 0 0 18px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+
+.check-prompt-head,
+.check-workflow-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.check-prompt-head strong,
+.check-workflow-head strong {
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.check-prompt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.check-prompt-editor {
+  width: 100%;
+  min-height: 320px;
+  resize: vertical;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text-soft);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.check-fix-plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 18px;
+  margin-bottom: 12px;
+}
+
+.check-fix-authorise {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.check-workflow {
+  margin: 12px 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.check-workflow-phases {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check-workflow-phase {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.check-workflow-phase strong {
+  color: var(--text-soft);
+  font-weight: 550;
+}
+
+.check-workflow-phase p {
+  margin-top: 2px;
+  color: var(--faint);
+  font-size: 0.68rem;
+}
+
+.check-workflow-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+}
+
+.check-workflow-phase.is-running .check-workflow-marker {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.check-workflow-phase.is-done .check-workflow-marker {
+  border-color: color-mix(in srgb, var(--good) 55%, var(--line));
+  color: var(--good);
+}
+
+.check-workflow-phase.is-failed .check-workflow-marker,
+.check-workflow-phase.is-blocked .check-workflow-marker {
+  border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
+  color: var(--bad);
+}
+
+.check-workflow-phase.is-failed strong,
+.check-workflow-phase.is-blocked strong {
+  color: var(--bad);
+}
+
+.check-workflow-log {
+  margin-top: 10px;
+}
+
+.check-workflow-log summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.check-workflow-log .check-pre {
+  margin-top: 7px;
+  max-height: 220px;
+}
+
 @media (max-width: 980px) {
   .check-run-grid {
     grid-template-columns: 1fr 1fr;

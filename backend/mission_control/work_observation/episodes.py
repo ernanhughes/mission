@@ -205,7 +205,8 @@ class EpisodeService:
         made = 0
         with self._database.session() as session:
             existing = {e.id: e for e in session.query(orm.WoEpisode).filter(
-                orm.WoEpisode.project_key == project_key).all()}
+                orm.WoEpisode.project_key == project_key,
+                orm.WoEpisode.kind != "prospective").all()}
             # W6C fix: episode ids are globally unique (ep:task:…), but the
             # upsert scope above is project_key-bound. A re-run under a
             # different scope string ('ai' vs 'Projects/ai') found an empty
@@ -220,6 +221,10 @@ class EpisodeService:
                 parents[ep.id] = ep.parent_id or parents.get(ep.id, "")
             for ep in result.episodes:
                 row = existing.get(ep.id) or global_rows.get(ep.id)
+                if row is not None and row.kind == "prospective":
+                    # A reconstructed identity can never overwrite explicit
+                    # prospective work, even if an identity collision occurs.
+                    continue
                 if row is None:
                     row = orm.WoEpisode(
                         id=ep.id, project_key=project_key, title=ep.title[:500],
@@ -369,6 +374,7 @@ class EpisodeService:
     def _ep_read(r: Any) -> dict[str, Any]:
         return {"id": r.id, "project_key": r.project_key, "title": r.title,
                 "kind": r.kind, "status": r.status, "parent_id": r.parent_id,
+                "origin": "prospective" if r.kind == "prospective" else "reconstructed",
                 "first_seen_ms": r.first_seen_ms, "last_seen_ms": r.last_seen_ms,
                 "source_digest": r.source_digest, "version": r.version,
                 "created_at": r.created_at, "updated_at": r.updated_at}

@@ -112,7 +112,8 @@ class ProposalService:
         if action_category and action_category not in VALID_ACTIONS:
             return {"status": "rejected", "error": "unknown action_category"}
         with self._database.session() as session:
-            if session.get(orm.WoEpisode, episode_id) is None:
+            episode = session.get(orm.WoEpisode, episode_id)
+            if episode is None:
                 return {"status": "unknown_episode"}
             rows = session.query(orm.WoFinding).filter(
                 orm.WoFinding.id.in_(finding_ids)).all()
@@ -146,7 +147,7 @@ class ProposalService:
             now = now_iso()
             session.add(orm.WoProposal(
                 id=pid, episode_id=episode_id, group_id=group_id,
-                project_key="", action_category=action_category,
+                project_key=episode.project_key, action_category=action_category,
                 objective=objective[:2000], scope=scope[:2000],
                 exclusions=exclusions[:2000],
                 acceptance_criteria=acceptance_criteria[:2000],

@@ -18,6 +18,48 @@ def _service(request: Request):
     return service
 
 
+def _prospective_service(request: Request):
+    service = getattr(request.app.state, "prospective_work_service", None)
+    if service is None:
+        raise HTTPException(status_code=503,
+                            detail="Prospective Work Outcome service is not available")
+    return service
+
+
+@router.post("/prospective")
+def provision_prospective(request: Request,
+                          payload: dict | None = None) -> dict:
+    """Prepare evidence-backed prospective work; never approve or execute it."""
+    out = _prospective_service(request).provision(payload or {})
+    if out.get("status") == "rejected":
+        raise HTTPException(status_code=422, detail=out.get("error"))
+    if out.get("status") == "conflict":
+        raise HTTPException(status_code=409, detail=out.get("error"))
+    if out.get("status") not in {"created", "duplicate"}:
+        raise HTTPException(status_code=500, detail="Prospective provisioning returned an invalid state")
+
+    # Use the existing proposal lifecycle to put the prepared item in the
+    # owner's review queue. This is a system submission, never an approval.
+    proposal_id = out["proposal_id"]
+    proposal_service = getattr(request.app.state, "proposal_service", None)
+    if proposal_service is None:
+        raise HTTPException(status_code=503,
+                            detail="Proposal lifecycle service is not available")
+    if out.get("proposal_status") == "draft":
+        transition = proposal_service.transition(
+            proposal_id, "ready_for_review", actor="system",
+            reason="prospective work prepared; awaiting genuine owner approval",
+        )
+        if transition.get("status") != "completed":
+            raise HTTPException(status_code=409, detail={
+                "error": transition.get("error", "proposal could not enter review"),
+                "proposal_id": proposal_id,
+            })
+        out["proposal_status"] = "ready_for_review"
+    out["human_approval_required"] = True
+    return out
+
+
 @router.post("/runs")
 def ep_start_run(request: Request, payload: dict | None = None) -> dict:
     """Run one bounded deterministic reconstruction pass (sync, bounded)."""

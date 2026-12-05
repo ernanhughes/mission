@@ -1633,6 +1633,7 @@ class ScanRead(BaseModel):
     repos_indexed: int | None = None
     commits_new: int | None = None
     backfill_pending: int | None = None
+    repositories_missing: int | None = None
     total_repos: int | None = None
     total_commits: int | None = None
 
@@ -1728,6 +1729,9 @@ class GitSummaryRead(BaseModel):
     commits_indexed: int = 0
     repos_indexed: int = 0
     backfill_pending: int = 0
+    repositories_missing: int = 0
+    latest_commit_ts: int = 0
+    last_scan_finished_at: str | None = None
     complete: bool = True
     generated_at: str
 

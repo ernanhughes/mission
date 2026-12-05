@@ -1668,6 +1668,9 @@ export type GitSummary = {
   commits_indexed: number;
   repos_indexed: number;
   backfill_pending: number;
+  repositories_missing: number;
+  latest_commit_ts: number;
+  last_scan_finished_at: string | null;
   complete: boolean;
   generated_at: string;
 };
@@ -1711,6 +1714,7 @@ export type GitScanStatus = {
   repos_indexed?: number;
   commits_new?: number;
   backfill_pending?: number;
+  repositories_missing?: number;
   total_repos?: number;
   total_commits?: number;
   errors?: Array<{ path: string; error: string }>;

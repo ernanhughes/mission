@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Iterator
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import desc, func, or_, select
+from sqlalchemy import and_, desc, func, or_, select
 
 from mission_control.activity.service import record_activity
 from mission_control.core.errors import Conflict, NotFound, ValidationProblem
@@ -94,6 +94,17 @@ DEFAULT_CONFIG = {
 }
 
 DUBLIN_TZ = "Europe/Dublin"
+
+# Activity reads are pure index queries; ingestion runs in the background.
+# A startup scan plus a bounded periodic refresh keeps recent commits visible
+# without ever putting repository discovery on the page request path.
+AUTO_REFRESH_SECONDS = 300.0
+AUTO_REFRESH_INITIAL_DELAY_SECONDS = 5.0
+
+# Repositories whose path has disappeared cannot make backfill progress.
+# They are retained (history and reviews stay readable) but must not keep the
+# whole index marked "partial" forever.
+MISSING_REPOSITORY_ERROR = "Repository path no longer exists"
 
 DAILY_MODES = ("explain", "review")
 DAILY_PROFILES = ("code", "prose")
@@ -257,6 +268,37 @@ class GitActivityService:
         self._write_lock = threading.RLock()
         self._active_reviews: set[str] = set()
         self._status: dict[str, Any] = self._load_last_status()
+        self._auto_refresh_task: asyncio.Task[None] | None = None
+
+    @staticmethod
+    def _pending_backfill_filter():
+        """Backfill work that can actually advance.
+
+        Missing repositories keep their rows for historical reads, but they
+        are not pending work and must not make every date window look
+        incomplete.
+        """
+        return and_(
+            GitRepository.backfill_complete.is_(False),
+            or_(
+                GitRepository.error.is_(None),
+                GitRepository.error != MISSING_REPOSITORY_ERROR,
+            ),
+        )
+
+    def _pending_backfill_count(self, session) -> int:
+        return int(session.scalar(
+            select(func.count(GitRepository.id)).where(self._pending_backfill_filter())
+        ) or 0)
+
+    @staticmethod
+    def _missing_repository_filter():
+        return GitRepository.error == MISSING_REPOSITORY_ERROR
+
+    def _missing_repository_count(self, session) -> int:
+        return int(session.scalar(
+            select(func.count(GitRepository.id)).where(self._missing_repository_filter())
+        ) or 0)
 
     @staticmethod
     def _is_locked_error(exc: Exception) -> bool:
@@ -424,7 +466,8 @@ class GitActivityService:
             self._status = {"scan_id": scan_id, "status": "running", "running": True,
                             "started_at": now_iso(), "finished_at": None, "roots": [],
                             "repos_discovered": 0, "repos_indexed": 0, "commits_new": 0,
-                            "errors": [], "backfill_pending": 0, "elapsed_seconds": None}
+                            "errors": [], "backfill_pending": 0, "repositories_missing": 0,
+                            "elapsed_seconds": None}
             self._task = asyncio.create_task(self._run(scan_id))
             return dict(self._status)
 
@@ -435,7 +478,54 @@ class GitActivityService:
         self._status["status"] = "cancelling"
         return dict(self._status)
 
+    async def start_auto_refresh(
+        self,
+        *,
+        interval_seconds: float = AUTO_REFRESH_SECONDS,
+        initial_delay_seconds: float = AUTO_REFRESH_INITIAL_DELAY_SECONDS,
+    ) -> None:
+        """Keep the index warm without making page reads depend on Git.
+
+        The loop is intentionally single-flight: a manual Refresh and the
+        scheduled pass share ``start()``'s lock, and an overlapping tick is
+        skipped rather than queued. Work is restart-safe because each scan
+        resumes from the persisted repository checkpoints.
+        """
+        if self._auto_refresh_task and not self._auto_refresh_task.done():
+            return
+        self._auto_refresh_task = asyncio.create_task(
+            self._auto_refresh_loop(
+                max(30.0, float(interval_seconds)),
+                max(0.0, float(initial_delay_seconds)),
+            ),
+            name="git-activity-auto-refresh",
+        )
+
+    async def _auto_refresh_loop(self, interval_seconds: float, initial_delay_seconds: float) -> None:
+        try:
+            if initial_delay_seconds:
+                await asyncio.sleep(initial_delay_seconds)
+            while True:
+                try:
+                    await self.start()
+                except Conflict:
+                    logger.info("Git activity auto-refresh skipped: a scan is already running")
+                except asyncio.CancelledError:
+                    raise
+                except Exception:
+                    logger.exception("Git activity auto-refresh failed; retrying next interval")
+                await asyncio.sleep(interval_seconds)
+        except asyncio.CancelledError:
+            raise
+
     async def shutdown(self) -> None:
+        if self._auto_refresh_task and not self._auto_refresh_task.done():
+            self._auto_refresh_task.cancel()
+            try:
+                await self._auto_refresh_task
+            except (asyncio.CancelledError, Exception):
+                pass
+        self._auto_refresh_task = None
         if self._task and not self._task.done():
             self._cancel.set()
             try:
@@ -459,9 +549,13 @@ class GitActivityService:
             self._status["roots"] = root_paths
             discovered, truncated = await asyncio.to_thread(self._discover_all, root_paths, config, list(exclusions or []))
             self._status["truncated"] = truncated
+            # Retained rows whose directory has disappeared keep their history
+            # readable but must not be reported as indefinitely pending work.
+            await asyncio.to_thread(self._reconcile_missing, discovered, root_paths)
             await asyncio.to_thread(self._index_all, scan_id, discovered, config, root_paths)
             with self.database.session() as session:
-                pending = session.scalar(select(func.count(GitRepository.id)).where(GitRepository.backfill_complete.is_(False)))
+                pending = self._pending_backfill_count(session)
+                missing = self._missing_repository_count(session)
                 total_commits = session.scalar(select(func.count()).select_from(GitCommit)) or 0
                 total_repos = session.scalar(select(func.count(GitRepository.id))) or 0
             self._status.update({"status": "cancelled" if self._cancel.is_set() else "complete",
@@ -469,6 +563,7 @@ class GitActivityService:
                                  "repos_discovered": len(discovered),
                                  "repos_indexed": self._status.get("repos_indexed", 0),
                                  "backfill_pending": int(pending or 0),
+                                 "repositories_missing": int(missing or 0),
                                  "total_repos": int(total_repos or 0),
                                  "total_commits": int(total_commits or 0),
                                  "elapsed_seconds": round(_time.monotonic() - started, 3)})
@@ -582,6 +677,35 @@ class GitActivityService:
         if (path / ".git").exists():
             return True
         return False
+
+    def _reconcile_missing(self, discovered: list[dict[str, Any]], root_paths: list[str]) -> int:
+        """Flag retained repositories whose directory has disappeared.
+
+        Historical commits and reviews stay in the index, but a vanished path
+        can never advance its backfill cursor. Marking it explicitly keeps the
+        remaining repositories' coverage status truthful and lets the missing
+        repository recover automatically if the path returns.
+        """
+        discovered_paths = {os.path.normcase(item.get("path", "")) for item in discovered}
+        roots = [Path(root) for root in root_paths]
+        marked = 0
+        with self._locked_session() as session:
+            for repo in session.scalars(select(GitRepository)).all():
+                if os.path.normcase(repo.path) in discovered_paths:
+                    continue
+                if not any(is_within(Path(repo.path), root) for root in roots):
+                    continue
+                if Path(repo.path).exists():
+                    continue
+                if repo.error == MISSING_REPOSITORY_ERROR and not repo.accessible:
+                    continue
+                repo.accessible = False
+                repo.error = MISSING_REPOSITORY_ERROR
+                repo.updated_at = now_iso()
+                marked += 1
+        if marked:
+            logger.info("Git activity: %s retained repositories are missing on disk", marked)
+        return marked
 
     # ------------------------------------------------------------- index
     def _index_all(self, scan_id: str, discovered: list[dict[str, Any]], config: dict[str, Any], root_paths: list[str]) -> None:
@@ -892,8 +1016,8 @@ class GitActivityService:
             })
         if review_status in {"reviewed", "awaiting"}:
             items = [item for item in items if item["review_status"] == review_status]
-        # Partial-index signal: any repo still backfilling means counts may grow.
-        pending = session.scalar(select(func.count(GitRepository.id)).where(GitRepository.backfill_complete.is_(False))) or 0
+        # Partial-index signal: only backfill work that can still advance.
+        pending = self._pending_backfill_count(session)
         return items, int(total or 0), bool(pending)
 
     def summary(self, session, *, tz_name: str = DUBLIN_TZ) -> dict[str, Any]:
@@ -907,12 +1031,17 @@ class GitActivityService:
         reviewed = session.scalar(select(func.count(func.distinct(GitReview.commit_sha))).where(GitReview.status == "completed")) or 0
         total_indexed = session.scalar(select(func.count()).select_from(GitCommit)) or 0
         repos_indexed = session.scalar(select(func.count(GitRepository.id))) or 0
-        pending = session.scalar(select(func.count(GitRepository.id)).where(GitRepository.backfill_complete.is_(False))) or 0
+        latest_commit_ts = session.scalar(select(func.max(GitCommit.committer_ts))) or 0
+        pending = self._pending_backfill_count(session)
+        missing = self._missing_repository_count(session)
         return {
             "commits_today": int(commits_today), "projects_today": int(projects_today),
             "commits_week": int(commits_week), "commits_reviewed": int(reviewed),
             "commits_indexed": int(total_indexed), "repos_indexed": int(repos_indexed),
             "backfill_pending": int(pending), "complete": not bool(pending),
+            "repositories_missing": int(missing),
+            "latest_commit_ts": int(latest_commit_ts),
+            "last_scan_finished_at": self._status.get("finished_at"),
             "generated_at": now_iso(),
         }
 
@@ -952,8 +1081,7 @@ class GitActivityService:
             .group_by(GitCommit.repo_id)
         ).all()
         if not agg:
-            pending = session.scalar(
-                select(func.count(GitRepository.id)).where(GitRepository.backfill_complete.is_(False))) or 0
+            pending = self._pending_backfill_count(session)
             return {
                 "date": validated_day, "timezone": validated_tz,
                 "start_ts": start_ts, "end_ts": end_ts,
@@ -1029,8 +1157,7 @@ class GitActivityService:
                 "review_count": len(reviews),
             })
         projects.sort(key=lambda item: (-item["commit_count"], item["repo_name"].casefold()))
-        pending = session.scalar(
-            select(func.count(GitRepository.id)).where(GitRepository.backfill_complete.is_(False))) or 0
+        pending = self._pending_backfill_count(session)
         total_commits = sum(item["commit_count"] for item in projects)
         return {
             "date": validated_day, "timezone": validated_tz,

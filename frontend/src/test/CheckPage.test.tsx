@@ -158,7 +158,25 @@ const STATUS: CheckStatus = {
     last_result_ok: true,
     run_as: "ernan",
   },
-  attention: [{ severity: "warning", kind: "pending_repairs", text: "1 verified repair awaits application." }],
+  attention: [
+    {
+      severity: "critical",
+      kind: "high_severity_open",
+      finding_id: FINDING.id,
+      repo: FINDING.repo,
+      title: FINDING.title,
+      text: `CRITICAL open finding ${FINDING.id} in ${FINDING.repo}: ${FINDING.title}`,
+      tab: "findings",
+      filter: { finding: FINDING.id },
+      actions: [
+        { id: "fix", label: "Fix with Check", available: true, reason: null, primary: true },
+        { id: "prompt", label: "Generate AI repair prompt", available: true, reason: null, primary: true },
+        { id: "inspect", label: "Inspect finding", available: true, reason: null },
+        { id: "recheck", label: "Recheck finding", available: true, reason: null },
+      ],
+    },
+    { severity: "warning", kind: "pending_repairs", text: "1 verified repair awaits application." },
+  ],
 };
 
 const OVERVIEW: CheckOverview = {
@@ -285,7 +303,53 @@ const FINDING_DETAIL: CheckFindingDetail = {
   report: { run_id: RUN.id, endpoint: `/api/check/reports/${RUN.id}` },
   history: [],
   history_note: "Check stores first/last observation only.",
-  dispositions: { supported: false, note: "No CLI disposition command." },
+  dispositions: { supported: true, note: "Defer and dismiss are recorded with a reason." },
+  actions: [
+    { id: "fix", label: "Fix with Check", available: true, reason: null, primary: true },
+    { id: "prompt", label: "Generate AI repair prompt", available: true, reason: null, primary: true },
+    { id: "inspect", label: "Inspect finding", available: true, reason: null },
+    { id: "recheck", label: "Recheck finding", available: true, reason: null },
+    { id: "apply", label: "Apply verified candidate", available: false, reason: "no verified candidate is awaiting application" },
+  ],
+  fix_plan: {
+    model: "meta/muse-spark-1.3-contributor",
+    verify_model: "meta/muse-spark-1.3-contributor",
+    budgets: { max_repair_calls: 20, max_verify_calls: 10, max_calls_per_repo: 25, max_spend_usd: 5, reserve_verify: true, max_attempts: 2 },
+    scope: { repository: "writer", repository_path: "C:\\Projects\\writer", affected_file: FINDING.path, finding_id: FINDING.id, expands_to_repository_wide_repair: false },
+    phases: ["retrieve", "investigate", "repair", "test", "verify", "candidate"],
+    application_approval_separate: true,
+    note: "Authorising prepares a verified candidate; it does not approve an unseen patch.",
+  },
+  solution: {
+    attempted: false,
+    repair_state: "failed",
+    status: "OPEN",
+    root_cause: "No confirmed root cause recorded.",
+    proposed_solution: "No repair has been attempted.",
+    repair_commit: null,
+    candidate_branch: null,
+    files_changed: [],
+    diff: "",
+    git_available: false,
+    git_reason: "no candidate commit recorded",
+    tests: "No per-repair test output is persisted by Check's ledger.",
+    verification: "No independent verification note recorded.",
+    cost: { raw: "unknown", usd: null, measured: false, note: "Check records execution cost, not per-finding cost." },
+    application: {
+      supported: true,
+      status: "not_applicable",
+      reason: "No candidate is pending application.",
+      authorised_repository: false,
+      blockers: [],
+      endpoint: `/api/check/findings/${FINDING.id}/apply`,
+      requirements: ["Explicit approval of this exact verified candidate."],
+    },
+    remaining_risks: "Not recorded separately by Check.",
+    next_action: "Fix with Check, or generate a complete repair prompt for an independent coding agent.",
+    workflow: null,
+  },
+  workflow_endpoint: `/api/check/findings/${FINDING.id}/workflow`,
+  log: { available: false, reason: "no dispatch log recorded" },
   qualification: QUALIFICATION,
 };
 
@@ -347,6 +411,34 @@ function baseHandler(overrides: Record<string, Response> = {}) {
     if (path === "/api/check/repositories/writer" && method === "GET") return json(REPO_DETAIL);
     if (path === "/api/check/findings" && method === "GET") return json({ available: true, items: [FINDING], total: 1 });
     if (path === `/api/check/findings/${FINDING.id}` && method === "GET") return json(FINDING_DETAIL);
+    if (path === `/api/check/findings/${FINDING.id}/prompts/comprehensive` && method === "GET")
+      return json({
+        available: true,
+        kind: "comprehensive",
+        finding_id: FINDING.id,
+        markdown: "# Check engineering prompt — comprehensive\n\n## Finding identity\n- Finding ID: CHK-AAAAAAAAAAAA\n\n## Reporting requirements\n- State the verdict and remaining risks.",
+        json_payload: { kind: "comprehensive", finding_id: FINDING.id },
+      });
+    if (path === `/api/check/findings/${FINDING.id}/workflow` && method === "GET")
+      return json({
+        available: true,
+        finding_id: FINDING.id,
+        state: "running",
+        current_phase: "investigate",
+        workflow: {
+          finding_id: FINDING.id,
+          operation: "resolve",
+          state: "running",
+          current_phase: "investigate",
+          phases: [
+            { id: "retrieve", label: "Retrieve finding and original evidence", state: "done", detail: "Retrieved.", started_at: 1, finished_at: 2 },
+            { id: "investigate", label: "Investigate the current repository and reproduce the defect", state: "running", detail: "Rechecking.", started_at: 2, finished_at: null },
+          ],
+        },
+        log: { available: false, reason: "no dispatch log recorded" },
+      });
+    if (path === `/api/check/findings/${FINDING.id}/resolve` && method === "POST")
+      return json({ accepted: true, operation: "resolve", finding_id: FINDING.id, dispatch_id: "fix123", workflow_endpoint: `/api/check/findings/${FINDING.id}/workflow` });
     if (path === "/api/check/repairs" && method === "GET")
       return json({ available: true, items: [PENDING_REPAIR], total: 1, application: { supported: false, reason: "Check's CLI has no post-hoc repair-apply operation." } });
     if (path === `/api/check/repairs/${PENDING_REPAIR.id}` && method === "GET") return json(REPAIR_DETAIL);
@@ -393,8 +485,11 @@ describe("CheckPage", () => {  it("renders the overnight outcome, attention and 
     expect(await screen.findByText("Repositories checked")).toBeInTheDocument();
     expect(screen.getByText("Consumer scope enforcement")).toBeInTheDocument();
     expect(screen.getByText(/verified repair awaits application/)).toBeInTheDocument();
-    expect(screen.getByText("Qualification and known limits")).toBeInTheDocument();
+    expect(screen.getByText("Problems requiring attention")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Fix with Check/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /Generate AI repair prompt/ }).length).toBeGreaterThan(0);
     expect(screen.getByText("Latest execution")).toBeInTheDocument();
+    expect(screen.queryByText("Qualification and known limits")).not.toBeInTheDocument();
   });
 
   it("shows an explicit unavailable state instead of invented data", async () => {
@@ -428,6 +523,10 @@ describe("CheckPage", () => {  it("renders the overnight outcome, attention and 
     expect(await screen.findByText("Operating posture")).toBeInTheDocument();
     expect(await screen.findByText("Windows schedule")).toBeInTheDocument();
     expect(await screen.findByText("Bounded execution settings")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Qualification" }));
+    expect(await screen.findByText("Qualification evidence")).toBeInTheDocument();
+    expect(await screen.findByText("Why this is secondary")).toBeInTheDocument();
   });
 
   it("filters findings and opens the actual retained evidence", async () => {
@@ -573,13 +672,65 @@ describe("CheckPage", () => {  it("renders the overnight outcome, attention and 
     expect(await screen.findByText("No findings match")).toBeInTheDocument();
   });
 
-  it("states that repair application and status editing are not exposed", async () => {
+  it("keeps application authority out of band and requires exact candidate approval", async () => {
     mockFetch(baseHandler());
     renderRoute(<CheckPage />, "/check");
     const user = userEvent.setup();
     await screen.findByRole("heading", { name: "Check", level: 1 });
     await user.click(screen.getByRole("tab", { name: "Settings" }));
-    expect(await screen.findByText("Why application controls are read-only here.")).toBeInTheDocument();
-    expect(screen.getByText(/Check's CLI has no post-hoc apply/)).toBeInTheDocument();
+    expect(await screen.findByText("Application authority is out of band.")).toBeInTheDocument();
+    expect(screen.getByText(/explicit approval of that exact commit/)).toBeInTheDocument();
+    expect(screen.getAllByText(/never grants/).length).toBeGreaterThan(0);
+  });
+
+  it("opens the finding workspace with both primary resolution actions", async () => {
+    mockFetch(baseHandler());
+    renderRoute(<CheckPage />, "/check");
+    const user = userEvent.setup();
+    await screen.findByRole("heading", { name: "Check", level: 1 });
+    await user.click(screen.getByRole("tab", { name: "Findings" }));
+    await user.click(await screen.findByText("Consumer scope enforcement"));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: /Fix with Check/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /Generate AI Repair Prompt/ })).toBeInTheDocument();
+    expect(within(dialog).getByText(/No repair has been attempted/)).toBeInTheDocument();
+  });
+
+  it("generates an editable comprehensive prompt directly in the finding workspace", async () => {
+    mockFetch(baseHandler());
+    renderRoute(<CheckPage />, "/check");
+    const user = userEvent.setup();
+    await screen.findByRole("heading", { name: "Check", level: 1 });
+    await user.click(screen.getByRole("tab", { name: "Findings" }));
+    await user.click(await screen.findByText("Consumer scope enforcement"));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: /Generate AI Repair Prompt/ }));
+    const editor = await within(dialog).findByLabelText("Editable repair prompt");
+    expect((editor as HTMLTextAreaElement).value).toContain("Check engineering prompt — comprehensive");
+    expect(within(dialog).getByRole("button", { name: /Copy prompt/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /Export Markdown/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /Export JSON/ })).toBeInTheDocument();
+  });
+
+  it("starts the finding-scoped workflow without applying an unseen patch", async () => {
+    const calls = mockFetch(baseHandler());
+    renderRoute(<CheckPage />, "/check");
+    const user = userEvent.setup();
+    await screen.findByRole("heading", { name: "Check", level: 1 });
+    await user.click(screen.getByRole("tab", { name: "Findings" }));
+    await user.click(await screen.findByText("Consumer scope enforcement"));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: /Fix with Check/ }));
+    expect(within(dialog).getByText(/Single finding, isolated worktree/)).toBeInTheDocument();
+    const authorise = within(dialog).getByRole("checkbox");
+    await user.click(authorise);
+    await user.click(within(dialog).getByRole("button", { name: /Authorise and run repair workflow/ }));
+    await waitFor(() => {
+      const call = calls.find((item) => item.path === `/api/check/findings/${FINDING.id}/resolve`);
+      expect(call?.method).toBe("POST");
+      expect((call?.body as { authorised?: boolean }).authorised).toBe(true);
+    });
+    expect(await within(dialog).findByText(/Investigate the current repository/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Applying the unseen patch remains a separate explicit approval/)).toBeInTheDocument();
   });
 });
